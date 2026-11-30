@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Mağaza görselleri</title>
+<!-- tools/store-images/render.cjs bu sayfayı ?lang=…&n=… ile açıp ekran görüntüsü alır (store/<dil>/). Görünüm: site Yön A. -->
+<style>
+@font-face { font-family: "SG"; font-weight: 500; src: url(../../site/build/video/fonts/space-grotesk-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
+@font-face { font-family: "SG"; font-weight: 500; src: url(../../site/build/video/fonts/space-grotesk-latin-ext-500-normal.woff2); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(../../site/build/video/fonts/space-grotesk-latin-700-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(../../site/build/video/fonts/space-grotesk-latin-ext-700-normal.woff2); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(../../site/build/video/fonts/ibm-plex-mono-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(../../site/build/video/fonts/ibm-plex-mono-latin-ext-500-normal.woff2); unicode-range: U+0100-024F; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "SG", Arial, sans-serif; color: #15202e; background-color: #f6f7f2; background-image: linear-gradient(#dfe4ea 1px, transparent 1px), linear-gradient(90deg, #dfe4ea 1px, transparent 1px); background-size: 32px 32px; overflow: hidden; }
+#bar { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: repeating-linear-gradient(90deg, #f28c28 0 calc(10% - 3px), #f6f7f2 calc(10% - 3px) 10%); }
+.ey { font-family: "PM", monospace; font-size: 20px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #1d3a8a; }
+.ey b { color: #4a5666; font-weight: 500; }
+h1 { margin: 14px 0 0; font-size: 64px; font-weight: 700; letter-spacing: -.04em; line-height: .98; }
+h1 em { font-style: normal; color: #b4560a; }
+p { margin: 22px 0 0; font-size: 23px; line-height: 1.45; color: #3a4757; }
+.card { background: #fff; border: 3px solid #15202e; border-radius: 18px; box-shadow: 9px 9px 0 #15202e; overflow: hidden; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.tag { font-family: "PM", monospace; font-size: 14px; color: #4a5666; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const Q = new URLSearchParams(location.search), L = Q.get("lang") === "en" ? "en" : "tr", N = Q.get("n");
+document.documentElement.lang = L;
+const TX = {
+  tr: {
+    s1: ["01 / tahmin", "Göndermeden<br>önce <em>bil.</em>", "Mesaj kutusunun yanında 5 saatlik limit tahmini, gerekçeli model ve effort önerisi."],
+    s2: ["02 / tiko", "Tiko yanında<br><em>oturur.</em>", "Yazarken imleci izler, cevap gelirken üstüne oturur. Hiçbir metni okumaz; istersen kapatırsın."],
+    s3: ["03 / doğa", "Kurtardığın<br><em>su ve enerji.</em>", "Haftalık raporda, kabul ettiğin daha hafif önerilerin karşılığı. Tahmindir, kaynakları raporda."],
+    s4: ["04 / emin değilse", "Kelimeye değil,<br><em>işe bakar.</em>", "“Çeviri sistemi olan bir site” bir yapım işidir. Emin değilse hafif model önermez."],
+    s5: ["05 / rapor", "Limitlerin<br><em>tek bakışta.</em>", "5 saatlik ve haftalık limit, haftalık rapor. Her şey cihazında hesaplanır; mesajın dışarı çıkmaz."],
+    temsili: "temsilî arayüz", brand: "Token Tahmini", h: "Göndermeden<br>önce <em>bil.</em>", sub: "claude.ai için limit tahmini, model önerisi ve Tiko. Ücretsiz, açık kaynak.",
+  },
+  en: {
+    s1: ["01 / forecast", "Know before<br>you <em>send.</em>", "Next to the message box: a 5-hour limit forecast plus a reasoned model and effort suggestion."],
+    s2: ["02 / tiko", "Tiko keeps<br>you <em>company.</em>", "Follows your cursor as you type and sits on the reply while it streams. Reads no text; switch it off anytime."],
+    s3: ["03 / nature", "Water and energy<br><em>you saved.</em>", "Your weekly report shows what the lighter suggestions you accepted are worth. Estimates, with sources."],
+    s4: ["04 / when unsure", "Reads the job,<br><em>not the words.</em>", "“A website with a translation system” is a build job. When unsure, it never suggests a light model."],
+    s5: ["05 / report", "Your limits<br><em>at a glance.</em>", "5-hour and weekly limits plus a weekly report, all computed on your device. Your messages never leave it."],
+    temsili: "illustrative interface", brand: "Token Forecast", h: "Know before<br>you <em>send.</em>", sub: "Limit forecast, model suggestions and Tiko for claude.ai. Free and open source.",
+  },
+}[L];
+const IMG = (f) => `../../site/img/${L}/${f}.png`, OWN = (f) => `${f}-${L}.png`;
+const TIKO = (px) => `<img src="tiko.svg" width="${px}" height="${Math.round(px * 17 / 14)}" style="image-rendering:pixelated" alt="">`;
+const text = (k) => `<div class="ey">${k[0].replace(/^(\d+ \/)/, "<b>$1</b>")}</div><h1>${k[1]}</h1><p>${k[2]}</p>`;
+const slide = (k, img, extra = "") => `<div id="bar"></div>
+  <div style="position:absolute;left:72px;top:120px;width:430px">${text(TX[k])}</div>
+  ${img}${extra}`;
+const R = document.getElementById("root");
+const html = {
+  s1: () => slide("s1", `<div class="card" style="position:absolute;left:560px;top:110px;width:648px;height:610px"><img src="${IMG("oneri")}" alt=""></div>`),
+  s2: () => slide("s2", `<div class="card" style="position:absolute;left:540px;top:150px;width:672px;height:384px"><img src="${OWN("tiko")}" alt=""></div><div class="tag" style="position:absolute;left:540px;top:560px">${TX.temsili}</div>`),
+  s3: () => slide("s3", `<div class="card" style="position:absolute;left:520px;top:160px;width:700px;height:386px"><img src="../../tests/shots/rapor-su/${L === "tr" ? "2-orta" : "8-orta-en"}.png" style="object-fit:contain;background:#fff" alt=""></div>`),
+  s4: () => slide("s4", `<div class="card" style="position:absolute;left:560px;top:110px;width:648px;height:610px"><img src="${IMG("tuzak")}" alt=""></div>`),
+  s5: () => slide("s5", `<div class="card" style="position:absolute;left:540px;top:96px;width:290px;height:620px"><img src="${IMG("popup")}" alt=""></div><div class="card" style="position:absolute;left:862px;top:96px;width:350px;height:620px"><img src="${OWN("rapor-top")}" alt=""></div>`),
+  marquee: () => `<div id="bar"></div><div style="position:absolute;left:80px;top:96px;width:620px">
+      <div style="display:flex;align-items:center;gap:14px"><svg width="40" height="40" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#15202e" stroke-width="2"/><path d="M13 13 L19.5 7.5" stroke="#f28c28" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="13" r="2" fill="#15202e"/></svg><span style="font-size:30px;font-weight:700">${TX.brand}</span></div>
+      <h1 style="font-size:84px;margin-top:28px">${TX.h}</h1><p style="font-size:24px">${TX.sub}</p></div>
+    <div class="card" style="position:absolute;left:740px;top:80px;width:600px;height:343px"><img src="${OWN("tiko")}" alt=""></div>`,
+  small: () => `<div id="bar" style="height:6px"></div><div style="position:absolute;left:28px;top:40px;width:270px">
+      <div style="font-size:22px;font-weight:700">${TX.brand}</div><h1 style="font-size:38px;margin-top:14px">${TX.h}</h1></div>
+    <div style="position:absolute;left:318px;top:96px">${TIKO(96)}</div>`,
+}[N];
+R.innerHTML = html();
+window.READY = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+</script>
+</body>
+</html>
