@@ -4,11 +4,11 @@
 ---
 
 **Flair:** Built with Claude (yoksa: Productivity / Showcase benzeri olanı)
-**Tür:** Görsel + metin gönderisi (ilk görsel: `store/en/screenshot-1-forecast.png`), ya da 30 saniyelik demo (`promo/video/demo-en-1080x1080.mp4`; yalnız görsel kabul eden yerde `promo/video/demo-en-800.gif`)
+**Tür:** Görsel + metin gönderisi (ilk görsel: `store/en/screenshot-2-will-it-fit.png`), ya da 56 saniyelik video (`site/build/video/out/yeni-tanitim-en.mp4`)
 
 ## Title
 
-I built a free extension that shows how much of your Claude limit a message will use, before you send it
+I built a free extension that warns you before a Claude message won't fit in your limit (and shows how much it will use)
 
 <sub>Alternatif: "Built with Claude: a pre-send usage forecast for claude.ai (free, open source, runs locally)"</sub>
 
@@ -18,11 +18,12 @@ I kept running out of my 5-hour limit in the middle of something, usually on a m
 
 **What it does**
 
-- A small pill next to the message box shows roughly what % of your 5-hour and weekly limit the message will use, with an 80% range. It counts the prompt, attachments, chat history, model, effort and whether the history is still cached.
-- It suggests which model and effort level are enough, and shows why (detected task, topic, what it looked at). If it isn't sure, it never suggests a lighter model.
-- It warns you when switching models mid-chat would make the new model re-read the whole history.
-- It learns your plan over time: after each message it compares the forecast with how your usage actually moved.
-- A weekly report (model/task mix, hourly heatmap, most expensive messages), computed locally.
+- A small pill next to the message box shows roughly what % of your 5-hour and weekly limit the message will use, before you send it.
+- **If it won't fit in what you have left, it warns you first** and tells you when the limit resets, so a long job doesn't die halfway through.
+- It counts more than what you typed: chat history, attachments, model, effort, whether the history is still cached, and peak hours. In a long chat most of the cost turned out to be the history re-read on every message; it spots that and copies a handoff-summary prompt so you can continue in a fresh chat.
+- It tells you how many short questions or code fixes still fit in your remaining limit, and learns your plan over time by comparing each forecast with how your usage actually moved.
+- Secondary: when a job is light, it can suggest a lighter model or effort, with the reasons. If it isn't sure, it never suggests a lighter model.
+- A weekly report (where your limit went, peak-hour share, hourly heatmap), computed locally.
 
 **Privacy**
 

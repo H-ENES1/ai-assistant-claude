@@ -7,6 +7,7 @@
 
 - **URL:** https://github.com/H-ENES1/ai-assistant-claude (HN okuru kaynağı görmek ister; mağaza sayfası "landing page" gibi durur). Mağaza bağlantısını kendi ilk yorumuna koy.
 - **Başlık (≤ 80 karakter), seçenekler — istersen kendi kelimelerinle değiştir:**
+  - `Show HN: Know if a Claude message will fit in your usage limit before sending`
   - `Show HN: Forecast how much of your Claude usage limit a message will use`
   - `Show HN: A browser extension that learns your Claude plan size from rounded %`
 - **Hesap:** Eski ve biraz yorum geçmişi olan bir hesaptan gönder. Hiç kullanmadığın yeni bir hesapsa önce birkaç hafta normal yorum yap.
@@ -16,7 +17,7 @@
 HN'de iyi giden ilk yorum: kim olduğun, neden yaptığın, teknik olarak ilginç olan şey, zayıf noktalar. Madde madde gerçekler:
 
 1. Sorun: claude.ai limiti yüzde olarak gösteriyor, ama yalnızca harcandıktan sonra. Sen limitin iş ortasında bittiğini yaşadın (kendi deneyiminle anlat).
-2. Ne yapar: gönderimden önce 5 saatlik ve haftalık limitin yüzde kaçı, %80 aralıkla; model ve effort önerisi gerekçesiyle; emin değilse hafif model önermez.
+2. Ne yapar: gönderimden önce 5 saatlik ve haftalık limitin yüzde kaçı (%80 aralıkla); kalan limite sığmayacaksa önceden uyarı ve yenilenme saati; geçmiş, ekler, önbellek (1 saat sonra soğur, geçmiş baştan sayılır) ve yoğun saat hesaba katılır; uzun sohbette devir özeti istemi; kalan limitle kaç iş sığar. İkincil: işe yeten daha hafif model/effort önerisi, emin değilse önermez.
 3. İlginç kısım 1 (HN'in seveceği): yüzdeler tam sayıya yuvarlanıyor, kısa mesajlarda Δ çoğunlukla 0 ya da 1. Oranların ortalaması yanlı; Gamma-Poisson eşlenik güncellemesiyle (a += Δ, b += C) toplamların oranı. 45 günlük yarı ömür. (`extension/lib/calibrate.js`)
 4. İlginç kısım 2: claude.ai mesajı Web Worker'dan gönderiyor; fetch kancası görmüyor; ölçüm sayfa yapısından (son kullanıcı mesajı değişti = gönderildi).
 5. Token sayımı: tarayıcıda Claude tokenizer'ı yok; dil başına doğrusal özellikler, o200k'ya NNLS ile oturtulmuş (tipik hata EN %3, TR %7, kod %9) × 1,4 (lugia19'un ölçümü, İngilizce).

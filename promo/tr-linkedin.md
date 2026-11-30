@@ -3,20 +3,21 @@
 
 ---
 
-**Video:** `site/build/video/out/linkedin-tr.mp4` (4:5, 1080×1350, 56 sn, müzikli; İngilizcesi `linkedin-en.mp4`). Dosya büyük olduğu için depoya girmez; klasörde yoksa `node site/build/video/render4.cjs linkedin` ile üretilir (bkz. `site/build/OKU.md`). Kapak: `site/video/kapak-tr.jpg`. Videoda arayüz temsilidir ve üstünde böyle yazar; ses şart değil, bütün anlatım ekrandaki yazılarda. LinkedIn'de çoğu kişi sessiz izliyor, yazıların okunduğunu telefonda bir kez kontrol et.
+**Video:** `site/build/video/out/yeni-tanitim-tr.mp4` (16:9, 1920×1080, 56 sn, müzikli; İngilizcesi `yeni-tanitim-en.mp4`). Depoda yoksa: `node site/build/video/data.mjs`, sonra `node site/build/video/rec6.cjs kaydet main tr 1920 1080 …` (bkz. CLAUDE.md, "Tanıtım videosu 3"). Kapak: `site/video/kapak-tr.jpg`. Arayüz temsilidir ve videoda yazar; ses şart değil, anlatım ekrandaki yazılarda.
 
 ## Gönderi metni
 
-Claude'a bir mesaj atmadan önce, o mesajın limitimden ne kadar yiyeceğini bilmek istedim. Bilemeyince kendim yaptım. 🙂
+Claude'da en can sıkıcı an: uzun bir işin tam ortasında "limitine ulaştın" yazısı. Bunu önceden görmek istedim, göremeyince kendim yaptım. 🙂
 
 Fizik öğrencisiyim. Claude'u ödevlerde, kodda ve okuduklarımı anlamakta çok kullanıyorum. Sık yaşadığım şey şu: 5 saatlik limit tam işin ortasında bitiyor, hem de pahalı olacağını hiç düşünmediğim bir mesajda. claude.ai harcadığını gösteriyor ama ancak harcadıktan sonra.
 
 Bu yüzden ücretsiz bir Chrome eklentisi yazdım: Token Tahmini.
 
-▪ Mesaj kutusunun yanında, göndermeden önce 5 saatlik ve haftalık limitin yaklaşık yüzde kaçının gideceğini bir aralıkla gösteriyor.
-▪ Bu iş için hangi model ve effort seviyesinin yeteceğini, nedenini de yazarak öneriyor. Emin değilse daha hafif model önermiyor.
-▪ Kullandıkça planını öğreniyor: her mesajdan sonra tahminini gerçek değişimle karşılaştırıyor.
-▪ Haftalık bir rapor çıkarıyor.
+▪ Mesaj kutusunun yanında, göndermeden önce 5 saatlik ve haftalık limitin yaklaşık yüzde kaçının gideceğini gösteriyor.
+▪ Mesaj kalan limitine sığmayacaksa önceden uyarıyor, limitin ne zaman yenileneceğini söylüyor. Uzun bir iş yarıda kalmıyor.
+▪ Yalnız yazdığına bakmıyor: sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri de hesaba katıyor. Uzun bir sohbette maliyetin çoğunun her mesajda yeniden okunan geçmişten geldiğini görünce şaşırdım; eklenti bunu görüp yeni sohbete geçmek için devir özeti istemini tek tıkla kopyalıyor.
+▪ Kalan limitine kaç kısa soru ya da kod düzeltmesi sığacağını söylüyor, kullandıkça senin planını öğreniyor.
+▪ İş hafifse daha hafif bir model ya da effort da önerebiliyor; emin değilse önermiyor.
 
 Gizlilik benim için pazarlık konusu değildi: sunucu yok, analitik yok. Mesajların, eklerin, sohbetlerin bilgisayarından çıkmıyor; eklenti yalnızca claude.ai ile senin oturumunla konuşuyor.
 
