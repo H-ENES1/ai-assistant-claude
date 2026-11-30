@@ -96,7 +96,7 @@ function build(lang) {
   const w = st.fit.worst, resetAt = SCN.peakNow + SCN.usage.resetMin * 60000;
   const bdKeys = ["history", "thinking", "output", "input", "tool"];
   const storyOut = {
-    text: STX, model: SCN.model, plan: lang === "tr" ? "Ücretsiz plan" : "Free plan", attach: SCN.attachName, pages: SCN.attachPages,
+    text: STX, model: SCN.model, plan: lang === "tr" ? "Pro plan" : "Pro plan", histMsgs: SCN.history.messages, attach: SCN.attachName, pages: SCN.attachPages,
     pill: "≈ " + pct(S0.mid), range: pct(S0.low) + "–" + pct(S0.high), sub: t("pillSub"),
     mid: S0.mid, low: S0.low, high: S0.high, used: SCN.usage.fivePct, remaining: w ? w.remaining : null,
     warn: w ? t(w.status === "no" ? "warnNoFit" : "warnMaybeFit", [t("sessionLimit"), pct(w.remaining)]) + " " + t("resetsIn", [duration((k, s) => t(k, s), SCN.usage.resetMin * 60000), hm(resetAt)]) + "." : null,

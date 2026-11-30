@@ -565,6 +565,23 @@ footer { border-top: 2px solid var(--ink); }
     background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--bg) calc(10% - 1px) 10%); }
   @keyframes tf-okuma { to { transform: scaleX(1); } }
 }
+
+/* Hikâye 3 · Sığar mı? (30.11.2026): oturum çubuğu taşar, uyarı belirir. --f kaydırma ilerlemesi (0–1); hareket azaltılmışsa 1 */
+.sc-fit { display: grid; gap: 14px; align-content: center; }
+.fit-h { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 .85rem var(--f-mono); color: var(--muted); }
+.fit-h b { color: var(--ink); font-weight: 600; }
+.fit-bar { position: relative; height: 26px; border: 2px solid var(--ink); border-radius: 8px; background: var(--surface); margin-right: 22px; }
+.fit-bar i { position: absolute; top: 0; bottom: 0; }
+.fit-bar .u { left: 0; width: 91%; background: var(--used); border-radius: 6px 0 0 6px; }
+.fit-bar .p { left: 91%; width: calc(9% * min(1, var(--f, 1) * 1.6)); background: repeating-linear-gradient(135deg, var(--meter) 0 8px, #f7a95a 8px 16px); }
+.fit-bar .o { left: 100%; width: calc(20px * clamp(0, (var(--f, 1) - .55) * 3, 1)); top: -6px; bottom: -6px; border: 2px dashed #b0321f; border-left: 0; border-radius: 0 6px 6px 0; background: rgba(208, 71, 47, .12); }
+.fit-100 { position: absolute; right: 0; top: -22px; font: 500 .72rem var(--f-mono); color: var(--muted); }
+.fit-w { margin: 0; padding: 12px 14px; border: 2px solid #b0321f; border-radius: 10px; background: #fff3f0; color: #7a2416; font-weight: 600; line-height: 1.4;
+  opacity: clamp(0, (var(--f, 1) - .6) * 4, 1); transform: translateY(calc(8px * (1 - clamp(0, (var(--f, 1) - .6) * 4, 1)))); }
+.fit-o { display: flex; flex-wrap: wrap; gap: 8px; opacity: clamp(0, (var(--f, 1) - .75) * 5, 1); }
+.fit-o span { font: 500 .8rem var(--f-mono); border: 1.5px solid var(--ink); border-radius: 999px; padding: 5px 11px; background: var(--surface); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .fit-w { background: #3a1d18; color: #ffb4a6; border-color: #ef7d6d; } }
+:root[data-theme="dark"] .fit-w { background: #3a1d18; color: #ffb4a6; border-color: #ef7d6d; }
 </style>
 <!--LANGHINT-->
 <header class="top">
@@ -592,7 +609,7 @@ footer { border-top: 2px solid var(--ink); }
       <div>
         <p class="eyebrow" data-i="eyebrow">Claude kullanım limiti için ücretsiz tarayıcı eklentisi</p>
         <h1 data-i="h1">Göndermeden önce <em>bil.</em></h1>
-        <p class="lede" data-i="lede">Token Tahmini, yazdığın mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını harcayacağını gönder tuşuna basmadan söyler. Hangi modelin ve hangi effort ayarının yeteceğini de gerekçesiyle gösterir; zamanla senin planından öğrenir.</p>
+        <p class="lede" data-i="lede">Token Tahmini, yazdığın mesajın Claude limitinden ne kadar yiyeceğini gönder tuşuna basmadan söyler. Sığmayacaksa önceden uyarır, iş yarıda kalmaz. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; zamanla senin planını öğrenir.</p>
         <div class="cta">
           <a class="btn primary" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta1">Chrome'a ekle · ücretsiz</a>
           <a class="btn ghost" href="#nasil" data-i="cta2">Nasıl çalışır</a>
@@ -638,13 +655,15 @@ footer { border-top: 2px solid var(--ink); }
           <div class="scene" data-sc="1" aria-hidden="true"><div class="sc-comp" id="sc1T"></div><div class="sc-count"><span id="sc1L"></span><b id="sc1N"></b></div></div></li>
         <li class="chap"><div class="chap-txt"><span class="k" data-i="sy2k">2 · TAHMİN</span><h3 data-i="sy2h">Göndermeden önce ne kadar harcayacağını gör.</h3><p data-i="sy2p">Hap, bu mesajın 5 saatlik ve haftalık limitinden alacağı payı %80 aralıkla gösterir. Tek sayı değil aralık, çünkü cevabın uzunluğu önceden bilinemez.</p></div>
           <div class="scene" data-sc="2" aria-hidden="true"><div><div class="sc-big" id="sc2B"></div><div class="sc-sub" id="sc2S"></div></div><div class="sc-meter" id="sc2M"><i class="u"></i><i class="r"></i><i class="p"></i></div><div class="sc-count sc-fade"><span id="sc2R"></span><b id="sc2W"></b></div></div></li>
-        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy3k">3 · MODEL ÖNERİSİ</span><h3 data-i="sy3h">Yeten en hafif model.</h3><p data-i="sy3p">Basit bir çeviri için Haiku yeter der ve ne kadar kazandıracağını yazar. Emin değilse hafif model önermez: “çeviri sistemi olan bir site” çeviri değil, yapım işidir.</p></div>
+        <li class="chap"><div class="chap-txt"><span class="k" data-i="syFk">3 · SIĞAR MI?</span><h3 data-i="syFh">Limit bitmeden haber verir.</h3><p data-i="syFp">Mesaj kalan limitine sığmayacaksa göndermeden söyler ve limitin ne zaman yenileneceğini yazar. İş yarıda kalmaz: yenilenmeyi bekle, işi böl ya da yeni sohbete geç.</p></div>
+          <div class="scene sc-fit" data-sc="f" aria-hidden="true"><div class="fit-h"><span data-i="fitL">5 saatlik oturum</span><b data-i="fitU">kullanılan %91 · bu mesaj ≈ %13</b></div><div class="fit-bar"><i class="u"></i><i class="p"></i><i class="o"></i><span class="fit-100">100</span></div><p class="fit-w" data-i="fitW">Bu mesaj büyük ihtimalle 5 saatlik oturum limitine sığmaz (kalan %9). 1 sa 20 dk sonra yenilenir.</p><div class="fit-o"><span data-i="fitO1">Yenilenmeyi bekle</span><span data-i="fitO2">İşi böl</span><span data-i="fitO3">Yeni sohbete geç</span></div></div></li>
+        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy3k">4 · MODEL ÖNERİSİ</span><h3 data-i="sy3h">Yeten en hafif model.</h3><p data-i="sy3p">Basit bir çeviri için Haiku yeter der ve ne kadar kazandıracağını yazar. Emin değilse hafif model önermez: “çeviri sistemi olan bir site” çeviri değil, yapım işidir.</p></div>
           <div class="scene" data-sc="3" aria-hidden="true"><div class="sc-card s3a"><div class="q" id="sc3Q1"></div><div class="a" id="sc3A1"><span class="ic"></span><span></span></div><div class="n" id="sc3N1"></div></div><div class="sc-card s3b"><div class="q" id="sc3Q2"></div><div class="a" id="sc3A2"><span class="ic"></span><span></span></div><div class="n" id="sc3N2"></div></div></div></li>
-        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy4k">4 · TİKO</span><h3 data-i="sy4h">Tiko yanında oturur.</h3><p data-i="sy4p">Mesaj kutusunun yanındaki minik bot, eklentinin zaten bildiği üç şeyi gösterir: tahmin, öneri, limit. Sen yazarken imleci izler, cevap gelirken cevabın üstüne oturup ayak sallar. Metin okumaz; istemezsen ayarlardan kapatırsın.</p></div>
+        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy4k">5 · TİKO</span><h3 data-i="sy4h">Tiko yanında oturur.</h3><p data-i="sy4p">Mesaj kutusunun yanındaki minik bot, eklentinin zaten bildiği üç şeyi gösterir: tahmin, öneri, limit. Sen yazarken imleci izler, cevap gelirken cevabın üstüne oturup ayak sallar. Metin okumaz; istemezsen ayarlardan kapatırsın.</p></div>
           <div class="scene" data-sc="4" aria-hidden="true"><div class="sc-tk"><div class="sc-ans"><i></i><i></i></div><div class="sc-box"></div><div class="tk sit" id="sc4K"></div></div></div></li>
-        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy5k">5 · HAFTALIK RAPOR</span><h3 data-i="sy5h">Hafta sonunda bardak dolar.</h3><p data-i="sy5p">Önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığını haftalık raporda görürsün. Her sayı düşük, orta ve yüksek aralıklı bir tahmindir; Anthropic bu rakamları yayımlamıyor.</p></div>
+        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy5k">6 · HAFTALIK RAPOR</span><h3 data-i="sy5h">Hafta sonunda bardak dolar.</h3><p data-i="sy5p">Önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığını haftalık raporda görürsün. Her sayı düşük, orta ve yüksek aralıklı bir tahmindir; Anthropic bu rakamları yayımlamıyor.</p></div>
           <div class="scene" data-sc="5" aria-hidden="true"><span class="sc-tag" id="sc5T"></span><div class="sc-eco"><svg viewBox="0 0 110 150" id="sc5G"></svg><dl><div><dt id="sc5WL"></dt><dd><b id="sc5W"></b><span id="sc5WR"></span><span id="sc5WU"></span></dd></div><div><dt id="sc5EL"></dt><dd class="en"><b id="sc5E"></b><span id="sc5ER"></span><span id="sc5EU"></span></dd></div></dl></div><p class="sc-ex" id="sc5X"></p></div></li>
-        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy6k">6 · DOĞA</span><h3 data-i="sy6h">Küçük seçimler birikir.</h3><p data-i="sy6p">Basit bir iş için en güçlü modeli seçmemek, en kolay tasarruf. Hesabın varsayımları ve kaynakları Doğa bölümünde.</p><p><a href="#doga" data-i="syGo">Doğa bölümüne git ↓</a></p></div>
+        <li class="chap"><div class="chap-txt"><span class="k" data-i="sy6k">7 · DOĞA</span><h3 data-i="sy6h">Küçük seçimler birikir.</h3><p data-i="sy6p">Basit bir iş için en güçlü modeli seçmemek, en kolay tasarruf. Hesabın varsayımları ve kaynakları Doğa bölümünde.</p><p><a href="#doga" data-i="syGo">Doğa bölümüne git ↓</a></p></div>
           <div class="scene" data-sc="6" aria-hidden="true"><div class="sc-nat"><div class="sc-big" data-i="ec1v">≈ %40</div><p class="sc-sub" data-i="ec1">Önerilere uyunca daha az işlem gücü; 240 örnek mesajda (%38 ile %50 arası).</p></div></div></li>
       </ol>
     </div>
@@ -736,23 +755,24 @@ footer { border-top: 2px solid var(--ink); }
       </div>
       <div class="features">
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3 data-i="f1h">Göndermeden önce tahmin</h3><p data-i="f1p">Yazarken 5 saatlik ve haftalık limitin ne kadarının gideceğini %80 aralıkla gösterir. Ekleri, sohbet geçmişini, modeli ve düşünme ayarını hesaba katar.</p></div>
-        <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3 data-i="f2h">Gerekçeli model önerisi</h3><p data-i="f2p">Hangi modelin yeteceğini, neye baktığını ve ne kadar kazandıracağını söyler. Emin değilse hafif model önermez.</p></div>
+        <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="fAh">Sığmayacaksa önceden söyler</span></h3><p data-i="fAp">Mesaj 5 saatlik ya da haftalık limitine sığmayacaksa göndermeden uyarır, hangi limitin önce dolacağını ve ne zaman yenileneceğini gösterir. Uzun bir iş yarıda kalmaz.</p></div>
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f3h">Harcamanın dökümü</span></h3><p data-i="f3p">Maliyetin ne kadarı cevaptan, düşünmeden, geçmişten ve eklerden geliyor; kartta tek bakışta.</p></div>
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f4h">Önbellek ve yoğun saat geri sayımı</span></h3><p data-i="f4p">Sohbet geçmişinin kaç dakika daha ücretsiz okunacağını ve yoğun saatin ne zaman biteceğini gösterir.</p></div>
-        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f5h">Bu hızla ne zaman dolar?</span></h3><p data-i="f5p">Son bir saatteki hızına bakıp 5 saatlik limitin yenilenmeden önce dolup dolmayacağını söyler.</p></div>
         <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f6h">Devir özeti</span></h3><p data-i="f6p">Sohbet çok uzadığında, yeni sohbete taşımak için Claude'dan kısa özet isteyen hazır metni tek tıkla kopyalar.</p></div>
+        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f5h">Bu hızla ne zaman dolar?</span></h3><p data-i="f5p">Son bir saatteki hızına bakıp 5 saatlik limitin yenilenmeden önce dolup dolmayacağını söyler.</p></div>
+        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="fBh">Kalan limitinle ne yapabilirsin</span></h3><p data-i="fBp">Kalan limitine kaç kısa soru, açıklama, kod düzeltmesi ya da belge özeti sığacağını söyler; işini ona göre planlarsın.</p></div>
         <div class="feat"><span class="k" data-i="fk3">SONRA</span><h3><span data-i="f7h">“Neden bu kadar harcadı?”</span></h3><p data-i="f7p">Bir mesaj tahminin çok üstünde yerse sebebini söyler: uzun aradan sonra baştan okunan geçmiş, yoğun saat, uzun cevap ya da başka bir cihazda kullanım.</p></div>
         <div class="feat"><span class="k" data-i="fk3">SONRA</span><h3><span data-i="f8h">Haftalık rapor</span></h3><p data-i="f8p">Mesaj sayısı, harcanan limit, yoğun saat payı, model ve iş dağılımı, saat haritası ve sana özel öneriler. Pazartesi sabahı bildirim, CSV dışa aktarma.</p></div>
-        <div class="feat"><span class="k" data-i="fk4">ÖĞRENİR</span><h3><span data-i="f9h">Cihazda öğrenen model</span></h3><p data-i="f9p">İş türünü kurallar ve küçük bir öğrenen modelle birlikte tanır. Yanlışı düzelttiğinde bunu cihazında öğrenir.</p></div>
+        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f16h">Tiko</span><span class="new" data-i="nw">YENİ</span></h3><p data-i="f16p">Mesaj kutusunun yanında yaşayan minik piksel bot. Tahmin ağırsa zorlanır, hafif model yetiyorsa baş sallar, cevap gelirken cevabın üstüne oturur, limit dolarken endişelenir. Metin okumaz, ayarlardan kapatılır.</p></div>
         <div class="feat"><span class="k" data-i="fk4">ÖĞRENİR</span><h3 data-i="f10h">Kişisel kalibrasyon</h3><p data-i="f10p">Her mesajdan sonra limitinin gerçekte nasıl değiştiğini ölçer; planının büyüklüğünü ve Claude'un sana verdiği cevap uzunluklarını öğrenir.</p></div>
-
-        <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f11h">Konu alanını tanır</span></h3><p data-i="f11p">Mesajın konusunu 16 alan ve alt başlıkta (Bilim · Fizik, Mühendislik · Elektrik…) yaklaşık 2.600 anahtar kelimeyle tanır. Sağlık, hukuk ve para sorularında hafif model önermez.</p></div>
+        <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3 data-i="f2h">Gerekçeli model önerisi</h3><p data-i="f2p">Hangi modelin yeteceğini, neye baktığını ve ne kadar kazandıracağını söyler. Emin değilse hafif model önermez.</p></div>
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f12h">Effort önerisi</span></h3><p data-i="f12p">Düşük'ten Maksimum'a: bu iş için hangi effort yeter, şu anki ayar fazlaysa ne kadar limit kurtarırsın. Modelin varsayılanını ve Çok yüksek seviyesini bilir.</p></div>
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f13h">Kelimeye değil işe bakar</span></h3><p data-i="f13p">“Çeviri sistemi olan bir site yaptıracağım” cümlesi çeviri değil, yapım işidir. Eklenti bunu ayırt eder ve Haiku önermez.</p></div>
-        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f14h">Taşınabilir hap</span></h3><p data-i="f14p">Hapı sürükleyip istediğin yere koy. claude.ai'nin effort ya da model menüsü açılınca kendiliğinden çekilir; Alt + ok tuşlarıyla da taşınır.</p></div>
-        <div class="feat"><span class="k" data-i="fk3">SONRA</span><h3><span data-i="f15h">Öğrenme kanıtı</span></h3><p data-i="f15p">Raporda, kendi ölçümlerinden tahmin hatasının zamanla düşüp düşmediğini görürsün. Düşmüyorsa bunu da söyler.</p></div>
-        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f16h">Tiko</span><span class="new" data-i="nw">YENİ</span></h3><p data-i="f16p">Mesaj kutusunun yanında yaşayan minik piksel bot. Tahmin ağırsa zorlanır, hafif model yetiyorsa baş sallar, cevap gelirken cevabın üstüne oturur, limit dolarken endişelenir. Metin okumaz, ayarlardan kapatılır.</p></div>
+        <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f11h">Konu alanını tanır</span></h3><p data-i="f11p">Mesajın konusunu 16 alan ve alt başlıkta (Bilim · Fizik, Mühendislik · Elektrik…) yaklaşık 2.600 anahtar kelimeyle tanır. Sağlık, hukuk ve para sorularında hafif model önermez.</p></div>
         <div class="feat"><span class="k" data-i="fk3">SONRA</span><h3><span data-i="f17h">Kurtardığın su ve enerji</span><span class="new" data-i="nw">YENİ</span></h3><p data-i="f17p">Haftalık raporda, önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığı: damla, bardak, telefon şarjı. Hepsi aralıklı tahmin, kaynakları raporda.</p></div>
+        <div class="feat"><span class="k" data-i="fk4">ÖĞRENİR</span><h3><span data-i="f9h">Cihazda öğrenen model</span></h3><p data-i="f9p">İş türünü kurallar ve küçük bir öğrenen modelle birlikte tanır. Yanlışı düzelttiğinde bunu cihazında öğrenir.</p></div>
+        <div class="feat"><span class="k" data-i="fk3">SONRA</span><h3><span data-i="f15h">Öğrenme kanıtı</span></h3><p data-i="f15p">Raporda, kendi ölçümlerinden tahmin hatasının zamanla düşüp düşmediğini görürsün. Düşmüyorsa bunu da söyler.</p></div>
+        <div class="feat"><span class="k" data-i="fk2">HARCARKEN</span><h3><span data-i="f14h">Taşınabilir hap</span></h3><p data-i="f14p">Hapı sürükleyip istediğin yere koy. claude.ai'nin effort ya da model menüsü açılınca kendiliğinden çekilir; Alt + ok tuşlarıyla da taşınır.</p></div>
         <div class="feat"><span class="k" data-i="fk1">ÖNCE</span><h3><span data-i="f18h">Fable 5.2</span><span class="new" data-i="nw">YENİ</span></h3><p data-i="f18p">En üst model de tahminde ve öneride. claude.ai Fable için ayrı bir haftalık pay bildiriyorsa onu da gösterir ve dolmadan uyarır.</p></div>
       </div>
     </div>
@@ -1024,6 +1044,7 @@ limit %  = k × maliyet</div>
       </div>
       <div class="faq">
         <details><summary data-i="q11">Claude kullanım limiti nedir, ne zaman sıfırlanır?</summary><p data-i="a11">claude.ai'de iki limit var: 5 saatlik oturum limiti ve haftalık limit. Anthropic kesin büyüklüklerini yayımlamıyor; ne kadarını kullandığını ve ne zaman yenileneceğini Ayarlar → Kullanım sayfası gösterir. Token Tahmini aynı yüzdeyi sohbetin içinde gösterir ve bir mesajın bu limitten ne kadar harcayacağını göndermeden önce tahmin eder.</p></details>
+        <details><summary data-i="q13">Ücretsiz planda da çalışır mı?</summary><p data-i="a13">Evet. Ücretsiz, Pro, Team ve Max planlarda çalışır; plan türünü claude.ai'den okur. Ücretsiz planda limit küçük olduğu için uyarı en çok orada işe yarar. Kullanım bilgisi claude.ai'de ilk mesajını gönderdikten sonra görünür.</p></details>
         <details><summary data-i="q12">Claude için token sayacı olarak da çalışır mı?</summary><p data-i="a12">Evet. Yazdığın mesajın, eklerin ve sohbet geçmişinin token sayısını tarayıcında hesaplar; yukarıdaki demoda “GİRDİ → CEVAP” satırında görürsün. Claude'un tokenizer'ı herkese açık olmadığı için bu sayı bir tahmindir ve dile göre ayarlanmıştır. Asıl işi, bu tokenların limitinin yüzde kaçına denk geldiğini söylemektir.</p></details>
         <details><summary data-i="q1">Ücretli mi?</summary><p data-i="a1">Hayır. Hesap açmak da gerekmiyor.</p></details>
         <details><summary data-i="q2">Mesajlarımı okuyup bir yere gönderiyor mu?</summary><p data-i="a2">Token saymak için mesaj kutusundaki metni tarayıcında okur ama hiçbir yere göndermez. Eklentinin sunucusu yok; analitik ya da izleme yok. Haftalık rapor ve öğrenilen değerler mesaj metni içermez.</p></details>
@@ -1245,6 +1266,25 @@ Object.assign(EN, {
 });
 /*EN13*/
 Object.assign(EN, {
+ "lede": "Token Forecast tells you how much of your Claude limit a message will use before you hit send. If it won't fit, it warns you first, so no work gets cut off halfway. It accounts for chat history, attachments, cache and peak hours, and learns your plan over time.",
+ "syFk": "3 · WILL IT FIT?",
+ "syFh": "It warns you before the limit runs out.",
+ "syFp": "If the message won't fit in what you have left, it says so before you send and shows when the limit resets. Nothing gets cut off halfway: wait for the reset, split the job or start a new chat.",
+ "fitL": "5-hour session",
+ "fitU": "used 91% · this message ≈ 13%",
+ "fitW": "This will likely not fit in your 5-hour session (9% left). Resets in 1 h 20 min.",
+ "fitO1": "Wait for the reset",
+ "fitO2": "Split the job",
+ "fitO3": "Start a new chat",
+ "fAh": "Warns you if it won't fit",
+ "fAp": "If a message won't fit in your 5-hour or weekly limit, it warns you before you send, showing which limit runs out first and when it resets. Long jobs don't get cut off halfway.",
+ "fBh": "What fits in what's left",
+ "fBp": "It tells you how many short questions, explanations, code fixes or document summaries still fit in your remaining limit, so you can plan around it.",
+ "q13": "Does it work on the free plan?",
+ "a13": "Yes. It works on Free, Pro, Team and Max; it reads your plan type from claude.ai. Limits are smallest on the free plan, so the warning helps most there. Usage shows up after you send your first message on claude.ai.",
+ "sy3k": "4 · MODEL SUGGESTION"
+});
+Object.assign(EN, {
  "stOn": "on claude.ai",
  "stRep": "illustrative interface",
  "stPh": "Write your message…",
@@ -1259,16 +1299,16 @@ Object.assign(EN, {
  "sy2k": "2 · FORECAST",
  "sy2h": "See what it will cost before you send.",
  "sy2p": "The pill shows the share of your 5-hour and weekly limit this message will take, with an 80% range. A range rather than a single number, because the length of the answer can't be known in advance.",
- "sy3k": "3 · MODEL SUGGESTION",
+ "sy3k": "4 · MODEL SUGGESTION",
  "sy3h": "The lightest model that's enough.",
  "sy3p": "For a simple translation it says Haiku is enough and how much you'd save. When unsure it doesn't suggest a light model: “a site with a translation system” is a build job, not a translation.",
- "sy4k": "4 · TIKO",
+ "sy4k": "5 · TIKO",
  "sy4h": "Tiko sits next to you.",
  "sy4p": "The tiny bot beside the message box shows three things the extension already knows: the forecast, the suggestion, the limit. It follows your cursor while you type and sits on top of the answer, swinging its feet, while it arrives. It reads no text, and you can turn it off in the settings.",
- "sy5k": "5 · WEEKLY REPORT",
+ "sy5k": "6 · WEEKLY REPORT",
  "sy5h": "By the end of the week, the glass fills.",
  "sy5p": "For the messages where you switched to the lighter setting it suggested, the weekly report shows the water and energy equivalent of the compute you avoided. Every figure is an estimate with a low, middle and high range; Anthropic doesn't publish these numbers.",
- "sy6k": "6 · NATURE",
+ "sy6k": "7 · NATURE",
  "sy6h": "Small choices add up.",
  "sy6p": "Not picking the strongest model for a simple task is the easiest saving. The assumptions and sources behind the math are in the Nature section.",
  "syGo": "Go to the Nature section ↓",

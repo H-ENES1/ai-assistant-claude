@@ -9,16 +9,16 @@ const { estimateTokens } = await lib("tokens.js");
 const { classify } = await lib("classify.js");
 const { forecastMessage, fitCheck, capacity, peakWindow } = await lib("forecast.js");
 
-// Senaryo (videoda "örnek" diye yazar): ücretsiz plan, Sonnet 5.5, 30 mesajlık uzun bir sohbet (~45 bin token),
-// son mesaj 95 dk önce (önbellek soğumuş), 8 sayfalık PDF eki, hafta içi yoğun saat; 5 saatlik limitin %72si dolu.
+// Senaryo (videoda "örnek" diye yazar): Pro plan, Sonnet 5.5, 40 mesajlık uzun bir sohbet (~90 bin token),
+// son mesaj 95 dk önce (önbellek soğumuş), 12 sayfalık PDF eki, hafta içi yoğun saat; 5 saatlik limitin %91i dolu.
 export const SCN = {
-  tier: "claude_free", model: "Sonnet 5.5",
-  history: { messages: 30, tokens: { low: 40_000, mid: 45_000, high: 51_000 } },
-  attach: { low: 4_600, mid: 6_000, high: 7_900 }, attachName: "deney-verileri.pdf", attachPages: 8,
+  tier: "claude_pro", model: "Sonnet 5.5",
+  history: { messages: 40, tokens: { low: 81_000, mid: 90_000, high: 101_000 } },
+  attach: { low: 6_800, mid: 9_000, high: 11_700 }, attachName: "deney-verileri.pdf", attachPages: 12,
   idleMin: 95,
   peakNow: Date.UTC(2026, 10, 18, 14, 30), // Çarşamba 17:30 TSİ = 06:30 Pasifik → yoğun
   offNow: Date.UTC(2026, 10, 18, 20, 30),  // Çarşamba 23:30 TSİ → yoğun değil
-  usage: { fivePct: 72, weekPct: 46, resetMin: 80 },
+  usage: { fivePct: 91, weekPct: 46, resetMin: 80 },
 };
 export function story(text) {
   const cls = classify(text), pt = estimateTokens(text);

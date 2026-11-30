@@ -32,7 +32,7 @@ const MSG = { tr: "Merhaba, bu cümleyi İngilizceye çevirir misin?", en: "Hell
         ok(`[${lang}] demo çalışıyor (token var)`, /\d/.test(d.tok), d.tok);
         if (!["tr", "en"].includes(lang)) ok(`[${lang}] analiz dışı: öneri yok`, !/Haiku|Sonnet|Opus/.test(d.banner), d.banner.replace(/\n/g, " | ").slice(0, 100));
         const faqs = await p.evaluate(() => [...document.querySelectorAll(".faq details")].map((x) => x.textContent.length));
-        ok(`[${lang}] SSS 12 soru, cevaplar dolu`, faqs.length === 12 && faqs.every((n) => n > 12), faqs.join(","));
+        ok(`[${lang}] SSS 13 soru, cevaplar dolu`, faqs.length === 13 && faqs.every((n) => n > 12), faqs.join(","));
         ok(`[${lang}] ham anahtar görünmüyor`, !(await p.evaluate(() => /\b(d|ui|x|s)\.[a-z]\w+\b/.test(document.body.innerText))));
         const alts = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => i.alt));
         ok(`[${lang}] görsel alt metinleri farklı ve dolu`, new Set(alts).size === 5 && alts.every((a) => a.length > 15));

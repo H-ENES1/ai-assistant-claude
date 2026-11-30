@@ -1,0 +1,66 @@
+{
+ "lede": {
+  "tr": "Token Tahmini, yazdığın mesajın Claude limitinden ne kadar yiyeceğini gönder tuşuna basmadan söyler. Sığmayacaksa önceden uyarır, iş yarıda kalmaz. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; zamanla senin planını öğrenir.",
+  "en": "Token Forecast tells you how much of your Claude limit a message will use before you hit send. If it won't fit, it warns you first, so no work gets cut off halfway. It accounts for chat history, attachments, cache and peak hours, and learns your plan over time."
+ },
+ "syFk": {
+  "tr": "3 · SIĞAR MI?",
+  "en": "3 · WILL IT FIT?"
+ },
+ "syFh": {
+  "tr": "Limit bitmeden haber verir.",
+  "en": "It warns you before the limit runs out."
+ },
+ "syFp": {
+  "tr": "Mesaj kalan limitine sığmayacaksa göndermeden söyler ve limitin ne zaman yenileneceğini yazar. İş yarıda kalmaz: yenilenmeyi bekle, işi böl ya da yeni sohbete geç.",
+  "en": "If the message won't fit in what you have left, it says so before you send and shows when the limit resets. Nothing gets cut off halfway: wait for the reset, split the job or start a new chat."
+ },
+ "fitL": {
+  "tr": "5 saatlik oturum",
+  "en": "5-hour session"
+ },
+ "fitU": {
+  "tr": "kullanılan %91 · bu mesaj ≈ %13",
+  "en": "used 91% · this message ≈ 13%"
+ },
+ "fitW": {
+  "tr": "Bu mesaj büyük ihtimalle 5 saatlik oturum limitine sığmaz (kalan %9). 1 sa 20 dk sonra yenilenir.",
+  "en": "This will likely not fit in your 5-hour session (9% left). Resets in 1 h 20 min."
+ },
+ "fitO1": {
+  "tr": "Yenilenmeyi bekle",
+  "en": "Wait for the reset"
+ },
+ "fitO2": {
+  "tr": "İşi böl",
+  "en": "Split the job"
+ },
+ "fitO3": {
+  "tr": "Yeni sohbete geç",
+  "en": "Start a new chat"
+ },
+ "fAh": {
+  "tr": "Sığmayacaksa önceden söyler",
+  "en": "Warns you if it won't fit"
+ },
+ "fAp": {
+  "tr": "Mesaj 5 saatlik ya da haftalık limitine sığmayacaksa göndermeden uyarır, hangi limitin önce dolacağını ve ne zaman yenileneceğini gösterir. Uzun bir iş yarıda kalmaz.",
+  "en": "If a message won't fit in your 5-hour or weekly limit, it warns you before you send, showing which limit runs out first and when it resets. Long jobs don't get cut off halfway."
+ },
+ "fBh": {
+  "tr": "Kalan limitinle ne yapabilirsin",
+  "en": "What fits in what's left"
+ },
+ "fBp": {
+  "tr": "Kalan limitine kaç kısa soru, açıklama, kod düzeltmesi ya da belge özeti sığacağını söyler; işini ona göre planlarsın.",
+  "en": "It tells you how many short questions, explanations, code fixes or document summaries still fit in your remaining limit, so you can plan around it."
+ },
+ "q13": {
+  "tr": "Ücretsiz planda da çalışır mı?",
+  "en": "Does it work on the free plan?"
+ },
+ "a13": {
+  "tr": "Evet. Ücretsiz, Pro, Team ve Max planlarda çalışır; plan türünü claude.ai'den okur. Ücretsiz planda limit küçük olduğu için uyarı en çok orada işe yarar. Kullanım bilgisi claude.ai'de ilk mesajını gönderdikten sonra görünür.",
+  "en": "Yes. It works on Free, Pro, Team and Max; it reads your plan type from claude.ai. Limits are smallest on the free plan, so the warning helps most there. Usage shows up after you send your first message on claude.ai."
+ }
+}

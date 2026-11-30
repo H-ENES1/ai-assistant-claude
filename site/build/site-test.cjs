@@ -53,10 +53,10 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const lds = [...head.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const app = lds.find((x) => x["@type"] === "SoftwareApplication"), faq = lds.find((x) => x["@type"] === "FAQPage");
     ok(`${T} JSON-LD SoftwareApplication (dile özel)`, app && app.inLanguage === (HTML_LANG[l] || l) && app.url === BASE + url(l) && app.description === SEO[l].desc && app.offers.price === "0");
-    ok(`${T} JSON-LD FAQPage, 12 soru`, faq && faq.mainEntity.length === 12 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
+    ok(`${T} JSON-LD FAQPage, 13 soru`, faq && faq.mainEntity.length === 13 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
     const body = raw.slice(raw.indexOf("<body>"));
     const h1 = (body.match(/<h1[^>]*>(.*?)<\/h1>/) || [])[1] || "";
-    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, model kartları`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 12 && (body.match(/<article class="model">/g) || []).length === 4, h1.replace(/<[^>]+>/g, ""));
+    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, model kartları`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 13 && (body.match(/<article class="model">/g) || []).length === 4, h1.replace(/<[^>]+>/g, ""));
     ok(`${T} başka dilin metni sızmamış`, l === "tr" ? !/Know <em>before/.test(body) : !/Hesap yok|Sıkça|Aklına takılabilecekler/.test(body));
     ok(`${T} SSS yapısal verisi görünen SSS ile aynı`, faq && faq.mainEntity[0].name === ((body.match(/<summary data-i="q11">([^<]+)</) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
 
@@ -64,7 +64,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
       const st = (body.match(/<script type="application\/json" id="tfStage">(.*?)<\/script>/s) || [])[1];
       let sj = null; try { sj = JSON.parse(st); } catch (_) {}
       ok(`${T} sahne HTML'de son durumda (JS'siz): tahmin, öneri, Tiko, veri`, /id="stage"[^>]*data-ph="done"/.test(body) && /id="stBig">≈[^<]*\d[^<]*</.test(body) && /id="stAdvT">[^<]{8,}</.test(body) && /id="stTiko"[^>]*><svg/.test(body) && sj && sj.ex.length === 3 && sj.ex.every((x) => x.text.length > 20 && /\d/.test(x.big) && x.adv.length > 8), (body.match(/id="stBig">([^<]*)</) || [])[1]);
-      ok(`${T} hikâye 6 bölüm, su örneği ve ölçüm çubukları HTML'de`, (body.match(/<li class="chap">/g) || []).length === 6 && /id="sc5W">≈[^<]*\d[^<]*(mL|L)</.test(body) && (body.match(/class="v" data-v="[\d.]+">[^<]*\d[^<]*</g) || []).length === 4 && (body.match(/<i class="(g|c|w|)"><\/i>/g) || []).length >= 58, (body.match(/id="sc5W">([^<]*)</) || [])[1]);
+      ok(`${T} hikâye 7 bölüm, su örneği ve ölçüm çubukları HTML'de`, (body.match(/<li class="chap">/g) || []).length === 7 && /id="sc5W">≈[^<]*\d[^<]*(mL|L)</.test(body) && (body.match(/class="v" data-v="[\d.]+">[^<]*\d[^<]*</g) || []).length === 4 && (body.match(/<i class="(g|c|w|)"><\/i>/g) || []).length >= 58, (body.match(/id="sc5W">([^<]*)</) || [])[1]);
     }
 
     // ---- tarayıcıda ----
@@ -139,7 +139,9 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
       const under = await p.evaluate(() => document.getElementById("tfbot").getBoundingClientRect().bottom);
       const hover = await p.evaluate(({ x, y }) => { const el = document.elementsFromPoint(x, y).find((e) => e.id !== "tfbot"); const blk = el.closest(".feat,.stat,.shot,.fact,.model,.dcard,.effrow,.note,.tablebox,.chart,.proofchart,.honest,.loop,.faq details,.road > div,.demo,.sec-head,.formula,.terms > div,.layers li") || el.closest(".wrap > *") || el.closest("section") || el; return blk.getBoundingClientRect().top; }, { x: cb.x + cb.width / 2, y: cb.y + cb.height / 2 });
       const cy = cb.y + cb.height / 2, exp = hover < 78 ? Math.max(cy - 30, 82) : hover + 3; // blok tepesi ekran dışındaysa imlecin yanında yürür
-      ok(`${T} kaydırınca Tiko seninle indi`, Math.abs(under - exp) < 110, `bot alt ${under.toFixed(0)} · beklenen ${exp.toFixed(0)} · blok üst ${hover.toFixed(0)}`);
+      // imleç iki kartın arasındaki boşluğa denk gelirse Tiko yandaki kartın tepesine konar: o da doğru
+      const tops = await p.evaluate((x) => [...document.querySelectorAll(".feat,.stat,.sec-head")].map((e) => e.getBoundingClientRect()).filter((r) => r.left - 60 < x && r.right + 60 > x && r.top > 60 && r.top < innerHeight).map((r) => r.top), cb.x + cb.width / 2);
+      ok(`${T} kaydırınca Tiko seninle indi`, Math.abs(under - exp) < 110 || tops.some((tp) => Math.abs(under - tp) < 34), `bot alt ${under.toFixed(0)} · beklenen ${exp.toFixed(0)} · blok üst ${hover.toFixed(0)}`);
     }
     const bb = await p.evaluate(() => { const r = document.getElementById("tfbot").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
     await p.mouse.click(bb.x, bb.y); await p.waitForTimeout(300);
@@ -200,7 +202,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const p = await ctx.newPage();
     await p.goto(srv.base + "fr/");
     const t = await p.evaluate(() => ({ h1: document.querySelector("h1").innerText, faq: document.querySelectorAll(".faq details").length, model: document.querySelectorAll("#modelCards article").length, links: document.querySelectorAll("footer .langs a[hreflang]").length }));
-    ok("JS kapalı: Fransızca metin, SSS, model kartları ve 10 dil bağlantısı görünüyor", /envoyer/.test(t.h1) && t.faq === 12 && t.model === 4 && t.links === 10, JSON.stringify(t));
+    ok("JS kapalı: Fransızca metin, SSS, model kartları ve 10 dil bağlantısı görünüyor", /envoyer/.test(t.h1) && t.faq === 13 && t.model === 4 && t.links === 10, JSON.stringify(t));
     await ctx.close();
   }
   console.log(errs.length ? "HATA:\n" + errs.join("\n") : "konsol hatası yok");

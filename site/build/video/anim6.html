@@ -76,7 +76,7 @@ html, body { margin: 0; overflow: hidden; background: var(--paper); }
         <div style="position:absolute;left:38px;bottom:24px"><span class="chip" id="chipM"></span></div>
         <div style="position:absolute;right:30px;bottom:22px;width:54px;height:54px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></div>
       </div>
-      <div id="pill" class="mono" style="position:absolute;left:930px;top:470px;padding:12px 22px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;font-size:27px;display:flex;gap:14px;align-items:center;box-shadow:5px 5px 0 var(--ink)"><i id="pillDot" style="width:14px;height:14px;border-radius:50%;background:#b0321f"></i><b id="pillV" style="font-weight:600"></b><span id="pillR" style="color:var(--muted)"></span></div>
+      <div id="pill" class="mono" style="position:absolute;left:930px;top:470px;padding:12px 22px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;font-size:27px;display:flex;gap:14px;align-items:center;box-shadow:5px 5px 0 var(--ink)"><i id="pillDot" style="width:14px;height:14px;border-radius:50%;background:#b0321f"></i><b id="pillV" style="font-weight:600"></b><span id="pillR" style="color:#7b8695;font-size:21px"></span></div>
     </div>
 
     <!-- 2 · neden bu kadar: harcama dökümü -->
@@ -187,18 +187,18 @@ const T = {
     sc: [
       ["<b>01 /</b> tahmin", "Göndermeden<br>önce <em>bil.</em>", "Token Tahmini, claude.ai için ücretsiz bir eklenti. Sen yazarken bu mesajın limitinden ne kadar yiyeceğini tahmin eder: tek sayı değil, bir aralık."],
       ["<b>02 /</b> neden", "Yalnız yazdığına<br><em>bakmaz.</em>", "Sohbet geçmişi, ekler, model, effort ve önbellek de sayılır. Uzun bir sohbette maliyetin çoğu, her mesajda yeniden okunan geçmişten gelir."],
-      ["<b>03 /</b> sığar mı", "Limit bitmeden<br><em>haber verir.</em>", "Mesaj kalan limitine sığmayacaksa göndermeden söyler. İş yarıda kalmaz: yenilenmeyi bekle, işi böl ya da yeni sohbete geç. Ücretsiz planda bu fark çok büyük."],
+      ["<b>03 /</b> sığar mı", "Limit bitmeden<br><em>haber verir.</em>", "Mesaj kalan limitine sığmayacaksa göndermeden söyler. İş yarıda kalmaz: yenilenmeyi bekle, işi böl ya da yeni sohbete geç."],
       ["<b>04 /</b> uzun sohbet", "Yeni sohbet<br><em>daha ucuz.</em>", "Eklenti uzun sohbeti görür ve tek tıkla bir devir özeti istemi kopyalar. Özeti yeni sohbete yapıştırırsın, kaldığın yerden daha az limitle devam edersin."],
       ["<b>05 /</b> saat", "Saati de<br><em>hesaba katar.</em>", "Hafta içi yoğun saatlerde claude.ai'de 5 saatlik limit daha hızlı dolar. Tahmin bunu içerir; uzun işleri sonraya bırakmanı söyler."],
       ["<b>06 /</b> kalan", "Kalanla<br><em>ne yapabilirsin?</em>", "Kalan limitine kaç kısa soru ya da kod düzeltmesi sığar, söyler. Kullandıkça senin planına göre kendini ayarlar."],
     ],
-    hist: (n) => `30 mesajlık sohbet · ${n} token`, pages: (n) => `${n} sayfa`, bdHead: "Bu mesajın harcaması nereden geliyor", bdTot: (v) => `toplam ${v}`,
+    hist: (n, m) => `${m} mesajlık sohbet · ${n} token`, share: (v) => `pay %${v}`, pages: (n) => `${n} sayfa`, bdHead: "Bu mesajın maliyeti nereden geliyor", bdTot: (v) => `toplam ${v}`,
     fHead: "5 saatlik oturum", fUsed: (u) => `kullanılan %${u}`, fMark: (v) => `bu mesaj ${v}`, fRange: (r) => `tahmin aralığı ${r} · %100'ü geçen kısım sığmıyor`,
     opts: ["Yenilenmeyi bekle", "İşi parçalara böl", "Yeni sohbete geç"],
     hoL1: "Bu sohbette", hoL2: "Yeni sohbette, devir özetiyle",
     pHead: "Bugün, senin saatinle", pA: (h) => `şimdi (${h}, yoğun)`, pB: (h) => `${h}'da`,
     kChips: [["Planına göre öğrenir", "Her ölçümde senin limit büyüklüğünü daha iyi bilir."], ["Gerekirse model önerir", "İş hafifse daha hafifini, zorsa güçlüsünü."], ["Haftalık rapor", "Nereye harcadığını ve kurtardığın su ile enerjiyi gösterir."]],
-    note: "Örnek: ücretsiz plan, Sonnet 5.5, yoğun saat. Sayılar eklentinin kendi tahmini.",
+    note: "Örnek: Pro plan, Sonnet 5.5, yoğun saat. Sayılar eklentinin kendi tahmini.",
     brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>",
     p8: "Limit tahmini, sığmayacaksa uyarı, sohbet ve saat hesabı. Ücretsiz, Pro ve Max planlarda çalışır.<br>Ücretsiz · açık kaynak · mesajın cihazından çıkmaz",
     store: "Chrome'a ekle", qrL: "Kamerayla tara", foot: "Bağımsız bir öğrenci projesi; Anthropic ile bağlantısı yoktur. Arayüz temsilîdir, sayılar tahmindir.",
@@ -209,18 +209,18 @@ const T = {
     sc: [
       ["<b>01 /</b> forecast", "Know before<br>you <em>send.</em>", "Token Forecast is a free extension for claude.ai. As you type, it estimates how much of your limit this message will use: not one number, a range."],
       ["<b>02 /</b> why", "Not just what<br><em>you typed.</em>", "Chat history, files, model, effort and cache all count. In a long chat, most of the cost is the history that is re-read with every message."],
-      ["<b>03 /</b> will it fit", "Warns you before<br><em>the limit hits.</em>", "If the message won't fit in what you have left, it tells you before you send. No work cut off halfway: wait for the reset, split the job or start a new chat. On the free plan this matters most."],
+      ["<b>03 /</b> will it fit", "Warns you before<br><em>the limit hits.</em>", "If the message won't fit in what you have left, it tells you before you send. No work cut off halfway: wait for the reset, split the job or start a new chat."],
       ["<b>04 /</b> long chats", "A new chat<br><em>costs less.</em>", "It spots long chats and copies a handoff-summary prompt in one click. Paste the summary into a new chat and carry on with far less limit."],
       ["<b>05 /</b> time", "It knows<br><em>the clock, too.</em>", "On weekday peak hours the 5-hour limit fills faster on claude.ai. The forecast includes that and suggests moving long jobs later."],
       ["<b>06 /</b> what's left", "What fits in<br><em>what's left?</em>", "It tells you how many short questions or code fixes still fit. And it calibrates to your plan as you use it."],
     ],
-    hist: (n) => `30-message chat · ${n} tokens`, pages: (n) => `${n} pages`, bdHead: "Where this message's cost comes from", bdTot: (v) => `total ${v}`,
+    hist: (n, m) => `${m}-message chat · ${n} tokens`, share: (v) => `${v}% of cost`, pages: (n) => `${n} pages`, bdHead: "Where this message's cost comes from", bdTot: (v) => `total ${v}`,
     fHead: "5-hour session", fUsed: (u) => `used ${u}%`, fMark: (v) => `this message ${v}`, fRange: (r) => `estimate range ${r} · the part past 100% doesn't fit`,
     opts: ["Wait for the reset", "Split the job", "Start a new chat"],
     hoL1: "In this chat", hoL2: "In a new chat, with a handoff summary",
     pHead: "Today, your time", pA: (h) => `now (${h}, peak)`, pB: (h) => `at ${h}`,
     kChips: [["Learns your plan", "Each reading sharpens its idea of your limit size."], ["Suggests a model", "A lighter one for light jobs, a stronger one for hard ones."], ["Weekly report", "Where your limit went, plus the water and energy you saved."]],
-    note: "Example: free plan, Sonnet 5.5, peak hours. Numbers are the extension's own estimate.",
+    note: "Example: Pro plan, Sonnet 5.5, peak hours. Numbers are the extension's own estimate.",
     brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>",
     p8: "Limit forecast, a warning when it won't fit, chat-length and time-of-day math. Works on Free, Pro and Max.<br>Free · open source · your message never leaves your device",
     store: "Add to Chrome", qrL: "Scan with your camera", foot: "An independent student project, not affiliated with Anthropic. Interface is illustrative, numbers are estimates.",
@@ -282,7 +282,7 @@ function bubble(text, x, y, op) { const b = $("bub"); b.textContent = text; b.st
 // ---- sabit metinler ----
 for (const k of ["brand", "h8", "p8", "store", "qrL", "foot", "bdHead", "fHead"]) $(k).innerHTML = T[k];
 $("hookLbl").textContent = T.hookLbl; if (T.hook.length > 40) $("hookQ").style.fontSize = "62px";
-$("cPlan").textContent = ST.plan; $("cHist").textContent = T.hist(nf(ST.histTokens)); $("attN").textContent = `${ST.attach} · ${T.pages(ST.pages)}`;
+$("cPlan").textContent = ST.plan; $("cHist").textContent = T.hist(nf(ST.histTokens), ST.histMsgs); $("attN").textContent = `${ST.attach} · ${T.pages(ST.pages)}`;
 $("chipM").textContent = ST.model; $("pillR").textContent = `(${ST.range}) ${ST.sub}`;
 $("fUsed").textContent = T.fUsed(ST.used); $("fRange").textContent = T.fRange(ST.range); $("warn").textContent = ST.warn;
 $("opts").innerHTML = T.opts.map((o, i) => `<span id="op${i}" class="chip" style="font-size:22px;border-color:#15202e">${o}</span>`).join("");
@@ -290,7 +290,7 @@ $("hoT").textContent = ST.handoff; $("hoB").textContent = ST.handoffBtn;
 $("hoL1").innerHTML = `<span>${T.hoL1}</span><b>${ST.pill}</b>`; $("hoL2").innerHTML = `<span>${T.hoL2}</span><b style="color:#2c6a43">${ST.fresh}</b>`;
 $("pHead").textContent = T.pHead; $("pA").textContent = T.pA(ST.nowL); $("pB").textContent = T.pB(ST.offL); $("pWarn").textContent = ST.peak;
 $("kHead").textContent = ST.capTitle;
-$("kRows").innerHTML = ST.cap.map((c, i) => `<div style="display:flex;align-items:baseline;gap:16px"><span class="mono" id="kn${i}" style="font-size:72px;font-weight:600;letter-spacing:-.04em;min-width:70px"></span><span style="font-size:30px">${c.label}</span></div>`).join("");
+$("kRows").innerHTML = ST.cap.slice(0, 4).map((c, i) => `<div style="display:flex;align-items:baseline;gap:16px"><span class="mono" id="kn${i}" style="font-size:72px;font-weight:600;letter-spacing:-.04em;min-width:70px"></span><span style="font-size:30px">${c.label}</span></div>`).join("");
 $("kChips").innerHTML = T.kChips.map((c, i) => `<div id="kc${i}" style="background:#fff;border:2.5px solid #15202e;border-radius:14px;padding:20px;box-shadow:5px 5px 0 #15202e"><div style="font-size:26px;font-weight:700">${c[0]}</div><div style="margin-top:8px;font-size:21px;line-height:1.4;color:#3a4757">${c[1]}</div></div>`).join("");
 const BDC = { history: "#d0472f", thinking: "#1d3a8a", output: "#3b8fd0", input: "#f28c28", tool: "#9aa6b5" };
 $("bdBar").innerHTML = ST.bd.map((b) => `<div id="bdb-${b.k}" style="height:100%;background:${BDC[b.k]};width:0"></div>`).join("");
@@ -377,7 +377,7 @@ function core(t) {
     ST.bd.forEach((b, i) => {
       const k = eo(seg(t, 14.6 + i * 0.35, 15.6 + i * 0.35));
       $("bdb-" + b.k).style.width = (b.v * 100 * k).toFixed(3) + "%";
-      $("bdv-" + b.k).textContent = P(ST.mid * b.v * k);
+      $("bdv-" + b.k).textContent = T.share(Math.round(b.v * 100 * k));
       $("bdl-" + b.k).style.opacity = (0.25 + 0.75 * k).toFixed(3);
       acc += b.v;
     });
@@ -415,12 +415,12 @@ function core(t) {
     $("hoB").style.transform = `translate(${(pr * 4).toFixed(1)}px,${(pr * 4).toFixed(1)}px)`; $("hoB").style.boxShadow = `${(5 - pr * 4).toFixed(1)}px ${(5 - pr * 4).toFixed(1)}px 0 #15202e`;
     $("hoB").style.background = t > 31.8 ? "#eaf6ee" : "#fff";
     const b1 = eo(seg(t, 32.4, 33.4)), b2 = eo(seg(t, 33.4, 34.6));
-    $("hoBar1").style.width = (Math.min(100, ST.mid) * b1).toFixed(2) + "%"; $("hoBar2").style.width = (Math.min(100, ST.freshMid) * b2).toFixed(2) + "%";
+    $("hoBar1").style.width = (100 * b1).toFixed(2) + "%"; $("hoBar2").style.width = (100 * ST.freshMid / ST.mid * b2).toFixed(2) + "%"; // çubuklar birbirine göre
     $("hoL1").style.opacity = b1.toFixed(3); $("hoL2").style.opacity = b2.toFixed(3);
     // Tiko düğmeye zıplar, basar, sonra sevinir
     const j = seg(t, 30.8, 31.7);
     tk = { x: lerp(1700, 1380, eio(j)), y: lerp(160, 452, eio(j)) - Math.sin(j * Math.PI) * 120, op: L.LH, s: 0.9, armL: t > 31.4 && t < 32.2 ? 70 : 150 - Math.sin(t * 8) * 15, lx: -1, ly: 1 };
-    bubble(T.bubB, 1460, 250, eo(seg(t, 34.6, 35.0)) * (1 - eio(seg(t, 36.2, 36.6))));
+    bubble(T.bubB, 1462, 388, eo(seg(t, 34.6, 35.0)) * (1 - eio(seg(t, 36.2, 36.6))));
   }
 
   // ---------- 5 · saat ----------
@@ -440,7 +440,7 @@ function core(t) {
   // ---------- 6 · kalan ----------
   L.LK = vis(t, SC[6]);
   if (L.LK > 0) {
-    ST.cap.forEach((c, i) => { const k = eo(seg(t, 43.6 + i * 0.3, 44.8 + i * 0.3)); $("kn" + i).textContent = Math.round(c.n * k); });
+    ST.cap.slice(0, 4).forEach((c, i) => { const k = eo(seg(t, 43.6 + i * 0.3, 44.8 + i * 0.3)); $("kn" + i).textContent = Math.round(c.n * k); });
     T.kChips.forEach((c, i) => { const k = spring(seg(t, 45.4 + i * 0.4, 46.4 + i * 0.4)); $("kc" + i).style.opacity = clamp(k * 1.4); $("kc" + i).style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px)`; });
     tk = { x: 1730, y: 150, op: L.LK, s: 0.85, armR: -120 + Math.sin(t * 7) * 20, head: Math.sin(t * 3) * 5, ly: 1, lx: -1 };
   }
