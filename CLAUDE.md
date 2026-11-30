@@ -254,3 +254,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 ## Tanıtım videosu 3: dikey ve 4:5 (1.12.2026, dal `video-dikey`)
 - `anim6.html` boyuta göre yerleşim seçer (dikey 1080×1920, 4:5 1080×1350); metin üstte, kartlar altta, Tiko bölgeye göre eşlenir (`z` alanı, `mapPt`). Ayrıntı ve komutlar: `site/build/OKU.md` "Asıl tanıtım (anim6)".
 - Çıktılar `promo/video/dikey-{tr,en}.mp4` (Shorts/Reels/TikTok) ve `promo/video/kare45-{tr,en}.mp4` (LinkedIn/Instagram). Eski anim4 Shorts'ları (Tiko/su/model) eski tarzda duruyor; anim6 dikeyi onların yerine kullanılabilir.
+
+## 0.13.1 (1.12.2026) — birleşik sürüm
+- Birleşen dallar: firefox, hiz-isinma, hap-gerektiginde, video-dikey (ayrıntılar yukarıdaki notlarda). Eski PR'lar #5–9 kapatıldı (0.13.0 ile girmişlerdi).
+- Kullanıcıya görünen değişiklikler: ilk tahmin takılmıyor (ifade ısındırma), "yalnızca gerektiğinde göster" ayarı, Firefox önizleme paketi (README'de). Okunan veri türleri aynı: `CONSENT_VERSION` ve `CALIB_VERSION` değişmedi.
