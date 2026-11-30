@@ -56,7 +56,7 @@ const EN = {
   f8h: "Weekly report", f8p: "Messages, limit used, peak-hour share, model and task mix, an hour heatmap and tips made for you. Monday-morning notification, CSV export.",
   f9h: "On-device learned model", f9p: "It recognizes the task type with rules plus a small learned model. When you correct it, it learns on your device.",
   f10h: "Personal calibration", f10p: "After every message it measures how your limit actually changed, learning your plan's size and the answer lengths Claude gives you.",
-  vidC: "54-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
+  vidC: "56-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
   sh3: "Weekly report (with sample data). Computed only in your browser, from records with no message text.",
   mlE: "MACHINE LEARNING", mlH: "Rules start it, a model learns, you correct it.",
   mlP: "Knowing what kind of task a message is underpins both the estimate and the model suggestion. The old version recognized it with rules only. Now the rule scores feed a small learned model that runs on your device. The model is 128 KB, never goes online and runs within a keystroke.",
@@ -235,7 +235,7 @@ Object.assign(EN, {
  "mlF": "Honest note: the project wrote the test messages in the first two tiles itself, and they are short. Accuracy on real user messages hasn't been measured yet; that's exactly what community contributions are for. The first measurement of whether the suggested model is really enough is in the Measurement section.",
  "mdP": "Suggesting a light model is a worse mistake than suggesting an expensive one: a bad answer means asking again. The extension suggests Haiku only for clearly simple tasks it's confident about; when unsure it says at least Sonnet. Its basis is Anthropic's model selection guide, a 72-prompt suggestion test set (zero too-light suggestions) and the on-device learned model. We also measured whether the suggested model is really enough; the results are in the Measurement section.",
  "l3": "Model suggestions come from rules plus a small learned model. Answer quality was measured only once, on 58 prompts with a model as judge (Measurement section); it has not been measured with human judges. Your 👍/👎 and task-type corrections tune the suggestions to you.",
- "vidC": "54-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
+ "vidC": "56-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
  "nav5": "Measurement"
 });
 /*END13*/

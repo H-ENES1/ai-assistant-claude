@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Token Tahmini – tanıtım videosu 3 (asıl iş: limit tahmini)</title>
+<!-- Tek sahne dosyası. window.render(t) her kareyi t saniyesinden baştan hesaplar (durum tutmaz),
+     böylece rec5.cjs kareleri tek tek çizer: kare atlama ve donma olmaz.
+     Sahnede her an bir şey hareket eder (zemin kayar, kamera nefes alır, Tiko kıpırdar): durağan kare yok.
+     Sayılar data.js'ten (eklentinin kendi motoru), ölçüm sayıları tests/quality/RAPOR.md ve kör set 5'ten. -->
+<script src="data.js"></script>
+<script src="qr.js"></script>
+<style>
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+:root { --ink: #15202e; --muted: #4a5666; --line: #c9d1db; --paper: #f6f7f2; --navy: #1d3a8a; --or: #f28c28; --hot: #b4560a; --ok: #2c6a43; --okbg: #eaf6ee; --amb: #8f5a0c; --ambbg: #fff4e0; --water: #3b8fd0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--paper); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; font-family: "SG", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+#grid { position: absolute; inset: -96px; background-image: linear-gradient(#dfe4ea 1.5px, transparent 1.5px), linear-gradient(90deg, #dfe4ea 1.5px, transparent 1.5px), linear-gradient(#eceff3 1px, transparent 1px), linear-gradient(90deg, #eceff3 1px, transparent 1px); background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+#cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.mono { font-family: "PM", monospace; }
+.eyebrow { position: absolute; left: 140px; top: 150px; font-family: "PM", monospace; font-size: 26px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.eyebrow b { color: var(--muted); font-weight: 400; }
+.h { position: absolute; left: 140px; top: 196px; font-size: 92px; font-weight: 700; letter-spacing: -.04em; line-height: .98; }
+.h em, .h8 em { font-style: normal; color: var(--hot); }
+.p { position: absolute; left: 140px; font-size: 30px; line-height: 1.45; color: #3a4757; width: 640px; }
+.card { position: absolute; background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
+.chip { display: inline-block; font-family: "PM", monospace; font-size: 22px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 999px; margin-right: 10px; background: #fff; }
+.caret { display: inline-block; width: 3px; height: 1.1em; background: var(--navy); vertical-align: -0.18em; margin-left: 2px; }
+.tk { position: absolute; left: 0; top: 0; width: 112px; height: 136px; will-change: transform; }
+.tk svg { width: 100%; height: 100%; shape-rendering: crispEdges; overflow: visible; }
+.tk .sh { position: absolute; left: 18px; right: 18px; bottom: -14px; height: 12px; border-radius: 50%; background: rgba(21,32,46,.18); }
+.ruler { position: absolute; height: 18px; background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 24px); opacity: .5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="cam">
+
+    <!-- 0 · kanca: iş yarıda kalır -->
+    <div class="layer" id="L1">
+      <div class="mono" id="hookQ" style="position:absolute;left:0;right:0;top:300px;text-align:center;font-size:72px;font-weight:600;letter-spacing:-.02em"></div>
+      <div style="position:absolute;left:560px;width:800px;top:520px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:26px;color:var(--muted)"><span id="hookLbl"></span><span id="hookPct"></span></div>
+        <div style="margin-top:14px;height:30px;border:3px solid var(--ink);border-radius:15px;overflow:hidden;background:#fff"><div id="hookBar" style="height:100%;width:0;background:var(--or)"></div></div>
+        <div class="mono" id="hookFull" style="margin-top:26px;text-align:center;font-size:34px;font-weight:600;color:#b0321f"></div>
+      </div>
+    </div>
+
+    <!-- sol metin sütunu: her sahnede başlık ve açıklama değişir -->
+    <div class="layer" id="LT">
+      <div class="eyebrow" id="ey"></div>
+      <div class="h" id="hh"></div>
+      <div class="p" id="pp" style="top:440px;width:660px"></div>
+    </div>
+
+    <!-- 1 · mesaj kutusu + tahmin hapı -->
+    <div class="layer" id="LC">
+      <div class="mono" style="position:absolute;left:930px;top:300px;display:flex;gap:12px"><span class="chip" id="cPlan"></span><span class="chip" id="cHist"></span></div>
+      <div class="card" id="comp" style="left:930px;top:560px;width:860px;height:320px;padding:30px 38px">
+        <div id="att" class="mono" style="display:inline-flex;align-items:center;gap:10px;font-size:22px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:#f6f7f2;margin-bottom:16px">
+          <svg width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="#15202e" stroke-width="2.2"><path d="M3 2h11l5 5v17H3z"/><path d="M14 2v5h5"/></svg><span id="attN"></span></div>
+        <div id="compText" style="font-size:31px;line-height:1.4;height:140px"></div>
+        <div style="position:absolute;left:38px;bottom:24px"><span class="chip" id="chipM"></span></div>
+        <div style="position:absolute;right:30px;bottom:22px;width:54px;height:54px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></div>
+      </div>
+      <div id="pill" class="mono" style="position:absolute;left:930px;top:470px;padding:12px 22px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;font-size:27px;display:flex;gap:14px;align-items:center;box-shadow:5px 5px 0 var(--ink)"><i id="pillDot" style="width:14px;height:14px;border-radius:50%;background:#b0321f"></i><b id="pillV" style="font-weight:600"></b><span id="pillR" style="color:var(--muted)"></span></div>
+    </div>
+
+    <!-- 2 · neden bu kadar: harcama dökümü -->
+    <div class="layer" id="LB">
+      <div class="card" style="left:900px;top:170px;width:880px;height:700px;padding:40px 44px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:23px;color:var(--muted)"><span id="bdHead"></span><b id="bdTot" style="color:#15202e"></b></div>
+        <div id="bdBar" style="margin-top:22px;height:64px;display:flex;border:3px solid #15202e;border-radius:12px;overflow:hidden"></div>
+        <div id="bdList" style="margin-top:30px;display:flex;flex-direction:column;gap:16px"></div>
+        <div id="cacheRow" class="mono" style="margin-top:30px;padding:16px 18px;border:2.5px dashed #b0321f;border-radius:12px;font-size:23px;color:#7a2416;background:#fff3f0"></div>
+      </div>
+    </div>
+
+    <!-- 3 · sığar mı: oturum limiti -->
+    <div class="layer" id="LF">
+      <div class="card" style="left:900px;top:190px;width:880px;height:640px;padding:40px 44px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:24px;color:var(--muted)"><span id="fHead"></span><span id="fUsed"></span></div>
+        <div style="position:relative;margin-top:60px;height:70px">
+          <div style="position:absolute;inset:0;border:3px solid #15202e;border-radius:14px;background:#fff;overflow:hidden">
+            <div id="fUsedBar" style="position:absolute;left:0;top:0;bottom:0;background:#9aa6b5"></div>
+            <div id="fNew" style="position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#f28c28 0 12px,#f7a95a 12px 24px)"></div>
+          </div>
+          <div id="fOver" style="position:absolute;top:-8px;height:86px;border:3px dashed #b0321f;border-left:none;border-radius:0 14px 14px 0;background:rgba(208,71,47,.10)"></div>
+          <div id="fWhisk" style="position:absolute;top:96px;height:3px;background:#15202e"></div>
+          <div id="fMark" class="mono" style="position:absolute;top:-46px;font-size:22px;color:#15202e;white-space:nowrap"></div>
+          <div class="mono" style="position:absolute;right:0;top:-46px;font-size:22px">%100</div>
+        </div>
+        <div class="mono" id="fRange" style="margin-top:46px;font-size:22px;color:var(--muted)"></div>
+        <div id="warn" style="margin-top:40px;padding:24px 26px;border-radius:16px;border:3px solid #b0321f;background:#fff3f0;color:#7a2416;font-size:28px;font-weight:600;line-height:1.35"></div>
+        <div id="opts" style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"></div>
+      </div>
+    </div>
+
+    <!-- 4 · uzun sohbet: devir özeti -->
+    <div class="layer" id="LH">
+      <div class="card" style="left:900px;top:170px;width:880px;height:330px;padding:34px 40px">
+        <div id="hoT" style="font-size:28px;line-height:1.4;font-weight:500"></div>
+        <div id="hoB" style="margin-top:24px;display:inline-block;padding:14px 22px;border:3px solid #15202e;border-radius:12px;font-weight:700;font-size:26px;background:#fff"></div>
+      </div>
+      <div style="position:absolute;left:900px;top:560px;width:880px">
+        <div class="mono" id="hoL1" style="display:flex;justify-content:space-between;font-size:25px"></div>
+        <div style="margin-top:10px;height:44px;border:3px solid #15202e;border-radius:10px;background:#fff;overflow:hidden"><div id="hoBar1" style="height:100%;background:#d0472f"></div></div>
+        <div class="mono" id="hoL2" style="margin-top:36px;display:flex;justify-content:space-between;font-size:25px"></div>
+        <div style="margin-top:10px;height:44px;border:3px solid #15202e;border-radius:10px;background:#fff;overflow:hidden"><div id="hoBar2" style="height:100%;background:#2c6a43"></div></div>
+      </div>
+    </div>
+
+    <!-- 5 · saat: yoğun saat şeridi -->
+    <div class="layer" id="LP">
+      <div class="card" style="left:900px;top:170px;width:880px;height:720px;padding:40px 44px">
+        <div class="mono" id="pHead" style="font-size:23px;color:var(--muted)"></div>
+        <div style="position:relative;margin-top:70px;height:90px">
+          <div style="position:absolute;left:0;right:0;top:30px;height:30px;border:3px solid #15202e;border-radius:10px;background:#fff"></div>
+          <div id="pBand" style="position:absolute;top:30px;height:30px;background:repeating-linear-gradient(135deg,#f9c793 0 10px,#f6b673 10px 20px);border:3px solid #b4560a"></div>
+          <div id="pTicks"></div>
+          <div id="pNow" style="position:absolute;top:0;width:4px;height:90px;background:#15202e"></div>
+          <div id="pNowL" class="mono" style="position:absolute;top:-38px;font-size:22px;font-weight:600"></div>
+        </div>
+        <div style="margin-top:56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+          <div style="border:2.5px solid #15202e;border-radius:14px;padding:20px"><div class="mono" id="pA" style="font-size:22px;color:var(--muted)"></div><div class="mono" id="pAv" style="font-size:64px;font-weight:600;color:#b0321f;margin-top:6px"></div></div>
+          <div style="border:2.5px solid #15202e;border-radius:14px;padding:20px"><div class="mono" id="pB" style="font-size:22px;color:var(--muted)"></div><div class="mono" id="pBv" style="font-size:64px;font-weight:600;color:#2c6a43;margin-top:6px"></div></div>
+        </div>
+        <div id="pWarn" style="margin-top:28px;font-size:24px;line-height:1.4;color:#5c3a06;background:#fff4e0;border:2.5px solid #8f5a0c;border-radius:14px;padding:18px 20px"></div>
+      </div>
+    </div>
+
+    <!-- 6 · kalan limitle + öğrenir + öneri + rapor -->
+    <div class="layer" id="LK">
+      <div class="card" style="left:900px;top:150px;width:880px;height:400px;padding:36px 40px">
+        <div class="mono" id="kHead" style="font-size:24px;color:var(--muted)"></div>
+        <div id="kRows" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 30px"></div>
+      </div>
+      <div id="kChips" style="position:absolute;left:900px;top:600px;width:880px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px"></div>
+    </div>
+
+    <!-- 7 · kapanış -->
+    <div class="layer" id="L8">
+      <div style="position:absolute;left:140px;top:230px">
+        <div style="display:flex;align-items:center;gap:20px"><svg width="64" height="64" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#15202e" stroke-width="2"/><path id="logoNeedle" d="M13 13 L19.5 7.5" stroke="#f28c28" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="13" r="2" fill="#15202e"/></svg><span id="brand" style="font-size:48px;font-weight:700;letter-spacing:-.02em"></span></div>
+        <div id="h8" class="h8" style="margin-top:36px;font-size:124px;font-weight:700;letter-spacing:-.045em;line-height:.95"></div>
+        <div id="p8" style="margin-top:40px;font-size:31px;line-height:1.45;color:#3a4757;width:1080px"></div>
+        <div id="store" style="margin-top:40px;display:inline-block;background:var(--or);color:#1b1007;border:3px solid var(--ink);border-radius:16px;padding:22px 34px;font-size:34px;font-weight:700;box-shadow:7px 7px 0 var(--ink)"></div>
+      </div>
+      <div class="card" style="left:1370px;top:300px;width:410px;height:470px;padding:30px;display:flex;flex-direction:column;align-items:center;gap:18px">
+        <svg id="qr" width="340" height="340" shape-rendering="crispEdges"></svg>
+        <div class="mono" id="qrL" style="font-size:24px;color:var(--muted)"></div>
+      </div>
+      <div class="mono" id="foot" style="position:absolute;left:140px;top:968px;font-size:21px;color:var(--muted)"></div>
+    </div>
+
+    <div class="mono" id="note" style="position:absolute;left:140px;top:968px;font-size:21px;color:var(--muted)"></div>
+    <div class="tk" id="tiko"><div class="sh"></div><svg viewBox="0 0 14 17" id="tikoSvg"></svg></div>
+    <div id="bub" style="position:absolute;left:0;top:0;opacity:0;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 20px;font-size:28px;font-weight:600;white-space:nowrap;box-shadow:5px 5px 0 var(--ink)"></div>
+  </div>
+  <div id="prog" style="position:absolute;left:0;top:0;height:8px;width:1920px;background:var(--or);transform-origin:0 50%"></div>
+  <div style="position:absolute;left:0;top:0;height:8px;width:1920px;background:repeating-linear-gradient(90deg,transparent 0 190px,var(--paper) 190px 192px)"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), LANG = Q.get("lang") === "en" ? "en" : "tr";
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
+const D = window.VDATA[LANG], ST = D.story;
+const $ = (id) => document.getElementById(id);
+document.documentElement.lang = LANG;
+{ const s = Math.min(W / 1920, H / 1080); $("stage").style.transform = `translate(${(W - 1920 * s) / 2}px,${(H - 1080 * s) / 2}px) scale(${s})`; document.body.style.width = W + "px"; document.body.style.height = H + "px"; }
+
+const T = {
+  tr: {
+    hook: "Bir mesaj limitinin ne kadarını yer?", hookLbl: "5 saatlik limit", full: "Limitine ulaştın. İş yarıda kaldı.",
+    sc: [
+      ["<b>01 /</b> tahmin", "Göndermeden<br>önce <em>bil.</em>", "Token Tahmini, claude.ai için ücretsiz bir eklenti. Sen yazarken bu mesajın limitinden ne kadar yiyeceğini tahmin eder: tek sayı değil, bir aralık."],
+      ["<b>02 /</b> neden", "Yalnız yazdığına<br><em>bakmaz.</em>", "Sohbet geçmişi, ekler, model, effort ve önbellek de sayılır. Uzun bir sohbette maliyetin çoğu, her mesajda yeniden okunan geçmişten gelir."],
+      ["<b>03 /</b> sığar mı", "Limit bitmeden<br><em>haber verir.</em>", "Mesaj kalan limitine sığmayacaksa göndermeden söyler. İş yarıda kalmaz: yenilenmeyi bekle, işi böl ya da yeni sohbete geç. Ücretsiz planda bu fark çok büyük."],
+      ["<b>04 /</b> uzun sohbet", "Yeni sohbet<br><em>daha ucuz.</em>", "Eklenti uzun sohbeti görür ve tek tıkla bir devir özeti istemi kopyalar. Özeti yeni sohbete yapıştırırsın, kaldığın yerden daha az limitle devam edersin."],
+      ["<b>05 /</b> saat", "Saati de<br><em>hesaba katar.</em>", "Hafta içi yoğun saatlerde claude.ai'de 5 saatlik limit daha hızlı dolar. Tahmin bunu içerir; uzun işleri sonraya bırakmanı söyler."],
+      ["<b>06 /</b> kalan", "Kalanla<br><em>ne yapabilirsin?</em>", "Kalan limitine kaç kısa soru ya da kod düzeltmesi sığar, söyler. Kullandıkça senin planına göre kendini ayarlar."],
+    ],
+    hist: (n) => `30 mesajlık sohbet · ${n} token`, pages: (n) => `${n} sayfa`, bdHead: "Bu mesajın harcaması nereden geliyor", bdTot: (v) => `toplam ${v}`,
+    fHead: "5 saatlik oturum", fUsed: (u) => `kullanılan %${u}`, fMark: (v) => `bu mesaj ${v}`, fRange: (r) => `tahmin aralığı ${r} · %100'ü geçen kısım sığmıyor`,
+    opts: ["Yenilenmeyi bekle", "İşi parçalara böl", "Yeni sohbete geç"],
+    hoL1: "Bu sohbette", hoL2: "Yeni sohbette, devir özetiyle",
+    pHead: "Bugün, senin saatinle", pA: (h) => `şimdi (${h}, yoğun)`, pB: (h) => `${h}'da`,
+    kChips: [["Planına göre öğrenir", "Her ölçümde senin limit büyüklüğünü daha iyi bilir."], ["Gerekirse model önerir", "İş hafifse daha hafifini, zorsa güçlüsünü."], ["Haftalık rapor", "Nereye harcadığını ve kurtardığın su ile enerjiyi gösterir."]],
+    note: "Örnek: ücretsiz plan, Sonnet 5.5, yoğun saat. Sayılar eklentinin kendi tahmini.",
+    brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>",
+    p8: "Limit tahmini, sığmayacaksa uyarı, sohbet ve saat hesabı. Ücretsiz, Pro ve Max planlarda çalışır.<br>Ücretsiz · açık kaynak · mesajın cihazından çıkmaz",
+    store: "Chrome'a ekle", qrL: "Kamerayla tara", foot: "Bağımsız bir öğrenci projesi; Anthropic ile bağlantısı yoktur. Arayüz temsilîdir, sayılar tahmindir.",
+    bubA: "Bu sığmaz!", bubB: "Böyle daha iyi!", bubC: "Görüşürüz!",
+  },
+  en: {
+    hook: "How much of your limit does one message eat?", hookLbl: "5-hour limit", full: "Limit reached. Work stopped halfway.",
+    sc: [
+      ["<b>01 /</b> forecast", "Know before<br>you <em>send.</em>", "Token Forecast is a free extension for claude.ai. As you type, it estimates how much of your limit this message will use: not one number, a range."],
+      ["<b>02 /</b> why", "Not just what<br><em>you typed.</em>", "Chat history, files, model, effort and cache all count. In a long chat, most of the cost is the history that is re-read with every message."],
+      ["<b>03 /</b> will it fit", "Warns you before<br><em>the limit hits.</em>", "If the message won't fit in what you have left, it tells you before you send. No work cut off halfway: wait for the reset, split the job or start a new chat. On the free plan this matters most."],
+      ["<b>04 /</b> long chats", "A new chat<br><em>costs less.</em>", "It spots long chats and copies a handoff-summary prompt in one click. Paste the summary into a new chat and carry on with far less limit."],
+      ["<b>05 /</b> time", "It knows<br><em>the clock, too.</em>", "On weekday peak hours the 5-hour limit fills faster on claude.ai. The forecast includes that and suggests moving long jobs later."],
+      ["<b>06 /</b> what's left", "What fits in<br><em>what's left?</em>", "It tells you how many short questions or code fixes still fit. And it calibrates to your plan as you use it."],
+    ],
+    hist: (n) => `30-message chat · ${n} tokens`, pages: (n) => `${n} pages`, bdHead: "Where this message's cost comes from", bdTot: (v) => `total ${v}`,
+    fHead: "5-hour session", fUsed: (u) => `used ${u}%`, fMark: (v) => `this message ${v}`, fRange: (r) => `estimate range ${r} · the part past 100% doesn't fit`,
+    opts: ["Wait for the reset", "Split the job", "Start a new chat"],
+    hoL1: "In this chat", hoL2: "In a new chat, with a handoff summary",
+    pHead: "Today, your time", pA: (h) => `now (${h}, peak)`, pB: (h) => `at ${h}`,
+    kChips: [["Learns your plan", "Each reading sharpens its idea of your limit size."], ["Suggests a model", "A lighter one for light jobs, a stronger one for hard ones."], ["Weekly report", "Where your limit went, plus the water and energy you saved."]],
+    note: "Example: free plan, Sonnet 5.5, peak hours. Numbers are the extension's own estimate.",
+    brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>",
+    p8: "Limit forecast, a warning when it won't fit, chat-length and time-of-day math. Works on Free, Pro and Max.<br>Free · open source · your message never leaves your device",
+    store: "Add to Chrome", qrL: "Scan with your camera", foot: "An independent student project, not affiliated with Anthropic. Interface is illustrative, numbers are estimates.",
+    bubA: "That won't fit!", bubB: "Much better!", bubC: "See you!",
+  },
+}[LANG];
+
+// ---- zaman çizelgesi ----
+const SC = [[0, 5.8], [5.2, 14.0], [13.4, 21.6], [21.0, 30.0], [29.4, 37.0], [36.4, 43.4], [42.8, 49.4], [48.8, 56]];
+window.DUR = 56;
+window.SCENES = SC;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = (k) => 1 - Math.pow(1 - k, 3);
+const eio = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const spring = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6 * k) * Math.cos(9 * k));
+const vis = (t, [a, b], d = 0.6) => Math.min(eo(seg(t, a + 0.45, a + 0.45 + d)), 1 - eio(seg(t, b - d - 0.05, b - 0.05)));
+const typed = (s, t, a, cps) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const nf = (n) => new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US").format(n);
+const P = (v) => { const r = v < 10 ? Math.round(v * 10) / 10 : Math.round(v); const s = new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 1 }).format(r); return LANG === "tr" ? "%" + s : s + "%"; };
+
+const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
+const rects = (rows, x0 = 0, y0 = 0) => { let o = ""; rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === ".") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } }); return o; };
+$("tikoSvg").innerHTML = `
+  <g id="tLegA">${rects(["....KO..OK....", "...KKK..KKK..."], 0, 15)}</g>
+  <g id="tBody">
+    <g id="tArmL">${rects(["KO", "KO", "KO", "KK"], 1, 11)}</g>
+    <g id="tArmR">${rects(["OK", "OK", "OK", "KK"], 11, 11)}</g>
+    ${rects(["...KOOOOOOK...", "...KOGGYROK...", "...KOOOOOOK...", "...KKKKKKKK..."], 0, 11)}
+    <g id="tHead">${rects(["..KKKKKKKKKK..", ".KOOOOOOOOOOK.", ".KOHHOOOOOOOK.", ".KOOOOOOOOOOK.", ".KOOOOOOOOOOK.", ".KPOKOOOOKOPK.", ".KOOOKKKKOOOK.", ".KOOOOOOOOOOK.", "..KKKKKKKKKK.."], 0, 2)}
+      <g id="tLt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
+      <g id="tEye"><rect x="3" y="5" width="2" height="2" fill="#3b2415"/><rect x="9" y="5" width="2" height="2" fill="#3b2415"/><rect x="3" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/></g>
+      <g id="tLid" style="display:none"><rect x="2" y="5" width="4" height="2" fill="#f28c28"/><rect x="8" y="5" width="4" height="2" fill="#f28c28"/><rect x="3" y="6" width="2" height="1" fill="#3b2415"/><rect x="9" y="6" width="2" height="1" fill="#3b2415"/></g>
+    </g>
+  </g>`;
+function tiko(t, o) {
+  // her durumda hafif nefes: hiçbir kare tamamen durağan değil
+  const bob = Math.sin(t * 2 * Math.PI * 0.9) * (o.bob ?? 3);
+  const s = o.s || 1;
+  $("tiko").style.transform = `translate(${o.x - 56}px,${o.y - 136 + bob}px) scale(${s}) rotate(${o.rot || 0}deg)`;
+  $("tiko").style.opacity = o.op ?? 1;
+  $("tiko").querySelector(".sh").style.transform = `scaleX(${1 - bob / 30})`;
+  const blink = (t % 3.1) > 2.95;
+  $("tLid").style.display = blink ? "" : "none"; $("tEye").style.display = blink ? "none" : "";
+  $("tEye").setAttribute("transform", `translate(${(o.lx || 0).toFixed(2)} ${(o.ly || 0).toFixed(2)})`);
+  $("tHead").setAttribute("transform", `rotate(${(o.head || 0).toFixed(2)} 7 10)`);
+  $("tArmR").setAttribute("transform", `rotate(${(o.armR || 0).toFixed(2)} 12 11)`);
+  $("tArmL").setAttribute("transform", `rotate(${(o.armL || 0).toFixed(2)} 2 11)`);
+  $("tLt").style.opacity = 0.55 + 0.45 * Math.abs(Math.sin(t * 3));
+}
+function bubble(text, x, y, op) { const b = $("bub"); b.textContent = text; b.style.opacity = op; b.style.transform = `translate(${x}px,${y}px) scale(${0.85 + 0.15 * op})`; }
+
+
+// ---- QR ----
+{ const q = window.VQR, n = q.length, c = 340 / (n + 2); let s = `<rect width="340" height="340" fill="#fff"/>`; q.forEach((row, y) => [...row].forEach((b, x) => { if (b === "1") s += `<rect x="${(x + 1) * c}" y="${(y + 1) * c}" width="${c + .3}" height="${c + .3}" fill="#15202e"/>`; })); $("qr").innerHTML = s; }
+
+// ---- sabit metinler ----
+for (const k of ["brand", "h8", "p8", "store", "qrL", "foot", "bdHead", "fHead"]) $(k).innerHTML = T[k];
+$("hookLbl").textContent = T.hookLbl; if (T.hook.length > 40) $("hookQ").style.fontSize = "62px";
+$("cPlan").textContent = ST.plan; $("cHist").textContent = T.hist(nf(ST.histTokens)); $("attN").textContent = `${ST.attach} · ${T.pages(ST.pages)}`;
+$("chipM").textContent = ST.model; $("pillR").textContent = `(${ST.range}) ${ST.sub}`;
+$("fUsed").textContent = T.fUsed(ST.used); $("fRange").textContent = T.fRange(ST.range); $("warn").textContent = ST.warn;
+$("opts").innerHTML = T.opts.map((o, i) => `<span id="op${i}" class="chip" style="font-size:22px;border-color:#15202e">${o}</span>`).join("");
+$("hoT").textContent = ST.handoff; $("hoB").textContent = ST.handoffBtn;
+$("hoL1").innerHTML = `<span>${T.hoL1}</span><b>${ST.pill}</b>`; $("hoL2").innerHTML = `<span>${T.hoL2}</span><b style="color:#2c6a43">${ST.fresh}</b>`;
+$("pHead").textContent = T.pHead; $("pA").textContent = T.pA(ST.nowL); $("pB").textContent = T.pB(ST.offL); $("pWarn").textContent = ST.peak;
+$("kHead").textContent = ST.capTitle;
+$("kRows").innerHTML = ST.cap.map((c, i) => `<div style="display:flex;align-items:baseline;gap:16px"><span class="mono" id="kn${i}" style="font-size:72px;font-weight:600;letter-spacing:-.04em;min-width:70px"></span><span style="font-size:30px">${c.label}</span></div>`).join("");
+$("kChips").innerHTML = T.kChips.map((c, i) => `<div id="kc${i}" style="background:#fff;border:2.5px solid #15202e;border-radius:14px;padding:20px;box-shadow:5px 5px 0 #15202e"><div style="font-size:26px;font-weight:700">${c[0]}</div><div style="margin-top:8px;font-size:21px;line-height:1.4;color:#3a4757">${c[1]}</div></div>`).join("");
+const BDC = { history: "#d0472f", thinking: "#1d3a8a", output: "#3b8fd0", input: "#f28c28", tool: "#9aa6b5" };
+$("bdBar").innerHTML = ST.bd.map((b) => `<div id="bdb-${b.k}" style="height:100%;background:${BDC[b.k]};width:0"></div>`).join("");
+$("bdList").innerHTML = ST.bd.map((b) => `<div id="bdl-${b.k}" style="display:flex;align-items:center;gap:16px;font-size:28px"><i style="width:26px;height:26px;border-radius:6px;background:${BDC[b.k]};border:2px solid #15202e"></i><span style="flex:1">${b.label}</span><b class="mono" id="bdv-${b.k}" style="font-size:28px"></b></div>`).join("");
+$("cacheRow").textContent = `${ST.cacheL}: ${ST.cache}`;
+// gün şeridi: 0–24 saat
+{ let tk = ""; for (let h = 0; h <= 24; h += 3) tk += `<div class="mono" style="position:absolute;left:${(h / 24 * 100).toFixed(3)}%;top:70px;transform:translateX(-50%);font-size:19px;color:#4a5666">${String(h).padStart(2, "0")}</div>`; $("pTicks").innerHTML = tk;
+  $("pBand").style.left = (ST.peakStartH / 24 * 100) + "%"; $("pBand").style.width = ((ST.peakEndH - ST.peakStartH) / 24 * 100) + "%"; }
+
+// mesaj kutusu metni: harf konumları (Tiko imleci izler)
+const charPos = {};
+function measure() {
+  const el = $("compText"); el.textContent = ST.text;
+  const node = el.firstChild, r0 = $("comp").getBoundingClientRect(), s = r0.width / 860, rng = document.createRange(), out = [];
+  for (let i = 0; i <= ST.text.length; i++) {
+    const j = Math.min(i, ST.text.length - 1); rng.setStart(node, j); rng.setEnd(node, j + 1);
+    const r = rng.getBoundingClientRect(); out.push({ x: ((i === ST.text.length ? r.right : r.left) - r0.left) / s + 930, y: (r.top - r0.top) / s + 560 });
+  }
+  charPos.s = out; el.textContent = "";
+}
+const CPS = 24;
+function caretCont(t, a) {
+  const Pp = charPos.s, f = clamp((t - a) * CPS, 0, Pp.length - 1), n = Math.floor(f), k = f - n;
+  const p0 = Pp[n], p1 = Pp[Math.min(n + 1, Pp.length - 1)];
+  return p1.y === p0.y ? { x: lerp(p0.x, p1.x, k), y: p0.y } : { x: p0.x, y: p0.y };
+}
+// kritik sönümlü yay, ivme sınırlı; her karede sahne başından sabit adımla hesaplanır (durum tutmaz)
+function follow(t, a) {
+  const w = 7.5, dt = 1 / 240, t0 = a - 0.5;
+  let x = caretCont(t0, a).x, v = 0;
+  for (let u = t0; u < t; u += dt) { const h = Math.min(dt, t - u); const acc = clamp(w * w * (caretCont(u, a).x - x) - 2 * w * v, -5200, 5200); v += acc * h; x += v * h; }
+  return { x, v };
+}
+
+function core(t) {
+  $("prog").style.transform = `scaleX(${(t / window.DUR).toFixed(4)})`;
+  $("grid").style.transform = `translate(${(-(t * 14) % 96).toFixed(2)}px,${(-(t * 9) % 96).toFixed(2)}px)`;
+  let zoom = 1 + 0.012 * Math.sin(t * 0.7);
+  const L = {}; let tk = null;
+
+  // ---------- kanca ----------
+  L.L1 = vis(t, SC[0]);
+  if (L.L1 > 0) {
+    zoom *= 1 + 0.05 * eio(seg(t, 0, 5.8));
+    $("hookQ").innerHTML = typed(T.hook, t, 0.2, 30) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 ? 1 : 0}"></span>`;
+    const f = eio(seg(t, 1.9, 4.2));
+    $("hookBar").style.width = (f * 100).toFixed(2) + "%"; $("hookBar").style.background = f > 0.8 ? "#d0472f" : "#f28c28";
+    $("hookPct").textContent = P(Math.max(f * 100, 0)).replace(/[.,]\d/, "");
+    $("hookFull").textContent = t > 4.2 ? T.full : "";
+    $("hookFull").style.transform = `translateX(${(t > 4.2 ? Math.sin((t - 4.2) * 40) * 10 * Math.exp(-(t - 4.2) * 5) : 0).toFixed(2)}px)`;
+    if (t > 1.6) { const sh = t > 4.2 ? Math.sin((t - 4.2) * 10) * 10 * Math.exp(-(t - 4.6) * 1.2) : 0; tk = { x: Math.min(560 + 800 * f + 10, 1330), y: 510, op: eo(seg(t, 1.6, 2.2)) * L.L1, head: sh, armL: t > 4.2 ? 150 : Math.sin(t * 18) * 30, armR: t > 4.2 ? -150 : -Math.sin(t * 18) * 30, lx: f > 0.8 ? 0 : 1, ly: t > 4.2 ? 1 : 0, bob: t < 4.2 ? 6 : 2 }; }
+  }
+
+  // ---------- sol sütun: sahne başlığı ----------
+  let si = -1; for (let i = 1; i < 7; i++) if (t >= SC[i][0] && t < SC[i][1]) si = i;
+  // iki sahnenin örtüştüğü yerde sonraki sahne, girişi bitince devralır
+  for (let i = 1; i < 7; i++) if (t >= SC[i][0] + 0.45) si = i;
+  if (t >= SC[7][0]) si = -1;
+  const sv = si > 0 ? vis(t, SC[si]) : 0;
+  L.LT = sv;
+  if (si > 0) { const c = T.sc[si - 1]; $("ey").innerHTML = c[0]; $("hh").innerHTML = c[1]; $("pp").textContent = c[2]; $("LT").style.transform = `translateX(${((1 - sv) * -60).toFixed(1)}px)`; }
+  $("note").textContent = T.note; $("note").style.opacity = (si > 0 ? sv * 0.9 : 0).toFixed(3);
+
+  // ---------- 1 · tahmin ----------
+  L.LC = vis(t, SC[1]);
+  if (L.LC > 0) {
+    const a = 6.4;
+    $("compText").innerHTML = typed(ST.text, t, a, CPS) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 || t < a + ST.text.length / CPS ? 1 : 0}"></span>`;
+    const pk = spring(seg(t, 10.6, 11.8));
+    $("pill").style.opacity = clamp(pk * 1.3); $("pill").style.transform = `translateY(${((1 - pk) * 30).toFixed(1)}px) scale(${(0.8 + 0.2 * pk).toFixed(3)})`;
+    // hap sayısı canlı: yazdıkça yükselir, sonra oturur
+    const live = ST.mid * eo(seg(t, 10.6, 12.4));
+    $("pillV").textContent = "≈ " + P(live);
+    $("LC").style.transform = `translateY(${((1 - L.LC) * 100).toFixed(1)}px)`;
+    const p = follow(t, a), park = eio(seg(t, 10.3, 11.1));
+    tk = { x: lerp(clamp(p.x + 10, 990, 1730), 1735, park), y: 556, op: L.LC, lx: clamp(p.v / 300, -1, 1), ly: 1, head: clamp(-p.v / 60, -7, 7), rot: clamp(p.v / 90, -6, 6), armR: Math.sin(t * 6) * 10 };
+    if (t > 12.0) { const sw = Math.sin((t - 12) * 3); tk.head = sw * 6; tk.lx = -1; tk.ly = 0; tk.armL = 120 + sw * 20; }
+  }
+
+  // ---------- 2 · neden ----------
+  L.LB = vis(t, SC[2]);
+  if (L.LB > 0) {
+    let acc = 0;
+    ST.bd.forEach((b, i) => {
+      const k = eo(seg(t, 14.6 + i * 0.35, 15.6 + i * 0.35));
+      $("bdb-" + b.k).style.width = (b.v * 100 * k).toFixed(3) + "%";
+      $("bdv-" + b.k).textContent = P(ST.mid * b.v * k);
+      $("bdl-" + b.k).style.opacity = (0.25 + 0.75 * k).toFixed(3);
+      acc += b.v;
+    });
+    $("bdTot").textContent = T.bdTot(ST.pill.replace("≈ ", "≈ "));
+    const ck = spring(seg(t, 17.2, 18.2)); $("cacheRow").style.opacity = clamp(ck * 1.3); $("cacheRow").style.transform = `scale(${(0.9 + 0.1 * ck).toFixed(3)})`;
+    // Tiko geçmiş çubuğunu gösterir
+    const pt = eio(seg(t, 15.0, 16.0));
+    tk = { x: lerp(1700, 1040, pt), y: 172, op: L.LB, s: 0.85, armL: 150 - Math.sin(t * 6) * 10, lx: -1, ly: 1, head: -6 };
+  }
+
+  // ---------- 3 · sığar mı ----------
+  L.LF = vis(t, SC[3]);
+  if (L.LF > 0) {
+    const BW = 792, used = ST.used / 100, k = eo(seg(t, 22.4, 24.0));
+    $("fUsedBar").style.width = (used * BW).toFixed(1) + "px";
+    const fill = Math.min(ST.mid, 100 - ST.used) / 100 * k;
+    $("fNew").style.left = (used * BW).toFixed(1) + "px"; $("fNew").style.width = (fill * BW).toFixed(1) + "px";
+    const over = Math.max(0, ST.mid - (100 - ST.used)) / 100 * eo(seg(t, 24.0, 25.0));
+    $("fOver").style.left = BW + "px"; $("fOver").style.width = Math.min(over * BW, 38).toFixed(1) + "px"; $("fOver").style.opacity = over > 0 ? 1 : 0;
+    const lo = Math.min(1, used + ST.low / 100), hi = Math.min(1.04, used + ST.high / 100), wk = eo(seg(t, 24.6, 25.4));
+    $("fWhisk").style.left = (lo * BW).toFixed(1) + "px"; $("fWhisk").style.width = ((hi - lo) * BW * wk).toFixed(1) + "px";
+    $("fMark").textContent = T.fMark(ST.pill); $("fMark").style.left = Math.min(used * BW, BW - 330).toFixed(1) + "px"; $("fMark").style.opacity = k.toFixed(3);
+    const wkk = spring(seg(t, 25.4, 26.4));
+    $("warn").style.opacity = clamp(wkk * 1.4); $("warn").style.transform = `translateY(${((1 - wkk) * 30).toFixed(1)}px)`;
+    $("warn").style.transform += ` translateX(${(t > 25.4 ? Math.sin((t - 25.4) * 38) * 8 * Math.exp(-(t - 25.4) * 4) : 0).toFixed(2)}px)`;
+    T.opts.forEach((o, i) => { const q = eo(seg(t, 26.8 + i * 0.4, 27.4 + i * 0.4)); $("op" + i).style.opacity = q.toFixed(3); $("op" + i).style.transform = `translateY(${((1 - q) * 16).toFixed(1)}px)`; });
+    tk = { x: 1730, y: 205, op: L.LF, head: Math.sin(t * 9) * (t > 25.4 && t < 27 ? 8 : 2), armL: t > 25.4 ? 150 : 0, armR: t > 25.4 ? -150 : 0, ly: 1, lx: -1 };
+    bubble(T.bubA, 1420, 96, eo(seg(t, 25.6, 26.0)) * (1 - eio(seg(t, 28.6, 29.0))));
+  }
+
+  // ---------- 4 · uzun sohbet ----------
+  L.LH = vis(t, SC[4]);
+  if (L.LH > 0) {
+    const press = seg(t, 31.6, 32.0), pr = Math.sin(press * Math.PI);
+    $("hoB").style.transform = `translate(${(pr * 4).toFixed(1)}px,${(pr * 4).toFixed(1)}px)`; $("hoB").style.boxShadow = `${(5 - pr * 4).toFixed(1)}px ${(5 - pr * 4).toFixed(1)}px 0 #15202e`;
+    $("hoB").style.background = t > 31.8 ? "#eaf6ee" : "#fff";
+    const b1 = eo(seg(t, 32.4, 33.4)), b2 = eo(seg(t, 33.4, 34.6));
+    $("hoBar1").style.width = (Math.min(100, ST.mid) * b1).toFixed(2) + "%"; $("hoBar2").style.width = (Math.min(100, ST.freshMid) * b2).toFixed(2) + "%";
+    $("hoL1").style.opacity = b1.toFixed(3); $("hoL2").style.opacity = b2.toFixed(3);
+    // Tiko düğmeye zıplar, basar, sonra sevinir
+    const j = seg(t, 30.8, 31.7);
+    tk = { x: lerp(1700, 1380, eio(j)), y: lerp(160, 452, eio(j)) - Math.sin(j * Math.PI) * 120, op: L.LH, s: 0.9, armL: t > 31.4 && t < 32.2 ? 70 : 150 - Math.sin(t * 8) * 15, lx: -1, ly: 1 };
+    bubble(T.bubB, 1460, 250, eo(seg(t, 34.6, 35.0)) * (1 - eio(seg(t, 36.2, 36.6))));
+  }
+
+  // ---------- 5 · saat ----------
+  L.LP = vis(t, SC[5]);
+  if (L.LP > 0) {
+    const h = lerp(ST.nowH - 3, ST.nowH, eo(seg(t, 37.0, 38.6)));
+    $("pNow").style.left = `calc(${(h / 24 * 100).toFixed(3)}% - 2px)`;
+    $("pNowL").style.left = `calc(${(h / 24 * 100).toFixed(3)}% - 40px)`;
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60 / 5) * 5 % 60;
+    $("pNowL").textContent = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+    const a = eo(seg(t, 38.4, 39.4)), b = eo(seg(t, 39.2, 40.2));
+    $("pAv").textContent = "≈ " + P(ST.mid * a); $("pBv").textContent = "≈ " + P(ST.offMid * b);
+    const wk = spring(seg(t, 40.2, 41.2)); $("pWarn").style.opacity = clamp(wk * 1.4); $("pWarn").style.transform = `translateY(${((1 - wk) * 24).toFixed(1)}px)`;
+    tk = { x: 1730, y: 170, op: L.LP, s: 0.85, head: Math.sin(t * 2) * 6, lx: -1, ly: 1, armL: 150 + Math.sin(t * 4) * 8 };
+  }
+
+  // ---------- 6 · kalan ----------
+  L.LK = vis(t, SC[6]);
+  if (L.LK > 0) {
+    ST.cap.forEach((c, i) => { const k = eo(seg(t, 43.6 + i * 0.3, 44.8 + i * 0.3)); $("kn" + i).textContent = Math.round(c.n * k); });
+    T.kChips.forEach((c, i) => { const k = spring(seg(t, 45.4 + i * 0.4, 46.4 + i * 0.4)); $("kc" + i).style.opacity = clamp(k * 1.4); $("kc" + i).style.transform = `translateY(${((1 - k) * 40).toFixed(1)}px)`; });
+    tk = { x: 1730, y: 150, op: L.LK, s: 0.85, armR: -120 + Math.sin(t * 7) * 20, head: Math.sin(t * 3) * 5, ly: 1, lx: -1 };
+  }
+
+  // ---------- 7 · kapanış ----------
+  L.L8 = eo(seg(t, SC[7][0] + 0.5, SC[7][0] + 1.2));
+  if (L.L8 > 0) {
+    const nk = spring(seg(t, 49.6, 51.2));
+    $("logoNeedle").setAttribute("transform", `rotate(${(-130 + 130 * nk).toFixed(2)} 13 13)`);
+    $("h8").style.transform = `translateY(${((1 - eo(seg(t, 49.4, 50.2))) * 40).toFixed(1)}px)`;
+    $("store").style.transform = `scale(${(1 + 0.03 * Math.sin(t * 4)).toFixed(4)})`;
+    tk = { x: 1575, y: 290, op: L.L8, head: Math.sin(t * 2) * 4, armR: -140 + Math.sin(t * 9) * 25 };
+    bubble(T.bubC, 1300, 150, eo(seg(t, 52.0, 52.4)) * (1 - eio(seg(t, 54.8, 55.2))));
+  }
+  if (!((t > 25.5 && t < 29.1) || (t > 34.5 && t < 36.7) || (t > 51.9 && t < 55.3))) bubble("", 0, 0, 0);
+
+  for (const id of ["L1", "LT", "LC", "LB", "LF", "LH", "LP", "LK", "L8"]) { const v = L[id] || 0; $(id).style.opacity = v.toFixed(3); $(id).style.visibility = v > 0.001 ? "visible" : "hidden"; }
+  $("cam").style.transform = `scale(${zoom.toFixed(5)})`;
+  return tk || { x: 1700, y: 300, op: 0 };
+}
+// Tiko sahneler arasında kaybolmaz: geçişte eski yerinden yenisine yay çizerek uçar
+const HOPS = SC.slice(1).map((s) => s[0] + 0.3);
+window.render = function (t) {
+  const B = HOPS.find((b) => t > b - 0.35 && t < b + 0.6);
+  let hop = null;
+  if (B != null) { const a = core(B - 0.36), b = core(B + 0.61); hop = { a, b, k: seg(t, B - 0.35, B + 0.6) }; }
+  let p = core(t);
+  if (hop && hop.a.op > 0.05 && hop.b.op > 0.05) {
+    const k = eio(hop.k), arc = Math.sin(hop.k * Math.PI) * Math.max(40, Math.min(160, Math.min(hop.a.y, hop.b.y) - 190));
+    p = { x: lerp(hop.a.x, hop.b.x, k), y: lerp(hop.a.y, hop.b.y, k) - arc, op: 1, s: lerp(hop.a.s || 1, hop.b.s || 1, k), rot: Math.sin(hop.k * Math.PI) * (hop.b.x > hop.a.x ? 14 : -14), armR: -160, armL: 160, bob: 0, ly: -1 };
+  }
+  tiko(t, p);
+};
+document.fonts.ready.then(() => { measure(); window.READY = true; window.render(0); });
+</script>
+</body>
+</html>

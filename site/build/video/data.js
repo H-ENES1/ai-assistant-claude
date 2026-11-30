@@ -94,6 +94,85 @@ window.VDATA = {
    "phone": "≈ 2,4 × telefon şarjı (19 Wh)",
    "phones": 2.4336627646948603
   },
+  "story": {
+   "text": "Bu PDF'teki deney verilerini tabloya dök, ölçüm hatalarını hesapla ve sonuçları yorumla.",
+   "model": "Sonnet 5.5",
+   "plan": "Ücretsiz plan",
+   "attach": "deney-verileri.pdf",
+   "pages": 8,
+   "pill": "≈ %62",
+   "range": "%22–%228",
+   "sub": "5 saatlik limitin",
+   "mid": 62.43622742012781,
+   "low": 21.680430981186845,
+   "high": 228.30865285777756,
+   "used": 72,
+   "remaining": 28,
+   "warn": "Bu mesaj büyük ihtimalle 5 saatlik oturum limitine sığmaz (kalan %28). 1 sa 20 dk sonra yenilenir (18:50).",
+   "warnKind": "no",
+   "bd": [
+    {
+     "k": "history",
+     "label": "Geçmiş",
+     "v": 0.5510712505716119
+    },
+    {
+     "k": "thinking",
+     "label": "Düşünme",
+     "v": 0.17953361281099206
+    },
+    {
+     "k": "output",
+     "label": "Cevap",
+     "v": 0.10945413678832011
+    },
+    {
+     "k": "input",
+     "label": "Mesaj ve ekler",
+     "v": 0.07631143810139776
+    },
+    {
+     "k": "tool",
+     "label": "Araçlar",
+     "v": 0.0836295617276783
+    }
+   ],
+   "cache": "soğuk (son mesaj 1 sa 35 dk önce) · geçmiş baştan okunur",
+   "cacheL": "Önbellek",
+   "histTokens": 45000,
+   "handoff": "Bu sohbet uzun (45.000 token) ve her mesajda büyüyor. Yeni sohbete geçmek için Claude'dan kısa bir devir özeti isteyebilirsin.",
+   "handoffBtn": "Devir özeti istemini kopyala",
+   "fresh": "≈ %21",
+   "freshMid": 21.259881814521552,
+   "peak": "Yoğun saatlerdesin (hafta içi 16:00–22:00, senin saatinle): claude.ai'de 5 saatlik limit şu an daha hızlı doluyor. Uzun işleri bu aralığın dışına bırakabilirsin.",
+   "peakStartH": 16,
+   "peakEndH": 22,
+   "nowH": 17.5,
+   "offH": 23.5,
+   "nowL": "17:30",
+   "offL": "23:30",
+   "off": "≈ %42",
+   "offMid": 41.85529134541188,
+   "capTitle": "Kalan limitinle",
+   "cap": [
+    {
+     "n": 4,
+     "label": "kısa soru"
+    },
+    {
+     "n": 3,
+     "label": "açıklama"
+    },
+    {
+     "n": 3,
+     "label": "kod düzeltme"
+    },
+    {
+     "n": 2,
+     "label": "yazı"
+    }
+   ]
+  },
   "name": "Claude için Token Tahmini"
  },
  "en": {
@@ -189,6 +268,85 @@ window.VDATA = {
    "energyMid": 41.50473034599667,
    "phone": "≈ 2.2 × phone charge (19 Wh)",
    "phones": 2.1844594918945615
+  },
+  "story": {
+   "text": "Put the experiment data in this PDF into a table, calculate the measurement errors and interpret the results.",
+   "model": "Sonnet 5.5",
+   "plan": "Free plan",
+   "attach": "deney-verileri.pdf",
+   "pages": 8,
+   "pill": "≈ 56%",
+   "range": "17%–197%",
+   "sub": "of 5-hour limit",
+   "mid": 55.59855337756207,
+   "low": 16.983513016017554,
+   "high": 197.3409242605399,
+   "used": 72,
+   "remaining": 28,
+   "warn": "This will likely not fit in your 5-hour session (28% left). Resets in 1 h 20 min (06:50 PM).",
+   "warnKind": "no",
+   "bd": [
+    {
+     "k": "history",
+     "label": "History",
+     "v": 0.5700066615756646
+    },
+    {
+     "k": "thinking",
+     "label": "Thinking",
+     "v": 0.16113799330529782
+    },
+    {
+     "k": "output",
+     "label": "Answer",
+     "v": 0.108527395103668
+    },
+    {
+     "k": "input",
+     "label": "Message & files",
+     "v": 0.07778305563097425
+    },
+    {
+     "k": "tool",
+     "label": "Tools",
+     "v": 0.08254489438439533
+    }
+   ],
+   "cache": "cold (last message 1 h 35 min ago) · history is re-read",
+   "cacheL": "Cache",
+   "histTokens": 45000,
+   "handoff": "This chat is long (45,000 tokens) and grows with every message. To move to a new chat, you can ask Claude for a short handoff summary.",
+   "handoffBtn": "Copy handoff prompt",
+   "fresh": "≈ 21%",
+   "freshMid": 21.205908195578477,
+   "peak": "Peak hours (weekdays 04:00 PM–10:00 PM your time): on claude.ai the 5-hour limit fills faster right now. Consider moving long tasks outside this window.",
+   "peakStartH": 16,
+   "peakEndH": 22,
+   "nowH": 17.5,
+   "offH": 23.5,
+   "nowL": "05:30 PM",
+   "offL": "11:30 PM",
+   "off": "≈ 38%",
+   "offMid": 37.506123658123634,
+   "capTitle": "With what you have left",
+   "cap": [
+    {
+     "n": 4,
+     "label": "short questions"
+    },
+    {
+     "n": 3,
+     "label": "explanations"
+    },
+    {
+     "n": 3,
+     "label": "code fixes"
+    },
+    {
+     "n": 2,
+     "label": "pieces of writing"
+    }
+   ]
   },
   "name": "Token Forecast for Claude"
  }

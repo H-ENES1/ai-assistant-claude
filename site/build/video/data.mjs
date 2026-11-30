@@ -15,6 +15,8 @@ const { forecastMessage } = await lib("forecast.js");
 const { advise } = await lib("advisor.js");
 const { detectDomain } = await lib("domain.js");
 const { ecoFromUnits } = await lib("eco.js");
+const { duration, clock } = await lib("i18n.js");
+const { story, SCN } = await import(pathToFileURL(path.join(HERE, "story.mjs")).href);
 
 const NOW = Date.UTC(2026, 10, 14, 19, 0, 0); // sabit an: yoğun saat dışı, sonuç her çalıştırmada aynı
 const LOCALE = { tr: "tr-TR", en: "en-US" };
@@ -84,7 +86,30 @@ function build(lang) {
     phone: "≈ " + sig(ec.energy.mid / 19) + " × " + t("ecoU_phone"), phones: ec.energy.mid / 19,
   };
   for (const d of [light, heavy, trap]) delete d.cost;
-  return { light, heavy, trap, eco, name: t("extName") };
+  // ---- ana video hikâyesi: ücretsiz plan, uzun sohbet, PDF, yoğun saat (story.mjs) ----
+  const STX = {
+    tr: "Bu PDF'teki deney verilerini tabloya dök, ölçüm hatalarını hesapla ve sonuçları yorumla.",
+    en: "Put the experiment data in this PDF into a table, calculate the measurement errors and interpret the results.",
+  }[lang];
+  const st = story(STX), S0 = st.fc.pct.session, tz = "Europe/Istanbul";
+  const hm = (ms) => new Date(ms).toLocaleTimeString(LOCALE[lang], { hour: "2-digit", minute: "2-digit", timeZone: tz });
+  const w = st.fit.worst, resetAt = SCN.peakNow + SCN.usage.resetMin * 60000;
+  const bdKeys = ["history", "thinking", "output", "input", "tool"];
+  const storyOut = {
+    text: STX, model: SCN.model, plan: lang === "tr" ? "Ücretsiz plan" : "Free plan", attach: SCN.attachName, pages: SCN.attachPages,
+    pill: "≈ " + pct(S0.mid), range: pct(S0.low) + "–" + pct(S0.high), sub: t("pillSub"),
+    mid: S0.mid, low: S0.low, high: S0.high, used: SCN.usage.fivePct, remaining: w ? w.remaining : null,
+    warn: w ? t(w.status === "no" ? "warnNoFit" : "warnMaybeFit", [t("sessionLimit"), pct(w.remaining)]) + " " + t("resetsIn", [duration((k, s) => t(k, s), SCN.usage.resetMin * 60000), hm(resetAt)]) + "." : null,
+    warnKind: w ? w.status : "ok",
+    bd: bdKeys.map((k) => ({ k, label: t("bd_" + k), v: st.fc.breakdown[k] })),
+    cache: t("cacheColdAgo", [duration((k, s) => t(k, s), SCN.idleMin * 60000)]), cacheL: t("rowCache"),
+    histTokens: SCN.history.tokens.mid, handoff: t("tipHandoff", [new Intl.NumberFormat(LOCALE[lang]).format(SCN.history.tokens.mid)]), handoffBtn: t("btnHandoff"),
+    fresh: "≈ " + pct(st.fresh.pct.session.mid), freshMid: st.fresh.pct.session.mid,
+    peak: t("warnPeak", [hm(st.pw.start), hm(st.pw.end)]), peakStartH: new Date(st.pw.start + 3 * 3600e3).getUTCHours(), peakEndH: new Date(st.pw.end + 3 * 3600e3).getUTCHours(), nowH: 17.5, offH: 23.5,
+    nowL: hm(SCN.peakNow), offL: hm(SCN.offNow), off: "≈ " + pct(st.off.pct.session.mid), offMid: st.off.pct.session.mid,
+    capTitle: t("capTitle"), cap: st.cap.filter((r) => r.count > 0).map((r) => ({ n: r.count, label: t("cap_" + r.key) })),
+  };
+  return { light, heavy, trap, eco, story: storyOut, name: t("extName") };
 }
 
 const out = { tr: build("tr"), en: build("en") };
