@@ -125,8 +125,6 @@ const LONG_HINT = /\b(detaylı|ayrıntılı|kapsamlı|uzun|derinlemesine|her şe
 // Kuralları Unicode uyumlu sınırla yeniden derler.
 const UB = "(?:(?<=[\\p{L}\\p{N}_])(?![\\p{L}\\p{N}_])|(?<![\\p{L}\\p{N}_])(?=[\\p{L}\\p{N}_]))";
 const toUnicode = (re) => new RegExp(re.source.replaceAll("\\b", UB), re.flags.includes("u") ? re.flags : re.flags + "u");
-for (const rules of Object.values(RULES)) for (const r of rules) r[0] = toUnicode(r[0]);
-const HARD_U = toUnicode(HARD), SHORT_U = toUnicode(SHORT_HINT), LONG_U = toUnicode(LONG_HINT);
 
 // "Görev mi, konu mu?" — "çeviri" ya da "özetle" kelimesi geçmesi işin çeviri/özet olduğunu göstermez.
 // "Çeviri sistemi olan bir site yaptıracağım" bir yapım işidir; çeviri onun özelliğidir.
@@ -142,7 +140,20 @@ const FEATURE_N = "(?:uygulama\\w*|sistem\\w*|özellik\\w*|eklenti\\w*|modül\\w
 const FEATURE = new RegExp(`\\b${LIGHT_WORD}\\s+${FEATURE_N}|\\b${FEATURE_N}\\s+${LIGHT_WORD}|\\bçeviri\\w*\\s+ile\\b`, "i");
 // Doğrudan istek: "Bunu çevir:", "Translate to Turkish: …", "Şu paragrafı özetle"
 const DIRECT = /^\s*(?:lütfen\s+)?(?:translate|summari[sz]e|rewrite|proofread|paraphrase)\b|(?:^|[.!?]\s*)(?:lütfen\s+)?(?:bu|şu|aşağıdaki|yukarıdaki)\b[^.!?\n:]{0,40}\b(?:çevir|özetle|yeniden yaz|düzelt|sadeleştir|kısalt)\w*|\b(?:çevir|çevirir misin|translate|please translate)\b[^.!?\n]{0,30}:/i;
-const BUILD_U = toUnicode(BUILD), FEATURE_U = toUnicode(FEATURE), DIRECT_U = toUnicode(DIRECT);
+// Unicode sınırlı ifadeler hem kurulurken hem ilk çalıştırmalarda pahalıdır (\p{L} sınıfları; masaüstünde
+// toplam ≈ 40 ms kurulum + ≈ 300 ms ilk çalıştırma). Modül yüklenirken kurulmaz: ilk classify() çağrısında ya da
+// lib/warm.js boştayken parça parça kurar ve derletir. Sonuç aynıdır; yalnızca iş zamanı değişir.
+let HARD_U, SHORT_U, LONG_U, BUILD_U, FEATURE_U, DIRECT_U, HARD_G;
+const U_STEPS = [];
+for (const rules of Object.values(RULES)) for (const r of rules) U_STEPS.push(() => { if (!r.u) { r[0] = toUnicode(r[0]); r.u = true; } return r[0]; });
+U_STEPS.push(
+  () => (HARD_U ||= toUnicode(HARD)), () => (SHORT_U ||= toUnicode(SHORT_HINT)), () => (LONG_U ||= toUnicode(LONG_HINT)),
+  () => (BUILD_U ||= toUnicode(BUILD)), () => (FEATURE_U ||= toUnicode(FEATURE)), () => (DIRECT_U ||= toUnicode(DIRECT)),
+  () => (HARD_G ||= new RegExp((HARD_U ||= toUnicode(HARD)).source, "giu")) // match() g bayrağıyla her seferinde baştan başlar
+);
+let uReady = false;
+const ensureU = () => { if (!uReady) { for (const f of U_STEPS) f(); uReady = true; } };
+export const warmList = () => U_STEPS;
 
 // Türkçe büyük/küçük harf: "İ"→"i", "I"→"ı". İngilizce için normal küçük harf de denenir.
 function variants(text) {
@@ -155,6 +166,7 @@ function wordCount(s) { return (s.match(/\p{L}+/gu) || []).length; }
 
 // ctx: { attachments: [{kind, high}], hasCodeBlock?, historyMessages? }
 export function classify(prompt, ctx = {}) {
+  ensureU();
   const text = String(prompt || "");
   const words = wordCount(text);
   const scores = Object.fromEntries(TYPES.map((t) => [t, 0]));
@@ -272,7 +284,7 @@ export function classify(prompt, ctx = {}) {
   }
 
   // Karmaşıklık (0..1): uzunluk, zor kelimeler, ek boyutu, çok maddeli istek
-  const hardList = vs.map((v) => v.match(new RegExp(HARD_U.source, "giu")) || []).sort((a, b) => b.length - a.length)[0] || [];
+  const hardList = vs.map((v) => v.match(HARD_G) || []).sort((a, b) => b.length - a.length)[0] || [];
   const hard = hardList.length;
   const hardWords = [...new Set(hardList.map((x) => x.trim()))].slice(0, 3);
   const bullets = (ruleText.match(/^\s*([-*•]|\d+[.)])\s+/gm) || []).length;

@@ -228,3 +228,24 @@ her dilde 100; mobil LCP en çok 1,7 sn. Sayfa ağırlaştı: HTML tr 163 → 20
 tamamlanmıyor; tr mobilin medyan koşusunda 252 KB, masaüstünde 400 KB). Laboratuvar ölçümüdür; gerçek telefonda ölçülmedi.
 
 Testler (bu sürümde): `node site/build/site-test.cjs` 339 kontrol, `node site/build/multilang-test.cjs` 104 kontrol, hepsi geçti.
+
+## Yeniden ölçüm ve hız düzeltmesi (1.12.2026, dal `hiz-isinma`)
+
+Ölçüm bulut makinesinde yapıldı (`LH_FLAGS="--no-sandbox"`, Chromium 143, 3 koşu medyanı, mobil ön ayar). Bu makine önceki ölçümün yapıldığı bilgisayardan yavaş: aynı makinede 14 Kasım sitesi de mobilde 89 (tr) / 83 (ja) aldı. Yani yeni metinler ve "Sığar mı?" bölümü gerileme yapmamıştı (90 / 82). Masaüstü her sayfada 100, diğer üç kategori her dilde 100.
+
+Engellemenin kaynağı (CPU profili + iz): sınıflandırıcı ve konu alanı ifadeleri. Türkçe harfler için kelime sınırı `\p{L}`/`\p{N}` sınıflarıyla yazılmış ≈ 300 düzenli ifade (1) motor yüklenirken kuruluyordu (masaüstünde ≈ 40 ms), (2) ilk iki çalıştırmada derleniyordu (≈ 390 ms; 4 kat yavaş işlemcide ≈ 1,3 sn). İkincisi sitede demoya ilk dokunuşta, eklentide claude.ai'deki ilk tahminde hissediliyordu.
+
+Düzeltme (sonuç değişmez; 6.503 test metninde `classify` + `detectDomain` çıktısı eski kodla bayt bayt aynı):
+- `classify.js` ve `domain.js` ifadeleri modül yüklenirken değil, ilk kullanımda kurulur; `warmList()` her ifadeyi kuran adımları verir. `classify.js`'te her çağrıda yeniden kurulan `HARD` ifadesi modül düzeyine alındı.
+- `lib/warm.js`: adımları (kurma + 2 örnek metin × 3 çalıştırma) boşta 8 ms'lik dilimlerle çalıştırır. Eklentide içerik betiği modüller yüklenince başlatır; sitede ilk kullanıcı hareketinde (kaydırma, fare, dokunma, tuş) başlar, yüklenme sırasında değil.
+- Bölünemeyen en büyük adım `BUILD_U` (4.076 karakter; tek çalıştırma Node'da ≈ 24 ms, 4 kat yavaşta ≈ 160 ms). Küçültmek sonucu değiştirebileceği için dokunulmadı.
+
+| | önce | sonra |
+|---|---|---|
+| Lighthouse mobil performans tr / en / ja | 90 / 91 / 82 | 95 / 97 / 93 |
+| TBT tr / en / ja | 415 / 391 / 753 ms | 251 / 182 / 303 ms |
+| motor yükleme (masaüstü Chromium) | ≈ 46 ms | ≈ 8–14 ms |
+| ilk `classify` + `detectDomain` (masaüstü / 4 kat yavaş) | ≈ 390 ms / ≈ 1,3 sn | ısındırmadan sonra ≈ 6 ms / ≈ 22 ms |
+| sitede demoya ilk geliş, en uzun görev (4 kat yavaş) | ≈ 1.200 ms | ≈ 100–140 ms |
+
+Yeniden ölçmek: `LH_DIR=<lighthouse klasörü> LH_FLAGS="--no-sandbox" CHROME_PATH=<chrome> node site/build/lighthouse.cjs docs out.json tr,en,ja 3`.

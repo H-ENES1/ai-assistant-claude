@@ -1820,6 +1820,12 @@ if (STATIC) {
   const demo = document.querySelector(".demo"), EV = ["pointerover", "focusin", "touchstart"];
   const arm = () => { EV.forEach((e) => demo.removeEventListener(e, arm)); computeNow(); };
   EV.forEach((e) => demo.addEventListener(e, arm, { passive: true }));
+  // İlk kullanıcı hareketinde (kaydırma, fare, dokunma, tuş) sınıflandırıcı ifadeleri boşta parça parça derlenir;
+  // demoya gelindiğinde ilk tahmin takılmaz (önce ilk dokunuş masaüstünde ≈ 0,2 sn, telefonda ≈ 1 sn sürüyordu).
+  // Yükleme sırasında değil: o zaman ilk etkileşime hazır olma süresini uzatırdı.
+  const WE = ["scroll", "pointermove", "touchstart", "keydown"];
+  const warm = () => { WE.forEach((e) => removeEventListener(e, warm)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };
+  WE.forEach((e) => addEventListener(e, warm, { passive: true }));
 } else {
   $("prompt").value = (lang === "tr" ? UI.tr : UI.en).presets[1][1];
   applyLang();
