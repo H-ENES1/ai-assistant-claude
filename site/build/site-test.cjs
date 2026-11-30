@@ -77,6 +77,8 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const cl = l === "tr" ? "tr" : "en";
     ok(`${T} görseller: WebP, srcset, boyut, lazy, dile göre`, im.length === 5 && im.every((x) => x.src.includes(`img/${cl}/`) && /\.webp$/.test(x.src) && /-1x\.webp \d+w, .+\.webp \d+w/.test(x.set) && x.w > 100 && x.h > 100 && x.lazy === "lazy"), im.map((x) => x.src).join(","));
     await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 100)); } scrollTo(0, 0); });
+    // Sayfa uzadıkça (≈ 23.000 px) hızlı kaydırma tembel görselleri yetiştiremiyor: her görseli görünüme getirip yüklenmesini bekle
+    await p.evaluate(async () => { for (const i of document.querySelectorAll("img[data-img]")) { i.scrollIntoView({ block: "center" }); await Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); } scrollTo(0, 0); });
     await p.waitForTimeout(700);
     const loaded = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => i.complete && i.naturalWidth > 100 && Math.abs(i.naturalWidth / i.naturalHeight - i.width / i.height) < 0.02));
     ok(`${T} 5 görsel yüklendi, en-boy oranı width/height ile aynı`, loaded.every(Boolean), loaded.join(","));

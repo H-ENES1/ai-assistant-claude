@@ -113,7 +113,9 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   const storage = (keys) => sw.evaluate((k) => chrome.storage.local.get(k), keys);
 
   // 0) Açık onay: kurulumda karşılama sayfası açılır; onay yokken sayfada hiçbir şey okunmaz
-  const welcome = ctx.pages().find((p) => p.url().includes("/popup/welcome.html")) || await ctx.waitForEvent("page", { predicate: (p) => p.url().includes("/popup/welcome.html"), timeout: 8000 }).catch(() => null);
+  // Yeni Chromium sekmeyi önce about:blank olarak açıp sonra yönlendiriyor: olay beklemek yerine 8 sn boyunca adreslere bak
+  let welcome = null;
+  for (let t = 0; t < 80 && !welcome; t++) { welcome = ctx.pages().find((p) => p.url().includes("/popup/welcome.html")) || null; if (!welcome) await new Promise((r) => setTimeout(r, 100)); }
   check("kurulumda onay sayfası açıldı", !!welcome, welcome ? "welcome.html" : "yok");
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });

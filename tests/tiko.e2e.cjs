@@ -86,7 +86,8 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   const extId = sw.url().split("/")[2];
   const storage = (keys) => sw.evaluate((k) => chrome.storage.local.get(k), keys);
   const setSetting = (patch) => sw.evaluate((p) => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, ...p } })), patch);
-  const welcome = ctx.pages().find((p) => p.url().includes("/popup/welcome.html")) || await ctx.waitForEvent("page", { predicate: (p) => p.url().includes("/popup/welcome.html"), timeout: 8000 }).catch(() => null);
+  let welcome = null; // yeni Chromium sekmeyi önce about:blank açıyor: adresleri yokla
+  for (let t = 0; t < 80 && !welcome; t++) { welcome = ctx.pages().find((p) => p.url().includes("/popup/welcome.html")) || null; if (!welcome) await new Promise((r) => setTimeout(r, 100)); }
 
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
