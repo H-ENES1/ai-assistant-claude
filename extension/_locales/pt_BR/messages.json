@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "Plano"
+  },
+  "welNeedSite": {
+    "message": "O acesso ao site claude.ai não foi concedido. Sem ele, a extensão não vê a página; toque de novo no botão acima e permita."
   }
 }

@@ -36,6 +36,11 @@ $("lang").addEventListener("change", async (e) => {
   I = await paint();
 });
 $("accept").addEventListener("click", async () => {
+  // Firefox (MV3): claude.ai site izni kurulumda kapalı gelebilir; izin isteği kullanıcı tıklamasının içinde ve
+  // ondan önce hiçbir await olmadan yapılmalı. Chrome'da zorunlu izin zaten verilidir, istek sessizce true döner.
+  let site = true;
+  try { if (chrome.permissions?.request) site = await chrome.permissions.request({ origins: ["https://claude.ai/*"] }); } catch (_) { site = true; }
+  if (!site) { done(I, I.t("welNeedSite"), false); return; }
   await store.set({ consent: { v: CONSENT_VERSION, at: Date.now() } });
   done(I, I.t("welDone"));
 });

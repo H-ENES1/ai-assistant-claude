@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "套餐"
+  },
+  "welNeedSite": {
+    "message": "未授予 claude.ai 网站访问权限。没有它扩展无法看到页面；请再次点击上方按钮并允许。"
   }
 }

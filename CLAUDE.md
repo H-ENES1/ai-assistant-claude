@@ -237,3 +237,9 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
 - Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
+
+## Firefox (30.11.2026, dal `firefox`) — ayrıntı: FIREFOX.md
+- `tools/build-firefox.mjs` (`npm run build:firefox`): extension/ → dist/firefox/, manifest dönüşümü `toFirefox` (background.scripts + module, gecko id `token-forecast@h-enes1.github.io`, min 128, data_collection_permissions none, minimum_chrome_version yok). Kod küçültülmez.
+- `popup/welcome.js`: onay düğmesi önce `chrome.permissions.request({ origins: ["https://claude.ai/*"] })` (Firefox MV3'te site izni kurulumda kapalı gelebilir; istek tıklamanın içinde, ilk await olmalı). Reddedilirse `welNeedSite` (10 dil). Chrome'da davranış aynı (e2e 93/93).
+- `tests/firefox.test.mjs` npm test içinde. `web-ext lint`: 0 hata, 4 innerHTML uyarısı (bilinen, kaçırılmış şablonlar).
+- Gerçek Firefox'ta denenmedi: kullanım okuma (çerezler), MAIN kanca, Tiko, bildirimler. Liste FIREFOX.md'de.

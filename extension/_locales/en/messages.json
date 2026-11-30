@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "Plan"
+  },
+  "welNeedSite": {
+    "message": "Site access to claude.ai was not granted. Without it the extension can't see the claude.ai page; press the button above again and allow it."
   }
 }

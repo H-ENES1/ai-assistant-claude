@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "Plan"
+  },
+  "welNeedSite": {
+    "message": "claude.ai için site izni verilmedi. Eklenti claude.ai sayfasını göremezse tahmin yapamaz; yukarıdaki düğmeye tekrar basıp izin ver."
   }
 }

@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "Tarif"
+  },
+  "welNeedSite": {
+    "message": "Der Zugriff auf claude.ai wurde nicht erlaubt. Ohne ihn sieht die Erweiterung die Seite nicht; drücke die Schaltfläche oben erneut und erlaube ihn."
   }
 }

@@ -1637,5 +1637,8 @@
   },
   "rowPlan": {
     "message": "Forfait"
+  },
+  "welNeedSite": {
+    "message": "L'accès au site claude.ai n'a pas été accordé. Sans lui, l'extension ne voit pas la page ; appuie à nouveau sur le bouton ci-dessus et autorise-le."
   }
 }
