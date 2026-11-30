@@ -94,6 +94,20 @@ html, body { margin: 0; overflow: hidden; background: var(--paper); }
       </div>
     </div>
 
+    <!-- 4 · tasarruf: aynı limite kaç mesaj sığar -->
+    <div class="layer" id="L5">
+      <div class="eyebrow" id="e5"></div>
+      <div class="h" id="h5"></div>
+      <div class="p" id="p5" style="top:440px;width:660px"></div>
+      <div style="position:absolute;left:900px;top:190px;width:880px">
+        <div class="mono" id="r1l" style="font-size:26px;display:flex;justify-content:space-between"></div>
+        <div id="r1" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;height:40px"></div>
+        <div class="mono" id="r2l" style="margin-top:56px;font-size:26px;display:flex;justify-content:space-between"></div>
+        <div id="r2" style="margin-top:14px;display:grid;grid-template-columns:repeat(20,32px);gap:8px 12px"></div>
+        <div class="mono" id="r3" style="margin-top:34px;font-size:22px;color:#4a5666"></div>
+      </div>
+    </div>
+
     <!-- 5 · kanıt -->
     <div class="layer" id="L6">
       <div class="eyebrow" id="e6"></div>
@@ -154,29 +168,35 @@ document.documentElement.lang = LANG;
 const T = {
   tr: {
     hook: "Bir mesaj limitinin ne kadarını yer?", hookLbl: "5 saatlik limit", full: "Limit doldu. İş yarıda kaldı.",
-    e2: "<b>01 /</b> yaz", h2: "Göndermeden<br>önce <em>bil.</em>", p2: "Sen yazarken Token Tahmini mesajın limitinden ne kadar yiyeceğini ölçer. Tek sayı değil, aralık.",
+    e2: "<b>01 /</b> yaz", h2: "Göndermeden<br>önce <em>bil.</em>", p2: "Token Tahmini, claude.ai için ücretsiz bir eklenti. Sen yazarken mesajın limitinden ne kadar yiyeceğini ölçer: tek sayı değil, aralık.",
     e3: "<b>02 /</b> ölç", h3: "Bir ölçü<br>aleti gibi.", p3: "Tahmin, hata payıyla birlikte gelir. Kullandıkça senin planına göre kalibre olur.", gHead: "5 saatlik limitten tahmini pay", gNo: "ölçüm · log ölçek",
-    e4: "<b>03 /</b> öner", e5: "<b>04 /</b> emin değilse", h5x: "Haiku demez.",
+    e4: "<b>03 /</b> öner", e5: "<b>04 /</b> tasarruf",
+    h5: (x) => `Aynı limit,<br><em>${x} kat çok iş.</em>`,
+    p5: (a, b, m0, m1) => `Bu çeviriyi ${m0} ile gönderirsen 5 saatlik limitine bunun gibi ≈ ${a} mesaj sığar; önerilen ${m1} ile ≈ ${b}. Haftalık rapor, önerileri uyguladığında kazandığın limiti toplar.`,
+    r3: "her kare ≈ 50 mesaj · orta tahmin · eklentinin kendi hesabı",
     e6: "<b>05 /</b> kanıt", h6: "Süslenmemiş<br>sayılar.",
-    proof: [["13/13", "Haiku önerdiği istemlerin hepsinde Haiku'nun cevabı yeterliydi"], ["%9", "gerekenden hafif öneri (58 istemde 5). En kötü hata bu, onu izliyoruz"], ["%84", "kör test setinde konu alanını doğru bulma (300 istem)"]],
+    proof: [["13/13", "Haiku önerdiği istemlerin hepsinde Haiku'nun cevabı yeterliydi"], ["%9", "işe yetmeyecek kadar hafif öneri (58 testte 5). En kötü hata bu, düşük tutuyoruz"], ["%84", "kör test setinde konu alanını doğru bulma (300 istem)"]],
     proofNote: "Depodaki testlerden: tests/quality/RAPOR.md · kör set 5",
     e7: "<b>06 /</b> doğa", h7: "Hafif iş,<br>hafif model.", p7x: (n) => `${n} kısa çeviri Opus yerine önerilen Haiku ile gönderilirse kurtarılan su. Tahmindir; kaynaklar sitede.`,
-    brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>", p8: "Ücretsiz · açık kaynak · mesajın cihazından çıkmaz", store: "Chrome'a ekle", qrL: "Kamerayla tara",
+    brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>", p8: "Limit maliyetini gösterir, işe yeten en hafif modeli önerir.<br>Ücretsiz · açık kaynak · mesajın cihazından çıkmaz", store: "Chrome'a ekle", qrL: "Kamerayla tara",
     foot: "Bağımsız bir öğrenci projesi; Anthropic ile bağlantısı yoktur. Arayüz temsilîdir, sayılar tahmindir.",
-    bub1: "Bu iş hafif!", bub2: "Hmm, bu zor iş.", bub3: "Görüşürüz!", saveL: (f, t, s) => `${f} → ${t} · %${s} daha az limit`,
+    bub1: "Bu iş hafif!", bub2: "Limit cebinde!", bub3: "Görüşürüz!", saveL: (f, t, s) => `${f} → ${t} · %${s} daha az limit`,
   },
   en: {
     hook: "How much of your limit does one message eat?", hookLbl: "5-hour limit", full: "Limit reached. Work stopped halfway.",
-    e2: "<b>01 /</b> type", h2: "Know before<br>you <em>send.</em>", p2: "As you type, Token Forecast measures how much of your limit the message will use. Not one number: a range.",
+    e2: "<b>01 /</b> type", h2: "Know before<br>you <em>send.</em>", p2: "Token Forecast is a free extension for claude.ai. As you type, it measures how much of your limit the message will use: not one number, a range.",
     e3: "<b>02 /</b> measure", h3: "Like a<br>measuring tool.", p3: "Every forecast comes with its error margin, and calibrates to your plan as you use it.", gHead: "Estimated share of 5-hour limit", gNo: "reading · log scale",
-    e4: "<b>03 /</b> suggest", e5: "<b>04 /</b> when unsure", h5x: "no Haiku.",
+    e4: "<b>03 /</b> suggest", e5: "<b>04 /</b> savings",
+    h5: (x) => `Same limit,<br><em>${x}× the work.</em>`,
+    p5: (a, b, m0, m1) => `Sent with ${m0}, about ${a} messages like this fit in your 5-hour limit; with the suggested ${m1}, about ${b}. Your weekly report adds up the limit you saved by following suggestions.`,
+    r3: "each square ≈ 50 messages · mid estimate · the extension's own math",
     e6: "<b>05 /</b> evidence", h6: "Numbers,<br>unpolished.",
-    proof: [["13/13", "every time it suggested Haiku, Haiku's answer was good enough"], ["9%", "suggestions lighter than needed (5 of 58). The worst mistake, so we track it"], ["84%", "topic detection on a blind test set (300 prompts)"]],
+    proof: [["13/13", "every time it suggested Haiku, Haiku's answer was good enough"], ["9%", "suggestions too light for the job (5 of 58 tests). The worst mistake, so we keep it low"], ["84%", "topic detection on a blind test set (300 prompts)"]],
     proofNote: "From the repository's tests: tests/quality/RAPOR.md · blind set 5",
     e7: "<b>06 /</b> nature", h7: "Light job,<br>light model.", p7x: (n) => `Water saved if ${n} short translations go to the suggested Haiku instead of Opus. An estimate; sources on the site.`,
-    brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>", p8: "Free · open source · your message never leaves your device", store: "Add to Chrome", qrL: "Scan with your camera",
+    brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>", p8: "Shows the limit cost, suggests the lightest model that fits.<br>Free · open source · your message never leaves your device", store: "Add to Chrome", qrL: "Scan with your camera",
     foot: "An independent student project, not affiliated with Anthropic. Interface is illustrative, numbers are estimates.",
-    bub1: "Light job!", bub2: "Hmm, that's hard.", bub3: "See you!", saveL: (f, t, s) => `${f} → ${t} · ${s}% less limit`,
+    bub1: "Light job!", bub2: "More room left!", bub3: "See you!", saveL: (f, t, s) => `${f} → ${t} · ${s}% less limit`,
   },
 }[LANG];
 
@@ -264,6 +284,11 @@ $("proof").innerHTML = T.proof.map((p, i) => `<div id="pf${i}" style="border-top
 
 // mesaj kutusu metni: harf konumlarını bir kez ölç (Tiko imleci gecikmeli izler)
 const TXT = { light: D.light.text, trap: D.trap.text };
+// tasarruf: hapta görünen iki tahminle aynı hesap (orta değer), tutarlı olsun diye ekranda hep bunlar
+const SAVE = Math.round(100 * (1 - D.light.after.mid / D.light.mid));
+const round2 = (n) => { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1)); return Math.round(n / p) * p; };
+const FIT0 = round2(D.light.fit), FIT1 = round2(D.light.after.fit), RATIO = Math.round(D.light.after.fit / D.light.fit);
+const nf = (n) => new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US").format(n);
 const charPos = {};
 function measure(key) {
   const el = $("compText"); el.textContent = TXT[key];
@@ -275,9 +300,26 @@ function measure(key) {
   charPos[key] = out; el.textContent = "";
 }
 const CPS = 26;
-const caret = (key, t, a) => { const P = charPos[key]; const n = clamp(Math.floor((t - a) * CPS), 0, P.length - 1); return P[n]; };
-// gecikmeli izleme: son 0,45 sn'deki imleç konumlarının ağırlıklı ortalaması (yay gibi, durum tutmadan)
-const follow = (key, t, a) => { let sx = 0, sy = 0, sw = 0; for (let i = 0; i < 12; i++) { const w = Math.exp(-i / 4), p = caret(key, t - i * 0.04, a); sx += p.x * w; sy += p.y * w; sw += w; } return { x: sx / sw, y: sy / sw }; };
+// İmleç konumu SÜREKLİ: harf içinde bir sonraki harfe doğru kayar (aynı satırdaysa); satır atlayınca hedef sıçrar, yay yumuşatır.
+function caretCont(key, t, a, cps) {
+  const P = charPos[key], f = clamp((t - a) * cps, 0, P.length - 1), n = Math.floor(f), k = f - n;
+  const p0 = P[n], p1 = P[Math.min(n + 1, P.length - 1)];
+  return p1.y === p0.y ? { x: lerp(p0.x, p1.x, k), y: p0.y } : { x: p0.x, y: p0.y };
+}
+const caret = (key, t, a, cps = CPS) => caretCont(key, t, a, cps);
+// Kritik sönümlü yay (Tiko eklentideki gibi geç kalarak izler). Durum tutmaz: her karede sahne başından
+// sabit adımla (1/240 sn) yeniden hesaplanır, bu yüzden kare sırası ne olursa olsun aynı sonuç çıkar.
+function follow(key, t, a, cps = CPS) {
+  const w = 7.5, dt = 1 / 240, t0 = a - 0.5;
+  let x = caretCont(key, t0, a, cps).x, v = 0;
+  for (let u = t0; u < t; u += dt) {
+    const h = Math.min(dt, t - u), tx = caretCont(key, u, a, cps).x;
+    // ivme sınırı: satır atlayınca hedef 700 px sıçrar; Tiko fırlamaz, hızlanıp yavaşlayarak süzülür
+    const acc = clamp(w * w * (tx - x) - 2 * w * v, -5200, 5200);
+    v += acc * h; x += v * h;
+  }
+  return { x, y: caretCont(key, t, a, cps).y, v };
+}
 
 function core(t) {
   // süre çubuğu + zemin kayması + kamera nefesi
@@ -302,7 +344,7 @@ function core(t) {
   // ---------- 2 · yaz ----------
   L.L2 = vis(t, S.s2);
   // mesaj kutusu katmanı: 2. sahneden 5. sahne sonuna kadar (3. sahnede kenara çekilir)
-  const cIn = eo(seg(t, 5.4, 6.4)), cOut = 1 - eio(seg(t, 13.6, 14.4)), cBack = eo(seg(t, 22.3, 23.1)), cEnd = 1 - eio(seg(t, 36.0, 36.6));
+  const cIn = eo(seg(t, 5.4, 6.4)), cOut = 1 - eio(seg(t, 13.6, 14.4)), cBack = eo(seg(t, 22.3, 23.1)), cEnd = 1 - eio(seg(t, 29.6, 30.2));
   const compVis = t < 18 ? Math.min(cIn, cOut) : Math.min(cBack, cEnd);
   L.LC = compVis;
   $("LC").style.transform = `translateY(${((1 - compVis) * 120).toFixed(1)}px)`;
@@ -313,15 +355,15 @@ function core(t) {
     $("compText").innerHTML = typed(TXT.light, t, lightStart, CPS) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 || t < lightStart + TXT.light.length / CPS ? 1 : 0}"></span>`;
     $("chipM").textContent = D.light.model; $("chipE").textContent = D.light.effort;
     const p = follow("light", t, lightStart);
-    const dx = p.x - caret("light", t, lightStart).x;
+    const dx = p.x - caret("light", t, lightStart).x; // yay hızına göre öne/arkaya eğilir
     const park = eio(seg(t, 10.9, 11.7)); // tahmin çıkınca kutunun sağ köşesine oturup hapa bakar
-    if (t >= 5.4) tk = { x: lerp(clamp(p.x + 10, 990, 1730), 1735, park), y: 556, op: compVis, lx: clamp(-dx / 40, -1, 1), ly: 1, head: clamp(dx / 6, -6, 6), armR: Math.sin(t * 6) * 10 };
+    if (t >= 5.4) tk = { x: lerp(clamp(p.x + 10, 990, 1730), 1735, park), y: 556, op: compVis, lx: clamp(p.v / 300, -1, 1), ly: 1, head: clamp(-p.v / 60, -7, 7), rot: clamp(p.v / 90, -6, 6), armR: Math.sin(t * 6) * 10 };
     const pk = spring(seg(t, 11.2, 12.4));
     $("pill").style.opacity = clamp(pk * 1.3); $("pill").style.transform = `translateY(${((1 - pk) * 30).toFixed(1)}px) scale(${(0.8 + 0.2 * pk).toFixed(3)})`;
     $("pillV").textContent = D.light.pill; $("pillR").textContent = `(${D.light.range}) ${D.light.sub}`;
     $("adv").style.opacity = 0;
   } else {
-    const inTrap = t >= 30.0;
+    const inTrap = t >= 30.2;
     if (!inTrap) {
       // öneri: Opus → Haiku, ibre düşer
       $("compText").textContent = TXT.light;
@@ -334,7 +376,7 @@ function core(t) {
       const ak = spring(seg(t, 23.0, 24.2));
       const a = $("adv"); a.style.opacity = clamp(ak * 1.4); a.style.transform = `translateY(${((1 - ak) * -40).toFixed(1)}px)`;
       a.style.background = "#eaf6ee"; a.style.borderColor = "#2c6a43"; a.style.color = "#1d4a2e";
-      $("advT").textContent = D.light.title; $("advS").textContent = T.saveL(D.light.from, D.light.to, D.light.saving);
+      $("advT").textContent = D.light.title; $("advS").textContent = T.saveL(D.light.pill.replace("≈ ", ""), D.light.after.pill.replace("≈ ", ""), SAVE);
       const nod = seg(t, 24.0, 25.6);
       tk = { x: 1720, y: 248, op: compVis, head: Math.sin(nod * Math.PI * 4) * 8 * (1 - nod), armR: t > 26.2 && t < 27.6 ? -120 + Math.sin(t * 14) * 18 : 0, ly: -0.5 };
       bubble(T.bub1, 1430, 112, eo(seg(t, 24.0, 24.4)) * (1 - eio(seg(t, 28.8, 29.4))));
@@ -347,17 +389,17 @@ function core(t) {
       const a = $("adv"); a.style.opacity = clamp(ak * 1.4); a.style.transform = `translateY(${((1 - ak) * -40).toFixed(1)}px)`;
       a.style.background = "#fff4e0"; a.style.borderColor = "#8f5a0c"; a.style.color = "#5c3a06";
       $("advT").textContent = D.trap.title; $("advS").textContent = (LANG === "tr" ? "Algılanan iş: " : "Detected task: ") + D.trap.type;
-      const p = follow("trap", t, trapStart);
-      tk = { x: clamp(p.x + 10, 990, 1730), y: 556, op: compVis, head: t > 33.6 ? -6 + Math.sin(t * 3) * 3 : 0, armL: t > 33.6 ? 120 : 0, ly: t > 33.6 ? -1 : 1 };
+      const p = follow("trap", t, trapStart, CPS * 1.15);
+      tk = { x: clamp(p.x + 10, 990, 1730), y: 556, op: compVis, rot: t > 33.6 ? 0 : clamp(p.v / 90, -6, 6), head: t > 33.6 ? -6 + Math.sin(t * 3) * 3 : 0, armL: t > 33.6 ? 120 : 0, ly: t > 33.6 ? -1 : 1 };
       bubble(T.bub2, 1500, 196, eo(seg(t, 33.8, 34.2)) * (1 - eio(seg(t, 35.8, 36.2))));
     }
     if (inTrap || t > 29.4) { if (!inTrap) {} }
   }
   if (t < 23.5 || t > 36.4) bubble("", 0, 0, 0);
   // 2. sahnede başlık, 4–5. sahnelerde başlık ve kısa metin aynı katmanda değişir
-  if (t >= 21.8 && t < 36.6) {
-    L.L2 = Math.min(eo(seg(t, 22.35, 22.95)), 1 - eio(seg(t, 35.95, 36.55)));
-    const trap = t >= 30.3, mix = trap ? eo(seg(t, 30.3, 30.9)) : 1, dip = 1 - Math.sin(seg(t, 29.7, 30.9) * Math.PI);
+  if (t >= 21.8 && t < 30.3) {
+    L.L2 = Math.min(eo(seg(t, 22.35, 22.95)), 1 - eio(seg(t, 29.6, 30.2)));
+    const trap = false, mix = trap ? eo(seg(t, 30.3, 30.9)) : 1, dip = 1 - Math.sin(seg(t, 29.7, 30.9) * Math.PI);
     $("e2").innerHTML = trap ? T.e5 : T.e4;
     $("h2").innerHTML = trap ? (LANG === "tr" ? `Emin değilse<br><em>${T.h5x}</em>` : `When unsure,<br><em>${T.h5x}</em>`) : (LANG === "tr" ? "Yeten en<br><em>hafif model.</em>" : "The lightest<br><em>model that fits.</em>");
     $("p2").textContent = trap ? (LANG === "tr" ? "İçinde “çeviri” geçiyor ama bu bir yapım işi. Hafif model önermek en kötü hata; emin değilse önermez." : "It mentions “translation”, but it's a build job. Suggesting too light a model is the worst mistake, so it won't when unsure.")
@@ -381,6 +423,24 @@ function core(t) {
     $("gaugeCard").style.transform = `translateX(${((1 - L.L3) * 140).toFixed(1)}px) rotate(${((1 - L.L3) * 3).toFixed(2)}deg)`;
     $("L3").style.transform = "";
     if (t > 14.0 && t < 22.2) tk = { x: 1700, y: 205, op: L.L3, lx: -1, ly: 1, head: -8 + Math.sin(t * 2) * 3, armR: t > 19.2 && t < 20.4 ? -140 + Math.sin(t * 16) * 15 : 0 };
+  }
+  // ---------- 4 · tasarruf ----------
+  L.L5 = vis(t, [30.0, 36.6]);
+  if (L.L5 > 0) {
+    $("e5").innerHTML = T.e5; $("h5").innerHTML = T.h5(RATIO);
+    $("p5").textContent = T.p5(nf(FIT0), nf(FIT1), `${D.light.model} · ${D.light.effort}`, `${D.light.after.model} · ${D.light.after.effort}`);
+    const per = 50, n0 = Math.round(D.light.fit / per), n1 = Math.min(160, Math.round(D.light.after.fit / per));
+    const k0 = seg(t, 31.0, 31.8), k1 = seg(t, 31.9, 34.4);
+    const sq = (on, c) => `<i style="display:block;width:32px;height:32px;border-radius:5px;border:2.5px solid #15202e;background:${on ? c : "transparent"};opacity:${on ? 1 : 0.15}"></i>`;
+    let a = ""; for (let i = 0; i < n0; i++) a += sq(i < k0 * n0, "#9aa6b5"); $("r1").innerHTML = a;
+    let b = ""; for (let i = 0; i < n1; i++) b += sq(i < eo(k1) * n1, "#f28c28"); $("r2").innerHTML = b;
+    $("r1l").innerHTML = `<span>${D.light.model} · ${D.light.effort}</span><b>≈ ${nf(Math.round(FIT0 * k0))}</b>`;
+    $("r2l").innerHTML = `<span style="color:#2c6a43;font-weight:600">${D.light.after.model} · ${D.light.after.effort}</span><b style="color:#b4560a">≈ ${nf(Math.round(FIT1 * eo(k1) / 10) * 10)}</b>`;
+    $("r3").textContent = T.r3;
+    $("L5").style.transform = `translateX(${((1 - L.L5) * 50).toFixed(1)}px)`;
+    const jump = Math.max(0, Math.sin(seg(t, 34.4, 35.2) * Math.PI));
+    tk = { x: 1720, y: 1000 - jump * 60, op: L.L5, s: 0.9, armR: -150 + Math.sin(t * 10) * 20, armL: 150 - Math.sin(t * 10) * 20, ly: -1, head: Math.sin(t * 3) * 4 };
+    bubble(T.bub2, 1440, 770, eo(seg(t, 34.4, 34.8)) * (1 - eio(seg(t, 35.8, 36.2))));
   }
   // ---------- 5 · kanıt ----------
   L.L6 = vis(t, S.s6);
@@ -423,7 +483,7 @@ function core(t) {
     tk = { x: 1575, y: 290, op: L.L8, head: Math.sin(t * 2) * 4, armR: -140 + Math.sin(t * 9) * 25 };
     bubble(T.bub3, 1300, 150, eo(seg(t, 49.5, 49.9)) * (1 - eio(seg(t, 52.4, 52.8))));
   }
-  for (const id of ["L1", "L2", "L3", "L6", "L7", "L8", "LC"]) { const v = L[id] || 0; $(id).style.opacity = v.toFixed(3); $(id).style.visibility = v > 0.001 ? "visible" : "hidden"; }
+  for (const id of ["L1", "L2", "L3", "L5", "L6", "L7", "L8", "LC"]) { const v = L[id] || 0; $(id).style.opacity = v.toFixed(3); $(id).style.visibility = v > 0.001 ? "visible" : "hidden"; }
   $("cam").style.transform = `translate(${panX}px,${panY}px) scale(${zoom.toFixed(5)})`;
   return tk || { x: 1700, y: 300, op: 0 };
 }

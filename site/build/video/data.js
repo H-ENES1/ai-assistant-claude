@@ -28,8 +28,11 @@ window.VDATA = {
     "pill": "≈ %0,02",
     "range": "%0,01–%0,1",
     "title": "Haiku 5.5 bu iş için uygun",
-    "kind": "ok"
-   }
+    "kind": "ok",
+    "mid": 0.016804313868063647,
+    "fit": 5951
+   },
+   "fit": 400
   },
   "heavy": {
    "text": "Hidrojen atomu için radyal dalga fonksiyonlarını adım adım türet ve Laguerre polinomlarıyla ilişkisini kanıtla.",
@@ -121,8 +124,11 @@ window.VDATA = {
     "pill": "≈ 0.01%",
     "range": "0.01%–0.1%",
     "title": "Haiku 5.5 fits this task",
-    "kind": "ok"
-   }
+    "kind": "ok",
+    "mid": 0.01497511254362101,
+    "fit": 6678
+   },
+   "fit": 426
   },
   "heavy": {
    "text": "Derive the radial wave functions of the hydrogen atom step by step and prove their relation to Laguerre polynomials.",

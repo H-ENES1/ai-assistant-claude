@@ -70,7 +70,9 @@ function build(lang) {
   // Öneri uygulanınca hap ne gösterir: aynı mesaj, önerilen model ve effort ile
   const EFF_KEY = (name) => ["low", "medium", "high", "xhigh", "max"].find((k) => M["eff_" + k] && eff(k) === name) || "medium";
   const aft = one(TX.light, light.suggested, EFF_KEY(light.sugEffort));
-  light.after = { model: aft.model, effort: aft.effort, pill: aft.pill, range: aft.range, title: aft.title, kind: aft.kind };
+  light.after = { model: aft.model, effort: aft.effort, pill: aft.pill, range: aft.range, title: aft.title, kind: aft.kind, mid: aft.mid };
+  // 5 saatlik limite bu mesajdan kaç tane sığar (orta tahminle): tasarruf sahnesi için
+  light.fit = Math.round(100 / light.mid); light.after.fit = Math.round(100 / aft.mid);
   // Su ve enerji: aynı çeviri, Opus 5.5 (Yüksek) yerine önerilen Haiku 5.5 (Düşük); N mesaj
   const N = 50, lite = run(TX.light, "Haiku 5.5", "low"), ec = ecoFromUnits(N * (light.cost - lite.fc.cost.mid));
   const ml = (v) => (v >= 1000 ? sig(v / 1000) + " L" : sig(v) + " mL"), wh = (v) => sig(v) + " Wh";
