@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "test": "cd tests && node unit.test.mjs && node learn.test.mjs && node report.test.mjs && node contrib.test.mjs && node advisor.test.mjs && node effort.test.mjs && node domain.test.mjs && node traps.test.mjs && node lang.test.mjs && node denetim.test.mjs && node privacy.test.mjs && node tiko.test.mjs && node eco.test.mjs && node firefox.test.mjs && node blind4.mjs && node blind5.mjs --check",
+    "test": "cd tests && node unit.test.mjs && node learn.test.mjs && node report.test.mjs && node contrib.test.mjs && node advisor.test.mjs && node effort.test.mjs && node domain.test.mjs && node traps.test.mjs && node lang.test.mjs && node denetim.test.mjs && node privacy.test.mjs && node tiko.test.mjs && node eco.test.mjs && node firefox.test.mjs && node warm.test.mjs && node blind4.mjs && node blind5.mjs --check",
     "train": "node tests/ml/train.mjs",
     "blind": "node tests/blind4.mjs",
     "blind5": "node tests/blind5.mjs",

@@ -243,3 +243,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - `popup/welcome.js`: onay düğmesi önce `chrome.permissions.request({ origins: ["https://claude.ai/*"] })` (Firefox MV3'te site izni kurulumda kapalı gelebilir; istek tıklamanın içinde, ilk await olmalı). Reddedilirse `welNeedSite` (10 dil). Chrome'da davranış aynı (e2e 93/93).
 - `tests/firefox.test.mjs` npm test içinde. `web-ext lint`: 0 hata, 4 innerHTML uyarısı (bilinen, kaçırılmış şablonlar).
 - Gerçek Firefox'ta denenmedi: kullanım okuma (çerezler), MAIN kanca, Tiko, bildirimler. Liste FIREFOX.md'de.
+## Hız: ifade ısındırma (1.12.2026, dal `hiz-isinma`) — ayrıntı: SITE-SEO.md sonu
+- `classify.js` / `domain.js` Unicode ifadeleri artık ilk kullanımda kurulur (`warmList()` kuran adımları verir); `lib/warm.js` bunları boşta 8 ms'lik dilimlerle kurar ve derletir. Eklenti: content.js modüller yüklenince; site: ilk kullanıcı hareketinde. Sonuç aynı (6.503 metin bayt bayt karşılaştırıldı), `tests/warm.test.mjs`.
+- Yeni bir Unicode ifade eklersen `warmList()`'e girdiğinden emin ol (RULES içindeyse kendiliğinden girer).
+- Etki: ilk tahmin ≈ 390 ms → ≈ 6 ms (masaüstü), sitede mobil Lighthouse tr/en/ja 90/91/82 → 95/97/93 (bulut makinesi; aynı makinede eski site de ≈ 90 alıyordu).

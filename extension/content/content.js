@@ -58,6 +58,8 @@
     ]);
     // Tiko süs: yüklenemezse eklentinin geri kalanı etkilenmez
     [L.tiko, L.tikoState] = await Promise.all([mod("lib/tiko.js"), mod("lib/tiko-state.js")]).catch(() => [null, null]);
+    // Sınıflandırıcı ve konu alanı ifadelerini boşta derlet; yoksa ilk tuş vuruşları ≈ 0,2 sn takılır (lib/warm.js)
+    mod("lib/warm.js").then((w) => w.warmRegexes([...L.cls.warmList(), ...L.dom.warmList()])).catch(() => {});
   })().catch((e) => { console.debug("[Token Forecast] yüklenemedi", e); try { chrome.runtime.sendMessage({ type: "trace", step: "load:error", info: { message: String(e?.message || e).slice(0, 160) }, at: Date.now() }); } catch (_) {} });
 
   // ---------- Durum ----------
