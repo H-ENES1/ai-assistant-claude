@@ -43,6 +43,8 @@ summary { cursor: pointer; font-weight: 600; font-size: 12.5px; padding: 4px 0; 
 .ths { display: flex; gap: 6px; }
 .ths input { width: 64px; }
 .check { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; }
+.check.sub { margin-left: 22px; align-items: flex-start; }
+.check.sub input:disabled + span { opacity: .5; }
 .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; }
 footer { margin-top: 8px; }
 /* Tam sayfa görünüm (karttaki "Ayrıntılar ve ayarlar" düğmesi) */

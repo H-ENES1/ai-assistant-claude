@@ -236,8 +236,9 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     if (!box) { wrap.style.display = "none"; banner.style.display = "none"; return; }
     const { r, aTop } = box;
     banner.style.display = "";
-    const key = `${r.left}|${r.right}|${aTop}|${bannerOpen}|${bannerKey}|${offset ? offset.dx + "," + offset.dy : ""}|${window.innerWidth}x${window.innerHeight}`;
-    wrap.style.display = "";
+    const key = `${r.left}|${r.right}|${aTop}|${bannerOpen}|${bannerKey}|${offset ? offset.dx + "," + offset.dy : ""}|${window.innerWidth}x${window.innerHeight}|${vmCache.hidden ? 1 : 0}`;
+    // "Yalnızca gerektiğinde" (lib/pill-mode.js): hap görünmez, yeri hesaplanmaya devam eder (bildirim kartı ona göre durur)
+    wrap.style.display = vmCache.hidden ? "none" : "";
     if (key === lastAnchorKey) return;
     lastAnchorKey = key;
     const w = wrap.offsetWidth || 160, h = pill.offsetHeight || 26;

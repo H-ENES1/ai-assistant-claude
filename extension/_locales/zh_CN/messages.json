@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "在 claude.ai 上显示估算"
   },
+  "setPillAuto": {
+    "message": "仅在需要时显示(消息较重、可能超出,或已用掉 80% 限额)"
+  },
   "setMemory": {
     "message": "Claude 记忆（上下文大小）"
   },

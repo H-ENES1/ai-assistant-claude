@@ -56,13 +56,14 @@
       mod("lib/classify.js"), mod("lib/forecast.js"), mod("lib/calibrate.js"), mod("lib/conversation.js"),
       mod("lib/i18n.js"), mod("lib/panel.js"), mod("lib/advisor.js"), mod("lib/report.js"), mod("lib/learn.js"), mod("lib/domain.js"), mod("lib/eco.js")
     ]);
+    L.pill = await mod("lib/pill-mode.js").catch(() => null);
     // Tiko süs: yüklenemezse eklentinin geri kalanı etkilenmez
     [L.tiko, L.tikoState] = await Promise.all([mod("lib/tiko.js"), mod("lib/tiko-state.js")]).catch(() => [null, null]);
   })().catch((e) => { console.debug("[Token Forecast] yüklenemedi", e); try { chrome.runtime.sendMessage({ type: "trace", step: "load:error", info: { message: String(e?.message || e).slice(0, 160) }, at: Date.now() }); } catch (_) {} });
 
   // ---------- Durum ----------
   const S = {
-    settings: { language: "auto", thresholds: [50, 75, 90], notifications: true, panel: true, memory: "auto", advisor: true, effortAdvice: true, tips: true, explain: true, tiko: true },
+    settings: { language: "auto", thresholds: [50, 75, 90], notifications: true, panel: true, memory: "auto", advisor: true, effortAdvice: true, tips: true, explain: true, tiko: true, pillAuto: false },
     recPrefs: null, bannerHidden: null, pillOffset: null, tikoPark: null, tikoHintSeen: false,
     i18n: null, usage: null, usageMeta: null, tier: null, orgId: null, orgTried: false, calib: null,
     conv: { id: null, summary: null, fetchedAt: 0, error: null },
@@ -594,7 +595,12 @@
         memo = null; schedule(300);
       }
     });
-    panel.update(viewModel(r));
+    const vm = viewModel(r);
+    if (S.settings.pillAuto && L.pill && !r.unread.length) {
+      const sess = r.empty ? null : r.fc.pct.session;
+      vm.hidden = !L.pill.pillNeeded({ auto: true, open: !!panel.isOpen?.(), empty: !!r.empty, sessMid: sess?.mid ?? 0, warnings: vm.warnings, usedPct: S.usage?.fiveHour?.pct ?? null });
+    }
+    panel.update(vm);
     panel.updateBanner(bannerVM(r));
   }
 

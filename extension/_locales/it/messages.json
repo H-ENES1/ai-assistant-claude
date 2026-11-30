@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Mostra la stima su claude.ai"
   },
+  "setPillAuto": {
+    "message": "Solo quando serve (messaggio pesante, potrebbe non starci o 80% del limite usato)"
+  },
   "setMemory": {
     "message": "Memoria di Claude (dimensione del contesto)"
   },
