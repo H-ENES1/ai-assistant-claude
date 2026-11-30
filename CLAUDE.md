@@ -95,7 +95,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 3. ~~Devir özeti~~ (0.10.0: kartta "Devir özeti istemini kopyala").
 4. **Kör kalite testi sayfası:** Aynı promptun farklı model cevaplarını kullanıcı etiketsiz değerlendirsin; sonuç öneri eşiklerini ayarlamak için yerel kaydedilsin.
 5. ~~Öneriden öğrenme~~ (0.9.6: 👍/👎 → tip başına taban/tavan, lib/advisor.js applyFeedback)
-6. ~~Haftalık rapor~~ (0.10.0) · **Hapı gizleme seçeneği**.
+6. ~~Haftalık rapor~~ (0.10.0) · ~~Hapı gizleme seçeneği~~ (dal `hap-gerektiginde`: "yalnızca gerektiğinde göster").
 7. Fikirler: model başına haftalık tavan (Max'te Fable) önerinin içinde; kullanım kredisi (extra usage) gösterimi; saatlik kullanım ısı haritası; yoğun saat dışına "sonra gönder" hatırlatıcısı.
 8. Tek tıkla model değiştirme: kırılgan, en sona; yapılırsa seçici yoksa sessizce gizle.
 
@@ -247,3 +247,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - `classify.js` / `domain.js` Unicode ifadeleri artık ilk kullanımda kurulur (`warmList()` kuran adımları verir); `lib/warm.js` bunları boşta 8 ms'lik dilimlerle kurar ve derletir. Eklenti: content.js modüller yüklenince; site: ilk kullanıcı hareketinde. Sonuç aynı (6.503 metin bayt bayt karşılaştırıldı), `tests/warm.test.mjs`.
 - Yeni bir Unicode ifade eklersen `warmList()`'e girdiğinden emin ol (RULES içindeyse kendiliğinden girer).
 - Etki: ilk tahmin ≈ 390 ms → ≈ 6 ms (masaüstü), sitede mobil Lighthouse tr/en/ja 90/91/82 → 95/97/93 (bulut makinesi; aynı makinede eski site de ≈ 90 alıyordu).
+## Hap: "yalnızca gerektiğinde göster" (1.12.2026, dal `hap-gerektiginde`)
+- Ayar `settings.pillAuto` (varsayılan kapalı), popup → Ayarlar, "claude.ai'de tahmini göster"in altında (o kapalıyken devre dışı). Metin `setPillAuto` (10 dil).
+- Karar `lib/pill-mode.js pillNeeded` (saf, `tests/pill.test.mjs`): uyarı (warn/crit) varsa, mesaj 5 saatlik limitin ≥ %5'iyse (`PILL_AUTO.HEAVY_PCT`, Tiko eşiğiyle aynı, ölçülmedi) ya da limit ≥ %80 doluysa (`NEAR_PCT`) ya da kart açıksa görünür. Okunamadı durumunda hep görünür.
+- Panel: `vm.hidden` → hap `display:none`, konumu hesaplanmaya devam eder; bildirim kartı (öneri/ipucu) bu ayardan etkilenmez, onu Görünüm ayarları yönetir. e2e 3 yeni kontrol (96).

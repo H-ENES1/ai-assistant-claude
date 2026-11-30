@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "claude.ai'de tahmini göster"
   },
+  "setPillAuto": {
+    "message": "Yalnızca gerektiğinde göster (mesaj ağırsa, sığmayabilirse ya da limitin %80'i dolduysa)"
+  },
   "setMemory": {
     "message": "Claude hafızası (bağlam boyutu)"
   },

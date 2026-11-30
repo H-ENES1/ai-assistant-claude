@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Mostrar la estimación en claude.ai"
   },
+  "setPillAuto": {
+    "message": "Solo cuando importa (mensaje pesado, puede no caber o 80 % del límite usado)"
+  },
   "setMemory": {
     "message": "Memoria de Claude (tamaño del contexto)"
   },

@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Schätzung auf claude.ai anzeigen"
   },
+  "setPillAuto": {
+    "message": "Nur wenn es zählt (schwere Nachricht, passt evtl. nicht oder 80 % des Limits verbraucht)"
+  },
   "setMemory": {
     "message": "Claude-Gedächtnis (Kontextgröße)"
   },

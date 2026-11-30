@@ -301,6 +301,18 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await page.waitForTimeout(700);
   check("ayardan kapatılınca bildirim yok", !/show/.test((await bn()).cls));
   await sw.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, advisor: true } })));
+
+  // 3e2) "Yalnızca gerektiğinde göster": hafif mesaj, uyarı yok, limit %80'in altında → hap gizli, bildirim kartı yerinde; kapatınca geri gelir
+  await page.waitForTimeout(500);
+  await sw.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, pillAuto: true } })));
+  await page.waitForTimeout(900);
+  const pa = await page.evaluate(() => { const r = document.querySelector("[data-token-forecast]").shadowRoot; return { wrap: getComputedStyle(r.querySelector(".wrap")).display, badge: r.querySelector(".badge").hidden, head: r.querySelector(".head").textContent, ban: r.querySelector(".banner").className }; });
+  check("yalnızca gerektiğinde: hafif mesajda hap gizli", pa.wrap === "none" && pa.badge, JSON.stringify(pa));
+  check("yalnızca gerektiğinde: bildirim kartı yine görünür", /show/.test(pa.ban), pa.ban);
+  await page.screenshot({ path: path.join(OUT, "6b-yalnizca-gerektiginde.png") });
+  await sw.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, pillAuto: false } })));
+  await page.waitForTimeout(900);
+  check("ayar kapanınca hap geri geldi", await page.evaluate(() => getComputedStyle(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".wrap")).display !== "none"));
   await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Sonnet 5.5").textContent = "Opus 5.5"; });
 
   // 3f) Fable payı: sahte /usage seven_day_fable %85 döndürür; yalnızca Fable seçiliyken görünür
