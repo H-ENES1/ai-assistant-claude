@@ -251,3 +251,6 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Ayar `settings.pillAuto` (varsayılan kapalı), popup → Ayarlar, "claude.ai'de tahmini göster"in altında (o kapalıyken devre dışı). Metin `setPillAuto` (10 dil).
 - Karar `lib/pill-mode.js pillNeeded` (saf, `tests/pill.test.mjs`): uyarı (warn/crit) varsa, mesaj 5 saatlik limitin ≥ %5'iyse (`PILL_AUTO.HEAVY_PCT`, Tiko eşiğiyle aynı, ölçülmedi) ya da limit ≥ %80 doluysa (`NEAR_PCT`) ya da kart açıksa görünür. Okunamadı durumunda hep görünür.
 - Panel: `vm.hidden` → hap `display:none`, konumu hesaplanmaya devam eder; bildirim kartı (öneri/ipucu) bu ayardan etkilenmez, onu Görünüm ayarları yönetir. e2e 3 yeni kontrol (96).
+## Tanıtım videosu 3: dikey ve 4:5 (1.12.2026, dal `video-dikey`)
+- `anim6.html` boyuta göre yerleşim seçer (dikey 1080×1920, 4:5 1080×1350); metin üstte, kartlar altta, Tiko bölgeye göre eşlenir (`z` alanı, `mapPt`). Ayrıntı ve komutlar: `site/build/OKU.md` "Asıl tanıtım (anim6)".
+- Çıktılar `promo/video/dikey-{tr,en}.mp4` (Shorts/Reels/TikTok) ve `promo/video/kare45-{tr,en}.mp4` (LinkedIn/Instagram). Eski anim4 Shorts'ları (Tiko/su/model) eski tarzda duruyor; anim6 dikeyi onların yerine kullanılabilir.
