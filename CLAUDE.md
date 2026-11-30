@@ -237,3 +237,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
 - Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
+
+## Tanıtım videosu 3: dikey ve 4:5 (1.12.2026, dal `video-dikey`)
+- `anim6.html` boyuta göre yerleşim seçer (dikey 1080×1920, 4:5 1080×1350); metin üstte, kartlar altta, Tiko bölgeye göre eşlenir (`z` alanı, `mapPt`). Ayrıntı ve komutlar: `site/build/OKU.md` "Asıl tanıtım (anim6)".
+- Çıktılar `promo/video/dikey-{tr,en}.mp4` (Shorts/Reels/TikTok) ve `promo/video/kare45-{tr,en}.mp4` (LinkedIn/Instagram). Eski anim4 Shorts'ları (Tiko/su/model) eski tarzda duruyor; anim6 dikeyi onların yerine kullanılabilir.

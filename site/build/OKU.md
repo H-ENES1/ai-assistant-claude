@@ -43,3 +43,19 @@ python site/build/build.py                                       # site videoyu 
   Tiko sitedeki ızgaranın aynısıdır (yeni çizim yok). Yazı tipleri sistemden gelir (Segoe UI, Cascadia Mono); başka makinede görünüm biraz değişir.
 - Gereksinim: Node 22 + Playwright (kökte `npm install`), ffmpeg (`pip install imageio-ffmpeg` de olur), Python'da numpy, qrcode (doğrulama için opencv-python).
 - Eski hat (`anim3.html`, `rec3.cjs`, `render3.sh`: 47 sn'lik kare video) kaldırıldı; gerekirse git geçmişinde.
+
+### Asıl tanıtım (anim6) — yatay, dikey, 4:5
+
+`anim6.html` + `rec6.cjs` güncel ana videodur (56 sn, Pro senaryosu; ayrıntı CLAUDE.md "Tanıtım videosu 3"). Aynı sahne dosyası boyuta göre yerleşim seçer:
+`w > h` → yatay (1920×1080 tasarım); `h/w ≥ 1,6` → dikey (1080×1920 tasarım); daha az → 4:5 (1200×1500 tasarım, 0,9 ölçekle 1080×1350).
+Dikeyde sol metin sütunu üstte, sağdaki kartlar altta: kart katmanlarına CSS `translate` verilir (her karede yazılan `transform`'a dokunmaz)
+ve katmanlar yerleşimde 1920 genişliğinde tutulur (yoksa sağdaki öğeler daralır). Tiko ve konuşma balonu bölgeye göre eşlenir
+(`z`: `H` kanca, `R` kartlar, `E` kapanış; `mapPt`). Yeni bir sahne eklersen `tk`'ye bölgesini yaz.
+
+```
+node site/build/video/rec6.cjs onizle main tr 1080 1920 <klasör> 3,9.5,17.5,27,35.5,40,47,53   # önce kareler
+python3 site/build/video/music.py 56 site/build/video/out/v6-tr.wav
+node site/build/video/rec6.cjs kaydet main tr 1080 1920 site/build/video/out/dikey-tr.mp4 site/build/video/out/v6-tr.wav   # Shorts / Reels / TikTok
+node site/build/video/rec6.cjs kaydet main tr 1080 1350 site/build/video/out/kare45-tr.mp4 site/build/video/out/v6-tr.wav  # LinkedIn / Instagram akışı
+```
+Depoya giren küçük sürümler: `promo/video/dikey-{tr,en}.mp4` ve `promo/video/kare45-{tr,en}.mp4`.
