@@ -6,7 +6,7 @@
     "message": "Token Tahmini"
   },
   "extDescription": {
-    "message": "Claude'a mesaj göndermeden önce limitinizden ne kadar harcayacağını tahmin eder, uygunsa daha ekonomik model önerir."
+    "message": "Claude'a göndermeden önce mesajın limitinden ne kadar yiyeceğini gösterir, sığmayacaksa uyarır; sohbeti ve saati hesaba katar."
   },
   "popupTitle": {
     "message": "Token Tahmini"

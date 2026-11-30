@@ -4,7 +4,7 @@
 
 **Know what a message will cost *before* you send it.**
 
-A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, tells you which model and effort level are enough (with reasons), and learns your plan over time. Everything runs in your browser.
+A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team and Max. Everything runs in your browser.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 ![Version](https://img.shields.io/badge/version-0.13.0-d97757)
@@ -17,11 +17,11 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige) · [Website](https://h-enes1.github.io/ai-assistant-claude/) · [Releases](https://github.com/H-ENES1/ai-assistant-claude/releases) · [Türkçe README](README.tr.md)
 
-<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-en.jpg" alt="Token Forecast intro video cover. Click to open the website with the 75-second video and a live demo." width="720"></a>
+<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-en.jpg" alt="Token Forecast intro video cover. Click to open the website with the 56-second video and a live demo." width="720"></a>
 
 ▶ **[Watch the full walkthrough on YouTube (4 min)](https://www.youtube.com/watch?v=TKogrZgveAM)** · [Türkçe](https://www.youtube.com/watch?v=6Y4qZ-G2AS0)
 
-<sub>75-second intro video and a live demo of the real prediction engine are on the website. The interface in the video is illustrative; the numbers come from the extension's own engine.</sub>
+<sub>56-second intro video and a live demo of the real prediction engine are on the website. The interface in the video is illustrative; the numbers come from the extension's own engine.</sub>
 
 </div>
 

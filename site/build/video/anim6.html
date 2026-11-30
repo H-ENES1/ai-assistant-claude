@@ -179,6 +179,8 @@ const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
 const D = window.VDATA[LANG], ST = D.story;
 const $ = (id) => document.getElementById(id);
 document.documentElement.lang = LANG;
+// ?still=1: mağaza görseli için süre çubuğu gizlenir ve sahne sayfayı doldurur
+if (Q.get("still") === "1") { document.getElementById("prog").style.display = "none"; document.getElementById("prog").nextElementSibling.style.display = "none"; document.body.style.background = "#f6f7f2 linear-gradient(#dfe4ea 1px,transparent 1px) 0 0/24px 24px, linear-gradient(90deg,#dfe4ea 1px,transparent 1px) 0 0/24px 24px"; }
 { const s = Math.min(W / 1920, H / 1080); $("stage").style.transform = `translate(${(W - 1920 * s) / 2}px,${(H - 1080 * s) / 2}px) scale(${s})`; document.body.style.width = W + "px"; document.body.style.height = H + "px"; }
 
 const T = {

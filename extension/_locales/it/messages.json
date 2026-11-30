@@ -6,7 +6,7 @@
     "message": "Token Forecast"
   },
   "extDescription": {
-    "message": "Stima prima dell'invio quanto del tuo limite Claude consumerà un messaggio e consiglia un modello più economico quando conviene."
+    "message": "Scopri quanto del tuo limite Claude userà un messaggio prima di inviarlo e ricevi un avviso se non ci sta."
   },
   "popupTitle": {
     "message": "Token Forecast"

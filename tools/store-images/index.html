@@ -37,7 +37,7 @@ const TX = {
     s3: ["03 / doğa", "Kurtardığın<br><em>su ve enerji.</em>", "Haftalık raporda, kabul ettiğin daha hafif önerilerin karşılığı. Tahmindir, kaynakları raporda."],
     s4: ["04 / emin değilse", "Kelimeye değil,<br><em>işe bakar.</em>", "“Çeviri sistemi olan bir site” bir yapım işidir. Emin değilse hafif model önermez."],
     s5: ["05 / rapor", "Limitlerin<br><em>tek bakışta.</em>", "5 saatlik ve haftalık limit, haftalık rapor. Her şey cihazında hesaplanır; mesajın dışarı çıkmaz."],
-    temsili: "temsilî arayüz", brand: "Token Tahmini", h: "Göndermeden<br>önce <em>bil.</em>", sub: "claude.ai için limit tahmini, model önerisi ve Tiko. Ücretsiz, açık kaynak.",
+    temsili: "temsilî arayüz", brand: "Token Tahmini", h: "Göndermeden<br>önce <em>bil.</em>", sub: "claude.ai için limit tahmini: sığmayacaksa önceden uyarır, sohbeti ve saati hesaba katar. Ücretsiz, açık kaynak.",
   },
   en: {
     s1: ["01 / forecast", "Know before<br>you <em>send.</em>", "Next to the message box: a 5-hour limit forecast plus a reasoned model and effort suggestion."],
@@ -45,7 +45,7 @@ const TX = {
     s3: ["03 / nature", "Water and energy<br><em>you saved.</em>", "Your weekly report shows what the lighter suggestions you accepted are worth. Estimates, with sources."],
     s4: ["04 / when unsure", "Reads the job,<br><em>not the words.</em>", "“A website with a translation system” is a build job. When unsure, it never suggests a light model."],
     s5: ["05 / report", "Your limits<br><em>at a glance.</em>", "5-hour and weekly limits plus a weekly report, all computed on your device. Your messages never leave it."],
-    temsili: "illustrative interface", brand: "Token Forecast", h: "Know before<br>you <em>send.</em>", sub: "Limit forecast, model suggestions and Tiko for claude.ai. Free and open source.",
+    temsili: "illustrative interface", brand: "Token Forecast", h: "Know before<br>you <em>send.</em>", sub: "A limit forecast for claude.ai: warns you before it won't fit, counts chat history and peak hours. Free and open source.",
   },
 }[L];
 const IMG = (f) => `../../site/img/${L}/${f}.png`, OWN = (f) => `${f}-${L}.png`;
@@ -55,7 +55,9 @@ const slide = (k, img, extra = "") => `<div id="bar"></div>
   <div style="position:absolute;left:72px;top:120px;width:430px">${text(TX[k])}</div>
   ${img}${extra}`;
 const R = document.getElementById("root");
+const FRAME = (k) => `<img src="frame-${k}-${L}.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">`;
 const html = {
+  f1: () => FRAME("tahmin"), f2: () => FRAME("sigar"), f3: () => FRAME("yeni"), f4: () => FRAME("saat"),
   s1: () => slide("s1", `<div class="card" style="position:absolute;left:560px;top:110px;width:648px;height:610px"><img src="${IMG("oneri")}" alt=""></div>`),
   s2: () => slide("s2", `<div class="card" style="position:absolute;left:540px;top:150px;width:672px;height:384px"><img src="${OWN("tiko")}" alt=""></div><div class="tag" style="position:absolute;left:540px;top:560px">${TX.temsili}</div>`),
   s3: () => slide("s3", `<div class="card" style="position:absolute;left:520px;top:160px;width:700px;height:386px"><img src="../../tests/shots/rapor-su/${L === "tr" ? "2-orta" : "8-orta-en"}.png" style="object-fit:contain;background:#fff" alt=""></div>`),

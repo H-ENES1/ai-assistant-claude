@@ -1,8 +1,10 @@
-Sabe cuánto costará un mensaje antes de enviarlo.
+¿Cabe este mensaje en tu límite? Sábelo antes de enviarlo.
 
-Token Forecast muestra, justo al lado del cuadro de mensaje de claude.ai, cuánto de tu límite de Claude de 5 horas y semanal usará un mensaje, antes de que pulses Enviar. También te dice qué modelo y qué nivel de esfuerzo bastan, con los motivos, y aprende tu plan con el tiempo.
+Token Forecast muestra, junto al cuadro de mensaje de claude.ai, cuánto de tu límite de Claude de 5 horas y semanal usará un mensaje, antes de enviarlo. Si no cabe, te avisa primero para que un trabajo largo no quede a medias. Tiene en cuenta el historial, los adjuntos, la caché y las horas punta; funciona en Free, Pro, Team y Max y aprende tu plan con el tiempo.
 
 ANTES DE ENVIAR
+• Avisa si no cabe: qué límite se agota primero y cuándo se reinicia. Espera, divide la tarea o abre un chat nuevo; nada queda a medias.
+• Qué cabe en lo que te queda: cuántas preguntas cortas, explicaciones, correcciones de código o resúmenes de documentos.
 • Previsión con un rango del 80 %, según tu prompt, adjuntos (imágenes, PDF, Word, Excel, texto), historial del chat, modelo, esfuerzo y estado de la caché.
 • Sugerencia de modelo razonada: qué modelo basta, en qué se basa y cuánto ahorrarías. Si no está segura, nunca sugiere un modelo más ligero.
 • Sugerencia de esfuerzo de Bajo a Máximo, con el ahorro cuando tu ajuste es más alto de lo necesario.

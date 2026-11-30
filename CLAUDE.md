@@ -231,3 +231,9 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - SSS'ye **Ücretsiz planda da çalışır mı?** (`q13`/`a13`) eklendi; SSS 13 soru, hikâye 7 bölüm (testler buna göre).
 - Metinlerin tamamı `site/build/tx-fit.py` içinde (10 dil; TR/EN index.src.html'e, diğerleri l10n/*.json'a yazıldı). Diğer 8 dil makine kalitesinde çeviridir.
 - site-test: "kaydırınca Tiko seninle indi" kontrolü, imleç iki kart arasındaki boşluğa düşünce Tiko'nun yandaki kartın tepesine konmasını da doğru sayar (kart sırası değişince ja'da böyle oldu).
+
+## Mağaza ve README: asıl iş öne alındı (30.11.2026 gece)
+- `store/descriptions/*.txt` (10 dil): başlık "Mesajın limitine sığar mı? Göndermeden önce bil.", giriş paragrafı yeni (tahmin → sığmazsa uyarı → geçmiş/ek/önbellek/yoğun saat → Free/Pro/Team/Max), "önce" bölümünün başına iki madde (sığmazsa uyarı, kalan limitle). Kaynak: `store/tx-store.py`.
+- Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
+- Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
+- README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.

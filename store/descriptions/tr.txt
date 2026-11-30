@@ -1,8 +1,10 @@
-Bir mesajın ne kadar limit harcayacağını göndermeden önce bil.
+Mesajın limitine sığar mı? Göndermeden önce bil.
 
-Token Tahmini, claude.ai mesaj kutusunun hemen yanında, bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını kullanacağını sen göndermeden önce gösterir. Hangi model ve effort seviyesinin yeteceğini gerekçesiyle söyler ve zamanla planını öğrenir.
+Token Tahmini, claude.ai mesaj kutusunun hemen yanında, yazdığın mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını yiyeceğini sen göndermeden gösterir. Sığmayacaksa önceden uyarır, böylece uzun bir iş yarıda kalmaz. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; Ücretsiz, Pro, Team ve Max planlarda çalışır ve zamanla senin planını öğrenir.
 
 GÖNDERMEDEN ÖNCE
+• Sığmayacaksa önceden uyarır: hangi limitin önce dolacağını ve ne zaman yenileneceğini söyler. Bekle, işi böl ya da yeni sohbete geç; iş yarıda kalmaz.
+• Kalan limitinle ne yapabilirsin: kaç kısa soru, açıklama, kod düzeltmesi ya da belge özeti sığar.
 • %80 aralıklı tahmin: istem, ekler (görsel, PDF, Word, Excel, metin), sohbet geçmişi, model, effort ve önbellek durumuna göre.
 • Gerekçeli model önerisi: hangi modelin yettiği, neye baktığı ve ne kadar kazandıracağı. Emin değilse hafif model önermez.
 • Düşükten Maksimuma effort önerisi; ayarın gerekenden yüksekse kazancı.

@@ -109,7 +109,7 @@ Token Tahmini bağımsız bir projedir, Anthropic ile bağlantılı değildir. "
 
 **Graphic assets / Görseller**
 - Store icon: `icon-128.png`
-- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-tiko`, `-3-water`, `-4-task`, `-5-popup-report` (`en/`; TR kaydı için `tr/`). Eski 5 görseli panelden silip bunları yükle. Üretim: `node tools/store-images/render.cjs` (30.11.2026, site Yön A görünümü).
+- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-will-it-fit`, `-3-new-chat`, `-4-peak-hours`, `-5-popup-report` (`en/`; TR kaydı için `tr/`). Panelde eski görselleri silip bunları yükle. İlk dördü tanıtım videosunun duran kareleri (`node tools/store-images/frames.cjs`), beşincisi eklentinin gerçek ekranları; hepsi `node tools/store-images/render.cjs` ile üretilir (30.11.2026).
 - Small promo tile (440×280, zorunlu): `en/promo-small-440x280.png`
 - Marquee promo tile (1400×560, isteğe bağlı): `en/promo-marquee-1400x560.png`
 

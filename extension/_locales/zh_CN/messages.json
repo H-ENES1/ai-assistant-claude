@@ -6,7 +6,7 @@
     "message": "Token Forecast"
   },
   "extDescription": {
-    "message": "发送前估算一条消息将消耗你 Claude 使用额度的多少，必要时推荐更省的模型。"
+    "message": "发送前显示这条消息会用掉多少 Claude 限额,放不下时提前提醒。"
   },
   "popupTitle": {
     "message": "Token Forecast"

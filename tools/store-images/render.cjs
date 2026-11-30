@@ -1,10 +1,10 @@
-// Mağaza görsellerini üretir: node tools/store-images/render.cjs  →  store/{tr,en}/*.png
+// Mağaza görsellerini üretir (önce frames.cjs: ilk dört görsel tanıtım videosunun duran kareleri): node tools/store-images/render.cjs  →  store/{tr,en}/*.png
 // Görünüm sitedeki Yön A ile aynı; görüntüler site/img (eklentinin gerçek ekranları), tests/shots/rapor-su
 // ve yeni tanıtım videosunun bir karesi (tiko-<dil>.png, "temsilî arayüz" etiketli).
 const path = require("path"), { pathToFileURL } = require("url");
 const { chromium } = require(path.join(__dirname, "../../node_modules/playwright"));
 const ROOT = path.join(__dirname, "../..");
-const OUT = { s1: ["screenshot-1-forecast", 1280, 800], s2: ["screenshot-2-tiko", 1280, 800], s3: ["screenshot-3-water", 1280, 800], s4: ["screenshot-4-task", 1280, 800], s5: ["screenshot-5-popup-report", 1280, 800], marquee: ["promo-marquee-1400x560", 1400, 560], small: ["promo-small-440x280", 440, 280] };
+const OUT = { f1: ["screenshot-1-forecast", 1280, 800], f2: ["screenshot-2-will-it-fit", 1280, 800], f3: ["screenshot-3-new-chat", 1280, 800], f4: ["screenshot-4-peak-hours", 1280, 800], s5: ["screenshot-5-popup-report", 1280, 800], marquee: ["promo-marquee-1400x560", 1400, 560], small: ["promo-small-440x280", 440, 280] };
 (async () => {
   const b = await chromium.launch();
   for (const l of ["tr", "en"]) for (const [n, [f, w, h]] of Object.entries(OUT)) {

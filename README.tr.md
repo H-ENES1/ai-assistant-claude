@@ -4,13 +4,15 @@
 
 **Bir mesajın ne kadar limit harcayacağını göndermeden önce bil.**
 
+claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatlik ve haftalık Claude limitinden ne kadar yiyeceğini gönder tuşuna basmadan söyler, **sığmayacaksa önceden uyarır** ki uzun bir iş yarıda kalmasın. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; işe yeten daha hafif bir model ya da effort varsa onu da önerir ve zamanla planını öğrenir. Ücretsiz, Pro, Team ve Max planlarda çalışır; her şey tarayıcında hesaplanır.
+
 **[⬇ Chrome'a ekle — ücretsiz, Chrome Web Mağazası](https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige)**
 
 [English README](README.md) · [Web sitesi](https://h-enes1.github.io/ai-assistant-claude/) · [Sürümler](https://github.com/H-ENES1/ai-assistant-claude/releases)
 
 Sürüm 0.13.0 · [GNU AGPL-3.0-or-later](LICENSE)
 
-<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 75 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
+<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
 ▶ **[Ayrıntılı tanıtım videosunu YouTube'da izle (4 dk)](https://www.youtube.com/watch?v=6Y4qZ-G2AS0)** · [English](https://www.youtube.com/watch?v=TKogrZgveAM)
 

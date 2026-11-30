@@ -1,8 +1,10 @@
-Wisse, was eine Nachricht kostet, bevor du sie sendest.
+Passt die Nachricht noch ins Limit? Wisse es vor dem Senden.
 
-Token Forecast zeigt direkt neben dem Nachrichtenfeld von claude.ai, wie viel deines 5-Stunden- und Wochenlimits bei Claude eine Nachricht verbrauchen wird, bevor du auf Senden drückst. Außerdem sagt es dir, welches Modell und welche Aufwandsstufe ausreichen, mit Begründung, und lernt mit der Zeit deinen Tarif kennen.
+Token Forecast zeigt direkt neben dem Nachrichtenfeld von claude.ai, wie viel deines 5-Stunden- und Wochenlimits eine Nachricht verbraucht, bevor du sie sendest. Passt sie nicht mehr hinein, warnt es dich vorher, damit lange Arbeit nicht mittendrin abbricht. Chatverlauf, Anhänge, Cache und Stoßzeiten werden berücksichtigt; es funktioniert mit Free, Pro, Team und Max und lernt deinen Plan mit der Zeit.
 
 VOR DEM SENDEN
+• Warnt, wenn es nicht passt: welches Limit zuerst voll ist und wann es zurückgesetzt wird. Warten, Aufgabe teilen oder neuer Chat; nichts bricht mittendrin ab.
+• Was noch ins Restlimit passt: wie viele kurze Fragen, Erklärungen, Code-Korrekturen oder Dokumentzusammenfassungen.
 • Prognose mit 80-%-Bereich, basierend auf deinem Prompt, Anhängen (Bilder, PDF, Word, Excel, Text), Chatverlauf, Modell, Aufwand und Cache-Zustand.
 • Begründete Modellempfehlung: welches Modell ausreicht, worauf sie sich stützt und wie viel du sparst. Ist sie sich nicht sicher, empfiehlt sie nie ein leichteres Modell.
 • Aufwandsempfehlung von Niedrig bis Maximal, mit der Ersparnis, wenn deine Einstellung höher als nötig ist.

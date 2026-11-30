@@ -1,8 +1,10 @@
-Know what a message will cost before you send it.
+Will this message fit in your limit? Know before you send.
 
-Token Forecast shows, right next to the claude.ai message box, how much of your 5-hour and weekly Claude usage limit a message will use, before you press send. It also tells you which model and effort level are enough, with the reasons, and learns your plan over time.
+Token Forecast shows, right next to the claude.ai message box, how much of your 5-hour and weekly Claude limit a message will use, before you press send. If it won't fit, it warns you first, so long work doesn't get cut off halfway. It accounts for chat history, attachments, cache and peak hours, works on Free, Pro, Team and Max, and learns your plan over time.
 
 BEFORE YOU SEND
+• Warns you if it won't fit: which limit runs out first and when it resets. Wait, split the job or start a new chat; nothing gets cut off halfway.
+• What fits in what's left: how many short questions, explanations, code fixes or document summaries.
 • Forecast with an 80% range, based on your prompt, attachments (images, PDF, Word, Excel, text), chat history, model, effort and cache state.
 • Reasoned model suggestion: which model is enough, what it looked at and how much you would save. If it is not sure, it never suggests a lighter model.
 • Effort suggestion from Low to Max, with the savings when your setting is higher than needed.
