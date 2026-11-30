@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Token Tahmini – tanıtım videosu (Yön A: Ölç, sonra gönder)</title>
+<!-- Tek sahne dosyası. window.render(t) her kareyi t saniyesinden baştan hesaplar (durum tutmaz),
+     böylece rec5.cjs kareleri tek tek çizer: kare atlama ve donma olmaz.
+     Sahnede her an bir şey hareket eder (zemin kayar, kamera nefes alır, Tiko kıpırdar): durağan kare yok.
+     Sayılar data.js'ten (eklentinin kendi motoru), ölçüm sayıları tests/quality/RAPOR.md ve kör set 5'ten. -->
+<script src="data.js"></script>
+<script src="qr.js"></script>
+<style>
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+:root { --ink: #15202e; --muted: #4a5666; --line: #c9d1db; --paper: #f6f7f2; --navy: #1d3a8a; --or: #f28c28; --hot: #b4560a; --ok: #2c6a43; --okbg: #eaf6ee; --amb: #8f5a0c; --ambbg: #fff4e0; --water: #3b8fd0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--paper); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; font-family: "SG", Arial, sans-serif; color: var(--ink); background: var(--paper); }
+#grid { position: absolute; inset: -96px; background-image: linear-gradient(#dfe4ea 1.5px, transparent 1.5px), linear-gradient(90deg, #dfe4ea 1.5px, transparent 1.5px), linear-gradient(#eceff3 1px, transparent 1px), linear-gradient(90deg, #eceff3 1px, transparent 1px); background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+#cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.mono { font-family: "PM", monospace; }
+.eyebrow { position: absolute; left: 140px; top: 150px; font-family: "PM", monospace; font-size: 26px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.eyebrow b { color: var(--muted); font-weight: 400; }
+.h { position: absolute; left: 140px; top: 196px; font-size: 92px; font-weight: 700; letter-spacing: -.04em; line-height: .98; }
+.h em, .h8 em { font-style: normal; color: var(--hot); }
+.p { position: absolute; left: 140px; font-size: 30px; line-height: 1.45; color: #3a4757; width: 640px; }
+.card { position: absolute; background: #fff; border: 3px solid var(--ink); border-radius: 22px; box-shadow: 10px 10px 0 var(--ink); }
+.chip { display: inline-block; font-family: "PM", monospace; font-size: 22px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 999px; margin-right: 10px; background: #fff; }
+.caret { display: inline-block; width: 3px; height: 1.1em; background: var(--navy); vertical-align: -0.18em; margin-left: 2px; }
+.tk { position: absolute; left: 0; top: 0; width: 112px; height: 136px; will-change: transform; }
+.tk svg { width: 100%; height: 100%; shape-rendering: crispEdges; overflow: visible; }
+.tk .sh { position: absolute; left: 18px; right: 18px; bottom: -14px; height: 12px; border-radius: 50%; background: rgba(21,32,46,.18); }
+.ruler { position: absolute; height: 18px; background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 24px); opacity: .5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="cam">
+
+    <!-- 1 · kanca -->
+    <div class="layer" id="L1">
+      <div class="mono" id="hookQ" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:76px;font-weight:600;letter-spacing:-.02em"></div>
+      <div style="position:absolute;left:560px;width:800px;top:540px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:26px;color:var(--muted)"><span id="hookLbl"></span><span id="hookPct"></span></div>
+        <div style="margin-top:14px;height:30px;border:3px solid var(--ink);border-radius:15px;overflow:hidden;background:#fff"><div id="hookBar" style="height:100%;width:0;background:var(--or)"></div></div>
+        <div class="mono" id="hookFull" style="margin-top:22px;text-align:center;font-size:34px;font-weight:600;color:#b0321f"></div>
+      </div>
+    </div>
+
+    <!-- 2 · yaz (sol metin, sağda mesaj kutusu) -->
+    <div class="layer" id="L2">
+      <div class="eyebrow" id="e2"></div>
+      <div class="h" id="h2"></div>
+      <div class="p" id="p2" style="top:440px"></div>
+    </div>
+
+    <!-- mesaj kutusu: 2, 4 ve 5. sahnelerde ortak -->
+    <div class="layer" id="LC">
+      <div class="card" id="comp" style="left:930px;top:560px;width:860px;height:300px;padding:34px 38px">
+        <div id="compText" style="font-size:33px;line-height:1.42;height:190px"></div>
+        <div style="position:absolute;left:38px;bottom:28px"><span class="chip" id="chipM"></span><span class="chip" id="chipE"></span></div>
+        <div style="position:absolute;right:30px;bottom:26px;width:54px;height:54px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></div>
+      </div>
+      <div id="pill" class="mono" style="position:absolute;left:930px;top:484px;padding:12px 22px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;font-size:26px;display:flex;gap:14px;align-items:center;box-shadow:5px 5px 0 var(--ink)"><i style="width:14px;height:14px;border-radius:50%;background:var(--ok)"></i><b id="pillV" style="font-weight:600"></b><span id="pillR" style="color:var(--muted)"></span></div>
+      <div id="adv" style="position:absolute;left:930px;width:860px;top:250px;padding:26px 30px;border-radius:18px;border:2.5px solid;font-size:30px;font-weight:600;line-height:1.3">
+        <div id="advT"></div><div class="mono" id="advS" style="margin-top:10px;font-size:23px;font-weight:400;opacity:.85"></div>
+      </div>
+    </div>
+
+    <!-- 3 · ölç: gösterge -->
+    <div class="layer" id="L3">
+      <div class="eyebrow" id="e3"></div>
+      <div class="h" id="h3"></div>
+      <div class="p" id="p3" style="top:440px"></div>
+      <div class="card" id="gaugeCard" style="left:900px;top:150px;width:880px;height:760px;padding:40px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:22px;color:var(--muted)"><span id="gHead"></span><span id="gNo"></span></div>
+        <svg id="gauge" viewBox="0 0 800 440" width="800" height="440" style="display:block;margin-top:10px"></svg>
+        <div style="display:flex;align-items:baseline;gap:18px;justify-content:center;margin-top:-6px">
+          <span class="mono" id="gVal" style="font-size:108px;font-weight:600;letter-spacing:-.04em"></span>
+        </div>
+        <div class="mono" id="gSub" style="text-align:center;font-size:25px;color:var(--muted);margin-top:4px"></div>
+      </div>
+    </div>
+
+    <!-- 5 · kanıt -->
+    <div class="layer" id="L6">
+      <div class="eyebrow" id="e6"></div>
+      <div class="h" id="h6"></div>
+      <div id="proof" style="position:absolute;left:140px;right:140px;top:520px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px"></div>
+      <div class="mono" id="proofNote" style="position:absolute;left:140px;top:940px;font-size:22px;color:var(--muted)"></div>
+    </div>
+
+    <!-- 6 · doğa -->
+    <div class="layer" id="L7">
+      <div class="eyebrow" id="e7"></div>
+      <div class="h" id="h7"></div>
+      <div class="p" id="p7" style="top:440px"></div>
+      <div style="position:absolute;left:960px;top:240px;width:420px;height:600px">
+        <svg viewBox="0 0 420 600" width="420" height="600">
+          <defs><clipPath id="gl"><path d="M40 60 L380 60 L340 580 L80 580 Z"/></clipPath></defs>
+          <g clip-path="url(#gl)"><path id="water" fill="#7cc4f0" d=""/></g>
+          <path d="M40 60 L380 60 L340 580 L80 580 Z" fill="none" stroke="#15202e" stroke-width="8" stroke-linejoin="round"/>
+          <g id="drops"></g>
+        </svg>
+      </div>
+      <div style="position:absolute;left:1440px;top:520px">
+        <div class="mono" id="wVal" style="font-size:96px;font-weight:600;color:#1f6fa3;letter-spacing:-.04em"></div>
+        <div class="mono" id="wSub" style="font-size:24px;color:var(--muted);margin-top:10px;width:420px;line-height:1.45"></div>
+      </div>
+    </div>
+
+    <!-- 7 · kapanış -->
+    <div class="layer" id="L8">
+      <div style="position:absolute;left:140px;top:250px">
+        <div style="display:flex;align-items:center;gap:20px"><svg width="64" height="64" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#15202e" stroke-width="2"/><path id="logoNeedle" d="M13 13 L19.5 7.5" stroke="#f28c28" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="13" r="2" fill="#15202e"/></svg><span id="brand" style="font-size:48px;font-weight:700;letter-spacing:-.02em"></span></div>
+        <div id="h8" class="h8" style="margin-top:40px;font-size:128px;font-weight:700;letter-spacing:-.045em;line-height:.95"></div>
+        <div id="p8" style="margin-top:44px;font-size:32px;color:#3a4757"></div>
+        <div id="store" style="margin-top:46px;display:inline-block;background:var(--or);color:#1b1007;border:3px solid var(--ink);border-radius:16px;padding:22px 34px;font-size:34px;font-weight:700;box-shadow:7px 7px 0 var(--ink)"></div>
+      </div>
+      <div class="card" style="left:1370px;top:300px;width:410px;height:470px;padding:30px;display:flex;flex-direction:column;align-items:center;gap:18px">
+        <svg id="qr" width="340" height="340" shape-rendering="crispEdges"></svg>
+        <div class="mono" id="qrL" style="font-size:24px;color:var(--muted)"></div>
+      </div>
+      <div class="mono" id="foot" style="position:absolute;left:140px;top:960px;font-size:21px;color:var(--muted)"></div>
+    </div>
+
+    <div class="tk" id="tiko"><div class="sh"></div><svg viewBox="0 0 14 17" id="tikoSvg"></svg></div>
+    <div id="bub" style="position:absolute;left:0;top:0;opacity:0;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:14px 20px;font-size:28px;font-weight:600;white-space:nowrap;box-shadow:5px 5px 0 var(--ink)"></div>
+  </div>
+  <!-- üstte okuma ölçeri gibi süre çubuğu: sitedeki çubuğun aynısı -->
+  <div id="prog" style="position:absolute;left:0;top:0;height:8px;width:1920px;background:var(--or);transform-origin:0 50%"></div>
+  <div style="position:absolute;left:0;top:0;height:8px;width:1920px;background:repeating-linear-gradient(90deg,transparent 0 190px,var(--paper) 190px 192px)"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), LANG = Q.get("lang") === "en" ? "en" : "tr";
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
+const D = window.VDATA[LANG];
+const $ = (id) => document.getElementById(id);
+document.documentElement.lang = LANG;
+{ const s = Math.min(W / 1920, H / 1080); $("stage").style.transform = `translate(${(W - 1920 * s) / 2}px,${(H - 1080 * s) / 2}px) scale(${s})`; document.body.style.width = W + "px"; document.body.style.height = H + "px"; }
+
+const T = {
+  tr: {
+    hook: "Bir mesaj limitinin ne kadarını yer?", hookLbl: "5 saatlik limit", full: "Limit doldu. İş yarıda kaldı.",
+    e2: "<b>01 /</b> yaz", h2: "Göndermeden<br>önce <em>bil.</em>", p2: "Sen yazarken Token Tahmini mesajın limitinden ne kadar yiyeceğini ölçer. Tek sayı değil, aralık.",
+    e3: "<b>02 /</b> ölç", h3: "Bir ölçü<br>aleti gibi.", p3: "Tahmin, hata payıyla birlikte gelir. Kullandıkça senin planına göre kalibre olur.", gHead: "5 saatlik limitten tahmini pay", gNo: "ölçüm · log ölçek",
+    e4: "<b>03 /</b> öner", e5: "<b>04 /</b> emin değilse", h5x: "Haiku demez.",
+    e6: "<b>05 /</b> kanıt", h6: "Süslenmemiş<br>sayılar.",
+    proof: [["13/13", "Haiku önerdiği istemlerin hepsinde Haiku'nun cevabı yeterliydi"], ["%9", "gerekenden hafif öneri (58 istemde 5). En kötü hata bu, onu izliyoruz"], ["%84", "kör test setinde konu alanını doğru bulma (300 istem)"]],
+    proofNote: "Depodaki testlerden: tests/quality/RAPOR.md · kör set 5",
+    e7: "<b>06 /</b> doğa", h7: "Hafif iş,<br>hafif model.", p7x: (n) => `${n} kısa çeviri Opus yerine önerilen Haiku ile gönderilirse kurtarılan su. Tahmindir; kaynaklar sitede.`,
+    brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>", p8: "Ücretsiz · açık kaynak · mesajın cihazından çıkmaz", store: "Chrome'a ekle", qrL: "Kamerayla tara",
+    foot: "Bağımsız bir öğrenci projesi; Anthropic ile bağlantısı yoktur. Arayüz temsilîdir, sayılar tahmindir.",
+    bub1: "Bu iş hafif!", bub2: "Hmm, bu zor iş.", bub3: "Görüşürüz!", saveL: (f, t, s) => `${f} → ${t} · %${s} daha az limit`,
+  },
+  en: {
+    hook: "How much of your limit does one message eat?", hookLbl: "5-hour limit", full: "Limit reached. Work stopped halfway.",
+    e2: "<b>01 /</b> type", h2: "Know before<br>you <em>send.</em>", p2: "As you type, Token Forecast measures how much of your limit the message will use. Not one number: a range.",
+    e3: "<b>02 /</b> measure", h3: "Like a<br>measuring tool.", p3: "Every forecast comes with its error margin, and calibrates to your plan as you use it.", gHead: "Estimated share of 5-hour limit", gNo: "reading · log scale",
+    e4: "<b>03 /</b> suggest", e5: "<b>04 /</b> when unsure", h5x: "no Haiku.",
+    e6: "<b>05 /</b> evidence", h6: "Numbers,<br>unpolished.",
+    proof: [["13/13", "every time it suggested Haiku, Haiku's answer was good enough"], ["9%", "suggestions lighter than needed (5 of 58). The worst mistake, so we track it"], ["84%", "topic detection on a blind test set (300 prompts)"]],
+    proofNote: "From the repository's tests: tests/quality/RAPOR.md · blind set 5",
+    e7: "<b>06 /</b> nature", h7: "Light job,<br>light model.", p7x: (n) => `Water saved if ${n} short translations go to the suggested Haiku instead of Opus. An estimate; sources on the site.`,
+    brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>", p8: "Free · open source · your message never leaves your device", store: "Add to Chrome", qrL: "Scan with your camera",
+    foot: "An independent student project, not affiliated with Anthropic. Interface is illustrative, numbers are estimates.",
+    bub1: "Light job!", bub2: "Hmm, that's hard.", bub3: "See you!", saveL: (f, t, s) => `${f} → ${t} · ${s}% less limit`,
+  },
+}[LANG];
+
+// ---- zaman çizelgesi (saniye) ----
+const S = { s1: [0, 5.6], s2: [5.0, 14.2], s3: [13.6, 22.4], s4: [21.8, 30.6], s5: [30.0, 36.6], s6: [36.0, 42.2], s7: [41.6, 47.4], s8: [46.8, 53.5] };
+window.DUR = 53.5;
+window.SCENES = Object.values(S);
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = (k) => 1 - Math.pow(1 - k, 3);
+const eio = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const back = (k) => { const c = 1.6; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+// sönümlü yay: 0 → 1, biraz taşar, oturur (ibreler ve kartlar için)
+const spring = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6 * k) * Math.cos(9 * k));
+// sahneye giriş/çıkış: 0.6 sn kayarak gelir, 0.6 sn kayarak gider
+// giriş, çıkış bitince başlar: aynı yerdeki başlıklar üst üste binmez
+const vis = (t, [a, b], d = 0.6) => Math.min(eo(seg(t, a + 0.45, a + 0.45 + d)), 1 - eio(seg(t, b - d - 0.05, b - 0.05)));
+const typed = (s, t, a, cps) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const fmt = (v) => { const nf = new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 2 }); const r = v < 0.1 ? Math.round(v * 100) / 100 : v < 10 ? Math.round(v * 10) / 10 : Math.round(v); return LANG === "tr" ? "%" + nf.format(r) : nf.format(r) + "%"; };
+
+// ---- Tiko (sitedeki ızgara) ----
+const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
+const rects = (rows, x0 = 0, y0 = 0) => { let o = ""; rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === ".") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } }); return o; };
+$("tikoSvg").innerHTML = `
+  <g id="tLegA">${rects(["....KO..OK....", "...KKK..KKK..."], 0, 15)}</g>
+  <g id="tBody">
+    <g id="tArmL">${rects(["KO", "KO", "KO", "KK"], 1, 11)}</g>
+    <g id="tArmR">${rects(["OK", "OK", "OK", "KK"], 11, 11)}</g>
+    ${rects(["...KOOOOOOK...", "...KOGGYROK...", "...KOOOOOOK...", "...KKKKKKKK..."], 0, 11)}
+    <g id="tHead">${rects(["..KKKKKKKKKK..", ".KOOOOOOOOOOK.", ".KOHHOOOOOOOK.", ".KOOOOOOOOOOK.", ".KOOOOOOOOOOK.", ".KPOKOOOOKOPK.", ".KOOOKKKKOOOK.", ".KOOOOOOOOOOK.", "..KKKKKKKKKK.."], 0, 2)}
+      <g id="tLt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
+      <g id="tEye"><rect x="3" y="5" width="2" height="2" fill="#3b2415"/><rect x="9" y="5" width="2" height="2" fill="#3b2415"/><rect x="3" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/></g>
+      <g id="tLid" style="display:none"><rect x="2" y="5" width="4" height="2" fill="#f28c28"/><rect x="8" y="5" width="4" height="2" fill="#f28c28"/><rect x="3" y="6" width="2" height="1" fill="#3b2415"/><rect x="9" y="6" width="2" height="1" fill="#3b2415"/></g>
+    </g>
+  </g>`;
+function tiko(t, o) {
+  // her durumda hafif nefes: hiçbir kare tamamen durağan değil
+  const bob = Math.sin(t * 2 * Math.PI * 0.9) * (o.bob ?? 3);
+  const s = o.s || 1;
+  $("tiko").style.transform = `translate(${o.x - 56}px,${o.y - 136 + bob}px) scale(${s}) rotate(${o.rot || 0}deg)`;
+  $("tiko").style.opacity = o.op ?? 1;
+  $("tiko").querySelector(".sh").style.transform = `scaleX(${1 - bob / 30})`;
+  const blink = (t % 3.1) > 2.95;
+  $("tLid").style.display = blink ? "" : "none"; $("tEye").style.display = blink ? "none" : "";
+  $("tEye").setAttribute("transform", `translate(${(o.lx || 0).toFixed(2)} ${(o.ly || 0).toFixed(2)})`);
+  $("tHead").setAttribute("transform", `rotate(${(o.head || 0).toFixed(2)} 7 10)`);
+  $("tArmR").setAttribute("transform", `rotate(${(o.armR || 0).toFixed(2)} 12 11)`);
+  $("tArmL").setAttribute("transform", `rotate(${(o.armL || 0).toFixed(2)} 2 11)`);
+  $("tLt").style.opacity = 0.55 + 0.45 * Math.abs(Math.sin(t * 3));
+}
+function bubble(text, x, y, op) { const b = $("bub"); b.textContent = text; b.style.opacity = op; b.style.transform = `translate(${x}px,${y}px) scale(${0.85 + 0.15 * op})`; }
+
+// ---- gösterge (log ölçek %0,01 … %10) ----
+const G = { cx: 400, cy: 392, r: 286 };
+const ang = (v) => { const k = clamp((Math.log10(Math.max(v, 0.01)) + 2) / 3); return Math.PI * (1 - k); };
+const pt = (a, r) => [G.cx + Math.cos(a) * r, G.cy - Math.sin(a) * r];
+function arcPath(a0, a1, r) { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+{
+  let g = `<path d="${arcPath(Math.PI, 0, G.r)}" fill="none" stroke="#e6eaef" stroke-width="44"/>`;
+  g += `<path id="gBand" fill="none" stroke="#f9c793" stroke-width="44" d=""/>`;
+  for (let d = -2; d <= 1; d++) for (let m = 1; m <= 9; m++) {
+    const v = Math.pow(10, d) * m; if (v > 10.0001) break;
+    const a = ang(v), major = m === 1, [x0, y0] = pt(a, G.r + 30), [x1, y1] = pt(a, G.r + (major ? 62 : 44));
+    g += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#15202e" stroke-width="${major ? 4 : 2}"/>`;
+    if (major) { const [lx, ly] = pt(a, G.r + 92); g += `<text x="${lx}" y="${ly + 8}" text-anchor="middle" font-family="PM" font-size="24" fill="#4a5666">${fmt(v)}</text>`; }
+  }
+  g += `<g id="needle"><line x1="${G.cx}" y1="${G.cy}" x2="${G.cx}" y2="${G.cy - G.r + 6}" stroke="#15202e" stroke-width="8" stroke-linecap="round"/><circle cx="${G.cx}" cy="${G.cy - G.r + 30}" r="9" fill="#f28c28"/></g><circle cx="${G.cx}" cy="${G.cy}" r="22" fill="#15202e"/><circle cx="${G.cx}" cy="${G.cy}" r="8" fill="#f28c28"/>`;
+  $("gauge").innerHTML = g;
+}
+function gaugeAt(v, lo, hi, bandOp) {
+  $("needle").setAttribute("transform", `rotate(${(90 - ang(v) * 180 / Math.PI).toFixed(3)} ${G.cx} ${G.cy})`);
+  $("gBand").setAttribute("d", arcPath(ang(lo), ang(hi), G.r)); $("gBand").style.opacity = bandOp;
+}
+
+// ---- QR ----
+{ const q = window.VQR, n = q.length, c = 340 / (n + 2); let s = `<rect width="340" height="340" fill="#fff"/>`; q.forEach((row, y) => [...row].forEach((b, x) => { if (b === "1") s += `<rect x="${(x + 1) * c}" y="${(y + 1) * c}" width="${c + .3}" height="${c + .3}" fill="#15202e"/>`; })); $("qr").innerHTML = s; }
+
+// ---- sabit metinler ----
+for (const k of ["e2", "h2", "p2", "e3", "h3", "p3", "gHead", "gNo", "e6", "h6", "proofNote", "e7", "h7", "brand", "h8", "p8", "store", "qrL", "foot"]) $(k).innerHTML = T[k];
+$("hookLbl").textContent = T.hookLbl; if (T.hook.length > 40) $("hookQ").style.fontSize = "62px";
+$("p7").textContent = T.p7x(D.eco.n);
+$("proof").innerHTML = T.proof.map((p, i) => `<div id="pf${i}" style="border-top:4px solid #15202e;padding-top:22px"><div class="mono" id="pv${i}" style="font-size:120px;font-weight:600;letter-spacing:-.05em;line-height:1"></div><div style="margin-top:18px;font-size:29px;line-height:1.4;color:#3a4757">${p[1]}</div><div style="margin-top:22px;height:14px;background:#e6eaef;border-radius:7px;overflow:hidden"><div id="pb${i}" style="height:100%;width:0;background:${i === 1 ? "#b4560a" : "#2c6a43"}"></div></div></div>`).join("");
+
+// mesaj kutusu metni: harf konumlarını bir kez ölç (Tiko imleci gecikmeli izler)
+const TXT = { light: D.light.text, trap: D.trap.text };
+const charPos = {};
+function measure(key) {
+  const el = $("compText"); el.textContent = TXT[key];
+  const node = el.firstChild, r0 = $("comp").getBoundingClientRect(), s = r0.width / 860, rng = document.createRange(), out = [];
+  for (let i = 0; i <= TXT[key].length; i++) {
+    const j = Math.min(i, TXT[key].length - 1); rng.setStart(node, j); rng.setEnd(node, j + 1);
+    const r = rng.getBoundingClientRect(); out.push({ x: ((i === TXT[key].length ? r.right : r.left) - r0.left) / s + 930, y: (r.top - r0.top) / s + 560 });
+  }
+  charPos[key] = out; el.textContent = "";
+}
+const CPS = 26;
+const caret = (key, t, a) => { const P = charPos[key]; const n = clamp(Math.floor((t - a) * CPS), 0, P.length - 1); return P[n]; };
+// gecikmeli izleme: son 0,45 sn'deki imleç konumlarının ağırlıklı ortalaması (yay gibi, durum tutmadan)
+const follow = (key, t, a) => { let sx = 0, sy = 0, sw = 0; for (let i = 0; i < 12; i++) { const w = Math.exp(-i / 4), p = caret(key, t - i * 0.04, a); sx += p.x * w; sy += p.y * w; sw += w; } return { x: sx / sw, y: sy / sw }; };
+
+function core(t) {
+  // süre çubuğu + zemin kayması + kamera nefesi
+  $("prog").style.transform = `scaleX(${(t / window.DUR).toFixed(4)})`;
+  $("grid").style.transform = `translate(${(-(t * 14) % 96).toFixed(2)}px,${(-(t * 9) % 96).toFixed(2)}px)`;
+  let zoom = 1 + 0.012 * Math.sin(t * 0.7), panX = 0, panY = 0;
+  const L = {}; let tkHook = null;
+  // ---------- 1 · kanca ----------
+  L.L1 = vis(t, S.s1);
+  if (L.L1 > 0) {
+    zoom *= 1 + 0.05 * eio(seg(t, 0, 5.6));
+    const q = typed(T.hook, t, 0.2, 30);
+    $("hookQ").innerHTML = q + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 ? 1 : 0}"></span>`;
+    const f = eio(seg(t, 1.9, 4.2));
+    $("hookBar").style.width = (f * 100).toFixed(2) + "%";
+    $("hookBar").style.background = f > 0.8 ? "#d0472f" : "#f28c28";
+    $("hookPct").textContent = fmt(Math.max(f * 100, 0.01)).replace(/,\d+/, "");
+    $("hookFull").textContent = t > 4.2 ? T.full : "";
+    if (t > 1.6) { const sh = t > 4.2 ? Math.sin((t - 4.2) * 10) * 10 * Math.exp(-(t - 4.6) * 1.2) : 0; tkHook = { x: Math.min(560 + 800 * f + 10, 1330), y: 530, op: eo(seg(t, 1.6, 2.2)) * L.L1, head: sh, armL: t > 4.2 ? 150 : Math.sin(t * 18) * 30, armR: t > 4.2 ? -150 : -Math.sin(t * 18) * 30, lx: f > 0.8 ? 0 : 1, ly: t > 4.2 ? 1 : 0, bob: t < 4.2 ? 6 : 2 }; }
+    $("hookFull").style.transform = `translateX(${(t > 4.2 ? Math.sin((t - 4.2) * 40) * 10 * Math.exp(-(t - 4.2) * 5) : 0).toFixed(2)}px)`;
+  }
+  // ---------- 2 · yaz ----------
+  L.L2 = vis(t, S.s2);
+  // mesaj kutusu katmanı: 2. sahneden 5. sahne sonuna kadar (3. sahnede kenara çekilir)
+  const cIn = eo(seg(t, 5.4, 6.4)), cOut = 1 - eio(seg(t, 13.6, 14.4)), cBack = eo(seg(t, 22.3, 23.1)), cEnd = 1 - eio(seg(t, 36.0, 36.6));
+  const compVis = t < 18 ? Math.min(cIn, cOut) : Math.min(cBack, cEnd);
+  L.LC = compVis;
+  $("LC").style.transform = `translateY(${((1 - compVis) * 120).toFixed(1)}px)`;
+  let tk = tkHook;
+  const lightStart = 6.6, trapStart = 31.2;
+  if (t < 18) {
+    // hafif mesaj yazılıyor (Opus 5.5 · Yüksek)
+    $("compText").innerHTML = typed(TXT.light, t, lightStart, CPS) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 || t < lightStart + TXT.light.length / CPS ? 1 : 0}"></span>`;
+    $("chipM").textContent = D.light.model; $("chipE").textContent = D.light.effort;
+    const p = follow("light", t, lightStart);
+    const dx = p.x - caret("light", t, lightStart).x;
+    const park = eio(seg(t, 10.9, 11.7)); // tahmin çıkınca kutunun sağ köşesine oturup hapa bakar
+    if (t >= 5.4) tk = { x: lerp(clamp(p.x + 10, 990, 1730), 1735, park), y: 556, op: compVis, lx: clamp(-dx / 40, -1, 1), ly: 1, head: clamp(dx / 6, -6, 6), armR: Math.sin(t * 6) * 10 };
+    const pk = spring(seg(t, 11.2, 12.4));
+    $("pill").style.opacity = clamp(pk * 1.3); $("pill").style.transform = `translateY(${((1 - pk) * 30).toFixed(1)}px) scale(${(0.8 + 0.2 * pk).toFixed(3)})`;
+    $("pillV").textContent = D.light.pill; $("pillR").textContent = `(${D.light.range}) ${D.light.sub}`;
+    $("adv").style.opacity = 0;
+  } else {
+    const inTrap = t >= 30.0;
+    if (!inTrap) {
+      // öneri: Opus → Haiku, ibre düşer
+      $("compText").textContent = TXT.light;
+      const sw = seg(t, 26.2, 26.8);
+      $("chipM").textContent = sw > 0.5 ? D.light.after.model : D.light.model; $("chipE").textContent = sw > 0.5 ? D.light.after.effort : D.light.effort;
+      $("chipM").style.background = $("chipE").style.background = sw > 0.5 ? "#eaf6ee" : "#fff";
+      $("chipM").style.transform = `scaleY(${Math.abs(Math.cos(sw * Math.PI)).toFixed(3)})`; $("chipE").style.transform = $("chipM").style.transform;
+      $("pillV").textContent = sw > 0.5 ? D.light.after.pill : D.light.pill; $("pillR").textContent = `(${sw > 0.5 ? D.light.after.range : D.light.range}) ${D.light.sub}`;
+      $("pill").style.opacity = 1; $("pill").style.transform = `scale(${(1 + 0.08 * Math.sin(sw * Math.PI)).toFixed(3)})`;
+      const ak = spring(seg(t, 23.0, 24.2));
+      const a = $("adv"); a.style.opacity = clamp(ak * 1.4); a.style.transform = `translateY(${((1 - ak) * -40).toFixed(1)}px)`;
+      a.style.background = "#eaf6ee"; a.style.borderColor = "#2c6a43"; a.style.color = "#1d4a2e";
+      $("advT").textContent = D.light.title; $("advS").textContent = T.saveL(D.light.from, D.light.to, D.light.saving);
+      const nod = seg(t, 24.0, 25.6);
+      tk = { x: 1720, y: 248, op: compVis, head: Math.sin(nod * Math.PI * 4) * 8 * (1 - nod), armR: t > 26.2 && t < 27.6 ? -120 + Math.sin(t * 14) * 18 : 0, ly: -0.5 };
+      bubble(T.bub1, 1430, 112, eo(seg(t, 24.0, 24.4)) * (1 - eio(seg(t, 28.8, 29.4))));
+    } else {
+      // tuzak: içinde "çeviri" geçiyor ama bir yapım işi → Haiku değil
+      $("compText").innerHTML = typed(TXT.trap, t, trapStart, CPS * 1.15) + `<span class="caret"></span>`;
+      $("chipM").textContent = D.trap.model; $("chipE").textContent = D.trap.effort; $("chipM").style.background = $("chipE").style.background = "#fff"; $("chipM").style.transform = $("chipE").style.transform = "";
+      $("pill").style.opacity = 0;
+      const ak = spring(seg(t, 33.6, 34.6));
+      const a = $("adv"); a.style.opacity = clamp(ak * 1.4); a.style.transform = `translateY(${((1 - ak) * -40).toFixed(1)}px)`;
+      a.style.background = "#fff4e0"; a.style.borderColor = "#8f5a0c"; a.style.color = "#5c3a06";
+      $("advT").textContent = D.trap.title; $("advS").textContent = (LANG === "tr" ? "Algılanan iş: " : "Detected task: ") + D.trap.type;
+      const p = follow("trap", t, trapStart);
+      tk = { x: clamp(p.x + 10, 990, 1730), y: 556, op: compVis, head: t > 33.6 ? -6 + Math.sin(t * 3) * 3 : 0, armL: t > 33.6 ? 120 : 0, ly: t > 33.6 ? -1 : 1 };
+      bubble(T.bub2, 1500, 196, eo(seg(t, 33.8, 34.2)) * (1 - eio(seg(t, 35.8, 36.2))));
+    }
+    if (inTrap || t > 29.4) { if (!inTrap) {} }
+  }
+  if (t < 23.5 || t > 36.4) bubble("", 0, 0, 0);
+  // 2. sahnede başlık, 4–5. sahnelerde başlık ve kısa metin aynı katmanda değişir
+  if (t >= 21.8 && t < 36.6) {
+    L.L2 = Math.min(eo(seg(t, 22.35, 22.95)), 1 - eio(seg(t, 35.95, 36.55)));
+    const trap = t >= 30.3, mix = trap ? eo(seg(t, 30.3, 30.9)) : 1, dip = 1 - Math.sin(seg(t, 29.7, 30.9) * Math.PI);
+    $("e2").innerHTML = trap ? T.e5 : T.e4;
+    $("h2").innerHTML = trap ? (LANG === "tr" ? `Emin değilse<br><em>${T.h5x}</em>` : `When unsure,<br><em>${T.h5x}</em>`) : (LANG === "tr" ? "Yeten en<br><em>hafif model.</em>" : "The lightest<br><em>model that fits.</em>");
+    $("p2").textContent = trap ? (LANG === "tr" ? "İçinde “çeviri” geçiyor ama bu bir yapım işi. Hafif model önermek en kötü hata; emin değilse önermez." : "It mentions “translation”, but it's a build job. Suggesting too light a model is the worst mistake, so it won't when unsure.")
+      : (LANG === "tr" ? "İş hafifse daha hafif modeli ve effort'u önerir. Aynı iş, daha az limit." : "If the job is light, it suggests a lighter model and effort. Same job, less limit.");
+    $("L2").style.transform = `translateX(${((1 - mix) * -60).toFixed(1)}px)`; L.L2 *= dip;
+  } else {
+    $("e2").innerHTML = T.e2; $("h2").innerHTML = T.h2; $("p2").textContent = T.p2; $("L2").style.transform = `translateX(${((1 - L.L2) * -60).toFixed(1)}px)`;
+  }
+  // ---------- 3 · ölç ----------
+  L.L3 = vis(t, S.s3);
+  if (L.L3 > 0) {
+    zoom *= 1 + 0.03 * eio(seg(t, 13.6, 22.4));
+    const nk = spring(seg(t, 15.2, 17.6));
+    const v = Math.pow(10, lerp(-2, Math.log10(D.light.mid), nk));
+    gaugeAt(v, D.light.low, D.light.high, eo(seg(t, 18.0, 19.0)));
+    // ibre canlı ölçer gibi hafifçe titrer
+    const jit = Math.sin(t * 23) * 0.004 + Math.sin(t * 37) * 0.003;
+    $("needle").setAttribute("transform", `rotate(${(90 - ang(v * (1 + jit)) * 180 / Math.PI).toFixed(3)} ${G.cx} ${G.cy})`);
+    $("gVal").textContent = "≈ " + fmt(v);
+    $("gSub").textContent = t > 18.4 ? `${LANG === "tr" ? "aralık" : "range"} ${D.light.range} · ${D.light.sub}` : "";
+    $("gaugeCard").style.transform = `translateX(${((1 - L.L3) * 140).toFixed(1)}px) rotate(${((1 - L.L3) * 3).toFixed(2)}deg)`;
+    $("L3").style.transform = "";
+    if (t > 14.0 && t < 22.2) tk = { x: 1700, y: 205, op: L.L3, lx: -1, ly: 1, head: -8 + Math.sin(t * 2) * 3, armR: t > 19.2 && t < 20.4 ? -140 + Math.sin(t * 16) * 15 : 0 };
+  }
+  // ---------- 5 · kanıt ----------
+  L.L6 = vis(t, S.s6);
+  if (L.L6 > 0) {
+    const vals = [[13, (n) => `${n}/13`], [9, (n) => (LANG === "tr" ? "%" + n : n + "%")], [84, (n) => (LANG === "tr" ? "%" + n : n + "%")]];
+    vals.forEach(([v, f], i) => {
+      const k = eo(seg(t, 37.0 + i * 0.7, 38.6 + i * 0.7));
+      $("pv" + i).textContent = f(Math.round(v * k));
+      $("pb" + i).style.width = ((i === 0 ? 100 : v) * k).toFixed(2) + "%";
+      $("pf" + i).style.transform = `translateY(${((1 - eo(seg(t, 36.6 + i * 0.25, 37.4 + i * 0.25))) * 60).toFixed(1)}px)`;
+      $("pf" + i).style.opacity = eo(seg(t, 36.6 + i * 0.25, 37.4 + i * 0.25));
+    });
+    tk = { x: 1700, y: 440, op: L.L6, s: 0.9, head: Math.sin(t * 2.4) * 5, armR: -60 + Math.sin(t * 5) * 20, lx: -1 };
+  }
+  // ---------- 6 · doğa ----------
+  L.L7 = vis(t, S.s7);
+  if (L.L7 > 0) {
+    const fill = clamp(D.eco.fill) * eo(seg(t, 42.6, 45.6));
+    const top = 580 - 520 * fill;
+    let d = `M0 600 L0 ${top}`;
+    for (let x = 0; x <= 420; x += 10) d += ` L${x} ${(top + Math.sin(x / 34 + t * 4) * 7 * (1 - 0.6 * seg(t, 45.6, 47))).toFixed(1)}`;
+    $("water").setAttribute("d", d + " L420 600 Z");
+    let dr = "";
+    for (let i = 0; i < 9; i++) { const t0 = 42.3 + i * 0.38, k = seg(t, t0, t0 + 0.55); if (k > 0 && k < 1) { const y = lerp(-60, top, k * k); dr += `<path transform="translate(${190 + ((i * 53) % 60) - 30} ${y.toFixed(1)})" d="M0 -18 C0 -18 -11 -2 -11 5 a11 11 0 0 0 22 0 C11 -2 0 -18 0 -18Z" fill="#3b8fd0"/>`; } }
+    $("drops").innerHTML = dr;
+    const wk = eo(seg(t, 42.6, 45.6));
+    $("wVal").textContent = "≈ " + Math.round(D.eco.waterMid * wk) + " mL";
+    $("wSub").textContent = `${D.eco.waterRange}\n${D.eco.glass}`;
+    $("wSub").style.whiteSpace = "pre-line";
+    tk = { x: 1720, y: 470, op: L.L7, s: 0.85, head: -10, ly: -1, lx: 1, armR: -150 + Math.sin(t * 3) * 8 };
+  }
+  // ---------- 7 · kapanış ----------
+  L.L8 = vis(t, S.s8, 0.7);
+  if (t > S.s8[0]) {
+    L.L8 = eo(seg(t, S.s8[0] + 0.5, S.s8[0] + 1.2));
+    const nk = spring(seg(t, 47.2, 48.8));
+    $("logoNeedle").setAttribute("transform", `rotate(${(-130 + 130 * nk).toFixed(2)} 13 13)`);
+    $("h8").style.transform = `translateY(${((1 - eo(seg(t, 47.0, 47.8))) * 40).toFixed(1)}px)`;
+    $("store").style.transform = `scale(${(1 + 0.03 * Math.sin(t * 4)).toFixed(4)})`;
+    tk = { x: 1575, y: 290, op: L.L8, head: Math.sin(t * 2) * 4, armR: -140 + Math.sin(t * 9) * 25 };
+    bubble(T.bub3, 1300, 150, eo(seg(t, 49.5, 49.9)) * (1 - eio(seg(t, 52.4, 52.8))));
+  }
+  for (const id of ["L1", "L2", "L3", "L6", "L7", "L8", "LC"]) { const v = L[id] || 0; $(id).style.opacity = v.toFixed(3); $(id).style.visibility = v > 0.001 ? "visible" : "hidden"; }
+  $("cam").style.transform = `translate(${panX}px,${panY}px) scale(${zoom.toFixed(5)})`;
+  return tk || { x: 1700, y: 300, op: 0 };
+}
+// Tiko sahneler arasında kaybolmaz: geçişte eski yerinden yenisine yay çizerek uçar (zarfıyla).
+// core() durum tutmadığı için komşu anlar ayrıca hesaplanabilir; en son t için çağrılır ki ekranda t kalsın.
+const HOPS = [14.0, 22.0, 30.0, 36.1, 41.7, 47.0];
+window.render = function (t) {
+  const B = HOPS.find((b) => t > b - 0.35 && t < b + 0.6);
+  let hop = null;
+  if (B != null) { const a = core(B - 0.36), b = core(B + 0.61); hop = { a, b, k: seg(t, B - 0.35, B + 0.6) }; }
+  let p = core(t);
+  if (hop) {
+    const k = eio(hop.k), arc = Math.sin(hop.k * Math.PI) * 160;
+    p = { x: lerp(hop.a.x, hop.b.x, k), y: lerp(hop.a.y, hop.b.y, k) - arc, op: 1, s: lerp(hop.a.s || 1, hop.b.s || 1, k), rot: Math.sin(hop.k * Math.PI) * (hop.b.x > hop.a.x ? 14 : -14), armR: -160, armL: 160, bob: 0, ly: -1 };
+  }
+  tiko(t, p);
+};
+document.fonts.ready.then(() => { measure("light"); measure("trap"); window.READY = true; window.render(0); });
+</script>
+</body>
+</html>
