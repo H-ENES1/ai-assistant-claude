@@ -7,7 +7,7 @@
 A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team and Max. Everything runs in your browser.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.13.1-d97757)
+![Version](https://img.shields.io/badge/version-0.13.2-d97757)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-555)
 ![Chromium 116+](https://img.shields.io/badge/Chromium-116%2B-555)
 ![UI languages](https://img.shields.io/badge/UI%20languages-10-2a7b57)

@@ -275,3 +275,6 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Tıklama sırası:** `opt.getLines` (content.js `tikoLines`): tahmin → "Kalan limitinle ≈ N kısa soru" (`capacity`, yalnız tıklanınca hesaplanır) → kullanım. Baloncuk açıkken tıklamak sıradakine geçer.
 - Hepsi sinyale ya da kullanıcı hareketine bağlı; nadir sürpriz sayısı (4) değişmedi. Hareket azaltmada animasyon yok, kalp ve konfeti gizli. Yeni metinler `tikoCap`, `tikoReset` (10 dil).
 - Testler: `tiko.test.mjs` 93 (16 yeni), `tiko.e2e.cjs` 53 (5 yeni; görüntüler `tests/shots/tiko/10-sevilme`, `11-dur-sigmayacak`, `12-limit-yenilendi`). Not: e2e.cjs'teki "popup: okuma başarısız + veri eski" kontrolü zamanlamaya bağlı ara sıra kırmızı olabiliyor (tekrarda geçiyor).
+
+## 0.13.2 (1.12.2026)
+- Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası. Rapor: ARGE-RAPORU.md.
