@@ -232,7 +232,7 @@ export function outputPrior(cls, ctx = {}, calib = null) {
   // Claude farkı: kalibrasyon varsa onun sonsalı, yoksa önsel
   const adj = calib?.outputAdjust?.(type) || { mean: CLAUDE_OUTPUT_PRIOR.mean, sd: CLAUDE_OUTPUT_PRIOR.sd };
   mu += adj.mean;
-  sd = Math.sqrt(sd * sd + adj.sd * adj.sd);
+  sd = Math.sqrt(sd * sd + adj.sd * adj.sd) * (calib?.outputScale?.() || 1); // kişisel oynaklık (calibrate.js ivOut)
   return { mu, sd, tool };
 }
 
@@ -319,6 +319,10 @@ export function forecastMessage(input, { samples = 800 } = {}) {
   const q = (arr) => { const s = [...arr].sort((a, b) => a - b); return { low: quantile(s, 0.1), mid: quantile(s, 0.5), high: quantile(s, 0.9), p80: quantile(s, 0.8) }; };
 
   const sess = q(S.sess), week = q(S.week);
+  // Kişisel aralık ayarı (calibrate.js intervalScale): ölçümler aralığın gerçeği hedeften seyrek kapsadığını
+  // gösterirse genişletir, gereğinden sık kapsadığını gösterirse daraltır (log uzayında, ortanca sabit).
+  const ivs = calib?.intervalScale?.() || 1;
+  if (ivs !== 1) for (const p of [sess, week]) scaleInterval(p, ivs);
   const bTotal = B.input + B.history + B.tool + B.output + B.thinking;
   const breakdown = Object.fromEntries(Object.entries(B).map(([k, v]) => [k, bTotal > 0 ? v / bTotal : 0]));
   const spreadRatio = sess.high / Math.max(1e-9, sess.low);
@@ -337,6 +341,14 @@ export function forecastMessage(input, { samples = 800 } = {}) {
       system: contextBase
     }
   };
+}
+
+// Aralığı ortancanın çevresinde log uzayında m katı genişletir (m < 1 daraltır). Yerinde değiştirir.
+export function scaleInterval(p, m) {
+  const mid = p.mid;
+  if (!(mid > 0) || !(m > 0)) return p;
+  for (const k of ["low", "high", "p80"]) if (p[k] > 0) p[k] = mid * Math.pow(p[k] / mid, m);
+  return p;
 }
 
 // Bir pencerenin kalan yüzdesine göre bu mesaj sığar mı?

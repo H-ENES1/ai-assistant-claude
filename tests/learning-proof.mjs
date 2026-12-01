@@ -59,7 +59,7 @@ for (let u = 0; u < USERS; u++) {
     // Öğrenme: yalnızca eklentinin gördüğü şeyler (yüzde farkı, gerçek maliyet, cevap uzunluğu)
     const before = Math.floor(cum); cum += truePct; if (cum > 100) cum -= 80;
     const delta = Math.floor(cum) - before;
-    if (delta >= 0) st = observe(st, { at: Date.now(), tier, window: "session", delta, cost: cost, predicted: fcL.pct.session, type, outTokens: out, outMuNoAdj: base.mu }).state;
+    if (delta >= 0) st = observe(st, { at: Date.now(), tier, window: "session", delta, cost: cost, predicted: fcL.pct.session, type, outTokens: out, outMuNoAdj: base.mu, outSdNoAdj: base.sd }).state;
   }
   for (const A of Object.values(agg)) acc[A.key][A.b].agg.push(Math.abs(Math.log(A.m / A.t))); // kullanıcının bu bloktaki toplam tahmini ↔ toplam gerçek
 }

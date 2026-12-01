@@ -258,3 +258,10 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 ## 0.13.1 (1.12.2026) — birleşik sürüm
 - Birleşen dallar: firefox, hiz-isinma, hap-gerektiginde, video-dikey (ayrıntılar yukarıdaki notlarda). Eski PR'lar #5–9 kapatıldı (0.13.0 ile girmişlerdi).
 - Kullanıcıya görünen değişiklikler: ilk tahmin takılmıyor (ifade ısındırma), "yalnızca gerektiğinde göster" ayarı, Firefox önizleme paketi (README'de). Okunan veri türleri aynı: `CONSENT_VERSION` ve `CALIB_VERSION` değişmedi.
+
+## Uyarlamalı tahmin aralığı (1.12.2026, dal `aralik-uyarlamali`; 0.13.1 üstüne)
+- Sorun: motor %80 aralığın tuttuğunu sayıyordu (`stats.inRange`) ama aralığı buna göre ayarlamıyordu; cevap uzunluğunun ortalamasını kişiye göre öğrenip oynaklığını sabit varsayıyordu. Sonuç: düzenli kullanıcıda gereksiz geniş, oynak kullanıcıda dar aralık.
+- Yöntem: uyarlamalı conformal çıkarım (Gibbs ve Candès 2021). `calibrate.js` iki çarpan tutar: `ivOut` (cevap uzunluğu oynaklığı, her mesaj ölçüm, hedef %85, `outputScale()`, 10 ölçümden sonra) ve `iv` (oturum yüzdesi aralığı, yalnız yuvarlamaya rağmen karar verilebilen ölçümler, hedef %80, `intervalScale()`, 15 ölçümden sonra). Çarpan sınırları 0,5–3. `forecast.js` `outputPrior` ve `scaleInterval` uygular.
+- Veri: gözleme `outSdNoAdj` eklendi (content.js anlık görüntüsü, `validObservation`); calib durumuna `iv`, `ivOut` ek alanları (eski veride yoksa çarpan 1; `CALIB_VERSION` değişmedi, ek alan önceki `session_peak` emsali gibi).
+- Ölçüm `npm run stress` (`tests/interval-stress.mjs`, yapay kullanıcı, son 60 mesaj, kapsama kapalı → açık, genişlik): normal %78 → %78, 11,2 → 9,9 kat; oynak %58 → %73; düzenli %90 → %87, 11,4 → 5,2 kat; limit yarıya inince %75 → %76. `npm run proof` geçiyor (son blok kapsama %79 → %77). Test: `tests/interval.test.mjs`. Gerçek kullanıcıda ölçülmedi.
+- Bilinen: oturum aralığı çarpanı Pro'da nadiren devreye girer (mesajların ≈ %20'si karar verilebilir); limit değişikliğine uyum yavaş (k'nın 45 günlük yarı ömrü).

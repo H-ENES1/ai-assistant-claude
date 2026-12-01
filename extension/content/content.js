@@ -725,7 +725,7 @@
       model: r.fc.model, weight: r.fc.weight, effort: r.fc.effort, peak: r.fc.peak,
       newInput: r.pt.mid + r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
       cacheKnown: r.fc.cache !== "unknown", histPartial: !!r.hist.partial, toolMedian: base.tool ? base.tool.median : 0,
-      predicted: r.fc.pct, outMuNoAdj: base.mu, pre: null, logId: `${d.at}-${d.id}`
+      predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
     };
     S.snapshots.set(d.id, snap);
     // Haftalık rapor için gönderim kaydı (metin yok; yalnızca tahmin, model, tip, öneri)
@@ -803,12 +803,12 @@
       list.push({
         at: Date.now(), tier: snap.tier, window: win, delta: Math.round((b.pct - a.pct) * 100) / 100, cost,
         peakMul: 1, peak: win === "session" && !!snap.peak,
-        predicted: snap.predicted[win], type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, model: snap.model
+        predicted: snap.predicted[win], type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model
       });
     }
     if (!list.length && outTokens > 0) {
       // Kullanım farkı ölçülemedi ama cevap uzunluğu yine de öğrenilebilir
-      list.push({ at: Date.now(), tier: snap.tier, window: null, type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, model: snap.model });
+      list.push({ at: Date.now(), tier: snap.tier, window: null, type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model });
     }
     // Gönderim kaydını ölçülen değerlerle tamamla; beklenenden çok fazlaysa açıklama üret
     if (snap.log) {
