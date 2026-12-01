@@ -30,7 +30,12 @@ export const TIKO = {
   //  4) esneme: uykudan uyanınca gerinir
   DANCE_EVERY_MS: 45000, DANCE_P: 0.12, DANCE_MS: 1900,
   DIZZY_CLICKS: 5, DIZZY_WINDOW_MS: 2500, DIZZY_MS: 2400,
-  LONG_STREAM_MS: 60000
+  LONG_STREAM_MS: 60000,
+  // Etkileşimler (sinyale ya da kullanıcı hareketine bağlı; rastlantı yok, nadir sürpriz sayılmaz):
+  //  sevilme: imleç Tiko'nun üstünde ileri geri gezdirilince (lib/tiko.js algılar) kalpler, mutlu yüz
+  //  kutlama: 5 saatlik limit yenilenince zıplar, konfeti (content.js algılar)
+  //  dur: mesaj kalan limite sığmayacaksa (fitCheck "no") yazma durunca iki kolunu kaldırır
+  PET_MS: 1600, PARTY_MS: 2200
 };
 
 const shown = (m) => m !== "off" && m !== "hidden";
@@ -40,7 +45,7 @@ export function initial(at = 0) {
     mode: "off", now: at,
     enabled: false, composer: false, reduced: false,
     parked: false, dragging: false,
-    heavy: false, light: false, weeklyPct: 0,
+    heavy: false, light: false, nofit: false, weeklyPct: 0,
     streamOn: false, streamSince: 0,
     until: 0,          // send / cheer / wake ne zaman biter
     cheer: null,       // "clap" | "stretch" | "phew"
@@ -70,8 +75,8 @@ function wake(n, at) {
   if (n.mode === "sleep") { n.mode = "wake"; n.until = at + TIKO.WAKE_MS; }
 }
 
-// Olaylar: enable{on} · composer{on} · reduced{on} · type · activity · signals{heavy,light,weeklyPct} · send ·
-// stream{on} · click · drag{phase:"start"|"end",park} · park{on} · tick
+// Olaylar: enable{on} · composer{on} · reduced{on} · type · activity · signals{heavy,light,nofit,weeklyPct} · send ·
+// stream{on} · click · pet · party · drag{phase:"start"|"end",park} · park{on} · tick
 export function reduce(s, ev, rand = Math.random) {
   const at = Number.isFinite(ev?.at) ? ev.at : s.now;
   const n = { ...s, now: at };
@@ -81,6 +86,7 @@ export function reduce(s, ev, rand = Math.random) {
     case "reduced": n.reduced = !!ev.on; break;
     case "signals": {
       n.heavy = !!ev.heavy;
+      n.nofit = !!ev.nofit;
       n.weeklyPct = Number.isFinite(ev.weeklyPct) ? ev.weeklyPct : 0;
       n.light = !!ev.light;
       if (!n.light) n.approved = false;
@@ -125,6 +131,16 @@ export function reduce(s, ev, rand = Math.random) {
       n.clicks = [...n.clicks.filter((t) => at - t < TIKO.DIZZY_WINDOW_MS), at];
       if (n.clicks.length >= TIKO.DIZZY_CLICKS) { n.act = { name: "dizzy", until: at + TIKO.DIZZY_MS }; n.clicks = []; }
       else if (n.act?.name !== "dizzy") n.act = { name: "react", until: at + TIKO.REACT_MS };
+      break;
+    case "pet":
+      if (!shown(n.mode) || n.mode === "send" || n.dragging) break;
+      n.lastAct = at; wake(n, at);
+      if (n.act?.name !== "dizzy") n.act = { name: "pet", until: at + TIKO.PET_MS };
+      break;
+    case "party":
+      if (!shown(n.mode) || n.mode === "send") break;
+      n.lastAct = at; wake(n, at);
+      n.act = { name: "party", until: at + TIKO.PARTY_MS };
       break;
     case "drag":
       if (!shown(n.mode)) break;
@@ -179,12 +195,15 @@ export function view(s) {
     : s.mode === "typing" ? "caret" : s.mode === "perch" ? "perch" : (s.mode === "send" || s.mode === "cheer") ? "stay" : "home";
   let pose = { idle: "stand", typing: "hover", send: "fly", perch: "sit", cheer: s.cheer || "clap", sleep: "sleep", wake: "yawn" }[s.mode] || "stand";
   const act = s.act?.name;
-  if (act && s.mode !== "send" && s.mode !== "sleep") pose = { react: "wave", approve: "nod", dizzy: "dizzy", dance: "dance" }[act] || pose;
+  if (act && s.mode !== "send" && s.mode !== "sleep") pose = { react: "wave", approve: "nod", dizzy: "dizzy", dance: "dance", pet: "pet", party: "party" }[act] || pose;
+  else if (!act && s.mode === "idle" && s.nofit) pose = "stop";   // sığmayacak: yazma durunca "dur!"
   let face;
   if (pose === "sleep" || pose === "yawn") face = "closed";
   else if (pose === "dizzy") face = "dizzy";
   else if (pose === "phew") face = "relief";
-  else if (["wave", "nod", "dance", "clap", "stretch", "fly"].includes(pose)) face = "happy";
+  else if (pose === "pet") face = "love";
+  else if (pose === "stop") face = "alarm";
+  else if (["wave", "nod", "dance", "clap", "stretch", "fly", "party"].includes(pose)) face = "happy";
   else if (s.mode === "idle" && s.heavy) face = "strain";     // yazma durunca, tahmin yüksekse
   else if (worried) face = "worry";                           // haftalık limit %80 üstü
   else if (pose === "sit") face = "read";

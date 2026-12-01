@@ -368,6 +368,56 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   await other.reload(); await other.waitForTimeout(1200);
   check("limit düşünce endişe geçer", await faceIs("neutral", 6000));
 
+  // 10b) Etkileşimler (1.12.2026): tıklama sırası, imleci izleme, sevilme, "dur", limit yenilenince kutlama
+  await stateIs("idle", 4000); await settled();
+  b = await tk();
+  await page.mouse.click(b.cx, b.top + 22);
+  await page.waitForTimeout(500);
+  const line1 = (await tk()).bub;
+  await page.mouse.click(b.cx, b.top + 22);
+  await page.waitForTimeout(500);
+  const line2 = (await tk()).bub;
+  check("tıklamalar sırayla bilgi verir (2. tıkta kalan limitle kaç kısa soru)", line1 !== line2 && /kısa soru/.test(line2), `${line1} → ${line2}`);
+  await page.waitForTimeout(1300);
+  const ptrOf = () => page.evaluate(() => { const h = document.querySelector("[data-token-forecast-tiko]"); const mv = h.shadowRoot.querySelector(".mv"), tk = h.shadowRoot.querySelector(".tk"); return { on: mv.classList.contains("ptr"), mx: tk.style.getPropertyValue("--mx"), my: tk.style.getPropertyValue("--my") }; });
+  b = await tk();
+  await page.mouse.move(b.left - 90, b.top - 40);
+  const lookL = await ptrOf();
+  await page.mouse.move(b.right + 90, b.top + 10);
+  const lookR = await ptrOf();
+  await page.mouse.move(b.right + 600, b.top - 300);
+  const lookFar = await ptrOf();
+  check("imleç yakındayken ona bakar, uzaklaşınca bırakır", lookL.on && lookL.mx === "-1" && lookL.my === "-1" && lookR.on && lookR.mx === "1" && !lookFar.on, JSON.stringify([lookL, lookR, lookFar]));
+  // Sevilme: düğmeye basmadan gövdenin üstünde ileri geri
+  b = await tk();
+  for (let k = 0; k < 5; k++) { await page.mouse.move(b.cx - 7, b.top + 22, { steps: 2 }); await page.mouse.move(b.cx + 7, b.top + 22, { steps: 2 }); }
+  const petted = await poseIs("pet", 1500);
+  b = await tk();
+  await shot("10-sevilme.png", { l: 60, r: 60, t: 60, b: 40 });
+  check("üstünde imleç gezdirince sevilir: kalpler, mutlu yüz", petted && b.face === "love", `${b.pose} · ${b.face}`);
+  await page.mouse.move(b.right + 600, b.top - 300);
+  await poseIs("stand", 4000);
+  // Sığmayacak: 5 saatlik limit dolmuşken mesaj yazıp durunca "dur" (%99'da kalan %1 kısa bir isteğe yetebiliyor: "sığmayabilir")
+  state.usage5h = 100;
+  await other.reload(); await other.waitForTimeout(1200);
+  await ed.click(); await page.keyboard.type("Bana uzun bir rapor yaz", { delay: 15 });
+  const stopped = await poseIs("stop", 8000);
+  b = await tk();
+  await settled(); await page.waitForTimeout(300);
+  await shot("11-dur-sigmayacak.png", { l: 150, r: 220, t: 120, b: 80 });
+  check("mesaj sığmayacaksa yazma durunca 'dur' der (iki kol havada)", stopped && b.face === "alarm", `${b.pose} · ${b.face}`);
+  await clearEd();
+  // 5 saatlik limit yenilendi: %100 → %3
+  state.usage5h = 3;
+  await other.reload(); await other.waitForTimeout(1200);
+  const party = await poseIs("party", 8000);
+  b = await tk();
+  await shot("12-limit-yenilendi.png", { l: 150, r: 220, t: 120, b: 80 });
+  check("5 saatlik limit yenilenince kutlar ve söyler", party && b.say && /yenilendi/.test(b.bub), `${b.pose} · ${b.bub}`);
+  state.usage5h = 19;
+  await other.reload(); await other.waitForTimeout(1200);
+  await stateIs("idle", 6000);
+
   // 11) Uyku (yalnız TIKO_SLEEP=1: gerçek 2 dakika bekler)
   if (SLEEP) {
     await page.bringToFront();

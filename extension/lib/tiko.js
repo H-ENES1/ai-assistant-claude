@@ -47,6 +47,9 @@ const SIT_L = ["...KO..OK.....", "..KKK..KKK...."];
 const SIT_R = [".....KO..OK...", "....KKK..KKK.."];
 const MAIL = ["KKKKKKKK", "KKWWWWKK", "KWKWWKWK", "KWWKKWWK", "KKKKKKKK"];
 const EYES_OFF = dots("O", [2, 5, 4, 2], [8, 5, 4, 2]);
+// Sevilince kalpler, kutlamada konfeti (başın üstünde, ızgaranın dışına taşar)
+const HEART = [".R.R.", "RRRRR", ".RRR.", "..R.."], HEART_S = ["P.P", "PPP", ".P."];
+const CONFETTI = dots("Y", [-3, 1], [16, 3]) + dots("G", [15, -3], [-2, 7]) + dots("R", [2, -5], [12, -6]) + dots("B", [-4, -3], [17, 8]) + dots("P", [7, -7], [-1, 11]);
 
 const SVG = `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
   <g class="lgA">${rects(LEG_A, 0, 15)}</g><g class="lgB">${rects(LEG_B, 0, 15)}</g><g class="lgL">${rects(SIT_L, 0, 15)}</g><g class="lgR">${rects(SIT_R, 0, 15)}</g>
@@ -68,7 +71,9 @@ const SVG = `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
     </g>
     <g class="armL">${rects(ARM_L, 1, 11)}</g><g class="armR">${rects(ARM_R, 11, 11)}</g>
     <g class="mail">${rects(MAIL, 3, -7)}</g>
-  </g></svg>`;
+  </g>
+  <g class="hrt"><g class="hA">${rects(HEART, 9, -5)}</g><g class="hB">${rects(HEART_S, 1, -3)}</g></g>
+  <g class="cf">${CONFETTI}</g></svg>`;
 
 const W = 28, H = 34;             // ızgara × 2 px
 const SPRING_K = 170, SPRING_C = 24; // yay: hafifçe geç kalır, taşmadan oturur (sönüm oranı ≈ 0,92)
@@ -92,7 +97,7 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 .hit { position: absolute; left: 2px; right: 2px; top: 4px; bottom: 0; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dragging .hit { cursor: grabbing; }
 .zz { display: none; position: absolute; right: -8px; top: -7px; font: 700 9px/1 ui-monospace, Consolas, monospace; color: #8a8478; }
-.lgB, .lgL, .lgR, .happy, .dz, .brW, .brS, .mFlat, .mFrown, .sweat, .mail { display: none; }
+.lgB, .lgL, .lgR, .happy, .dz, .brW, .brS, .mFlat, .mFrown, .sweat, .mail, .hrt, .cf { display: none; }
 
 /* Her zaman: hafif soluma, anten ışığı, göz kırpma (sitedeki Tiko ile aynı) */
 .body { animation: bob 1.1s steps(1) infinite; }
@@ -180,6 +185,32 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 .f-worry .sweat { animation: drip 2s steps(4) infinite; }
 @keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
 
+/* Sevilme: gözler kapanır, gövde yumuşakça sallanır, kalpler süzülür */
+.f-love .happy { display: inline; }
+.p-pet .sp { animation: purr .4s ease-in-out 4; }
+@keyframes purr { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, .94); } }
+.p-pet .hrt { display: inline; }
+.p-pet .hA { animation: rise 1.6s ease-out both; }
+.p-pet .hB { animation: rise 1.6s ease-out .3s both; }
+@keyframes rise { 0% { transform: translateY(2px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
+/* Kutlama (limit yenilendi): kollar havada zıplar, konfeti saçılır */
+.p-party .armL { transform: translate(-1px, -4px); } .p-party .armR { transform: translate(1px, -4px); }
+.p-party .sp { animation: hop .44s ease-out 5; }
+.p-party .cf { display: inline; transform-origin: 7px 6px; animation: burst .72s ease-out 3; }
+@keyframes burst { 0% { transform: scale(.3); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.p-party .lt { animation-duration: .18s; }
+/* Dur: mesaj sığmayacak. İki kol havada, kaşlar kalkık; ara ara "hey!" diye sallanır */
+.f-alarm .brW, .f-alarm .mFrown { display: inline; }
+.p-stop .armL { transform: translate(-1px, -4px); } .p-stop .armR { transform: translate(1px, -4px); }
+.p-stop .sp { animation: halt 1.8s steps(1) infinite; }
+@keyframes halt { 0%, 70%, 100% { transform: translateX(0); } 76%, 88% { transform: translateX(-1px); } 82%, 94% { transform: translateX(1px); } }
+.p-stop .lt { animation-duration: .35s; }
+/* İmleç yakındayken ona bakar (yalnızca Tiko'nun kendi konumuyla hesaplanır, sayfadan ölçüm yok) */
+.ptr .pupil { animation: none !important; transform: translate(calc(var(--mx) * 1px), calc(var(--my) * 1px)); }
+/* Hızlı yazınca heyecanlanır */
+.fast .p-hover .sp { animation-duration: .7s; }
+.fast .lt { animation-duration: .22s !important; }
+
 /* Baloncuk: tıklanamaz, sayfanın önüne geçmez */
 .bub { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; background: ${PAL.K}; color: #fff6ea;
   font: 500 11.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 6px 9px; border-radius: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.2), 0 0 0 1px rgba(255,255,255,.14); }
@@ -193,6 +224,7 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 /* Hareket azaltma: kıpırdamayan küçük ikon */
 .rm { transform: scale(.75); }
 .rm, .rm *, .rmv, .rmv .bub { animation: none !important; transition: none !important; }
+.rm .hrt, .rm .cf { display: none !important; }
 @media print { .mv { display: none; } }
 `;
 
@@ -214,7 +246,8 @@ function caretPoint(input) {
 }
 
 // opt: getInput, getComposer, getComposerTop (öğe / sayı döndürür), getObstacles (hap ve bildirim kutuları),
-//      getAvoid (son kullanıcı mesajının kutusu), park ({rx, ry} | null), hintSeen, onPark, onHintShown, texts {hint, title}
+//      getAvoid (son kullanıcı mesajının kutusu), park ({rx, ry} | null), hintSeen, onPark, onHintShown, texts {hint, title},
+//      getLines (tıklanınca sırayla söylenecek kısa satırlar; content.js hazırlar, yalnızca sayılar)
 export function createTiko(opt = {}) {
   const { getInput, getComposer, getComposerTop, getObstacles, getAvoid, isBusy, onPark, onHintShown } = opt;
   const host = document.createElement("div");
@@ -233,6 +266,8 @@ export function createTiko(opt = {}) {
   let pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, tgt = null, homeTgt = null, lastX = null;
   let raf = 0, lastT = 0, running = false, needMeasure = false, needMenus = true, menuHit = false, busyHit = false, ghost = false, snapNext = false, popNext = false;
   let timer = 0, menuT = 0, sayT = 0, sayKind = "", replyEl = null, drag = null, suppressClick = false, lastNote = 0;
+  let ptrKey = "", petX = null, petDir = 0, petSw = [], petCool = 0, typeTimes = [], fastT = 0, lineIdx = 0;
+  const getLines = opt.getLines;
   const stats = { frames: 0, ms: 0 };
 
   // Beklenmedik her hata: sessizce kaldır (claude.ai'yi asla bozma)
@@ -411,8 +446,44 @@ export function createTiko(opt = {}) {
     if (!input || !input.contains(e.target)) return;
     if (sayKind === "status") mv.classList.remove("say"); // yazı değişti: söylediği tahmin eskidi
     push({ type: "type" });
+    // Hızlı yazı: 1,5 sn'de 9+ giriş → kısa süre heyecanlı (anten hızlı yanıp söner)
+    const at = Date.now();
+    typeTimes = [...typeTimes.filter((t) => at - t < 1500), at];
+    if (typeTimes.length >= 9 && !st.reduced) { mv.classList.add("fast"); clearTimeout(fastT); fastT = setTimeout(() => mv.classList.remove("fast"), 900); }
     needMeasure = true; kick(); menusSoon();
   });
+  // İmleç yakındaysa ona bakar. Ölçüm yok: Tiko'nun kendi konumu (pos) ve olayın koordinatı yeter.
+  const onPtr = guard((e) => {
+    note();
+    if (!vw.visible || st.reduced || drag || gone) { if (ptrKey) { ptrKey = ""; mv.classList.remove("ptr"); } return; }
+    const dx = e.clientX - (pos.x + W / 2), dy = e.clientY - (pos.y + 12);
+    let k = "";
+    if (Math.hypot(dx, dy) < 180 && ["stand", "hover", "sit", "stop"].includes(vw.pose)) {
+      k = `${Math.abs(dx) > 10 ? Math.sign(dx) : 0},${dy < -14 ? -1 : dy > 14 ? 1 : 0}`;
+    }
+    if (k === ptrKey) return;
+    ptrKey = k;
+    if (!k) { mv.classList.remove("ptr"); return; }
+    const [mx, my] = k.split(",");
+    tk.style.setProperty("--mx", mx); tk.style.setProperty("--my", my);
+    mv.classList.add("ptr");
+  });
+  // Sevilme: imleç Tiko'nun üstünde (düğme basılı değilken) 1,2 sn içinde 3 kez yön değiştirirse
+  function petMove(e) {
+    if (e.pointerType !== "mouse" || e.buttons) return;
+    const at = Date.now();
+    if (at < petCool) return;
+    if (petX === null) { petX = e.clientX; return; }
+    const dx = e.clientX - petX;
+    if (Math.abs(dx) < 3) return;
+    const dir = Math.sign(dx);
+    petX = e.clientX;
+    if (petDir && dir !== petDir) {
+      petSw = [...petSw.filter((t) => at - t < 1200), at];
+      if (petSw.length >= 3) { petSw = []; petCool = at + 2500; push({ type: "pet" }); }
+    }
+    petDir = dir;
+  }
   const onSelection = guard(() => { if (st.mode === "typing") remeasure(); });
   const onScroll = guard(() => { if (!vw.visible) return; if (vw.place === "perch" || vw.place === "park") snapNext = true; remeasure(); menusSoon(); });
   const onResize = guard(() => { snapNext = true; remeasure(); });
@@ -452,7 +523,8 @@ export function createTiko(opt = {}) {
     try { hit.setPointerCapture(e.pointerId); } catch (_) {}
   }));
   hit.addEventListener("pointermove", guard((e) => {
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag) { petMove(e); return; }
+    if (e.pointerId !== drag.id) return;
     if (e.pointerType === "mouse" && !(e.buttons & 1)) { endDrag(e); return; } // bırakma olayı kaçtıysa
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moving && Math.hypot(dx, dy) < 4) return;
@@ -479,6 +551,7 @@ export function createTiko(opt = {}) {
     onPark?.(parkPos);
     push({ type: "drag", phase: "end", park: !near });
   });
+  hit.addEventListener("pointerleave", () => { petX = null; petDir = 0; });
   hit.addEventListener("pointerup", endDrag);
   hit.addEventListener("pointercancel", endDrag);
   hit.addEventListener("lostpointercapture", endDrag);
@@ -486,7 +559,13 @@ export function createTiko(opt = {}) {
     e.stopPropagation();
     if (suppressClick) { suppressClick = false; return; }
     push({ type: "click" });
-    if (status) say(status, 3600); else mv.classList.remove("say");
+    // Tıklamalar sırayla: tahmin → kalan limitle ne yapılabilir → haftalık durum (content.js hazırlar)
+    let lines = [];
+    try { lines = (getLines?.() || []).filter(Boolean); } catch (_) { lines = []; }
+    if (!lines.length && status) lines = [status];
+    if (!lines.length) { mv.classList.remove("say"); return; }
+    lineIdx = mv.classList.contains("say") && sayKind === "status" ? (lineIdx + 1) % lines.length : 0;
+    say(lines[lineIdx], 3600);
   }));
   hit.addEventListener("dblclick", guard((e) => {
     e.stopPropagation();
@@ -503,14 +582,14 @@ export function createTiko(opt = {}) {
   on(window, "resize", onResize, { passive: true });
   on(document, "keydown", onDown, { capture: true, passive: true });
   on(document, "pointerdown", onDown, { capture: true, passive: true });
-  on(document, "pointermove", note, { capture: true, passive: true });
+  on(document, "pointermove", onPtr, { capture: true, passive: true });
   on(document, "visibilitychange", onVis);
   if (mq) { mq.addEventListener("change", onMq); off.push(() => mq.removeEventListener("change", onMq)); }
 
   function destroy() {
     if (dead) return;
     dead = true;
-    cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(menuT); clearTimeout(sayT);
+    cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(menuT); clearTimeout(sayT); clearTimeout(fastT);
     for (const f of off) { try { f(); } catch (_) {} }
     try { host.remove(); } catch (_) {}
   }
@@ -528,9 +607,11 @@ export function createTiko(opt = {}) {
     sync: guard((sig = {}) => {
       status = sig.status || "";
       needMeasure = true; needMenus = true; // hap, bildirim ya da sayfa içeriği yer değiştirmiş olabilir
-      push({ type: "composer", on: !!sig.composer }, { type: "signals", heavy: sig.heavy, light: sig.light, weeklyPct: sig.weeklyPct });
+      push({ type: "composer", on: !!sig.composer }, { type: "signals", heavy: sig.heavy, light: sig.light, nofit: sig.nofit, weeklyPct: sig.weeklyPct });
     }),
     send: guard(() => { lastX = null; push({ type: "send" }); }),
+    // 5 saatlik limit yenilendi: zıplar, konfeti, baloncuk
+    celebrate: guard((text) => { push({ type: "party" }); if (text && vw.visible) say(text, 3200, "event"); }),
     // Cevap yazılıyor mu ve hangi öğe (yalnızca kutusu okunur)
     stream: guard((streaming, el) => {
       replyEl = el || replyEl;

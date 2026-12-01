@@ -1611,6 +1611,12 @@
   "tikoHint": {
     "message": "¡Hola, soy Tiko! Si te molesto, puedes desactivarme en la ventana de la extensión, en Ajustes."
   },
+  "tikoCap": {
+    "message": "Con lo que queda puedes hacer ≈ $1 preguntas cortas más"
+  },
+  "tikoReset": {
+    "message": "¡Tu límite de 5 horas se ha renovado!"
+  },
   "tikoTitle": {
     "message": "Tiko · arrastra para aparcarlo · doble clic: vuelve a su sitio"
   },

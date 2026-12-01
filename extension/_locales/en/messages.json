@@ -1611,6 +1611,12 @@
   "tikoHint": {
     "message": "Hi, I'm Tiko! If I get in the way, you can turn me off in the extension popup under Settings."
   },
+  "tikoCap": {
+    "message": "You can ask ≈ $1 more short questions with what's left"
+  },
+  "tikoReset": {
+    "message": "Your 5-hour limit has reset!"
+  },
   "tikoTitle": {
     "message": "Tiko · drag to park · double-click to send home"
   },

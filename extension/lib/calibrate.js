@@ -28,6 +28,18 @@ const MAX_LOG = 300;
 const TYPE_SHRINK_SD = 0.3;   // tip sapmasının genel sapmadan ne kadar uzaklaşabileceği
 const OBS_SD = 0.9;           // tek bir cevabın log uzunluğundaki doğal gürültü (CASTILLO ~0.6–1.3)
 const HALF_LIFE_DAYS = 45;    // eski gözlemler yavaşça unutulur (Anthropic limitleri değiştirebilir)
+// Uyarlamalı aralık (adaptive conformal inference; Gibbs ve Candès 2021, "Adaptive conformal inference
+// under distribution shift", NeurIPS): gösterilen %80 aralığın ölçümleri ne sıklıkla kaçırdığına bakılır.
+// Kaçırınca genişlik çarpanı büyür (z += γ(1 − α)), tutunca yavaşça küçülür (z −= γα); denge noktasında
+// kaçırma oranı α olur. Yalnızca karar verilebilen ölçümler sayılır: yüzdeler tam sayıya yuvarlandığı için
+// küçük mesajlarda (aralığın üstü 2'nin altında) gerçek değer aralıkta mı bilinemez.
+// Alan: state.iv = { z, n, miss, at }. Eski veride yoksa çarpan 1 (ek alan; şema sürümü değişmedi).
+// Aynı yöntem cevap uzunluğunun oynaklığına da uygulanır (state.ivOut): cevap uzunluğu her mesajda tam ölçüldüğü
+// için her mesaj bir ölçümdür; motor ortalama uzunluğu zaten kişiye göre öğreniyordu, oynaklığı sabit varsayıyordu.
+// Cevap uzunluğu hedefi %85 (ALPHA_OUT 0,15), %80 değil: oturum aralığında k ve gizli maliyet belirsizliği de var;
+// %80 hedefiyle tests/interval-stress.mjs'te normal kullanıcıda kapsama %79 → %76'ya düşüyordu, %85 ile düşmüyor.
+export const IV = { ALPHA: 0.2, ALPHA_OUT: 0.15, GAMMA: 0.05, MIN_N: 15, MIN_N_OUT: 10, Z_MIN: Math.log(0.5), Z_MAX: Math.log(3), MIN_HIGH: 2 };
+const Z80 = 1.2816; // standart normalin %90 noktası: ±Z80·sd ortadaki %80
 
 export function emptyState() {
   return { version: CALIB_VERSION, k: {}, out: { global: { w: 0, s: 0 }, types: {} }, log: [], stats: { n: 0, inRange: 0 } };
@@ -129,7 +141,7 @@ export function validObservation(obs) {
   if (!(obs.window === "session" || obs.window === "weekly" || obs.window === null || obs.window === undefined)) return false;
   if (obs.type !== undefined && obs.type !== null && !(typeof obs.type === "string" && SAFE_KEY.test(obs.type))) return false;
   if (obs.model !== undefined && obs.model !== null && !(typeof obs.model === "string" && obs.model.length <= 32)) return false;
-  for (const key of ["delta", "cost", "outTokens", "outMuNoAdj", "at", "peakMul"]) {
+  for (const key of ["delta", "cost", "outTokens", "outMuNoAdj", "outSdNoAdj", "at", "peakMul"]) {
     if (obs[key] !== undefined && obs[key] !== null && !Number.isFinite(obs[key])) return false;
   }
   if (obs.predicted !== undefined && obs.predicted !== null && !isObj(obs.predicted)) return false;
@@ -161,6 +173,16 @@ export function makeCalib(state) {
       const tPrec = 1 / (TYPE_SHRINK_SD * TYPE_SHRINK_SD) + t.w;
       const tMean = (gMean / (TYPE_SHRINK_SD * TYPE_SHRINK_SD) + t.s) / tPrec;
       return { mean: tMean, sd: Math.sqrt(1 / tPrec + 1 / gPrec * 0.25) };
+    },
+    outputScale() {
+      const iv = st.ivOut;
+      if (!isObj(iv) || !Number.isFinite(iv.z) || !(iv.n >= IV.MIN_N_OUT)) return 1;
+      return Math.exp(Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z)));
+    },
+    intervalScale() {
+      const iv = st.iv;
+      if (!isObj(iv) || !Number.isFinite(iv.z) || !(iv.n >= IV.MIN_N)) return 1;
+      return Math.exp(Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z)));
     },
     summary() {
       const n = st.stats.n;
@@ -203,6 +225,15 @@ export function observe(state, obs) {
         st.stats.n++;
         // Yuvarlama payı ±1 ile aralıkta mı?
         if (obs.delta >= Math.floor((pred.low || 0)) - 1 && obs.delta <= Math.ceil(pred.high || 0) + 1) st.stats.inRange++;
+        // Uyarlamalı aralık: gösterilen aralık (yuvarlama payı ±1 ile) ölçümü kaçırdı mı?
+        if (Number.isFinite(pred.low) && Number.isFinite(pred.high)) {
+          const miss = obs.delta + 1 < pred.low || obs.delta - 1 > pred.high;
+          if (miss || pred.high >= IV.MIN_HIGH) {
+            const iv = isObj(st.iv) && Number.isFinite(st.iv.z) ? st.iv : { z: 0, n: 0, miss: 0, at: 0 };
+            const z = Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z + IV.GAMMA * ((miss ? 1 : 0) - IV.ALPHA)));
+            st.iv = { z, n: (iv.n || 0) + 1, miss: (iv.miss || 0) + (miss ? 1 : 0), at: now };
+          }
+        }
       }
     }
   }
@@ -210,6 +241,15 @@ export function observe(state, obs) {
   // --- çıktı uzunluğu güncellemesi ---
   if (obs.window !== "weekly" && obs.type && obs.outTokens > 0 && Number.isFinite(obs.outMuNoAdj)) {
     const r = Math.log(obs.outTokens) - obs.outMuNoAdj;
+    // Uyarlamalı cevap uzunluğu aralığı: gösterilen tahminin %80 aralığı bu cevabı kaçırdı mı?
+    if (obs.outSdNoAdj > 0) {
+      const cal = makeCalib(st), adj = cal.outputAdjust(obs.type);
+      const sdTot = Math.sqrt(obs.outSdNoAdj * obs.outSdNoAdj + adj.sd * adj.sd) * cal.outputScale();
+      const miss = Math.abs(r - adj.mean) > Z80 * sdTot;
+      const iv = isObj(st.ivOut) && Number.isFinite(st.ivOut.z) ? st.ivOut : { z: 0, n: 0, miss: 0, at: 0 };
+      const z = Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z + IV.GAMMA * ((miss ? 1 : 0) - IV.ALPHA_OUT)));
+      st.ivOut = { z, n: (iv.n || 0) + 1, miss: (iv.miss || 0) + (miss ? 1 : 0), at: now };
+    }
     const prec = 1 / (OBS_SD * OBS_SD);
     const g = st.out.global, f = decayFactor(g.at, now);
     st.out.global = { w: g.w * f + prec, s: g.s * f + r * prec, at: now };

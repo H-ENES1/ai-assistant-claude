@@ -10,7 +10,7 @@ claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatl
 
 [English README](README.md) · [Web sitesi](https://h-enes1.github.io/ai-assistant-claude/) · [Sürümler](https://github.com/H-ENES1/ai-assistant-claude/releases)
 
-Sürüm 0.13.1 · [GNU AGPL-3.0-or-later](LICENSE)
+Sürüm 0.13.2 · [GNU AGPL-3.0-or-later](LICENSE)
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
