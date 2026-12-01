@@ -362,12 +362,16 @@ const R = [
 // Unicode uyumlu kelime sınırı (classify.js ile aynı yöntem)
 // Hız için: baştaki \b → "öncesinde harf yok", diğerleri (hep bir harften sonra gelir) → "sonrasında harf yok".
 const W = "[\\p{L}\\p{N}_]";
-const RULES = R.map(([re, pts, dom, sub]) => {
+// Kurulum ilk kullanımda (ya da lib/warm.js boştayken): 240 Unicode ifadeyi modül yüklenirken kurmak sayfa açılışını uzatıyordu.
+const unicodeRe = (re) => {
   let src = re.source;
   if (src.startsWith("\\b")) src = `(?<!${W})` + src.slice(2);
   src = src.replaceAll("\\b", `(?!${W})`);
-  return { re: new RegExp(src, "giu"), pts, dom, sub };
-});
+  return new RegExp(src, "giu");
+};
+const RULES = R.map(([re, pts, dom, sub]) => ({ src: re, re: null, pts, dom, sub }));
+const ruleRe = (r) => r.re || (r.re = unicodeRe(r.src));
+export const warmList = () => RULES.map((r) => () => ruleRe(r));
 
 // İş türünden gelen ipuçları
 const TYPE_HINT = {
@@ -388,9 +392,10 @@ export function detectDomain(prompt, cls = null) {
   const score = {}, subScore = {}, hits = {};
   for (const r of RULES) {
     let seen = null;
+    const re = ruleRe(r);
     for (const v of vs) {
-      r.re.lastIndex = 0;
-      const m = v.match(r.re);
+      re.lastIndex = 0;
+      const m = v.match(re);
       if (m && (!seen || m.length > seen.length)) seen = m;
     }
     if (!seen) continue;

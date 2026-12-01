@@ -10,7 +10,7 @@ claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatl
 
 [English README](README.md) · [Web sitesi](https://h-enes1.github.io/ai-assistant-claude/) · [Sürümler](https://github.com/H-ENES1/ai-assistant-claude/releases)
 
-Sürüm 0.13.0 · [GNU AGPL-3.0-or-later](LICENSE)
+Sürüm 0.13.1 · [GNU AGPL-3.0-or-later](LICENSE)
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
@@ -68,6 +68,10 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 1. Zip'i bir klasöre çıkar (içinde doğrudan `manifest.json` olmalı).
 2. `chrome://extensions` (Opera: `opera://extensions`) → **Geliştirici modu** açık.
 3. **Paketlenmemiş öğe yükle** → klasörü seç. claude.ai sekmesini yenile.
+
+### Firefox (önizleme)
+
+Firefox sürümü (Firefox 128+) depoda var; henüz addons.mozilla.org'da değil ve Firefox'ta gerçek claude.ai ile denenmedi. Denemek için: `npm run build:firefox`, sonra `about:debugging#/runtime/this-firefox` → **Geçici Eklenti Yükle…** → `dist/firefox/unpacked/manifest.json`. Ayrıntı: [FIREFOX.md](FIREFOX.md).
 
 Güncellerken öğrendiklerini kaybetmemek için eskisini kaldırmadan önce Ayarlar → **Verimi dışa aktar**, yenisini kurunca **Verimi içe aktar**.
 

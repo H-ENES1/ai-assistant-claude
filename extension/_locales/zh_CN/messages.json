@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "在 claude.ai 上显示估算"
   },
+  "setPillAuto": {
+    "message": "仅在需要时显示(消息较重、可能超出,或已用掉 80% 限额)"
+  },
   "setMemory": {
     "message": "Claude 记忆（上下文大小）"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "套餐"
+  },
+  "welNeedSite": {
+    "message": "未授予 claude.ai 网站访问权限。没有它扩展无法看到页面；请再次点击上方按钮并允许。"
   }
 }

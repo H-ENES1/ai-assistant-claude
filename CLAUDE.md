@@ -95,7 +95,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 3. ~~Devir özeti~~ (0.10.0: kartta "Devir özeti istemini kopyala").
 4. **Kör kalite testi sayfası:** Aynı promptun farklı model cevaplarını kullanıcı etiketsiz değerlendirsin; sonuç öneri eşiklerini ayarlamak için yerel kaydedilsin.
 5. ~~Öneriden öğrenme~~ (0.9.6: 👍/👎 → tip başına taban/tavan, lib/advisor.js applyFeedback)
-6. ~~Haftalık rapor~~ (0.10.0) · **Hapı gizleme seçeneği**.
+6. ~~Haftalık rapor~~ (0.10.0) · ~~Hapı gizleme seçeneği~~ (dal `hap-gerektiginde`: "yalnızca gerektiğinde göster").
 7. Fikirler: model başına haftalık tavan (Max'te Fable) önerinin içinde; kullanım kredisi (extra usage) gösterimi; saatlik kullanım ısı haritası; yoğun saat dışına "sonra gönder" hatırlatıcısı.
 8. Tek tıkla model değiştirme: kırılgan, en sona; yapılırsa seçici yoksa sessizce gizle.
 
@@ -237,3 +237,24 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
 - Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
+
+## Firefox (30.11.2026, dal `firefox`) — ayrıntı: FIREFOX.md
+- `tools/build-firefox.mjs` (`npm run build:firefox`): extension/ → dist/firefox/, manifest dönüşümü `toFirefox` (background.scripts + module, gecko id `token-forecast@h-enes1.github.io`, min 128, data_collection_permissions none, minimum_chrome_version yok). Kod küçültülmez.
+- `popup/welcome.js`: onay düğmesi önce `chrome.permissions.request({ origins: ["https://claude.ai/*"] })` (Firefox MV3'te site izni kurulumda kapalı gelebilir; istek tıklamanın içinde, ilk await olmalı). Reddedilirse `welNeedSite` (10 dil). Chrome'da davranış aynı (e2e 93/93).
+- `tests/firefox.test.mjs` npm test içinde. `web-ext lint`: 0 hata, 4 innerHTML uyarısı (bilinen, kaçırılmış şablonlar).
+- Gerçek Firefox'ta denenmedi: kullanım okuma (çerezler), MAIN kanca, Tiko, bildirimler. Liste FIREFOX.md'de.
+## Hız: ifade ısındırma (1.12.2026, dal `hiz-isinma`) — ayrıntı: SITE-SEO.md sonu
+- `classify.js` / `domain.js` Unicode ifadeleri artık ilk kullanımda kurulur (`warmList()` kuran adımları verir); `lib/warm.js` bunları boşta 8 ms'lik dilimlerle kurar ve derletir. Eklenti: content.js modüller yüklenince; site: ilk kullanıcı hareketinde. Sonuç aynı (6.503 metin bayt bayt karşılaştırıldı), `tests/warm.test.mjs`.
+- Yeni bir Unicode ifade eklersen `warmList()`'e girdiğinden emin ol (RULES içindeyse kendiliğinden girer).
+- Etki: ilk tahmin ≈ 390 ms → ≈ 6 ms (masaüstü), sitede mobil Lighthouse tr/en/ja 90/91/82 → 95/97/93 (bulut makinesi; aynı makinede eski site de ≈ 90 alıyordu).
+## Hap: "yalnızca gerektiğinde göster" (1.12.2026, dal `hap-gerektiginde`)
+- Ayar `settings.pillAuto` (varsayılan kapalı), popup → Ayarlar, "claude.ai'de tahmini göster"in altında (o kapalıyken devre dışı). Metin `setPillAuto` (10 dil).
+- Karar `lib/pill-mode.js pillNeeded` (saf, `tests/pill.test.mjs`): uyarı (warn/crit) varsa, mesaj 5 saatlik limitin ≥ %5'iyse (`PILL_AUTO.HEAVY_PCT`, Tiko eşiğiyle aynı, ölçülmedi) ya da limit ≥ %80 doluysa (`NEAR_PCT`) ya da kart açıksa görünür. Okunamadı durumunda hep görünür.
+- Panel: `vm.hidden` → hap `display:none`, konumu hesaplanmaya devam eder; bildirim kartı (öneri/ipucu) bu ayardan etkilenmez, onu Görünüm ayarları yönetir. e2e 3 yeni kontrol (96).
+## Tanıtım videosu 3: dikey ve 4:5 (1.12.2026, dal `video-dikey`)
+- `anim6.html` boyuta göre yerleşim seçer (dikey 1080×1920, 4:5 1080×1350); metin üstte, kartlar altta, Tiko bölgeye göre eşlenir (`z` alanı, `mapPt`). Ayrıntı ve komutlar: `site/build/OKU.md` "Asıl tanıtım (anim6)".
+- Çıktılar `promo/video/dikey-{tr,en}.mp4` (Shorts/Reels/TikTok) ve `promo/video/kare45-{tr,en}.mp4` (LinkedIn/Instagram). Eski anim4 Shorts'ları (Tiko/su/model) eski tarzda duruyor; anim6 dikeyi onların yerine kullanılabilir.
+
+## 0.13.1 (1.12.2026) — birleşik sürüm
+- Birleşen dallar: firefox, hiz-isinma, hap-gerektiginde, video-dikey (ayrıntılar yukarıdaki notlarda). Eski PR'lar #5–9 kapatıldı (0.13.0 ile girmişlerdi).
+- Kullanıcıya görünen değişiklikler: ilk tahmin takılmıyor (ifade ısındırma), "yalnızca gerektiğinde göster" ayarı, Firefox önizleme paketi (README'de). Okunan veri türleri aynı: `CONSENT_VERSION` ve `CALIB_VERSION` değişmedi.

@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Afficher l'estimation sur claude.ai"
   },
+  "setPillAuto": {
+    "message": "Seulement quand c'est utile (message lourd, risque de dépassement ou 80 % de la limite utilisés)"
+  },
   "setMemory": {
     "message": "Mémoire de Claude (taille du contexte)"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "Forfait"
+  },
+  "welNeedSite": {
+    "message": "L'accès au site claude.ai n'a pas été accordé. Sans lui, l'extension ne voit pas la page ; appuie à nouveau sur le bouton ci-dessus et autorise-le."
   }
 }

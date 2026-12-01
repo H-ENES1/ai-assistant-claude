@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "claude.ai'de tahmini göster"
   },
+  "setPillAuto": {
+    "message": "Yalnızca gerektiğinde göster (mesaj ağırsa, sığmayabilirse ya da limitin %80'i dolduysa)"
+  },
   "setMemory": {
     "message": "Claude hafızası (bağlam boyutu)"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "Plan"
+  },
+  "welNeedSite": {
+    "message": "claude.ai için site izni verilmedi. Eklenti claude.ai sayfasını göremezse tahmin yapamaz; yukarıdaki düğmeye tekrar basıp izin ver."
   }
 }

@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Mostrar a estimativa no claude.ai"
   },
+  "setPillAuto": {
+    "message": "Só quando importa (mensagem pesada, pode não caber ou 80% do limite usado)"
+  },
   "setMemory": {
     "message": "Memória do Claude (tamanho do contexto)"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "Plano"
+  },
+  "welNeedSite": {
+    "message": "O acesso ao site claude.ai não foi concedido. Sem ele, a extensão não vê a página; toque de novo no botão acima e permita."
   }
 }

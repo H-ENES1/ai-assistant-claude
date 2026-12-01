@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "Schätzung auf claude.ai anzeigen"
   },
+  "setPillAuto": {
+    "message": "Nur wenn es zählt (schwere Nachricht, passt evtl. nicht oder 80 % des Limits verbraucht)"
+  },
   "setMemory": {
     "message": "Claude-Gedächtnis (Kontextgröße)"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "Tarif"
+  },
+  "welNeedSite": {
+    "message": "Der Zugriff auf claude.ai wurde nicht erlaubt. Ohne ihn sieht die Erweiterung die Seite nicht; drücke die Schaltfläche oben erneut und erlaube ihn."
   }
 }

@@ -414,6 +414,9 @@
   "setPanel": {
     "message": "claude.ai に見積もりを表示"
   },
+  "setPillAuto": {
+    "message": "必要なときだけ表示(重いメッセージ、収まらない可能性、または上限の80%を使用)"
+  },
   "setMemory": {
     "message": "Claudeのメモリ（コンテキストの大きさ）"
   },
@@ -1637,5 +1640,8 @@
   },
   "rowPlan": {
     "message": "プラン"
+  },
+  "welNeedSite": {
+    "message": "claude.ai へのサイトアクセスが許可されていません。許可がないとページを読み取れません。上のボタンをもう一度押して許可してください。"
   }
 }

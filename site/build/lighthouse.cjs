@@ -2,6 +2,7 @@
 // gzip, max-age=600), her dil sayfasını mobil (Lighthouse varsayılanı) ve masaüstü ön ayarıyla N kez ölçer,
 // performans puanına göre medyan koşuyu yazar. Ölçerken makinede başka iş çalışmamalı.
 //   npm install --no-save lighthouse@12.8.2      (depo bağımlılığı değil; başka klasöre kurduysan LH_DIR=<o klasör>)
+//   (Linux konteynerinde root olarak: LH_FLAGS="--no-sandbox")
 //   CHROME_PATH=<chrome.exe> node site/build/lighthouse.cjs [docs klasörü] [çıktı.json] [tr,en,…] [koşu sayısı]
 const http = require("http"), fs = require("fs"), path = require("path"), zlib = require("zlib"), { pathToFileURL } = require("url");
 const DOCS = path.resolve(process.argv[2] || path.join(__dirname, "../../docs"));
@@ -43,7 +44,7 @@ function serve() {
     for (const l of LANGS) {
       const runs = [];
       for (let i = 0; i < RUNS; i++) {
-        const chrome = await launcher.launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ["--headless=new", "--no-first-run", "--disable-gpu"] });
+        const chrome = await launcher.launch({ chromePath: process.env.CHROME_PATH, chromeFlags: ["--headless=new", "--no-first-run", "--disable-gpu", ...(process.env.LH_FLAGS || "").split(" ").filter(Boolean)] });
         try {
           const r = await lighthouse(base + (l === "tr" ? "" : l + "/"), { port: chrome.port, output: "json", logLevel: "error" }, form === "masaustu" ? desktop : undefined);
           const c = r.lhr.categories, a = r.lhr.audits;
