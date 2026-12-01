@@ -179,5 +179,25 @@ const tr = JSON.parse(readFileSync(new URL("../extension/_locales/tr/messages.js
 t("Tiko metinleri TR/EN", ["setTiko", "tikoHint", "tikoTitle"].every((k) => tr[k]?.message && en[k]?.message));
 t("sürpriz sayısı en fazla 4", (state.match(/^\s*\/\/\s+\d\)/gm) || []).length <= 4);
 
+// --- Etkileşimler (1.12.2026): sevilme, kutlama, "dur" ---
+let e1 = run(on(), [{ type: "pet", at: T0 + 10 }]);
+t("sevilince kalpler ve mutlu yüz", view(e1).pose === "pet" && view(e1).face === "love");
+t("sevilme süresi bitince boşta", view(run(e1, [tick(T0 + 10 + TIKO.PET_MS)])).pose === "stand");
+t("uyurken sevilince uyanır", run(on(), [tick(T0 + TIKO.SLEEP_MS + 5), { type: "pet", at: T0 + TIKO.SLEEP_MS + 10 }]).mode === "wake");
+t("uçarken sevilme yok sayılır", run(on(), [{ type: "send", at: T0 + 5 }, { type: "pet", at: T0 + 10 }]).act === null);
+t("sürüklerken sevilme yok", run(on(), [{ type: "drag", phase: "start", at: T0 + 5 }, { type: "pet", at: T0 + 10 }]).act === null);
+let e2 = run(on(), [{ type: "party", at: T0 + 10 }]);
+t("limit yenilenince kutlama: zıplar, mutlu", view(e2).pose === "party" && view(e2).face === "happy" && deadline(e2) === T0 + 10 + TIKO.PARTY_MS);
+t("cevap okurken de kutlayabilir", view(run(on(), [{ type: "stream", on: true, at: T0 + 5 }, { type: "party", at: T0 + 10 }])).pose === "party");
+let e3 = run(on(), [{ type: "signals", nofit: true, at: T0 + 10 }]);
+t("sığmayacaksa boşta 'dur' pozu ve uyarı yüzü", view(e3).pose === "stop" && view(e3).face === "alarm");
+t("yazarken 'dur' yok (imleci izler)", view(run(e3, [{ type: "type", at: T0 + 20 }])).pose === "hover");
+t("tıklama tepkisi 'dur'un önüne geçer", view(run(e3, [{ type: "click", at: T0 + 20 }])).pose === "wave");
+t("sığınca 'dur' kalkar", view(run(e3, [{ type: "signals", nofit: false, at: T0 + 30 }])).pose === "stand");
+t("hareket azaltmada yeni pozlar da kıpırdamaz", view(run(on(), [{ type: "reduced", on: true, at: T0 }, { type: "party", at: T0 + 5 }])).pose === "still");
+t("yeni süsler hareket azaltmada gizli", /\.rm \.hrt, \.rm \.cf \{ display: none !important; \}/.test(code));
+t("imleci izleme sayfadan ölçüm yapmaz", (() => { const m = code.match(/const onPtr = guard\(\(e\) => \{([\s\S]*?)\n  \}\);/); return !!m && !/getBoundingClientRect|querySelector|elementFromPoint/.test(m[1]); })());
+t("Tiko yeni metinleri 10 dilde", ["tikoCap", "tikoReset"].every((k) => tr[k]?.message && en[k]?.message && /\$1/.test(tr.tikoCap.message)));
+
 console.log(fail ? `${fail} Tiko testi başarısız` : `tüm Tiko testleri geçti (${n})`);
 process.exitCode = fail ? 1 : 0;

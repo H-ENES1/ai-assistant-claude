@@ -535,7 +535,23 @@
   // ---------- Tiko (minik maskot) ----------
   // Tiko mesaj metnini görmez: buradan yalnızca hazır sinyaller gider (tahmin ağır mı, hafif model önerildi mi,
   // haftalık yüzde) ve tıklanınca göstereceği kısa durum satırı. Konum için koordinatları kendisi okur (lib/tiko.js).
-  let tiko = null, tikoParkSaved = "null", tikoAvoidEl = null, tikoFails = 0;
+  let tikoStatus = "";
+  let tiko = null, tikoParkSaved = "null", tikoAvoidEl = null, tikoFails = 0, tikoLastUsed = null, tikoLastR = null;
+  // Tıklanınca sırayla söylenecek satırlar (yalnızca sayılar): tahmin → kalan limitle kaç kısa soru → kullanım
+  function tikoLines(status) {
+    const { t, pct } = S.i18n, out = [status];
+    try {
+      const r = tikoLastR, used = S.usage?.fiveHour?.pct, week = S.usage?.sevenDay?.pct;
+      if (r && !r.unread?.length && S.usage) {
+        const memoryOn = S.settings.memory === "auto" ? true : !!S.settings.memory;
+        const row = L.fc.capacity(S.usage, { model: r.fc.model, effort: r.fc.effort, tier: S.tier || "claude_pro", calib: S.calib, memoryOn }).find((x) => x.key === "short_qa");
+        if (row) out.push(t("tikoCap", [String(row.count)]));
+      }
+      const u = [Number.isFinite(used) ? t("pillUsed", [pct(used)]) : "", Number.isFinite(week) ? `${t("weeklyLimit")}: ${pct(week)}` : ""].filter(Boolean).join(" · ");
+      if (u && u !== status) out.push(u);
+    } catch (_) {}
+    return out.filter(Boolean);
+  }
   function syncTiko(r) {
     try {
       if (S.settings.tiko === false || !L.tiko || !S.i18n) { tiko?.destroy(); tiko = null; return; }
@@ -554,7 +570,8 @@
           isBusy: (el) => L.page.isBusySpot(el),
           park: S.tikoPark, hintSeen: S.tikoHintSeen,
           onPark: (p) => { S.tikoPark = p; tikoParkSaved = JSON.stringify(p); store.set({ tikoPark: p }); },
-          onHintShown: () => { S.tikoHintSeen = true; store.set({ tikoHintSeen: true }); }
+          onHintShown: () => { S.tikoHintSeen = true; store.set({ tikoHintSeen: true }); },
+          getLines: () => tikoLines(tikoStatus)
         });
       }
       const used = S.usage?.fiveHour?.pct ?? null, week = S.usage?.sevenDay?.pct ?? null;
@@ -563,8 +580,15 @@
       const light = !!sess && S.settings.advisor !== false && r.adv?.kind === "save";
       const status = sess ? `≈ ${pct(sess.mid)} ${t("pillSub")}` + (light ? ` · ${t("advSave", [r.adv.suggested])}` : "")
         : [used !== null ? t("pillUsed", [pct(used)]) : "", week !== null ? `${t("weeklyLimit")}: ${pct(week)}` : ""].filter(Boolean).join(" · ");
+      const nofit = !!sess && r.fit.worst?.status === "no";
+      tikoStatus = status; tikoLastR = r;
       tiko.setTexts({ hint: t("tikoHint"), title: t("tikoTitle") });
-      tiko.sync({ composer: !!r && !!L.page.getInputElement(), heavy, light, weeklyPct: Math.max(week ?? 0, r?.fableShare?.pct ?? 0), status });
+      tiko.sync({ composer: !!r && !!L.page.getInputElement(), heavy, light, nofit, weeklyPct: Math.max(week ?? 0, r?.fableShare?.pct ?? 0), status });
+      // 5 saatlik limit yenilendi (kullanım ≥ %30'dan %10'un altına düştü): Tiko kutlar
+      if (used !== null) {
+        if (tikoLastUsed !== null && tikoLastUsed >= 30 && used < 10 && used <= tikoLastUsed - 25) tiko.celebrate(t("tikoReset"));
+        tikoLastUsed = used;
+      }
     } catch (_) { try { tiko?.destroy(); } catch (_e) {} tiko = null; tikoFails++; }
   }
   // Cevap yazılıyor mu? (domTick ile aynı 700 ms'lik saat; sekme gizliyken bakılmaz)

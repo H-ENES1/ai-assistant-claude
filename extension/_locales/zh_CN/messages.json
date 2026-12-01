@@ -1611,6 +1611,12 @@
   "tikoHint": {
     "message": "你好，我是 Tiko！如果我碍事，可以在扩展弹窗的“设置”里把我关掉。"
   },
+  "tikoCap": {
+    "message": "剩余额度还能问约 $1 个简短问题"
+  },
+  "tikoReset": {
+    "message": "5 小时限额已重置!"
+  },
   "tikoTitle": {
     "message": "Tiko · 拖动可停放 · 双击回到原位"
   },

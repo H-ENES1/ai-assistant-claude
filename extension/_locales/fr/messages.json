@@ -1611,6 +1611,12 @@
   "tikoHint": {
     "message": "Salut, je suis Tiko ! Si je te gêne, tu peux me désactiver dans la fenêtre de l'extension, sous Réglages."
   },
+  "tikoCap": {
+    "message": "Avec ce qui reste, encore ≈ $1 questions courtes"
+  },
+  "tikoReset": {
+    "message": "Ta limite de 5 heures est réinitialisée !"
+  },
   "tikoTitle": {
     "message": "Tiko · glisser pour le garer · double-clic : retour à sa place"
   },

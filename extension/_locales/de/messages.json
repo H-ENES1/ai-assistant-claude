@@ -1611,6 +1611,12 @@
   "tikoHint": {
     "message": "Hallo, ich bin Tiko! Wenn ich störe, kannst du mich im Erweiterungs-Popup unter Einstellungen ausschalten."
   },
+  "tikoCap": {
+    "message": "Mit dem Rest kannst du noch ≈ $1 kurze Fragen stellen"
+  },
+  "tikoReset": {
+    "message": "Dein 5-Stunden-Limit ist zurückgesetzt!"
+  },
   "tikoTitle": {
     "message": "Tiko · ziehen zum Parken · Doppelklick: zurück an den Platz"
   },

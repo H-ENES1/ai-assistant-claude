@@ -265,3 +265,13 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Veri: gözleme `outSdNoAdj` eklendi (content.js anlık görüntüsü, `validObservation`); calib durumuna `iv`, `ivOut` ek alanları (eski veride yoksa çarpan 1; `CALIB_VERSION` değişmedi, ek alan önceki `session_peak` emsali gibi).
 - Ölçüm `npm run stress` (`tests/interval-stress.mjs`, yapay kullanıcı, son 60 mesaj, kapsama kapalı → açık, genişlik): normal %78 → %78, 11,2 → 9,9 kat; oynak %58 → %73; düzenli %90 → %87, 11,4 → 5,2 kat; limit yarıya inince %75 → %76. `npm run proof` geçiyor (son blok kapsama %79 → %77). Test: `tests/interval.test.mjs`. Gerçek kullanıcıda ölçülmedi.
 - Bilinen: oturum aralığı çarpanı Pro'da nadiren devreye girer (mesajların ≈ %20'si karar verilebilir); limit değişikliğine uyum yavaş (k'nın 45 günlük yarı ömrü).
+
+## Tiko etkileşimleri (1.12.2026, dal `tiko-etkilesim`; `aralik-uyarlamali` üstüne)
+- **Sevilme:** imleç düğmeye basılmadan gövdenin üstünde 1,2 sn içinde 3 kez yön değiştirirse (`tiko.js petMove`) olay `pet` → poz `pet`, yüz `love`, kalpler (`.hrt`). 2,5 sn bekleme. Uçarken ve sürüklerken yok.
+- **Dur:** `signals.nofit` (content.js: `fitCheck` en kötü durum "no") → yazma durunca poz `stop` (iki kol havada, ara ara sallanır), yüz `alarm`. "Sığmayabilir" (maybe) eskisi gibi zorlanma (`heavy`).
+- **Kutlama:** 5 saatlik kullanım ≥ %30'dan %10'un altına (ve en az 25 puan) düşünce content.js `tiko.celebrate(t("tikoReset"))` → olay `party`, konfeti (`.cf`), baloncuk.
+- **İmleci izleme:** imleç 180 px içindeyse göz bebekleri ona döner (`onPtr`; yalnızca Tiko'nun kendi `pos`'u ve olay koordinatı, sayfadan ölçüm yok; test denetler). Duruş: stand, hover, sit, stop.
+- **Hızlı yazı:** 1,5 sn'de 9+ giriş → `.fast` (anten ve süzülme hızlanır, 0,9 sn).
+- **Tıklama sırası:** `opt.getLines` (content.js `tikoLines`): tahmin → "Kalan limitinle ≈ N kısa soru" (`capacity`, yalnız tıklanınca hesaplanır) → kullanım. Baloncuk açıkken tıklamak sıradakine geçer.
+- Hepsi sinyale ya da kullanıcı hareketine bağlı; nadir sürpriz sayısı (4) değişmedi. Hareket azaltmada animasyon yok, kalp ve konfeti gizli. Yeni metinler `tikoCap`, `tikoReset` (10 dil).
+- Testler: `tiko.test.mjs` 93 (16 yeni), `tiko.e2e.cjs` 53 (5 yeni; görüntüler `tests/shots/tiko/10-sevilme`, `11-dur-sigmayacak`, `12-limit-yenilendi`). Not: e2e.cjs'teki "popup: okuma başarısız + veri eski" kontrolü zamanlamaya bağlı ara sıra kırmızı olabiliyor (tekrarda geçiyor).
