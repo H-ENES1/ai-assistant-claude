@@ -384,3 +384,13 @@ s.pause	⏸ Pause
 s.play	▶ Play
 s.exL	Example messages
 s.ecoEx	Example: if you send $1 short translations with the suggested Haiku 5.5 and Low effort instead of Opus 5.5. An estimate.
+d.ccH	The more people, the more water.
+d.ccP	Pick the number of users with the slider. If everyone wrote 100 messages a week and followed the suggestions, you instantly see how much water and energy would not be wasted in a year.
+d.ccL	Number of users
+d.ccF	Same math as above: ≈ 40% less compute when following the suggestions, a reply of ≈ 400 tokens per message, 52 weeks a year. The big number is the middle estimate; the range shows the most optimistic and most pessimistic assumptions. Olympic pool 50 × 25 × 2 m = 2,500 m³, phone charge 19 Wh (US EPA).
+s.ccW	≈ $1 <small>tons of water</small>
+s.ccWx	Water not wasted in a year (range $1–$2 tons). ≈ a year of drinking water for $3 people (2 L a day).
+s.ccPool	About $1 Olympic swimming pools.
+s.ccE	≈ $1 <small>MWh</small>
+s.ccEx	Energy not wasted in a year (range $1–$2 MWh). ≈ $3 phone charges.
+s.ccV	$1 users
