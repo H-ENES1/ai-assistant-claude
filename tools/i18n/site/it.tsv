@@ -384,3 +384,13 @@ s.pause	⏸ Pausa
 s.play	▶ Riproduci
 s.exL	Messaggi di esempio
 s.ecoEx	Esempio: se invii $1 brevi traduzioni con il suggerito Haiku 5.5 e sforzo basso invece di Opus 5.5. Una stima.
+d.ccH	Più persone, più acqua risparmiata.
+d.ccP	Scegli il numero di utenti con il cursore. Se tutti scrivessero 100 messaggi a settimana seguendo i suggerimenti, vedi subito quanta acqua ed energia non andrebbero sprecate in un anno.
+d.ccL	Numero di utenti
+d.ccF	Stesso calcolo di sopra: ≈ 40% di calcolo in meno seguendo i suggerimenti, una risposta di ≈ 400 token per messaggio, 52 settimane all'anno. Il numero grande è la stima media; l'intervallo mostra l'ipotesi più ottimista e quella più pessimista. Piscina olimpionica 50 × 25 × 2 m = 2.500 m³, ricarica del telefono 19 Wh (US EPA).
+s.ccW	≈ $1 <small>tonnellate d'acqua</small>
+s.ccWx	Acqua non sprecata in un anno (intervallo $1–$2 tonnellate). ≈ l'acqua da bere di $3 persone per un anno (2 L al giorno).
+s.ccPool	Circa $1 piscine olimpioniche.
+s.ccE	≈ $1 <small>MWh</small>
+s.ccEx	Energia non sprecata in un anno (intervallo $1–$2 MWh). ≈ $3 ricariche del telefono.
+s.ccV	$1 utenti

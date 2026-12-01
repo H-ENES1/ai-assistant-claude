@@ -384,3 +384,13 @@ s.pause	⏸ Pause
 s.play	▶ Lecture
 s.exL	Exemples de messages
 s.ecoEx	Exemple : si vous envoyez $1 courtes traductions avec le Haiku 5.5 suggéré et un effort faible au lieu d’Opus 5.5. Une estimation.
+d.ccH	Plus il y a de monde, plus on économise d'eau.
+d.ccP	Choisis le nombre d'utilisateurs avec le curseur. Si chacun écrivait 100 messages par semaine en suivant les suggestions, tu vois aussitôt combien d'eau et d'énergie ne seraient pas gaspillées en un an.
+d.ccL	Nombre d'utilisateurs
+d.ccF	Même calcul que ci-dessus : ≈ 40 % de calcul en moins en suivant les suggestions, une réponse de ≈ 400 tokens par message, 52 semaines par an. Le grand chiffre est l'estimation médiane ; la fourchette montre les hypothèses la plus optimiste et la plus pessimiste. Piscine olympique 50 × 25 × 2 m = 2 500 m³, recharge de téléphone 19 Wh (US EPA).
+s.ccW	≈ $1 <small>tonnes d'eau</small>
+s.ccWx	Eau non gaspillée en un an (fourchette $1–$2 tonnes). ≈ un an d'eau potable pour $3 personnes (2 L par jour).
+s.ccPool	Environ $1 piscines olympiques.
+s.ccE	≈ $1 <small>MWh</small>
+s.ccEx	Énergie non gaspillée en un an (fourchette $1–$2 MWh). ≈ $3 recharges de téléphone.
+s.ccV	$1 utilisateurs

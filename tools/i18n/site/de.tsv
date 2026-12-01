@@ -384,3 +384,13 @@ s.pause	⏸ Pause
 s.play	▶ Abspielen
 s.exL	Beispielnachrichten
 s.ecoEx	Beispiel: wenn du $1 kurze Übersetzungen mit dem empfohlenen Haiku 5.5 und niedrigem Aufwand statt mit Opus 5.5 sendest. Eine Schätzung.
+d.ccH	Je mehr Menschen, desto mehr Wasser.
+d.ccP	Wähle mit dem Schieberegler die Zahl der Nutzer. Wenn alle 100 Nachrichten pro Woche schreiben und den Vorschlägen folgen, siehst du sofort, wie viel Wasser und Energie in einem Jahr nicht verschwendet werden.
+d.ccL	Anzahl der Nutzer
+d.ccF	Dieselbe Rechnung wie oben: ≈ 40 % weniger Rechenleistung, wenn man den Vorschlägen folgt, eine Antwort von ≈ 400 Token pro Nachricht, 52 Wochen im Jahr. Die große Zahl ist die mittlere Schätzung; der Bereich zeigt die optimistischste und die pessimistischste Annahme. Olympiabecken 50 × 25 × 2 m = 2.500 m³, Handyladung 19 Wh (US EPA).
+s.ccW	≈ $1 <small>Tonnen Wasser</small>
+s.ccWx	In einem Jahr nicht verschwendetes Wasser (Bereich $1–$2 Tonnen). ≈ das Trinkwasser von $3 Menschen für ein Jahr (2 L pro Tag).
+s.ccPool	Etwa $1 olympische Schwimmbecken.
+s.ccE	≈ $1 <small>MWh</small>
+s.ccEx	In einem Jahr nicht verschwendete Energie (Bereich $1–$2 MWh). ≈ $3 Handyladungen.
+s.ccV	$1 Nutzer

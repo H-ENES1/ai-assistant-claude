@@ -384,3 +384,13 @@ s.pause	⏸ Pausar
 s.play	▶ Reproduzir
 s.exL	Mensagens de exemplo
 s.ecoEx	Exemplo: se você enviar $1 traduções curtas com o Haiku 5.5 sugerido e esforço baixo em vez do Opus 5.5. Uma estimativa.
+d.ccH	Quanto mais gente, mais água.
+d.ccP	Escolha o número de usuários no controle deslizante. Se todos escrevessem 100 mensagens por semana e seguissem as sugestões, você vê na hora quanta água e energia deixariam de ser desperdiçadas em um ano.
+d.ccL	Número de usuários
+d.ccF	Mesmo cálculo de cima: ≈ 40% menos processamento ao seguir as sugestões, uma resposta de ≈ 400 tokens por mensagem, 52 semanas por ano. O número grande é a estimativa média; a faixa mostra a hipótese mais otimista e a mais pessimista. Piscina olímpica 50 × 25 × 2 m = 2.500 m³, carga de celular 19 Wh (US EPA).
+s.ccW	≈ $1 <small>toneladas de água</small>
+s.ccWx	Água não desperdiçada em um ano (faixa de $1–$2 toneladas). ≈ a água potável de $3 pessoas por um ano (2 L por dia).
+s.ccPool	Cerca de $1 piscinas olímpicas.
+s.ccE	≈ $1 <small>MWh</small>
+s.ccEx	Energia não desperdiçada em um ano (faixa de $1–$2 MWh). ≈ $3 cargas de celular.
+s.ccV	$1 usuários
