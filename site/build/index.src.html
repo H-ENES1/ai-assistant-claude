@@ -791,7 +791,7 @@ footer { border-top: 2px solid var(--ink); }
         <p data-i="shP">Mesaj kutusunun üstünde küçük bir hap ve gerekçeli öneri bildirimi; araç çubuğunda limitlerin, kalan limitle yapılabilecekler ve öğrenme durumu.</p>
       </div>
       <figure class="vid" id="vidBox" hidden><video id="vid" controls playsinline preload="none" poster="video/kapak-tr.jpg"></video><figcaption data-i="vidC">56 saniyelik tanıtım. Ekrandaki arayüz temsilidir; rakamlar eklentinin kendi hesabıdır.</figcaption></figure>
-      <p class="ytl"><a id="ytA" href="https://www.youtube.com/watch?v=6Y4qZ-G2AS0" target="_blank" rel="noopener noreferrer">▶ Ayrıntılı tanıtım videosu (YouTube, 4 dk)</a></p>
+      <p class="ytl"><a id="ytA" href="https://www.youtube.com/watch?v=0c4zPDzFAXE" target="_blank" rel="noopener noreferrer">▶ Ayrıntılı tanıtım videosu (YouTube, 4 dk)</a></p>
       <div class="shots">
         <figure class="shot"><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="Çeviri isteği için açılmış öneri bildirimi: Haiku 5.5 yeterli, effort Düşük; algılanan iş, konu alanı, effort önerisi, işaretler ve dayanak bölümleri" width="746" height="491" loading="lazy"></a><figcaption data-i="sh1">Çeviri isteği: Haiku ve Düşük effort. “Neden?” açık; algılanan iş, konu alanı, effort önerisi, işaretler ve dayanak görünür.</figcaption></figure>
         <figure class="shot"><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="Effort önerisi bildirimi: Maksimum yerine Orta yeter; ne kadar limit kurtaracağı yazıyor" width="746" height="491" loading="lazy"></a><figcaption data-i="sh4">Effort önerisi: Maksimum yerine Orta yetiyorsa ne kadar limit kurtaracağını söyler.</figcaption></figure>
@@ -1466,7 +1466,7 @@ function applyLang() {
   if (links.length && !STATIC) $("cmLinks").innerHTML = links.join(" · ");
   const v = $("vid"), vsrc = VIDEO[CL()] || VIDEO.tr;
   if (vsrc) { if (v.dataset.k !== vsrc) { v.dataset.k = vsrc; v.setAttribute("poster", A(`video/kapak-${CL()}.${IMGX === "webp" ? "webp" : "jpg"}`)); v.setAttribute("src", A(vsrc)); } $("vidBox").hidden = false; } else $("vidBox").hidden = true;
-  { const ya = $("ytA"); if (ya) { ya.textContent = S("ytL") || STR.en.ytL; ya.href = lang === "tr" ? "https://www.youtube.com/watch?v=6Y4qZ-G2AS0" : "https://www.youtube.com/watch?v=TKogrZgveAM"; } }
+  { const ya = $("ytA"); if (ya) { ya.textContent = S("ytL") || STR.en.ytL; ya.href = lang === "tr" ? "https://www.youtube.com/watch?v=0c4zPDzFAXE" : "https://www.youtube.com/watch?v=ud46oLRb4Fw"; } }
   { const vc = $("vidBox").querySelector("figcaption"); if (vc && lang !== "tr" && lang !== "en" && !STATIC) vc.textContent += " " + S("vidEn"); }
   if (!STATIC) document.querySelectorAll("[data-img]").forEach((el) => {
     const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`);

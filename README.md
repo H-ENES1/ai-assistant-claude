@@ -19,7 +19,7 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-en.jpg" alt="Token Forecast intro video cover. Click to open the website with the 56-second video and a live demo." width="720"></a>
 
-▶ **[Watch the full walkthrough on YouTube (4 min)](https://www.youtube.com/watch?v=TKogrZgveAM)** · [Türkçe](https://www.youtube.com/watch?v=6Y4qZ-G2AS0)
+▶ **[Watch the full walkthrough on YouTube (4 min)](https://www.youtube.com/watch?v=ud46oLRb4Fw)** · [Türkçe](https://www.youtube.com/watch?v=0c4zPDzFAXE)
 
 <sub>56-second intro video and a live demo of the real prediction engine are on the website. The interface in the video is illustrative; the numbers come from the extension's own engine.</sub>
 

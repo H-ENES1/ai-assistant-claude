@@ -34,7 +34,7 @@ Kullanırsan, tahminin nerede çok saptığını yazarsan çok sevinirim. Bağla
 🔗 Chrome Web Store (ücretsiz): https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige
 🌐 Site ve canlı demo: https://h-enes1.github.io/ai-assistant-claude/
 💻 Kaynak kod: https://github.com/H-ENES1/ai-assistant-claude
-▶️ 4 dakikalık anlatım (YouTube): https://www.youtube.com/watch?v=6Y4qZ-G2AS0
+▶️ 4 dakikalık anlatım (YouTube): https://www.youtube.com/watch?v=0c4zPDzFAXE
 🔒 Gizlilik politikası: https://h-enes1.github.io/ai-assistant-claude/privacy.html
 
 Edge ve Brave aynı mağaza sayfasından kurabiliyor; Opera'da "Install Chrome Extensions" eklentisiyle çalışıyor. Anthropic ile bir bağlantısı yok, bağımsız bir öğrenci projesi.
