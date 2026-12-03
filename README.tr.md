@@ -14,7 +14,7 @@ Sürüm 0.13.2 · [GNU AGPL-3.0-or-later](LICENSE)
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
-▶ **[Ayrıntılı tanıtım videosunu YouTube'da izle (4 dk)](https://www.youtube.com/watch?v=6Y4qZ-G2AS0)** · [English](https://www.youtube.com/watch?v=TKogrZgveAM)
+▶ **[Ayrıntılı tanıtım videosunu YouTube'da izle (4 dk)](https://www.youtube.com/watch?v=0c4zPDzFAXE)** · [English](https://www.youtube.com/watch?v=ud46oLRb4Fw)
 
 </div>
 

@@ -357,7 +357,7 @@ function applyLang() {
   if (links.length && !STATIC) $("cmLinks").innerHTML = links.join(" · ");
   const v = $("vid"), vsrc = VIDEO[CL()] || VIDEO.tr;
   if (vsrc) { if (v.dataset.k !== vsrc) { v.dataset.k = vsrc; v.setAttribute("poster", A(`video/kapak-${CL()}.${IMGX === "webp" ? "webp" : "jpg"}`)); v.setAttribute("src", A(vsrc)); } $("vidBox").hidden = false; } else $("vidBox").hidden = true;
-  { const ya = $("ytA"); if (ya) { ya.textContent = S("ytL") || STR.en.ytL; ya.href = lang === "tr" ? "https://www.youtube.com/watch?v=6Y4qZ-G2AS0" : "https://www.youtube.com/watch?v=TKogrZgveAM"; } }
+  { const ya = $("ytA"); if (ya) { ya.textContent = S("ytL") || STR.en.ytL; ya.href = lang === "tr" ? "https://www.youtube.com/watch?v=0c4zPDzFAXE" : "https://www.youtube.com/watch?v=ud46oLRb4Fw"; } }
   { const vc = $("vidBox").querySelector("figcaption"); if (vc && lang !== "tr" && lang !== "en" && !STATIC) vc.textContent += " " + S("vidEn"); }
   if (!STATIC) document.querySelectorAll("[data-img]").forEach((el) => {
     const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`);
