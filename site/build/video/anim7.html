@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Token Tahmini – ayrıntılı tanıtım videosu (4 dk, karanlık tema)</title>
+<!-- Tek sahne dosyası. window.render(t) her kareyi t saniyesinden baştan hesaplar (durum tutmaz); rec7.cjs kareleri tek tek çizer.
+     Renkler sitenin karanlık modundan (site/build/index.src.html :root[data-theme=dark]). Sayılar data.js'ten (eklentinin kendi motoru);
+     ölçüm sayıları CLAUDE.md, ARGE raporu ve npm run proof çıktısından, videoda "örnek" / "simülasyon" diye işaretli. -->
+<script src="data.js"></script>
+<script src="qr.js"></script>
+<style>
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 500; src: url(fonts/space-grotesk-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 600; src: url(fonts/space-grotesk-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "SG"; font-weight: 700; src: url(fonts/space-grotesk-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 400; src: url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF, U+2212, U+2248; }
+@font-face { font-family: "PM"; font-weight: 600; src: url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-024F; }
+:root { --bg: #262624; --surf: #30302e; --sunk: #3d3d3a; --ink: #faf9f5; --muted: #b0aea5; --line: #44433f; --acc: #e8896a; --meter: #d97757; --used: #77756d; --water: #7fc1ea; --ok: #5fb98a; --warn: #e0a24a; --crit: #ef7d6d; }
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--bg); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; font-family: "SG", "Noto Sans CJK SC", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+#grid { position: absolute; inset: -96px; background-image: linear-gradient(#303030 1.5px, transparent 1.5px), linear-gradient(90deg, #303030 1.5px, transparent 1.5px), linear-gradient(#2b2b29 1px, transparent 1px), linear-gradient(90deg, #2b2b29 1px, transparent 1px); background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+#vig { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 50%, rgba(0,0,0,0) 40%, rgba(0,0,0,.38) 100%); pointer-events: none; }
+#cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.layer { position: absolute; inset: 0; opacity: 0; }
+.mono { font-family: "PM", monospace; }
+.eyebrow { position: absolute; left: 140px; top: 150px; font-family: "PM", monospace; font-size: 26px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+.eyebrow b { color: var(--muted); font-weight: 400; }
+.h { position: absolute; left: 140px; top: 196px; font-size: 88px; font-weight: 700; letter-spacing: -.04em; line-height: .98; }
+.h em, .h8 em { font-style: normal; color: var(--acc); }
+.p { position: absolute; left: 140px; top: 440px; font-size: 30px; line-height: 1.45; color: #cfcdc4; width: 680px; }
+.card { position: absolute; background: var(--surf); border: 2px solid var(--line); border-radius: 24px; box-shadow: 0 24px 70px rgba(0,0,0,.42); }
+.chip { display: inline-block; font-family: "PM", monospace; font-size: 22px; padding: 6px 14px; border: 2px solid var(--line); border-radius: 999px; margin: 0 10px 10px 0; background: var(--sunk); color: var(--ink); }
+.caret { display: inline-block; width: 3px; height: 1.1em; background: var(--acc); vertical-align: -0.18em; margin-left: 2px; }
+.lab { font-family: "PM", monospace; font-size: 23px; color: var(--muted); }
+.bar { height: 40px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; position: relative; }
+.tk { position: absolute; left: 0; top: 0; width: 112px; height: 136px; will-change: transform; }
+.tk svg { width: 100%; height: 100%; shape-rendering: crispEdges; overflow: visible; }
+.tk .sh { position: absolute; left: 18px; right: 18px; bottom: -14px; height: 12px; border-radius: 50%; background: rgba(0,0,0,.4); }
+.mc { position: absolute; left: 900px; width: 880px; height: 214px; padding: 22px 30px; }
+.mc .q { font-size: 25px; line-height: 1.3; color: #cfcdc4; height: 66px; overflow: hidden; }
+.mc .r { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.mc .m { font-family: "PM", monospace; font-size: 25px; }
+.mc .m s { color: var(--muted); }
+.badge { font-family: "PM", monospace; font-size: 24px; font-weight: 600; padding: 6px 16px; border-radius: 999px; }
+.dim { color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <div id="cam">
+
+    <!-- 0 · kanca -->
+    <div class="layer" id="L0">
+      <div class="mono" id="hookQ" style="position:absolute;left:0;right:0;top:300px;text-align:center;font-size:72px;font-weight:600;letter-spacing:-.02em"></div>
+      <div id="hookBox" style="position:absolute;left:560px;width:800px;top:520px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:26px;color:var(--muted)"><span id="hookLbl"></span><span id="hookPct"></span></div>
+        <div class="bar" style="margin-top:14px;height:34px;border-radius:17px"><div id="hookBar" style="height:100%;width:0;background:var(--meter)"></div></div>
+        <div class="mono" id="hookFull" style="margin-top:26px;text-align:center;font-size:34px;font-weight:600;color:var(--crit)"></div>
+      </div>
+    </div>
+
+    <!-- sol sütun -->
+    <div class="layer" id="LT">
+      <div class="eyebrow" id="ey"></div>
+      <div class="h" id="hh"></div>
+      <div class="p" id="pp"></div>
+    </div>
+
+    <!-- 1 · tahmin -->
+    <div class="layer" id="L1">
+      <div style="position:absolute;left:900px;top:180px"><span class="chip" id="cPlan"></span><span class="chip" id="cHist"></span></div>
+      <div class="card" id="comp" style="left:900px;top:520px;width:880px;height:300px;padding:28px 36px">
+        <div id="att" class="mono" style="display:inline-flex;align-items:center;gap:10px;font-size:22px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--sunk);margin-bottom:14px">
+          <svg width="22" height="26" viewBox="0 0 22 26" fill="none" stroke="#faf9f5" stroke-width="2.2"><path d="M3 2h11l5 5v17H3z"/><path d="M14 2v5h5"/></svg><span id="attN"></span></div>
+        <div id="compText" style="font-size:31px;line-height:1.4;height:130px"></div>
+        <div style="position:absolute;left:36px;bottom:22px"><span class="chip" id="chipM" style="margin:0"></span></div>
+        <div style="position:absolute;right:28px;bottom:20px;width:54px;height:54px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141413" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></div>
+      </div>
+      <div id="pill" class="mono" style="position:absolute;left:900px;top:300px;padding:14px 26px;background:var(--surf);border:2px solid var(--line);border-radius:999px;font-size:34px;display:flex;gap:16px;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.4)"><i style="width:16px;height:16px;border-radius:50%;background:var(--warn)"></i><b id="pillV" style="font-weight:600"></b><span id="pillR" style="color:var(--muted);font-size:23px"></span></div>
+      <div id="rngBox" style="position:absolute;left:900px;top:400px;width:880px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:22px;color:var(--muted)"><span id="rngL"></span><span>%100</span></div>
+        <div style="position:relative;margin-top:10px;height:34px;border:2px solid var(--line);border-radius:10px;background:var(--bg)">
+          <div id="rngW" style="position:absolute;top:8px;height:14px;background:rgba(217,119,87,.35);border:2px solid var(--meter);border-radius:7px"></div>
+          <div id="rngM" style="position:absolute;top:-6px;width:5px;height:42px;background:var(--acc);border-radius:3px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · neden -->
+    <div class="layer" id="L2">
+      <div class="card" style="left:900px;top:170px;width:880px;height:700px;padding:40px 44px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:23px;color:var(--muted)"><span id="bdHead"></span><b id="bdTot" style="color:var(--ink)"></b></div>
+        <div id="bdBar" style="margin-top:22px;height:64px;display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden"></div>
+        <div id="bdList" style="margin-top:30px;display:flex;flex-direction:column;gap:16px"></div>
+        <div id="cacheRow" class="mono" style="margin-top:30px;padding:16px 18px;border:2px dashed var(--crit);border-radius:12px;font-size:23px;color:#f3b3a9;background:rgba(239,125,109,.09)"></div>
+      </div>
+    </div>
+
+    <!-- 3 · sığar mı -->
+    <div class="layer" id="L3">
+      <div class="card" style="left:900px;top:190px;width:880px;height:640px;padding:40px 44px">
+        <div class="mono" style="display:flex;justify-content:space-between;font-size:24px;color:var(--muted)"><span id="fHead"></span><span id="fUsed"></span></div>
+        <div style="position:relative;margin-top:60px;height:70px">
+          <div style="position:absolute;inset:0;border:2px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden">
+            <div id="fUsedBar" style="position:absolute;left:0;top:0;bottom:0;background:var(--used)"></div>
+            <div id="fNew" style="position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#d97757 0 12px,#e8896a 12px 24px)"></div>
+          </div>
+          <div id="fOver" style="position:absolute;top:-8px;height:86px;border:3px dashed var(--crit);border-left:none;border-radius:0 14px 14px 0;background:rgba(239,125,109,.14)"></div>
+          <div id="fWhisk" style="position:absolute;top:96px;height:3px;background:var(--ink)"></div>
+          <div id="fMark" class="mono" style="position:absolute;top:-46px;font-size:22px;white-space:nowrap"></div>
+          <div class="mono" style="position:absolute;right:0;top:-46px;font-size:22px">%100</div>
+        </div>
+        <div class="mono" id="fRange" style="margin-top:46px;font-size:22px;color:var(--muted)"></div>
+        <div id="warn" style="margin-top:36px;padding:24px 26px;border-radius:16px;border:2px solid var(--crit);background:rgba(239,125,109,.12);color:#f6c4bc;font-size:28px;font-weight:600;line-height:1.35"></div>
+        <div id="opts" style="margin-top:24px"></div>
+      </div>
+    </div>
+
+    <!-- 4 · model ve effort -->
+    <div class="layer" id="L4">
+      <div class="card mc" id="m0" style="top:150px"><div class="q" id="m0q"></div><div class="r"><span class="m" id="m0m"></span><span class="badge" id="m0b"></span></div><div class="lab" id="m0n" style="margin-top:12px;font-size:21px"></div></div>
+      <div class="card mc" id="m1" style="top:396px"><div class="q" id="m1q"></div><div class="r"><span class="m" id="m1m"></span><span class="badge" id="m1b"></span></div><div class="lab" id="m1n" style="margin-top:12px;font-size:21px"></div></div>
+      <div class="card mc" id="m2" style="top:642px"><div class="q" id="m2q"></div><div class="r"><span class="m" id="m2m"></span><span class="badge" id="m2b"></span></div><div class="lab" id="m2n" style="margin-top:12px;font-size:21px"></div></div>
+    </div>
+
+    <!-- 5 · iş türü, alan, öğrenen model -->
+    <div class="layer" id="L5">
+      <div class="card" style="left:900px;top:150px;width:880px;height:230px;padding:28px 36px">
+        <div id="t5q" style="font-size:27px;line-height:1.35;color:#cfcdc4;height:74px"></div>
+        <div style="margin-top:14px"><span class="chip" id="t5a" style="opacity:0"></span><span class="chip" id="t5b" style="opacity:0"></span><span class="chip" id="t5c" style="opacity:0"></span></div>
+      </div>
+      <div class="card" style="left:900px;top:410px;width:880px;height:275px;padding:28px 36px">
+        <div class="lab" id="t5h"></div>
+        <div id="t5d" style="margin-top:16px"></div>
+      </div>
+      <div class="card" style="left:900px;top:705px;width:880px;height:265px;padding:24px 36px">
+        <div class="lab" id="t5l"></div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:16px"><span class="mono" style="width:300px;font-size:21px" id="t5n1"></span><div class="bar" style="flex:1"><div id="t5b1" style="height:100%;width:0;background:var(--used)"></div></div><b class="mono" id="t5v1" style="width:78px;text-align:right"></b></div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:16px"><span class="mono" style="width:300px;font-size:21px" id="t5n2"></span><div class="bar" style="flex:1"><div id="t5b2" style="height:100%;width:0;background:var(--ok)"></div></div><b class="mono" id="t5v2" style="width:78px;text-align:right"></b></div>
+        <div class="lab" id="t5f" style="margin-top:14px;font-size:19px"></div>
+      </div>
+    </div>
+
+    <!-- 6 · uzun sohbet -->
+    <div class="layer" id="L6">
+      <div class="card" style="left:900px;top:170px;width:880px;height:330px;padding:34px 40px">
+        <div id="hoT" style="font-size:28px;line-height:1.4;font-weight:500"></div>
+        <div id="hoB" style="margin-top:24px;display:inline-block;padding:14px 22px;border-radius:12px;font-weight:700;font-size:26px;background:var(--acc);color:#141413"></div>
+      </div>
+      <div style="position:absolute;left:900px;top:560px;width:880px">
+        <div class="mono" id="hoL1" style="display:flex;justify-content:space-between;font-size:25px"></div>
+        <div class="bar" style="margin-top:10px;height:44px"><div id="hoBar1" style="height:100%;background:var(--crit)"></div></div>
+        <div class="mono" id="hoL2" style="margin-top:36px;display:flex;justify-content:space-between;font-size:25px"></div>
+        <div class="bar" style="margin-top:10px;height:44px"><div id="hoBar2" style="height:100%;background:var(--ok)"></div></div>
+        <div class="mono" id="hoC" style="margin-top:36px;font-size:22px;color:var(--muted)"></div>
+      </div>
+    </div>
+
+    <!-- 7 · yoğun saat -->
+    <div class="layer" id="L7">
+      <div class="card" style="left:900px;top:170px;width:880px;height:720px;padding:40px 44px">
+        <div class="mono" id="pHead" style="font-size:23px;color:var(--muted)"></div>
+        <div style="position:relative;margin-top:70px;height:90px">
+          <div style="position:absolute;left:0;right:0;top:30px;height:30px;border:2px solid var(--line);border-radius:10px;background:var(--bg)"></div>
+          <div id="pBand" style="position:absolute;top:30px;height:30px;background:repeating-linear-gradient(135deg,rgba(224,162,74,.5) 0 10px,rgba(224,162,74,.3) 10px 20px);border:2px solid var(--warn)"></div>
+          <div id="pTicks"></div>
+          <div id="pNow" style="position:absolute;top:0;width:4px;height:90px;background:var(--ink)"></div>
+          <div id="pNowL" class="mono" style="position:absolute;top:-38px;font-size:22px;font-weight:600"></div>
+        </div>
+        <div style="margin-top:56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+          <div style="border:2px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)"><div class="mono" id="pA" style="font-size:22px;color:var(--muted)"></div><div class="mono" id="pAv" style="font-size:64px;font-weight:600;color:var(--crit);margin-top:6px"></div></div>
+          <div style="border:2px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)"><div class="mono" id="pB" style="font-size:22px;color:var(--muted)"></div><div class="mono" id="pBv" style="font-size:64px;font-weight:600;color:var(--ok);margin-top:6px"></div></div>
+        </div>
+        <div id="pWarn" style="margin-top:28px;font-size:24px;line-height:1.4;color:#f0d29a;background:rgba(224,162,74,.12);border:2px solid var(--warn);border-radius:14px;padding:18px 20px"></div>
+      </div>
+    </div>
+
+    <!-- 8 · kalan limit + hız -->
+    <div class="layer" id="L8">
+      <div class="card" style="left:900px;top:150px;width:880px;height:400px;padding:36px 40px">
+        <div class="mono" id="kHead" style="font-size:24px;color:var(--muted)"></div>
+        <div id="kRows" style="margin-top:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 30px"></div>
+      </div>
+      <div class="card" style="left:900px;top:580px;width:880px;height:330px;padding:32px 40px">
+        <div class="lab" id="rHead"></div>
+        <div style="position:relative;margin-top:62px;height:60px">
+          <div class="bar" style="height:60px;border-radius:14px"><div id="rUsed" style="height:100%;width:0;background:var(--used)"></div></div>
+          <div id="rProj" style="position:absolute;top:0;height:60px;border:3px dashed var(--crit);border-left:none;border-radius:0 14px 14px 0;left:0;width:0;background:rgba(239,125,109,.14)"></div>
+          <div id="rReset" class="mono" style="position:absolute;top:-40px;font-size:21px;color:var(--muted);transform:translateX(-50%);white-space:nowrap"></div>
+          <div id="rResetL" style="position:absolute;top:-10px;width:3px;height:80px;background:var(--ink)"></div>
+        </div>
+        <div id="rWarn" style="margin-top:34px;font-size:26px;line-height:1.35;color:#f6c4bc;font-weight:600"></div>
+      </div>
+    </div>
+
+    <!-- 9 · öğrenir -->
+    <div class="layer" id="L9">
+      <div class="card" style="left:900px;top:150px;width:880px;height:330px;padding:30px 40px">
+        <div class="lab" id="a9h"></div>
+        <div class="mono" style="margin-top:22px;font-size:21px" id="a9l1"></div>
+        <div style="position:relative;height:30px;margin-top:6px"><div id="a9w1" style="position:absolute;top:6px;height:18px;border-radius:9px;background:rgba(217,119,87,.35);border:2px solid var(--meter)"></div></div>
+        <div class="mono" style="margin-top:14px;font-size:21px" id="a9l2"></div>
+        <div style="position:relative;height:30px;margin-top:6px"><div id="a9w2" style="position:absolute;top:6px;height:18px;border-radius:9px;background:rgba(95,185,138,.35);border:2px solid var(--ok)"></div></div>
+        <div class="lab" id="a9f" style="margin-top:16px;font-size:19px;line-height:1.35"></div>
+      </div>
+      <div class="card" style="left:900px;top:510px;width:880px;height:420px;padding:26px 40px">
+        <div class="lab" id="c9h"></div>
+        <svg id="c9" width="800" height="300" viewBox="0 0 800 300" style="margin-top:8px;overflow:visible"></svg>
+      </div>
+    </div>
+
+    <!-- 10 · rapor + su/enerji -->
+    <div class="layer" id="L10">
+      <div class="card" style="left:900px;top:150px;width:880px;height:400px;padding:28px 36px">
+        <div class="lab" id="g10h"></div>
+        <div style="margin-top:14px" id="g10c"></div>
+        <div id="g10m" style="margin-top:6px;display:grid;grid-template-columns:repeat(24,1fr);gap:4px"></div>
+        <div class="lab" id="g10f" style="margin-top:10px;font-size:18px"></div>
+      </div>
+      <div class="card" style="left:900px;top:580px;width:880px;height:340px;padding:26px 40px">
+        <div class="lab" id="e10h"></div>
+        <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:30px">
+          <div><div class="mono" style="color:var(--water);font-size:22px" id="e10wl"></div><div class="mono" style="font-size:58px;font-weight:600;margin-top:4px" id="e10w"></div><div class="bar" style="margin-top:12px;height:26px"><div id="e10wb" style="height:100%;width:0;background:var(--water)"></div></div><div class="lab" style="margin-top:10px;font-size:20px" id="e10g"></div></div>
+          <div><div class="mono" style="color:var(--warn);font-size:22px" id="e10el"></div><div class="mono" style="font-size:58px;font-weight:600;margin-top:4px" id="e10e"></div><div class="bar" style="margin-top:12px;height:26px"><div id="e10eb" style="height:100%;width:0;background:var(--warn)"></div></div><div class="lab" style="margin-top:10px;font-size:20px" id="e10p"></div></div>
+        </div>
+        <div class="lab" id="e10f" style="margin-top:16px;font-size:19px"></div>
+      </div>
+    </div>
+
+    <!-- 11 · gizlilik, diller, açık kaynak -->
+    <div class="layer" id="L11">
+      <div class="card" style="left:900px;top:150px;width:880px;height:330px;padding:28px 36px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px">
+          <div style="width:350px;height:170px;border:2px solid var(--ok);border-radius:18px;padding:18px 22px;background:rgba(95,185,138,.08)"><div class="mono" style="color:var(--ok);font-size:22px" id="v11a"></div><div id="v11b" style="margin-top:10px;font-size:24px;line-height:1.35"></div></div>
+          <div style="position:relative;width:110px;height:60px"><div style="position:absolute;left:0;right:30px;top:28px;height:4px;background:var(--used)"></div><div style="position:absolute;right:16px;top:14px;width:16px;height:16px;border-top:4px solid var(--used);border-right:4px solid var(--used);transform:rotate(45deg)"></div><div id="v11x" style="position:absolute;left:34px;top:-2px;width:60px;height:60px;border-radius:50%;background:var(--crit);color:#141413;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center">×</div></div>
+          <div style="width:300px;height:170px;border:2px dashed var(--line);border-radius:18px;padding:18px 22px"><div class="mono" style="color:var(--muted);font-size:22px" id="v11c"></div><div id="v11d" style="margin-top:10px;font-size:24px;line-height:1.35;color:var(--muted)"></div></div>
+        </div>
+        <div class="lab" id="v11f" style="margin-top:22px;font-size:20px;line-height:1.4"></div>
+      </div>
+      <div class="card" style="left:900px;top:500px;width:880px;height:250px;padding:24px 36px">
+        <div class="lab" id="l11h"></div>
+        <div id="l11c" style="margin-top:12px"></div>
+      </div>
+      <div class="card" style="left:900px;top:775px;width:880px;height:160px;padding:22px 36px">
+        <div class="lab" id="o11h"></div>
+        <div id="o11c" style="margin-top:12px;font-size:25px;line-height:1.4;color:#cfcdc4"></div>
+      </div>
+    </div>
+
+    <!-- 12 · kapanış -->
+    <div class="layer" id="L12">
+      <div id="closeTxt" style="position:absolute;left:140px;top:230px">
+        <div style="display:flex;align-items:center;gap:20px"><svg width="64" height="64" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#faf9f5" stroke-width="2"/><path id="logoNeedle" d="M13 13 L19.5 7.5" stroke="#e8896a" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="13" r="1.8" fill="#faf9f5"/></svg><span id="brand" style="font-size:44px;font-weight:700;letter-spacing:-.02em"></span></div>
+        <div id="h8" class="h8" style="margin-top:36px;font-size:124px;font-weight:700;letter-spacing:-.045em;line-height:.95"></div>
+        <div id="p8" style="margin-top:40px;font-size:31px;line-height:1.45;color:#cfcdc4;width:1080px"></div>
+        <div id="store" style="margin-top:40px;display:inline-block;background:var(--acc);color:#141413;border-radius:16px;padding:22px 34px;font-size:34px;font-weight:700"></div>
+      </div>
+      <div class="card" id="qrCard" style="left:1370px;top:300px;width:410px;height:470px;padding:30px;display:flex;flex-direction:column;align-items:center;gap:18px">
+        <svg id="qr" width="340" height="340" shape-rendering="crispEdges" style="border-radius:10px"></svg>
+        <div class="mono" id="qrL" style="font-size:24px;color:var(--muted)"></div>
+      </div>
+      <div class="mono" id="foot" style="position:absolute;left:140px;top:968px;font-size:21px;color:var(--muted)"></div>
+    </div>
+
+    <div class="mono" id="note" style="position:absolute;left:340px;top:1002px;font-size:19px;color:var(--muted);width:560px;line-height:1.3"></div>
+    <div class="tk" id="tiko"><div class="sh"></div><svg viewBox="0 0 14 17" id="tikoSvg"></svg></div>
+    <div id="bub" style="position:absolute;left:0;top:0;opacity:0;background:var(--surf);border:2px solid var(--line);border-radius:18px;padding:14px 20px;font-size:27px;font-weight:600;white-space:nowrap;box-shadow:0 12px 36px rgba(0,0,0,.45)"></div>
+  </div>
+  <div id="vig"></div>
+  <div id="prog" style="position:absolute;left:0;top:0;height:8px;width:1920px;background:var(--meter);transform-origin:0 50%"></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), LANG = Q.get("lang") === "en" ? "en" : "tr";
+const W = +(Q.get("w") || 1920), H = +(Q.get("h") || 1080);
+const D = window.VDATA[LANG], ST = D.story;
+const $ = (id) => document.getElementById(id);
+document.documentElement.lang = LANG;
+{ const s = Math.min(W / 1920, H / 1080); $("stage").style.transform = `translate(${(W - 1920 * s) / 2}px,${(H - 1080 * s) / 2}px) scale(${s})`; document.body.style.width = W + "px"; document.body.style.height = H + "px"; }
+
+const T = {
+  tr: {
+    hook: "Bir mesaj limitinin ne kadarını yer?", hookLbl: "5 saatlik limit", full: "Limitine ulaştın. İş yarıda kaldı.",
+    sc: [
+      ["<b>01 /</b> tahmin", "Göndermeden<br>önce <em>bil.</em>", "Token Tahmini, claude.ai için ücretsiz bir eklenti. Sen yazarken bu mesajın 5 saatlik limitinden ne kadar yiyeceğini söyler. Tek bir sayı değil, %80 olasılıkla içine düşeceği bir aralık verir."],
+      ["<b>02 /</b> neden", "Yalnız yazdığına<br><em>bakmaz.</em>", "Sohbet geçmişi, ekler, model, effort ve önbellek de sayılır. Uzun bir sohbette maliyetin çoğu, her mesajda yeniden okunan geçmişten gelir; bu yüzden kartta dökümü görürsün."],
+      ["<b>03 /</b> sığar mı", "Limit bitmeden<br><em>haber verir.</em>", "Mesaj kalan limitine sığmayacaksa göndermeden söyler. Yenilenmeyi beklersin, işi bölersin ya da yeni sohbete geçersin; iş yarıda kalmaz."],
+      ["<b>04 /</b> model ve effort", "İşe yeten<br><em>en hafif</em> seçenek.", "Çeviri gibi işe Opus ve yüksek effort seçmişsen Haiku'nun yettiğini, kazancı ile birlikte söyler. İş gerçekten zorsa tersini yapar ve daha güçlü model önerir."],
+      ["<b>05 /</b> iş türü ve alan", "Mesajın ne<br>olduğunu <em>anlar.</em>", "Önce işin türünü, sonra konu alanını tanır. Konu kelimesine aldanmaz: içinde 'çeviri' geçen bir site yaptırma isteği çeviri işi sayılmaz. Hafif model önerme hatası en kötü hata sayıldığı için emin değilse Haiku önermez."],
+      ["<b>06 /</b> uzun sohbet", "Yeni sohbet<br><em>daha ucuz.</em>", "Eklenti uzun sohbeti görür ve tek tıkla bir devir özeti istemi kopyalar. Özeti yeni sohbete yapıştırırsın, kaldığın yerden çok daha az limitle devam edersin. Önbelleğin ne zaman soğuyacağını da gösterir."],
+      ["<b>07 /</b> saat", "Saati de<br><em>hesaba katar.</em>", "Hafta içi yoğun saatlerde claude.ai'de 5 saatlik limit daha hızlı dolar. Tahmin bunu içerir, saatleri senin saat dilimine çevirir ve uzun işleri yoğun saat dışına bırakmanı söyler."],
+      ["<b>08 /</b> kalan", "Kalanla<br><em>ne yapabilirsin?</em>", "Kalan limitine kaç kısa soru, kod düzeltmesi ya da belge özeti sığar, söyler. Son bir saatteki hızına bakıp limitin yenilenmeden dolup dolmayacağını da hesaplar."],
+      ["<b>09 /</b> öğrenir", "Kullandıkça<br><em>sana uyar.</em>", "Her mesajdan önce ve sonra okunan kullanım yüzdesinden planının büyüklüğünü, yoğun saat etkisini ve cevap uzunluklarını öğrenir. Aralığı kişiye göre ayarlar; her şey cihazda kalır."],
+      ["<b>10 /</b> rapor", "Haftanın<br><em>özeti.</em>", "Haftalık rapor limitin nereye gittiğini gösterir: model, iş, alan ve effort dağılımı, saat haritası, en pahalı mesajlar. Kazandırdığın limitin karşılığı su ve enerjiyi de hesaplar."],
+      ["<b>11 /</b> gizlilik", "Mesajın<br><em>cihazında kalır.</em>", "Mesaj metni, ekler ve sohbet içeriği cihazdan çıkmaz. Eklenti dış bir sunucuya istek atmaz; yalnızca claude.ai'nin kendi arayüzlerini senin oturumunla okur. Kurulumda ne okuduğunu gösterip açık onay ister. Kod AGPL-3.0 ile açık."],
+    ],
+    mH: "Aynı mesaj, üç farklı öneri", n0: "Çeviri için Opus ve yüksek effort fazla", n1: "Zor bir türetme: güçlü model gerekir", n2: "'Çeviri' konu kelimesi, iş site yapmak: Haiku önerilmez",
+    save: (v) => `%${v} daha az`, up: "daha güçlü", t5h: "Tespit edilen", t5type: "İş türü", t5dom: "Alan", t5conf: "güven: yüksek",
+    t5d: "17 alan tanınır:", t5l: "İş türü doğruluğu (gündelik dille yazılmış 120 mesaj)", t5n1: "yalnız kurallar", t5n2: "kurallar + öğrenen model", t5f: "Öğrenen model 128 KB, cihazda çalışır; düzeltmelerin yalnızca ağırlık farkı olarak kalır. Gerçek kullanıcı mesajlarıyla henüz ölçülmedi.",
+    doms: ["Bilim", "Matematik", "Mühendislik", "Yazılım", "Veri ve yapay zekâ", "Akademik yazım", "Proje ve planlama", "Edebiyat", "İş ve kariyer", "Ekonomi ve finans", "Hukuk", "Sağlık", "Ders ve sınav", "Dil", "Tarih ve felsefe", "Günlük yaşam", "Genel"],
+    hist: (n, m) => `${m} mesajlık sohbet · ${n} token`, share: (v) => `pay %${v}`, pages: (n) => `${n} sayfa`, bdHead: "Bu mesajın maliyeti nereden geliyor", bdTot: (v) => `toplam ${v}`,
+    rngL: "Tahmin aralığı (kalın çizgi: orta değer)", rngN: "%80 aralık",
+    fHead: "5 saatlik oturum", fUsed: (u) => `kullanılan %${u}`, fMark: (v) => `bu mesaj ${v}`, fRange: (r) => `tahmin aralığı ${r} · %100'ü geçen kısım sığmıyor`,
+    opts: ["Yenilenmeyi bekle", "İşi parçalara böl", "Yeni sohbete geç"],
+    hoL1: "Bu sohbette", hoL2: "Yeni sohbette, devir özetiyle",
+    pHead: "Bugün, senin saatinle", pA: (h) => `şimdi (${h}, yoğun)`, pB: (h) => `${h}'da`,
+    rHead: "Bu hızla ne zaman dolar? (örnek)", rReset: "yenilenme", rWarn: "Bu hızla devam edersen limit yenilenmeden dolar. Yavaşla ya da işi sonraya bırak.",
+    a9h: "Tahmin aralığı kullandıkça daralır (yapay kullanıcılarla ölçüm)", a9l1: "ilk günler", a9l2: "düzenli kullanımdan sonra", a9f: "120 yapay kullanıcı × 120 mesaj: düzenli kullanıcıda aralık 2 kattan fazla daraldı, kapsama %80 hedefinde kaldı.",
+    c9h: "Öğrenen ve öğrenmeyen tahmin (simülasyon, 200 sanal kullanıcı)", c9y: "blok hatası (kat)", c9a: "öğrenen", c9b: "öğrenmeyen", c9x: "ölçüm sayısı →",
+    g10h: "Haftalık rapor (örnek)", g10c: ["Model dağılımı", "İş türü", "Alan", "Effort", "En pahalı mesajlar", "CSV dışa aktarma"], g10f: "7 gün × 24 saat kullanım haritası (örnek veri)",
+    e10f: "50 mesajlık bir hafta için örnek. Katsayılar kaynaklı, aralık geniştir; kesin ölçüm değil, büyüklük mertebesi.",
+    v11a: "TARAYICIN", v11b: "Mesaj metni<br>Ekler<br>Sohbet içeriği", v11c: "DIŞ SUNUCU", v11d: "Hiçbir şey<br>gönderilmez", v11f: "Tek istekler: claude.ai'nin kendi arayüzleri, senin oturumunla. Topluluk katkısı isteğe bağlı ve elle: metin içermeyen özet, onayınla kopyalanır.",
+    l11h: "Arayüz 10 dilde", langs: ["Türkçe", "English", "Deutsch", "Français", "Español", "Italiano", "Português", "Русский", "日本語", "中文"], l11n: "Mesaj analizi (iş türü, model ve effort önerisi) şimdilik yalnız Türkçe ve İngilizce.",
+    o11h: "Açık kaynak ve bağımsız", o11c: "GNU AGPL-3.0 ile açık. Ücretli API yok, hesap yok. Bir öğrencinin projesi; Anthropic ile bağlantısı yoktur.",
+    note: "Örnek: Pro plan, Sonnet 5.5. Sayılar eklentinin kendi tahmini.",
+    brand: "Token Tahmini", h8: "Göndermeden<br>önce <em>bil.</em>",
+    p8: "Limit tahmini, sığmayacaksa uyarı, model ve effort önerisi, sohbet ve saat hesabı, haftalık rapor. Ücretsiz, Pro ve Max planlarda çalışır.<br>Ücretsiz · açık kaynak · mesajın cihazından çıkmaz",
+    store: "Chrome'a ekle", qrL: "Kamerayla tara", foot: "Bağımsız bir öğrenci projesi; Anthropic ile bağlantısı yoktur. Arayüz temsilîdir, sayılar tahmindir.",
+    bub: ["", "Hesap benden!", "Geçmiş pahalı.", "Bu sığmaz!", "Haiku yeter!", "Tuzağa düşmem.", "Böyle daha iyi!", "Akşam daha rahat.", "Yavaşla!", "Öğreniyorum.", "Su kurtardık!", "Gizli kalır.", "Görüşürüz!"],
+    bubA: "Bu sığmaz!",
+  },
+  en: {
+    hook: "How much of your limit does one message eat?", hookLbl: "5-hour limit", full: "Limit reached. Work stopped halfway.",
+    sc: [
+      ["<b>01 /</b> forecast", "Know before<br>you <em>send.</em>", "Token Forecast is a free extension for claude.ai. As you type, it tells you how much of your 5-hour limit this message will use. Not one number: a range it falls into with 80% probability."],
+      ["<b>02 /</b> why", "Not just what<br><em>you typed.</em>", "Chat history, files, model, effort and cache all count. In a long chat, most of the cost is the history that is re-read with every message, so the card shows you the breakdown."],
+      ["<b>03 /</b> will it fit", "Warns you before<br><em>the limit hits.</em>", "If the message won't fit in what you have left, it tells you before you send. Wait for the reset, split the job or start a new chat; no work cut off halfway."],
+      ["<b>04 /</b> model and effort", "The <em>lightest</em><br>that does the job.", "If you picked Opus and high effort for a translation, it tells you Haiku is enough, and how much that saves. If the job is really hard it does the opposite and suggests a stronger model."],
+      ["<b>05 /</b> task and topic", "It understands<br><em>the message.</em>", "It first recognizes the task type, then the topic area. It isn't fooled by topic words: a request to build a site that mentions 'translation' is not a translation task. A too-light suggestion is the worst error, so when unsure it never suggests Haiku."],
+      ["<b>06 /</b> long chats", "A new chat<br><em>costs less.</em>", "It spots long chats and copies a handoff-summary prompt in one click. Paste the summary into a new chat and carry on with far less limit. It also shows when the cache goes cold."],
+      ["<b>07 /</b> time", "It knows<br><em>the clock, too.</em>", "On weekday peak hours the 5-hour limit fills faster on claude.ai. The forecast includes that, converts the hours to your time zone, and suggests moving long jobs out of peak time."],
+      ["<b>08 /</b> what's left", "What fits in<br><em>what's left?</em>", "It tells you how many short questions, code fixes or document summaries still fit. And from your pace over the last hour it works out whether the limit will run out before it resets."],
+      ["<b>09 /</b> learns", "It adapts<br><em>to you.</em>", "From the usage percentage read before and after each message it learns your plan's size, the peak-hour effect and your answer lengths. It tunes the range to you; everything stays on your device."],
+      ["<b>10 /</b> report", "Your week,<br><em>summed up.</em>", "The weekly report shows where your limit went: model, task, topic and effort breakdown, an hour map, the priciest messages. It also turns the limit you saved into water and energy."],
+      ["<b>11 /</b> privacy", "Your message<br><em>stays with you.</em>", "Message text, files and chat content never leave the device. The extension makes no request to an outside server; it only reads claude.ai's own interfaces with your session. At install it shows what it reads and asks for explicit consent. The code is open under AGPL-3.0."],
+    ],
+    mH: "Same app, three different suggestions", n0: "Opus with high effort is overkill for a translation", n1: "A hard derivation: a stronger model is needed", n2: "'Translation' is a topic word; the job is building a site: no Haiku",
+    save: (v) => `${v}% less`, up: "stronger", t5h: "Detected", t5type: "Task type", t5dom: "Topic", t5conf: "confidence: high",
+    t5d: "17 topic areas are recognized:", t5l: "Task-type accuracy (120 messages in everyday language)", t5n1: "rules only", t5n2: "rules + learned model", t5f: "The learned model is 128 KB and runs on your device; your corrections stay only as weight changes. Not yet measured on real users' messages.",
+    doms: ["Science", "Mathematics", "Engineering", "Software", "Data & AI", "Academic writing", "Projects & planning", "Literature", "Business & career", "Economics & finance", "Law", "Health", "Study & exams", "Language", "History & philosophy", "Everyday life", "General"],
+    hist: (n, m) => `${m}-message chat · ${n} tokens`, share: (v) => `${v}% of cost`, pages: (n) => `${n} pages`, bdHead: "Where this message's cost comes from", bdTot: (v) => `total ${v}`,
+    rngL: "Estimate range (thick line: middle value)", rngN: "80% range",
+    fHead: "5-hour session", fUsed: (u) => `used ${u}%`, fMark: (v) => `this message ${v}`, fRange: (r) => `estimate range ${r} · the part past 100% doesn't fit`,
+    opts: ["Wait for the reset", "Split the job", "Start a new chat"],
+    hoL1: "In this chat", hoL2: "In a new chat, with a handoff summary",
+    pHead: "Today, your time", pA: (h) => `now (${h}, peak)`, pB: (h) => `at ${h}`,
+    rHead: "When does it run out at this pace? (example)", rReset: "reset", rWarn: "At this pace the limit runs out before it resets. Slow down or move the job later.",
+    a9h: "The range narrows as you use it (measured on simulated users)", a9l1: "first days", a9l2: "after regular use", a9f: "120 simulated users × 120 messages: for a regular user the range narrowed by more than 2×, coverage stayed on the 80% target.",
+    c9h: "Learning vs. non-learning forecast (simulation, 200 virtual users)", c9y: "block error (×)", c9a: "learns", c9b: "doesn't learn", c9x: "measurements →",
+    g10h: "Weekly report (example)", g10c: ["Model mix", "Task type", "Topic", "Effort", "Priciest messages", "CSV export"], g10f: "7 days × 24 hours usage map (example data)",
+    e10f: "Example for a 50-message week. Coefficients are sourced, the range is wide; an order of magnitude, not a precise measurement.",
+    v11a: "YOUR BROWSER", v11b: "Message text<br>Files<br>Chat content", v11c: "OUTSIDE SERVER", v11d: "Nothing<br>is sent", v11f: "Only requests: claude.ai's own interfaces, with your session. Community contribution is optional and manual: a text-free summary, copied with your consent.",
+    l11h: "Interface in 10 languages", langs: ["Türkçe", "English", "Deutsch", "Français", "Español", "Italiano", "Português", "Русский", "日本語", "中文"], l11n: "Message analysis (task type, model and effort advice) is for Turkish and English for now.",
+    o11h: "Open source and independent", o11c: "Open under GNU AGPL-3.0. No paid API, no account. A student's project, not affiliated with Anthropic.",
+    note: "Example: Pro plan, Sonnet 5.5. Numbers are the extension's own estimate.",
+    brand: "Token Forecast", h8: "Know before<br>you <em>send.</em>",
+    p8: "Limit forecast, a warning when it won't fit, model and effort advice, chat-length and time-of-day math, a weekly report. Works on Free, Pro and Max.<br>Free · open source · your message never leaves your device",
+    store: "Add to Chrome", qrL: "Scan with your camera", foot: "An independent student project, not affiliated with Anthropic. Interface is illustrative, numbers are estimates.",
+    bub: ["", "I do the math!", "History is costly.", "That won't fit!", "Haiku is enough!", "Not fooled.", "Much better!", "Easier at night.", "Slow down!", "I'm learning.", "We saved water!", "Stays private.", "See you!"],
+  },
+}[LANG];
+
+// ---- zaman çizelgesi ----
+const SC = [[0, 10], [9.4, 32], [31.4, 52], [51.4, 72], [71.4, 100], [99.4, 120], [119.4, 138], [137.4, 154], [153.4, 168], [167.4, 192], [191.4, 212], [211.4, 229], [228.4, 240]];
+window.DUR = 240; window.SCENES = SC;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eo = (k) => 1 - Math.pow(1 - k, 3);
+const eio = (k) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+const spring = (k) => (k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6 * k) * Math.cos(9 * k));
+const vis = (t, [a, b], d = 0.6) => Math.min(eo(seg(t, a + 0.45, a + 0.45 + d)), 1 - eio(seg(t, b - d - 0.05, b - 0.05)));
+const typed = (s, t, a, cps) => s.slice(0, Math.max(0, Math.floor((t - a) * cps)));
+const nf = (n) => new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US").format(n);
+const P = (v) => { const r = v < 10 ? Math.round(v * 10) / 10 : Math.round(v); const s = new Intl.NumberFormat(LANG === "tr" ? "tr-TR" : "en-US", { maximumFractionDigits: 1 }).format(r); return LANG === "tr" ? "%" + s : s + "%"; };
+const pa = (v) => (LANG === "tr" ? "%" : "") + String(Math.round(v)) + (LANG === "tr" ? "" : "%");
+
+// ---- Tiko ----
+const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
+const rects = (rows, x0 = 0, y0 = 0) => { let o = ""; rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === ".") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } }); return o; };
+$("tikoSvg").innerHTML = `
+  <g id="tLegA">${rects(["....KO..OK....", "...KKK..KKK..."], 0, 15)}</g>
+  <g id="tBody">
+    <g id="tArmL">${rects(["KO", "KO", "KO", "KK"], 1, 11)}</g>
+    <g id="tArmR">${rects(["OK", "OK", "OK", "KK"], 11, 11)}</g>
+    ${rects(["...KOOOOOOK...", "...KOGGYROK...", "...KOOOOOOK...", "...KKKKKKKK..."], 0, 11)}
+    <g id="tHead">${rects(["..KKKKKKKKKK..", ".KOOOOOOOOOOK.", ".KOHHOOOOOOOK.", ".KOOOOOOOOOOK.", ".KOOOOOOOOOOK.", ".KPOKOOOOKOPK.", ".KOOOKKKKOOOK.", ".KOOOOOOOOOOK.", "..KKKKKKKKKK.."], 0, 2)}
+      <g id="tLt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
+      <g id="tEye"><rect x="3" y="5" width="2" height="2" fill="#3b2415"/><rect x="9" y="5" width="2" height="2" fill="#3b2415"/><rect x="3" y="5" width="1" height="1" fill="#fff"/><rect x="9" y="5" width="1" height="1" fill="#fff"/></g>
+      <g id="tLid" style="display:none"><rect x="2" y="5" width="4" height="2" fill="#f28c28"/><rect x="8" y="5" width="4" height="2" fill="#f28c28"/><rect x="3" y="6" width="2" height="1" fill="#3b2415"/><rect x="9" y="6" width="2" height="1" fill="#3b2415"/></g>
+    </g>
+  </g>`;
+function tiko(t, o) {
+  const bob = Math.sin(t * 2 * Math.PI * 0.9) * (o.bob ?? 3), s = o.s || 1;
+  $("tiko").style.transform = `translate(${o.x - 56}px,${o.y - 136 + bob}px) scale(${s}) rotate(${o.rot || 0}deg)`;
+  $("tiko").style.opacity = o.op ?? 1;
+  $("tiko").querySelector(".sh").style.transform = `scaleX(${1 - bob / 30})`;
+  const blink = (t % 3.1) > 2.95;
+  $("tLid").style.display = blink ? "" : "none"; $("tEye").style.display = blink ? "none" : "";
+  $("tEye").setAttribute("transform", `translate(${(o.lx || 0).toFixed(2)} ${(o.ly || 0).toFixed(2)})`);
+  $("tHead").setAttribute("transform", `rotate(${(o.head || 0).toFixed(2)} 7 10)`);
+  $("tArmR").setAttribute("transform", `rotate(${(o.armR || 0).toFixed(2)} 12 11)`);
+  $("tArmL").setAttribute("transform", `rotate(${(o.armL || 0).toFixed(2)} 2 11)`);
+  $("tLt").style.opacity = 0.55 + 0.45 * Math.abs(Math.sin(t * 3));
+}
+function bubble(text, x, y, op) { const b = $("bub"); b.textContent = text; b.style.opacity = op; b.style.transform = `translate(${x}px,${y}px) scale(${0.85 + 0.15 * op})`; }
+
+// ---- QR ----
+{ const q = window.VQR, n = q.length, c = 340 / (n + 2); let s = `<rect width="340" height="340" fill="#fff"/>`; q.forEach((row, y) => [...row].forEach((b, x) => { if (b === "1") s += `<rect x="${(x + 1) * c}" y="${(y + 1) * c}" width="${c + .3}" height="${c + .3}" fill="#15202e"/>`; })); $("qr").innerHTML = s; }
+
+// ---- sabit metinler ----
+for (const k of ["brand", "h8", "p8", "store", "qrL", "foot", "bdHead", "fHead"]) $(k).innerHTML = T[k];
+$("hookLbl").textContent = T.hookLbl; if (T.hook.length > 40) $("hookQ").style.fontSize = "62px";
+$("cPlan").textContent = ST.plan; $("cHist").textContent = T.hist(nf(ST.histTokens), ST.histMsgs); $("attN").textContent = `${ST.attach} · ${T.pages(ST.pages)}`;
+$("chipM").textContent = ST.model; $("pillR").textContent = `${ST.sub}`;
+$("rngL").textContent = T.rngL + " · " + ST.range;
+$("fUsed").textContent = T.fUsed(ST.used); $("fRange").textContent = T.fRange(ST.range); $("warn").textContent = ST.warn;
+$("opts").innerHTML = T.opts.map((o, i) => `<span id="op${i}" class="chip" style="font-size:22px">${o}</span>`).join("");
+$("hoT").textContent = ST.handoff; $("hoB").textContent = ST.handoffBtn;
+$("hoL1").innerHTML = `<span>${T.hoL1}</span><b>${ST.pill}</b>`; $("hoL2").innerHTML = `<span>${T.hoL2}</span><b style="color:var(--ok)">${ST.fresh}</b>`;
+$("hoC").textContent = `${ST.cacheL}: ${ST.cache}`;
+$("pHead").textContent = T.pHead; $("pA").textContent = T.pA(ST.nowL); $("pB").textContent = T.pB(ST.offL); $("pWarn").textContent = ST.peak;
+$("kHead").textContent = ST.capTitle;
+$("kRows").innerHTML = ST.cap.slice(0, 4).map((c, i) => `<div style="display:flex;align-items:baseline;gap:16px"><span class="mono" id="kn${i}" style="font-size:72px;font-weight:600;letter-spacing:-.04em;min-width:70px"></span><span style="font-size:30px">${c.label}</span></div>`).join("");
+$("rHead").textContent = T.rHead; $("rWarn").textContent = T.rWarn;
+const BDC = { history: "#ef7d6d", thinking: "#8aa4e8", output: "#7fc1ea", input: "#d97757", tool: "#77756d" };
+$("bdBar").innerHTML = ST.bd.map((b) => `<div id="bdb-${b.k}" style="height:100%;background:${BDC[b.k]};width:0"></div>`).join("");
+$("bdList").innerHTML = ST.bd.map((b) => `<div id="bdl-${b.k}" style="display:flex;align-items:center;gap:16px;font-size:28px"><i style="width:26px;height:26px;border-radius:6px;background:${BDC[b.k]}"></i><span style="flex:1">${b.label}</span><b class="mono" id="bdv-${b.k}"></b></div>`).join("");
+$("cacheRow").textContent = `${ST.cacheL}: ${ST.cache}`;
+{ let tk = ""; for (let h = 0; h <= 24; h += 3) tk += `<div class="mono" style="position:absolute;left:${(h / 24 * 100).toFixed(3)}%;top:70px;transform:translateX(-50%);font-size:19px;color:var(--muted)">${String(h).padStart(2, "0")}</div>`; $("pTicks").innerHTML = tk;
+  $("pBand").style.left = (ST.peakStartH / 24 * 100) + "%"; $("pBand").style.width = ((ST.peakEndH - ST.peakStartH) / 24 * 100) + "%"; }
+// sahne 4: üç öneri kartı
+const MC = [D.light, D.heavy, D.trap];
+MC.forEach((m, i) => {
+  $(`m${i}q`).textContent = m.text;
+  $(`m${i}m`).innerHTML = `<s>${m.model} · ${m.effort}</s> → <b>${m.suggested} · ${m.sugEffort}</b>`;
+  const b = $(`m${i}b`);
+  if (i === 0) { b.textContent = T.save(m.saving); b.style.background = "rgba(95,185,138,.18)"; b.style.color = "var(--ok)"; }
+  else if (i === 1) { b.textContent = `${m.from} → ${m.to}`; b.style.background = "rgba(224,162,74,.16)"; b.style.color = "var(--warn)"; }
+  else { b.textContent = `${m.from} → ${m.to}`; b.style.background = "rgba(224,162,74,.16)"; b.style.color = "var(--warn)"; }
+  $(`m${i}n`).textContent = T["n" + i];
+});
+// sahne 5
+$("t5q").textContent = D.heavy.text; $("t5a").textContent = `${T.t5type}: ${D.heavy.type}`; $("t5b").textContent = `${T.t5dom}: ${T.doms[1]}`; $("t5c").textContent = T.t5conf;
+$("t5h").textContent = T.t5d; $("t5d").innerHTML = T.doms.map((d, i) => `<span class="chip" id="dc${i}" style="font-size:17px;padding:3px 10px;margin:0 8px 6px 0">${d}</span>`).join("");
+$("t5l").textContent = T.t5l; $("t5n1").textContent = T.t5n1; $("t5n2").textContent = T.t5n2; $("t5f").textContent = T.t5f;
+// sahne 9 grafik
+$("a9h").textContent = T.a9h; $("a9l1").textContent = T.a9l1; $("a9l2").textContent = T.a9l2; $("a9f").textContent = T.a9f;
+$("c9h").textContent = T.c9h;
+{ // eksenler: x 60..780, y (kat) 1.2..2.4 → 270..30
+  const X = (i) => 60 + i * 720, Y = (v) => 270 - (v - 1.2) / 1.2 * 240;
+  let s = ""; for (const v of [1.2, 1.6, 2.0, 2.4]) s += `<line x1="60" x2="780" y1="${Y(v)}" y2="${Y(v)}" stroke="#44433f" stroke-width="1.5"/><text x="48" y="${Y(v) + 6}" text-anchor="end" font-family="PM" font-size="18" fill="#b0aea5">${String(v).replace(".", LANG === "tr" ? "," : ".")}</text>`;
+  s += `<text x="60" y="296" font-family="PM" font-size="18" fill="#b0aea5">${T.c9x}</text><text x="780" y="22" text-anchor="end" font-family="PM" font-size="18" fill="#b0aea5">${T.c9y}</text>`;
+  s += `<path id="c9b" fill="none" stroke="#77756d" stroke-width="4" stroke-linecap="round"/><path id="c9a" fill="none" stroke="#5fb98a" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<text id="c9al" font-family="PM" font-size="22" font-weight="600" fill="#5fb98a"></text><text id="c9bl" font-family="PM" font-size="22" fill="#b0aea5"></text>`;
+  $("c9").innerHTML = s; window.C9 = { X, Y };
+}
+// sahne 10
+$("g10h").textContent = T.g10h; $("g10c").innerHTML = T.g10c.map((c) => `<span class="chip" style="font-size:21px">${c}</span>`).join(""); $("g10f").textContent = T.g10f;
+{ let s = ""; for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) { const w = (d < 5 ? 1 : .35) * Math.exp(-Math.pow((h - 15) / 4.2, 2)) + 0.18 * Math.exp(-Math.pow((h - 22) / 2, 2)); const v = Math.min(1, w * (0.65 + 0.35 * Math.sin(d * 7 + h * 3.1) ** 2)); s += `<i data-v="${v.toFixed(3)}" style="display:block;height:20px;border-radius:4px;background:rgb(217,119,87);opacity:${(0.08 + v * 0.92).toFixed(2)}"></i>`; } $("g10m").innerHTML = s; }
+{ const E = D.eco; $("e10h").textContent = E.title; $("e10wl").textContent = E.waterL; $("e10w").textContent = E.water; $("e10g").textContent = E.glass + " · " + E.waterRange; $("e10el").textContent = E.energyL; $("e10e").textContent = E.energy; $("e10p").textContent = E.phone + " · " + E.energyRange; $("e10f").textContent = T.e10f; }
+// sahne 11
+$("v11a").textContent = T.v11a; $("v11b").innerHTML = T.v11b; $("v11c").textContent = T.v11c; $("v11d").innerHTML = T.v11d; $("v11f").textContent = T.v11f;
+$("l11h").textContent = T.l11h; $("l11c").innerHTML = T.langs.map((l, i) => `<span class="chip" id="lg${i}" style="font-size:24px">${l}</span>`).join("") + `<div class="lab" style="font-size:19px;margin-top:4px">${T.l11n}</div>`;
+$("o11h").textContent = T.o11h; $("o11c").textContent = T.o11c;
+
+// mesaj kutusu metni
+const CPS = 24;
+function core(t) {
+  $("prog").style.transform = `scaleX(${(t / window.DUR).toFixed(4)})`;
+  $("grid").style.transform = `translate(${(-(t * 14) % 96).toFixed(2)}px,${(-(t * 9) % 96).toFixed(2)}px)`;
+  let zoom = 1 + 0.01 * Math.sin(t * 0.7);
+  const L = {}; let tk = { x: 230, y: 960, op: 0 };
+
+  // kanca
+  L.L0 = vis(t, SC[0]);
+  if (L.L0 > 0) {
+    zoom *= 1 + 0.05 * eio(seg(t, 0, 10));
+    $("hookQ").innerHTML = typed(T.hook, t, 0.2, 30) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 ? 1 : 0}"></span>`;
+    const f = eio(seg(t, 2.8, 6.4));
+    $("hookBar").style.width = (f * 100).toFixed(2) + "%"; $("hookBar").style.background = f > 0.8 ? "var(--crit)" : "var(--meter)";
+    $("hookPct").textContent = pa(f * 100);
+    $("hookFull").textContent = t > 6.4 ? T.full : "";
+    $("hookFull").style.transform = `translateX(${(t > 6.4 ? Math.sin((t - 6.4) * 40) * 10 * Math.exp(-(t - 6.4) * 5) : 0).toFixed(2)}px)`;
+    if (t > 2.4) { const sh = t > 6.4 ? Math.sin((t - 6.4) * 10) * 10 * Math.exp(-(t - 6.8) * 1.2) : 0; tk = { x: Math.min(560 + 800 * f + 10, 1330), y: 510, op: eo(seg(t, 2.4, 3)) * L.L0, head: sh, armL: t > 6.4 ? 150 : Math.sin(t * 18) * 30, armR: t > 6.4 ? -150 : Math.sin(t * 18 + 2) * 30, ly: 1 }; if (t > 6.4) bubble(T.bubA, 1050, 400, eo(seg(t, 6.7, 7.2)) * L.L0); }
+  }
+  // sol sütun
+  let si = -1; for (let i = 1; i < 12; i++) if (t >= SC[i][0] + 0.45) si = i;
+  if (t >= SC[12][0]) si = -1;
+  const sv = si > 0 ? vis(t, SC[si]) : 0; L.LT = sv;
+  if (si > 0) { const c = T.sc[si - 1]; $("ey").innerHTML = c[0]; $("hh").innerHTML = c[1]; $("pp").textContent = c[2]; $("pp").style.fontSize = c[2].length > 230 ? "27px" : "30px"; $("LT").style.transform = `translateX(${((1 - sv) * -60).toFixed(1)}px)`; }
+  $("note").textContent = T.note; $("note").style.opacity = (si > 0 ? sv * 0.9 : 0).toFixed(3);
+  // Tiko: sol altta yardımcı; balon sahne başında kısa bir süre
+  if (si > 0) {
+    const a = SC[si][0] + 0.45, l = t - a, wave = Math.sin(l * 5);
+    tk = { x: 250, y: 985, op: sv, s: 0.85, head: Math.sin(l * 1.7) * 4, armR: l < 4 ? -120 + wave * 25 : Math.sin(l * 2) * 10, lx: 1, ly: 0 };
+    const bo = eo(seg(l, 2.2, 2.8)) * (1 - eio(seg(l, 7.2, 7.9))) * sv;
+    if (bo > 0.01 && T.bub[si]) bubble(T.bub[si], 330, 905, bo);
+  }
+  if (!(si > 0) && !(t < SC[0][1] && t > 2.4)) bubble("", 0, 0, 0);
+  if (si > 0 && !(T.bub[si])) bubble("", 0, 0, 0);
+
+  // 1 tahmin
+  L.L1 = vis(t, SC[1]);
+  if (L.L1 > 0) {
+    const a = 11.2;
+    $("compText").innerHTML = typed(ST.text, t, a, CPS) + `<span class="caret" style="opacity:${(t % 0.9) < 0.5 || t < a + ST.text.length / CPS ? 1 : 0}"></span>`;
+    const pk = spring(seg(t, 16.8, 18));
+    $("pill").style.opacity = clamp(pk * 1.3); $("pill").style.transform = `translateY(${((1 - pk) * 30).toFixed(1)}px) scale(${(0.8 + 0.2 * pk).toFixed(3)})`;
+    $("pillV").textContent = "≈ " + P(ST.mid * eo(seg(t, 16.8, 18.6)));
+    $("L1").style.transform = `translateY(${((1 - L.L1) * 100).toFixed(1)}px)`;
+    const rk = eo(seg(t, 19.5, 22)); $("rngBox").style.opacity = rk.toFixed(3);
+    const sc = (v) => Math.min(100, Math.max(0, v)) / 100 * 860;
+    $("rngW").style.left = sc(ST.low).toFixed(1) + "px"; $("rngW").style.width = ((sc(ST.high) - sc(ST.low)) * rk).toFixed(1) + "px";
+    $("rngM").style.left = (sc(ST.mid) - 2).toFixed(1) + "px"; $("rngM").style.opacity = rk.toFixed(3);
+  }
+  // 2 neden
+  L.L2 = vis(t, SC[2]);
+  if (L.L2 > 0) {
+    ST.bd.forEach((b, i) => {
+      const k = eo(seg(t, 34.2 + i * 0.7, 36 + i * 0.7));
+      $("bdb-" + b.k).style.width = (b.v * 100 * k).toFixed(3) + "%";
+      $("bdv-" + b.k).textContent = T.share(Math.round(b.v * 100 * k));
+      $("bdl-" + b.k).style.opacity = (0.25 + 0.75 * k).toFixed(3);
+    });
+    $("bdTot").textContent = T.bdTot(ST.pill);
+    const ck = spring(seg(t, 40, 41.4)); $("cacheRow").style.opacity = clamp(ck * 1.3); $("cacheRow").style.transform = `scale(${(0.9 + 0.1 * ck).toFixed(3)})`;
+  }
+  // 3 sığar mı
+  L.L3 = vis(t, SC[3]);
+  if (L.L3 > 0) {
+    const BW = 792, used = ST.used / 100, k = eo(seg(t, 54.5, 57));
+    $("fUsedBar").style.width = (used * BW).toFixed(1) + "px";
+    const fill = Math.min(ST.mid, 100 - ST.used) / 100 * k;
+    $("fNew").style.left = (used * BW).toFixed(1) + "px"; $("fNew").style.width = (fill * BW).toFixed(1) + "px";
+    const over = Math.max(0, ST.mid - (100 - ST.used)) / 100 * eo(seg(t, 57, 58.5));
+    $("fOver").style.left = BW + "px"; $("fOver").style.width = Math.min(over * BW, 38).toFixed(1) + "px"; $("fOver").style.opacity = over > 0 ? 1 : 0;
+    const lo = Math.min(1, used + ST.low / 100), hi = Math.min(1.04, used + ST.high / 100), wk = eo(seg(t, 58, 60));
+    $("fWhisk").style.left = (lo * BW).toFixed(1) + "px"; $("fWhisk").style.width = ((hi - lo) * BW * wk).toFixed(1) + "px";
+    $("fMark").textContent = T.fMark(ST.pill); $("fMark").style.left = Math.min(used * BW, BW - 280).toFixed(1) + "px"; $("fMark").style.opacity = k.toFixed(3);
+    const wr = spring(seg(t, 60.5, 61.8)); $("warn").style.opacity = clamp(wr * 1.3); $("warn").style.transform = `translateY(${((1 - wr) * 24).toFixed(1)}px)`;
+    for (let i = 0; i < 3; i++) { const o = spring(seg(t, 63.6 + i * 0.7, 64.6 + i * 0.7)); const e = $("op" + i); e.style.opacity = clamp(o * 1.3); e.style.transform = `scale(${(0.85 + 0.15 * o).toFixed(3)})`; }
+    $("fMark").style.transform = "none";
+  }
+  // 4 model/effort
+  L.L4 = vis(t, SC[4]);
+  if (L.L4 > 0) {
+    const st = [73.4, 82.6, 91.2];
+    st.forEach((s, i) => { const o = spring(seg(t, s, s + 1.2)); const e = $("m" + i); e.style.opacity = clamp(o * 1.3); e.style.transform = `translateX(${((1 - o) * 80).toFixed(1)}px)`; });
+    // iki ve üçüncü kart girince öncekiler hafifçe söner
+    $("m0").style.filter = t > 82.6 ? `brightness(${(1 - 0.35 * eo(seg(t, 82.6, 84))).toFixed(3)})` : "none";
+    $("m1").style.filter = t > 91.2 ? `brightness(${(1 - 0.35 * eo(seg(t, 91.2, 92.6))).toFixed(3)})` : "none";
+  }
+  // 5 iş türü, alan, öğrenen model
+  L.L5 = vis(t, SC[5]);
+  if (L.L5 > 0) {
+    $("t5a").style.opacity = eo(seg(t, 101.5, 102.4)).toFixed(3); $("t5b").style.opacity = eo(seg(t, 102.6, 103.5)).toFixed(3); $("t5c").style.opacity = eo(seg(t, 103.7, 104.6)).toFixed(3);
+    T.doms.forEach((d, i) => { const e = $("dc" + i); const k = eo(seg(t, 105 + i * 0.12, 105.6 + i * 0.12)); const hl = (i === 1) ? 1 : 0; e.style.opacity = (0.15 + 0.85 * k).toFixed(3); e.style.borderColor = hl && t > 106.8 ? "var(--acc)" : "var(--line)"; e.style.color = hl && t > 106.8 ? "var(--acc)" : "var(--ink)"; });
+    const k1 = eo(seg(t, 110, 112.5)), k2 = eo(seg(t, 113, 116));
+    $("t5b1").style.width = (64 * k1) + "%"; $("t5v1").textContent = pa(64 * k1); $("t5b2").style.width = (88 * k2) + "%"; $("t5v2").textContent = pa(88 * k2);
+  }
+  // 6 uzun sohbet
+  L.L6 = vis(t, SC[6]);
+  if (L.L6 > 0) {
+    const bw = 100 * ST.mid / 100 * 0 + 100;
+    $("hoBar1").style.width = (eo(seg(t, 125, 127)) * 100).toFixed(1) + "%";
+    $("hoBar2").style.width = (eo(seg(t, 129.5, 131.5)) * ST.freshMid / ST.mid * 100).toFixed(1) + "%";
+    const bt = spring(seg(t, 122, 123.2)); $("hoB").style.transform = `scale(${(1 + 0.05 * Math.sin(clamp((t - 123.4) * 4, 0, 6.28))).toFixed(3)})`;
+    $("hoT").style.opacity = clamp(bt * 1.3);
+  }
+  // 7 yoğun saat
+  L.L7 = vis(t, SC[7]);
+  if (L.L7 > 0) {
+    const W2 = 792, nx = ST.nowH / 24 * W2, ox = ST.offH / 24 * W2, k = eio(seg(t, 140, 142.6)), x = lerp(0, nx, k);
+    $("pNow").style.left = (t < 146 ? x : lerp(nx, ox, eio(seg(t, 146, 148.6)))).toFixed(1) + "px";
+    const cx = parseFloat($("pNow").style.left); $("pNowL").textContent = t < 146 ? ST.nowL : ST.offL; $("pNowL").style.left = (cx - 30).toFixed(1) + "px";
+    const a1 = spring(seg(t, 143, 144.2)), b1 = spring(seg(t, 148.6, 149.8));
+    $("pAv").textContent = ST.pill; $("pA").style.opacity = $("pAv").style.opacity = clamp(a1 * 1.3);
+    $("pBv").textContent = ST.off; $("pB").style.opacity = $("pBv").style.opacity = clamp(b1 * 1.3);
+    $("pWarn").style.opacity = clamp(spring(seg(t, 150.2, 151.4)) * 1.3);
+  }
+  // 8 kalan + hız
+  L.L8 = vis(t, SC[8]);
+  if (L.L8 > 0) {
+    ST.cap.slice(0, 4).forEach((c, i) => { const k = eo(seg(t, 155 + i * 0.5, 156.2 + i * 0.5)); $("kn" + i).textContent = Math.round(c.n * k); $("kn" + i).parentElement.style.opacity = (0.2 + 0.8 * k).toFixed(3); });
+    const BW = 800, rs = 0.78, pr = eo(seg(t, 158.5, 162));
+    $("rUsed").style.width = (0.52 * BW * pr).toFixed(1) + "px";
+    $("rResetL").style.left = (rs * BW).toFixed(0) + "px"; $("rReset").style.left = (rs * BW).toFixed(0) + "px"; $("rReset").textContent = T.rReset;
+    const pj = eo(seg(t, 162, 164)); $("rProj").style.left = (0.52 * BW) + "px"; $("rProj").style.width = (Math.min(1, 0.52 + 0.58) * BW - 0.52 * BW) * pj + "px"; $("rProj").style.maxWidth = (BW - 0.52 * BW) + "px";
+    $("rWarn").style.opacity = clamp(spring(seg(t, 164.2, 165.4)) * 1.3);
+  }
+  // 9 öğrenir
+  L.L9 = vis(t, SC[9]);
+  if (L.L9 > 0) {
+    const sc = (v) => v / 100 * 800;
+    const lo1 = 3.9, hi1 = 41, mid = 13;
+    const k = eio(seg(t, 170, 175)), n = 1 - 0.5 * eio(seg(t, 176, 181));
+    $("a9w1").style.left = sc(lo1) + "px"; $("a9w1").style.width = (sc(hi1 - lo1) * k).toFixed(1) + "px";
+    const w2 = (hi1 - lo1) * 0.45;
+    $("a9w2").style.left = sc(mid - w2 * 0.45) + "px"; $("a9w2").style.width = (sc(w2) * eio(seg(t, 178, 182))).toFixed(1) + "px";
+    $("a9f").style.opacity = clamp(spring(seg(t, 182.5, 183.7)) * 1.3);
+    const g = eio(seg(t, 183.8, 190)), { X, Y } = window.C9;
+    const N = 20, pa_ = [], pb_ = [];
+    for (let i = 0; i <= N; i++) { const u = i / N; const va = 2.04 - 0.64 * (1 - Math.exp(-3.2 * u)) / (1 - Math.exp(-3.2)); const vb = 2.15 + 0.03 * Math.sin(u * 9); pa_.push([X(u), Y(va)]); pb_.push([X(u), Y(vb)]); }
+    const upto = Math.max(1, Math.round(N * g));
+    $("c9a").setAttribute("d", "M" + pa_.slice(0, upto + 1).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L"));
+    $("c9b").setAttribute("d", "M" + pb_.slice(0, upto + 1).map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L"));
+    const la = pa_[upto], lb = pb_[upto]; $("c9al").setAttribute("x", la[0] - 100); $("c9al").setAttribute("y", la[1] + 34); $("c9al").textContent = g > 0.2 ? `${T.c9a} ${(2.04 - 0.64 * g).toFixed(2).replace(".", LANG === "tr" ? "," : ".")}` : "";
+    $("c9bl").setAttribute("x", lb[0] - 120); $("c9bl").setAttribute("y", lb[1] - 14); $("c9bl").textContent = g > 0.2 ? `${T.c9b} ≈2,1`.replace("2,1", LANG === "tr" ? "2,1" : "2.1") : "";
+  }
+  // 10 rapor + eko
+  L.L10 = vis(t, SC[10]);
+  if (L.L10 > 0) {
+    const cells = $("g10m").children; const k = seg(t, 193, 197);
+    for (let i = 0; i < cells.length; i++) { const col = i % 24; cells[i].style.transform = `scaleY(${clamp(k * 30 - col * 0.9, 0, 1).toFixed(2)})`; }
+    const wk = eo(seg(t, 199, 203)), ek = eo(seg(t, 200, 204));
+    $("e10wb").style.width = (D.eco.fill * 100 * wk).toFixed(1) + "%"; $("e10eb").style.width = (Math.min(1, D.eco.phones / 3) * 100 * ek).toFixed(1) + "%";
+    $("e10w").style.opacity = $("e10e").style.opacity = (0.2 + 0.8 * wk).toFixed(3);
+  }
+  // 11 gizlilik
+  L.L11 = vis(t, SC[11]);
+  if (L.L11 > 0) {
+    $("v11x").style.transform = `scale(${(0.5 + 0.5 * spring(seg(t, 214, 215.4))).toFixed(3)})`; $("v11x").style.opacity = clamp(seg(t, 214, 214.8));
+    T.langs.forEach((l, i) => { const e = $("lg" + i); const k = eo(seg(t, 218 + i * 0.25, 218.8 + i * 0.25)); e.style.opacity = (0.15 + 0.85 * k).toFixed(3); });
+  }
+  // 12 kapanış
+  L.L12 = vis(t, SC[12]);
+  if (L.L12 > 0) {
+    $("logoNeedle").setAttribute("transform", `rotate(${(Math.sin(t * 1.6) * 40 + 20).toFixed(1)} 13 13)`);
+    $("L12").style.transform = `translateY(${((1 - L.L12) * 40).toFixed(1)}px)`;
+    const sw = Math.sin((t - 229) * 4);
+    tk = { x: 1180, y: 880, op: L.L12, armR: -150 + Math.sin(t * 8) * 25, head: sw * 4, ly: 0, lx: 0 };
+    bubble(T.bub[12], 1090, 760, eo(seg(t, 230, 230.6)) * L.L12);
+  }
+
+  for (const id of ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12"]) { const e = $(id); e.style.opacity = (L[id] || 0).toFixed(3); e.style.visibility = L[id] > 0.001 ? "visible" : "hidden"; if (id !== "L1" && id !== "L12") e.style.transform = `translateY(${((1 - (L[id] || 0)) * 70).toFixed(1)}px)`; }
+  $("LT").style.opacity = (L.LT || 0).toFixed(3);
+  $("cam").style.transform = `scale(${zoom.toFixed(4)})`;
+  return tk;
+}
+window.render = function (t) { tiko(t, core(t)); };
+document.fonts.ready.then(() => { window.READY = true; window.render(0); });
+</script>
+</body>
+</html>

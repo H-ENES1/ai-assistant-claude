@@ -13,7 +13,6 @@
 - Testler: `node site/build/site-test.cjs` ve `node site/build/multilang-test.cjs` (her dil sayfası), `node site/build/shot.cjs` (ekran görüntüleri).
 - Yeni site metni: Türkçesi `index.src.html`'de, İngilizcesi aynı dosyadaki `EN` sözlüğünde ve `tools/i18n/l10n_en.tsv`'de,
   diğer diller `tools/i18n/site/<dil>.tsv` → `python tools/i18n/mk.py de fr es it pt ru ja zh`.
-- Ayrıntı ve ölçümler: kökte `SITE-SEO.md`.
 
 ## Videolar (`site/build/video/`)
 

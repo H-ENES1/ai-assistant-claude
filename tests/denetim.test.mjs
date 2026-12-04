@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Denetim testleri (Kasım 2026 denetimi, DENETIM.md):
+// Denetim testleri (Kasım 2026 denetimi):
 //  1) Kalibrasyon taşıma: eski sürümlerin GERÇEK koduyla üretilmiş durumlar (tests/fixtures) kayıpsız okunuyor mu,
 //     okunamayan veri sessizce silinmek yerine yedekleniyor mu?
 //  2) "Yanlış sayı yerine okunamadı": kullanım, plan ve model okuma biçim değişikliklerinde null dönüyor mu?

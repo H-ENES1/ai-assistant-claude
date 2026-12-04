@@ -1,4 +1,4 @@
-// Lighthouse ölçümü (SITE-SEO.md'deki yöntem): docs/ klasörünü GitHub Pages gibi sunar (/ai-assistant-claude/ yolu,
+// Lighthouse ölçümü: docs/ klasörünü GitHub Pages gibi sunar (/ai-assistant-claude/ yolu,
 // gzip, max-age=600), her dil sayfasını mobil (Lighthouse varsayılanı) ve masaüstü ön ayarıyla N kez ölçer,
 // performans puanına göre medyan koşuyu yazar. Ölçerken makinede başka iş çalışmamalı.
 //   npm install --no-save lighthouse@12.8.2      (depo bağımlılığı değil; başka klasöre kurduysan LH_DIR=<o klasör>)
