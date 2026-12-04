@@ -28,7 +28,6 @@ tests/blind4.mjs        set 4 ölçümü (domain-cases4.json + ml/test3.tsv): i�
 tests/blind5.mjs        kör set 5 ölçümü (domain-cases5.json + ml/test4.tsv); --base=<klasör> ile "önce" sürümü yan yana; --check yalnız bütünlük
 tools/                  build-release.mjs (küçültülmüş mağaza paketi), aggregate.mjs (topluluk katkılarını birleştir),
                         domain-dict.mjs (+domain-dict/sozluk.json: kör yazılmış alan sözlüğünü eleyip lib/domain.js'e yazar)
-promo/                  tanıtım taslakları (platform başına), TAKVIM.md
 .github/ISSUE_TEMPLATE/ katki.yml (topluluk verisi), anket.yml, hata.yml
 site/                   index.html (artifact sürümü, tek dosya) + build/ (kaynak; `python site/build/build.py` → docs/, ayrıntı build/OKU.md)
 docs/                   GitHub Pages çıktısı (elle düzenlenmez, build.py üretir): / = tr, /en/ … /zh/, app.js, sitemap.xml
@@ -143,16 +142,16 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - e2e: sahte /usage `seven_day_fable` %85; 5 yeni kontrol (toplam 69). `PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS` artık e2e.cjs içinde ayarlanıyor: Windows'ta npm betikleri cmd.exe ile çalıştığı için `VAR=1 node …` önekli betik orada bozuluyordu.
 - Ortam: Node 22 LTS kullan. Node 26'da Playwright 1.56'nın tarayıcı kurulumu bozuluyor (`fs.rmdir` `recursive` seçeneği kaldırıldı).
 
-## Denetim (12.11.2026, dal `denetim`) — ayrıntı: DENETIM.md
+## Denetim (12.11.2026, dal `denetim`)
 - **Onaydan önce okuma yok, kanca dahil:** `inject/hook.js` `enabled = false` ile uykuda başlar; içerik betiği onaydan sonra `__tokenForecastCmd: "enable"` yollar. Kanca istem metnini ve dosya adlarını asla yaymaz (yalnızca sayılar).
 - **Sayfadan gelen her mesaj güvenilmez:** `content.js cleanHookMessage` sınırda doğrular (alan, tür, uzunluk; yol/etiket yalnızca tanımlayıcı biçiminde); `estimate`, `prePromise`, `via` dışarıdan alınmaz. Arka planda `report.js cleanSend/cleanDonePatch` ikinci süzgeç. Yeni mesaj alanı eklerken ikisini de güncelle.
 - **Yanlış sayı yerine "Okunamadı":** model, plan, kullanım ya da geçmiş okunamazsa varsayım yapma (Sonnet/Pro/free yok). `compute()` `unread` döndürür; okunamadıyken gönderim kaydı ve kalibrasyon gözlemi üretilmez. Kullanım yalnızca `usage.js liveUsage` üzerinden gösterilir (yenilenme zamanı geçmiş ya da 20 dk'dır okunamayan veri gösterilmez, rozet "?").
 - **Kalibrasyon taşıma:** her okuma `calibrate.js migrateCalib` üzerinden; okunamayan/yeni sürüm veri `calibBackup`'a yedeklenir, silinmez. Şema değişirse `MIGRATIONS`'a adım ekle ve `tests/fixtures/calib-*.json` (eski sürümlerin gerçek koduyla üretildi) testini genişlet.
 - **CSP:** eklenti sayfaları yalnızca `https://claude.ai`'ye bağlanabilir (manifest). Yeni bir uç nokta ya da `fetch` eklemek = `tests/privacy.test.mjs` listesi + gizlilik politikası (`site/build/static/privacy.html` ve `docs/privacy.html`, aynı kalmalı) + onay metinleri.
 - Testler: `tests/denetim.test.mjs` (taşıma, okunamadı, süzgeçler), `tests/privacy.test.mjs` (statik gizlilik denetimi + politika–kod eşleşmesi), e2e'de metin sızıntısı (adres/gövde/depo), WebSocket, onay öncesi kanca, sahte mesaj, CSP.
-- `CONSENT_VERSION` artırılmadı (okunan veri türleri aynı, yalnızca metin düzeltildi); karar DENETIM.md'de.
+- `CONSENT_VERSION` artırılmadı (okunan veri türleri aynı, yalnızca metin düzeltildi).
 ## Site ve arama motoru (12.11.2026, dal site-seo)
-- Dil başına statik sayfa: `/` = tr, `/en/` … `/zh/`; metin HTML'de hazır (prerender.cjs), hreflang + x-default=/en/, dile özel title/description (`site/build/seo.json`), OG/Twitter, JSON-LD SoftwareApplication + FAQPage. Tarayıcı diline göre yönlendirme YOK (yalnızca öneri şeridi). Ayrıntı ve Lighthouse önce/sonra: `SITE-SEO.md`.
+- Dil başına statik sayfa: `/` = tr, `/en/` … `/zh/`; metin HTML'de hazır (prerender.cjs), hreflang + x-default=/en/, dile özel title/description (`site/build/seo.json`), OG/Twitter, JSON-LD SoftwareApplication + FAQPage. Tarayıcı diline göre yönlendirme YOK (yalnızca öneri şeridi).
 - Site metni değişince: `python site/build/build.py`, sonra `node site/build/site-test.cjs` ve `node site/build/multilang-test.cjs`.
 - Proje sitesinde `robots.txt` alan kökünde değil, tarayıcılar okumaz; site haritası Search Console'dan gönderilir.
 ## Tiko mini (dal: tiko-mini, 13.11.2026; 0.13.0'a girecek, sürüm numarası değişmedi)
@@ -188,7 +187,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 
 ## Site yeniden tasarımı ve videolar (14.11.2026, dal `yayin-0-13`; sürüm numarası değişmedi)
 - **Site** (`site/build/index.src.html`): canlı kahraman sahnesi (temsili sohbette mesaj yazılır, hap çıkar, Tiko cevabın üstüne oturur; fare sahnedeyken Tiko fareyi izler), kaydırma hikâyesi (yaz → tahmin → model önerisi → Tiko → haftalık rapor → Doğa), "Ölçüm" bölümü (`tests/quality/RAPOR.md` ve kör set sonuçları olduğu gibi; eski testlerin neden yüksek göründüğü de yazıyor). Çerçeve yok. Sahnedeki sayılar derlemede eklentinin kendi motorundan hesaplanır. `prefers-reduced-motion`'da sahne durağan; dokunmatik ekranda gezen Tiko'nun karşılama balonu yok.
-- **Sınırlar (testler ve ölçüm denetler):** eklenen betik < 100 KB (`site-test.cjs`; şu an ≈ +25 KB), Lighthouse puanları düşmez, LCP < 2,5 sn. Son ölçüm (SITE-SEO.md, sondaki bölüm): mobil performans 98–100, masaüstü 100, öteki üç kategori her dilde 100, mobil LCP ≤ 1,7 sn. Yeniden ölçmek: `site/build/lighthouse.cjs` (başındaki yoruma bak).
+- **Sınırlar (testler ve ölçüm denetler):** eklenen betik < 100 KB (`site-test.cjs`; şu an ≈ +25 KB), Lighthouse puanları düşmez, LCP < 2,5 sn. Son ölçüm: mobil performans 98–100, masaüstü 100, öteki üç kategori her dilde 100, mobil LCP ≤ 1,7 sn. Yeniden ölçmek: `site/build/lighthouse.cjs` (başındaki yoruma bak).
 - **Performans tuzakları (ilk hâlinde mobil puan 76–92'ye düşmüştü):** blokları döngüde `getBoundingClientRect` ile ölçüp arada stil yazma (yerleşim her seferinde yeniden hesaplanır; `IntersectionObserver` kullan); yeni bölümü `content-visibility: auto` dışında bırakma; sahne kutusundan `contain: strict`'i kaldırma; yazı tipi gelince satır sayısı değişebilen ve alttaki bölümü iten metin (sahne notuna bu yüzden 3 satırlık yer ayrıldı).
 - **Videolar** (`site/build/video/`, ayrıntı `site/build/OKU.md`): tek sahne dosyası `anim4.html` (`window.render(t)`, durum tutmaz; yatay, dikey, 4:5 ve kare yerleşim), `render4.cjs` hepsini üretir. Ana tanıtım 75 sn (16:9, TR+EN), üç Shorts (9:16, 24–27 sn, TR+EN: Tiko, su raporu, model önerisi), LinkedIn (4:5, 56 sn, TR+EN), 30 sn'lik İngilizce demo (1920×1080 ve 1080×1080 + 800 px GIF).
   - Sayılar `data.mjs` ile eklentinin kendi tahmin, öneri ve su/enerji kodundan gelir. Ölçüm sahnesindeki sayılar (13/13, 5/58, %36, 82–88) RAPOR.md ve yukarıdaki kör set tablosundan **elle** yazılmıştır: o sayılar değişirse `anim4.html`'deki `m1`–`m3` ve `mL` de değişir.
@@ -238,12 +237,12 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
 
-## Firefox (30.11.2026, dal `firefox`) — ayrıntı: FIREFOX.md
+## Firefox (30.11.2026, dal `firefox`)
 - `tools/build-firefox.mjs` (`npm run build:firefox`): extension/ → dist/firefox/, manifest dönüşümü `toFirefox` (background.scripts + module, gecko id `token-forecast@h-enes1.github.io`, min 128, data_collection_permissions none, minimum_chrome_version yok). Kod küçültülmez.
 - `popup/welcome.js`: onay düğmesi önce `chrome.permissions.request({ origins: ["https://claude.ai/*"] })` (Firefox MV3'te site izni kurulumda kapalı gelebilir; istek tıklamanın içinde, ilk await olmalı). Reddedilirse `welNeedSite` (10 dil). Chrome'da davranış aynı (e2e 93/93).
 - `tests/firefox.test.mjs` npm test içinde. `web-ext lint`: 0 hata, 4 innerHTML uyarısı (bilinen, kaçırılmış şablonlar).
-- Gerçek Firefox'ta denenmedi: kullanım okuma (çerezler), MAIN kanca, Tiko, bildirimler. Liste FIREFOX.md'de.
-## Hız: ifade ısındırma (1.12.2026, dal `hiz-isinma`) — ayrıntı: SITE-SEO.md sonu
+- Gerçek Firefox'ta denenmedi: kullanım okuma (çerezler), MAIN kanca, Tiko, bildirimler.
+## Hız: ifade ısındırma (1.12.2026, dal `hiz-isinma`)
 - `classify.js` / `domain.js` Unicode ifadeleri artık ilk kullanımda kurulur (`warmList()` kuran adımları verir); `lib/warm.js` bunları boşta 8 ms'lik dilimlerle kurar ve derletir. Eklenti: content.js modüller yüklenince; site: ilk kullanıcı hareketinde. Sonuç aynı (6.503 metin bayt bayt karşılaştırıldı), `tests/warm.test.mjs`.
 - Yeni bir Unicode ifade eklersen `warmList()`'e girdiğinden emin ol (RULES içindeyse kendiliğinden girer).
 - Etki: ilk tahmin ≈ 390 ms → ≈ 6 ms (masaüstü), sitede mobil Lighthouse tr/en/ja 90/91/82 → 95/97/93 (bulut makinesi; aynı makinede eski site de ≈ 90 alıyordu).
@@ -277,4 +276,4 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Testler: `tiko.test.mjs` 93 (16 yeni), `tiko.e2e.cjs` 53 (5 yeni; görüntüler `tests/shots/tiko/10-sevilme`, `11-dur-sigmayacak`, `12-limit-yenilendi`). Not: e2e.cjs'teki "popup: okuma başarısız + veri eski" kontrolü zamanlamaya bağlı ara sıra kırmızı olabiliyor (tekrarda geçiyor).
 
 ## 0.13.2 (1.12.2026)
-- Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası. Rapor: ARGE-RAPORU.md.
+- Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası.

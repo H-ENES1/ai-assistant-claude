@@ -38,7 +38,7 @@ function firstMatch(selectors, root = document) {
 
 // Eşleşen ilk seçicinin öğeleri; iç içe eşleşmeler (aynı mesajın iki katmanı) ayıklanır, dıştaki kalır.
 // Ayıklama her öğenin yalnızca kendi atalarına bakar (closest): uzun sohbette (500+ mesaj) liste × liste
-// karşılaştırması 700 ms'de bir çalışan domTick'i yavaşlatıyordu (tests/perf.cjs ile ölçüldü, DENETIM.md).
+// karşılaştırması 700 ms'de bir çalışan domTick'i yavaşlatıyordu (tests/perf.cjs ile ölçüldü).
 function outermostMatches(selectors, root = document) {
   for (const s of selectors) {
     const list = root.querySelectorAll(s);

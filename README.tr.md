@@ -71,7 +71,7 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 
 ### Firefox (önizleme)
 
-Firefox sürümü (Firefox 128+) depoda var; henüz addons.mozilla.org'da değil ve Firefox'ta gerçek claude.ai ile denenmedi. Denemek için: `npm run build:firefox`, sonra `about:debugging#/runtime/this-firefox` → **Geçici Eklenti Yükle…** → `dist/firefox/unpacked/manifest.json`. Ayrıntı: [FIREFOX.md](FIREFOX.md).
+Firefox sürümü (Firefox 128+) depoda var; henüz addons.mozilla.org'da değil ve Firefox'ta gerçek claude.ai ile denenmedi. Denemek için: `npm run build:firefox`, sonra `about:debugging#/runtime/this-firefox` → **Geçici Eklenti Yükle…** → `dist/firefox/unpacked/manifest.json`.
 
 Güncellerken öğrendiklerini kaybetmemek için eskisini kaldırmadan önce Ayarlar → **Verimi dışa aktar**, yenisini kurunca **Verimi içe aktar**.
 
@@ -107,6 +107,13 @@ limit %  = k_plan × maliyet   (yoğun saatte ayrı öğrenilen k)
 **Effort önerisi:** kural tabanlı, 29 birim testi (çeviri → Düşük, kavram açıklama → Orta, ispat → en az Yüksek, Opus'ta zor kodlama → Çok yüksek, riskli alanlarda hiç Düşük yok, sıradan işte hiç Maksimum yok). Önerilen effort'un cevap kalitesini gerçekten koruduğu ölçülmedi; dayanak Anthropic'in belgesi ve destek makalesi.
 
 Eğitim ve test mesajlarını da proje yazdı; gerçek kullanıcı mesajlarıyla doğruluk ölçülmedi. Cevap kalitesi (önerilen model gerçekten yeterli miydi?) ölçülmedi.
+
+## Denetim ve kalite ölçümleri
+
+- **Tahmin aralığı sana göre ayarlanır** (`npm run stress`, 120 yapay kullanıcı × 120 mesaj, hedef %80): normal kullanıcıda kapsama %78'de kalırken aralık 11,2 kattan 9,9 kata iner; düzenli kullanıcıda 11,4 kattan 5,2 kata (kapsama %90 → %87); oynak kullanıcıda kapsama %58'den %73'e çıkar; limit yarıya inince %75 → %76. Kullanıcılar yapay, gerçek hesapta ölçülmedi.
+- **Model önerisi tutuyor mu?** İlk ölçüm, 11.11.2026 (80 istek × Haiku/Sonnet/Opus, kör model hakem, `tests/quality/RAPOR.md`): kendi başına cevaplanabilir 58 istemde Haiku 13 kez önerildi ve 13'ünde cevabı 4 ya da üstü puan aldı. Gerekenden hafif öneri 5 kez (%9, aralık %4–19). Effort önerisi ve insan hakem ölçülmedi.
+- **Kör set 5** (300 mesaj, %60'ı 20 kelimeden uzun; yapıştırılmış e-posta, tablo, kod): yeni sınıflandırıcı ağırlıkları doğruluğu %39'dan %67'ye çıkardı ama yanlış Haiku önerisini 3'ten 12'ye çıkardığı için, önceden yazılmış kurala göre geri alındı. Uzun mesajlar hâlâ zayıf nokta.
+- **Güvenlik denetimi** (12.11.2026): mesaj metninin, eklerin ya da sohbet içeriğinin cihazdan çıktığı bir yol bulunmadı. Onaydan önce hiçbir şey okunmaz, sayfa kancası onaya kadar uykudadır, sayfadan gelen her şey doğrulanır; model, plan ya da kullanım okunamazsa tahmini sayı yerine "Okunamadı" yazar. Eklenti sayfaları yalnızca `claude.ai`'ye bağlanabilir.
 
 ## Gizlilik
 

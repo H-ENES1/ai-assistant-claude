@@ -134,7 +134,7 @@ If you prefer, download the zip from [Releases](https://github.com/H-ENES1/ai-as
 
 ### Firefox (preview)
 
-A Firefox build (Firefox 128+) is in the repository but not yet on addons.mozilla.org and not yet tested on real claude.ai in Firefox. To try it: `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `dist/firefox/unpacked/manifest.json`. Details: [FIREFOX.md](FIREFOX.md).
+A Firefox build (Firefox 128+) is in the repository but not yet on addons.mozilla.org and not yet tested on real claude.ai in Firefox. To try it: `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `dist/firefox/unpacked/manifest.json`.
 
 **Updating without losing what it learned:** before removing the old version, open the extension window → Settings → **Export my data**; after installing the new one, use **Import my data**.
 
@@ -186,6 +186,13 @@ Topic recognition is keyword-based: on a nearly blind set of 90 messages written
 Blind set 4 is much harder than the earlier tests because its messages look like real use: 45% are longer than 20 words and many paste an e-mail, a table or code, while the training data has no example longer than 20 words. Earlier tests were written by the project in the same short style as the training data, so they overstated accuracy. Details: `node tests/blind4.mjs`.
 
 The training and test messages were also written by the project, and accuracy on **real users' messages has not been measured**. Whether the suggested model or effort actually keeps the answer quality **has not been measured either**: the basis is Anthropic's documentation and support articles.
+
+## Audit and quality checks
+
+- **Prediction interval adapts to you** (`npm run stress`, 120 simulated users × 120 messages, 80% target): coverage for a normal user stays at 78% while the interval shrinks from 11.2× to 9.9× wide; for a regular user it shrinks from 11.4× to 5.2× (coverage 90% → 87%); for an erratic user coverage rises from 58% to 73%; when the plan limit halves it stays at 75% → 76%. Users are simulated, not measured on real accounts.
+- **Does the model suggestion hold up?** First measurement, 11 Nov 2026 (80 prompts × Haiku/Sonnet/Opus, blind model judge, `tests/quality/RAPOR.md`): among 58 prompts that can be answered on their own, Haiku was suggested 13 times and its answer scored 4 or higher in all 13. A suggestion lighter than needed happened 5 times (9%, range 4–19%). Whether effort suggestions hold up, and human judgement, are not measured.
+- **Blind set 5** (300 messages, 60% longer than 20 words, pasted e-mails, tables, code): new classifier weights lifted accuracy from 39% to 67% but doubled wrong Haiku suggestions (3 → 12), so by a rule written beforehand they were rolled back. Long messages remain the weak spot.
+- **Security audit** (12 Nov 2026): no path was found for message text, attachments or chat content to leave the device. Nothing is read before consent, the page hook sleeps until consent, anything coming from the page is validated, and if the model, plan or usage cannot be read the extension says "Unread" instead of showing a guessed number. Extension pages may only connect to `claude.ai`.
 
 ## Privacy
 
