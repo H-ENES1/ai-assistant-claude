@@ -135,9 +135,10 @@ app = ('/*! Token Tahmini / Token Forecast — site betiği. SPDX-License-Identi
 wr(f'{DOCS}/app.js', app)
 APPV = hashlib.sha256(app.encode()).hexdigest()[:10]
 
-ICON = ('<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 26 26%22%3E%3Ccircle cx=%2213%22 cy=%2213%22 r=%2211.5%22 '
-        'fill=%22none%22 stroke=%22%23141413%22 stroke-width=%222%22/%3E%3Cpath d=%22M13 13 L19.5 7.5%22 stroke=%22%23d97757%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E'
-        '%3Ccircle cx=%2213%22 cy=%2213%22 r=%222%22 fill=%22%23141413%22/%3E%3C/svg%3E">')
+ICON = (f'<link rel="icon" href="{BASE}favicon.ico" sizes="any">\n'
+        f'<link rel="icon" type="image/png" sizes="48x48" href="{BASE}favicon-48.png">\n'
+        f'<link rel="icon" type="image/png" sizes="192x192" href="{BASE}icon-192.png">\n'
+        f'<link rel="apple-touch-icon" href="{BASE}apple-touch-icon.png">')
 URL = {l: BASE + ('' if l == 'tr' else l + '/') for l in LANGS}
 esc = lambda s: html.escape(s, quote=True)
 
