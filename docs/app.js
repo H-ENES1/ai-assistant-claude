@@ -273,6 +273,20 @@ const UI = {
 // Arayüz dilleri. Tanıtım videosu, ekran görüntüleri, örnek mesajlar ve anahtar kelimeler yalnızca Türkçe ve İngilizce; diğer diller İngilizce olanı görür.
 const LANGS = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["ru", "Русский"], ["ja", "日本語"], ["zh", "简体中文"]];
 const LOCALE = { tr: "tr-TR", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-BR", ru: "ru-RU", ja: "ja-JP", zh: "zh-CN" };
+// Yeni tasarımın metinleri (10 dil). tx() önce buraya bakar.
+const N18 = {
+  tr: { ft4: "Sürüm 0.13.2", gU: "kullanılan $1", gL: "kalan $1", gM: "bu mesaj ≈ $1", pgH: "Bu sayfanın da bir limiti var.", pgP: "Üstteki çubuk, sayfanın ne kadarını harcadığını gösterir. Bir bölümün üstüne gel: oraya gitmeden payını söyler. Eklenti aynı şeyi mesajların için yapar.", pgO: "$1: sayfanın ≈ $2 kadarı", mB: "Göndermeden önce", mW: "Harcarken", mA: "Sonra", mL_: "Zamanla", endH: "Bu sayfanın limiti doldu.", endP: "Yarıda kalmadın, çünkü baştan ne kadar tutacağını biliyordun. Claude'da da öyle olsun.", endR: "Başa dön, limit yenilensin", botHi: "Selam, ben Tiko! Bu çubuk sayfanın limiti, ben de ucunda sallanıyorum.", botEnd: "Limit doldu! Neyse ki bu yalnızca sayfanınki.", fml1: "maliyet = w × [ yeni girdi + önbellekte olmayan geçmiş + araç girdisi + 5 × (cevap + düşünme) ]", fml2: "limit % = k × maliyet" },
+  en: { ft4: "Version 0.13.2", gU: "$1 used", gL: "$1 left", gM: "this message ≈ $1", pgH: "This page has a limit too.", pgP: "The bar at the top shows how much of the page you have spent. Point at a section and it tells you the share before you go there. The extension does the same for your messages.", pgO: "$1: ≈ $2 of the page", mB: "Before you send", mW: "While you spend", mA: "Afterwards", mL_: "Over time", endH: "You've used up this page.", endP: "Nothing was cut off halfway, because you knew the cost from the start. Claude can feel like that too.", endR: "Back to the top, reset the limit", botHi: "Hi, I'm Tiko! This bar is the page's limit, and I hang from the end of it.", botEnd: "Limit reached! Luckily it's only the page's.", fml1: "cost = w × [ new input + history not in cache + tool input + 5 × (reply + thinking) ]", fml2: "limit % = k × cost" },
+  de: { ft4: "Version 0.13.2", gU: "$1 verbraucht", gL: "$1 übrig", gM: "diese Nachricht ≈ $1", pgH: "Auch diese Seite hat ein Limit.", pgP: "Der Balken oben zeigt, wie viel der Seite du verbraucht hast. Zeig auf einen Abschnitt, und er nennt dir den Anteil, bevor du hinspringst. Die Erweiterung macht dasselbe mit deinen Nachrichten.", pgO: "$1: ≈ $2 der Seite", mB: "Vor dem Senden", mW: "Beim Verbrauchen", mA: "Danach", mL_: "Mit der Zeit", endH: "Das Limit dieser Seite ist erreicht.", endP: "Nichts brach mittendrin ab, denn du kanntest die Kosten von Anfang an. So kann es auch bei Claude sein.", endR: "Nach oben, Limit zurücksetzen", botHi: "Hallo, ich bin Tiko! Der Balken ist das Limit der Seite, und ich hänge am Ende.", botEnd: "Limit erreicht! Zum Glück nur das der Seite.", fml1: "Kosten = w × [ neue Eingabe + Verlauf außerhalb des Caches + Tool-Eingabe + 5 × (Antwort + Denken) ]", fml2: "Limit % = k × Kosten" },
+  fr: { ft4: "Version 0.13.2", gU: "$1 utilisés", gL: "$1 restants", gM: "ce message ≈ $1", pgH: "Cette page aussi a une limite.", pgP: "La barre du haut montre quelle part de la page vous avez dépensée. Pointez une section : elle annonce sa part avant que vous y alliez. L’extension fait la même chose pour vos messages.", pgO: "$1 : ≈ $2 de la page", mB: "Avant l’envoi", mW: "Pendant", mA: "Après", mL_: "Avec le temps", endH: "La limite de cette page est atteinte.", endP: "Rien ne s’est coupé en route, car vous connaissiez le coût dès le départ. Claude peut fonctionner ainsi aussi.", endR: "Revenir en haut, réinitialiser la limite", botHi: "Salut, je suis Tiko ! Cette barre est la limite de la page, et je suis suspendu au bout.", botEnd: "Limite atteinte ! Heureusement, seulement celle de la page.", fml1: "coût = w × [ nouvelle entrée + historique hors cache + entrée des outils + 5 × (réponse + réflexion) ]", fml2: "limite % = k × coût" },
+  es: { ft4: "Versión 0.13.2", gU: "$1 usado", gL: "$1 restante", gM: "este mensaje ≈ $1", pgH: "Esta página también tiene un límite.", pgP: "La barra de arriba muestra cuánta página has gastado. Señala una sección y te dice su parte antes de ir. La extensión hace lo mismo con tus mensajes.", pgO: "$1: ≈ $2 de la página", mB: "Antes de enviar", mW: "Mientras gastas", mA: "Después", mL_: "Con el tiempo", endH: "Has agotado esta página.", endP: "Nada se cortó a la mitad, porque sabías el coste desde el principio. Con Claude también puede ser así.", endR: "Volver arriba y reiniciar el límite", botHi: "¡Hola, soy Tiko! Esta barra es el límite de la página y yo cuelgo del extremo.", botEnd: "¡Límite alcanzado! Por suerte, solo el de la página.", fml1: "coste = w × [ entrada nueva + historial fuera de caché + entrada de herramientas + 5 × (respuesta + razonamiento) ]", fml2: "límite % = k × coste" },
+  it: { ft4: "Versione 0.13.2", gU: "$1 usato", gL: "$1 rimasto", gM: "questo messaggio ≈ $1", pgH: "Anche questa pagina ha un limite.", pgP: "La barra in alto mostra quanta pagina hai consumato. Indica una sezione e ti dice la sua quota prima che tu ci vada. L’estensione fa lo stesso con i tuoi messaggi.", pgO: "$1: ≈ $2 della pagina", mB: "Prima di inviare", mW: "Mentre consumi", mA: "Dopo", mL_: "Nel tempo", endH: "Hai esaurito questa pagina.", endP: "Niente si è interrotto a metà, perché conoscevi il costo dall’inizio. Anche con Claude può essere così.", endR: "Torna su, azzera il limite", botHi: "Ciao, sono Tiko! Questa barra è il limite della pagina e io sono appeso in fondo.", botEnd: "Limite raggiunto! Per fortuna solo quello della pagina.", fml1: "costo = w × [ nuovo input + cronologia fuori cache + input degli strumenti + 5 × (risposta + ragionamento) ]", fml2: "limite % = k × costo" },
+  pt: { ft4: "Versão 0.13.2", gU: "$1 usado", gL: "$1 restante", gM: "esta mensagem ≈ $1", pgH: "Esta página também tem um limite.", pgP: "A barra no topo mostra quanto da página você já gastou. Aponte para uma seção e ela diz a parte antes de você ir. A extensão faz o mesmo com suas mensagens.", pgO: "$1: ≈ $2 da página", mB: "Antes de enviar", mW: "Enquanto gasta", mA: "Depois", mL_: "Com o tempo", endH: "Você esgotou esta página.", endP: "Nada foi cortado no meio, porque você sabia o custo desde o início. Com o Claude também pode ser assim.", endR: "Voltar ao topo e reiniciar o limite", botHi: "Oi, eu sou o Tiko! Esta barra é o limite da página e eu fico pendurado na ponta.", botEnd: "Limite atingido! Ainda bem que é só o da página.", fml1: "custo = w × [ nova entrada + histórico fora do cache + entrada de ferramentas + 5 × (resposta + raciocínio) ]", fml2: "limite % = k × custo" },
+  ru: { ft4: "Версия 0.13.2", gU: "израсходовано $1", gL: "осталось $1", gM: "это сообщение ≈ $1", pgH: "У этой страницы тоже есть лимит.", pgP: "Полоса сверху показывает, сколько страницы вы уже потратили. Наведите на раздел, и она назовёт его долю до перехода. Расширение делает то же самое с вашими сообщениями.", pgO: "$1: ≈ $2 страницы", mB: "До отправки", mW: "Во время расхода", mA: "После", mL_: "Со временем", endH: "Лимит этой страницы исчерпан.", endP: "Ничего не оборвалось на середине, ведь вы знали цену с самого начала. С Claude может быть так же.", endR: "Наверх, сбросить лимит", botHi: "Привет, я Тико! Эта полоса — лимит страницы, а я вишу на её конце.", botEnd: "Лимит исчерпан! К счастью, только у страницы.", fml1: "стоимость = w × [ новый ввод + история вне кэша + ввод инструментов + 5 × (ответ + рассуждение) ]", fml2: "лимит % = k × стоимость" },
+  ja: { ft4: "バージョン 0.13.2", gU: "使用済み $1", gL: "残り $1", gM: "このメッセージ ≈ $1", pgH: "このページにも上限があります。", pgP: "上のバーは、ページをどれだけ使ったかを示します。セクションを指すと、移動する前にその割合がわかります。拡張機能は同じことをメッセージに対して行います。", pgO: "$1：ページの ≈ $2", mB: "送信前", mW: "使用中", mA: "使用後", mL_: "使い続けると", endH: "このページの上限に達しました。", endP: "最初からコストがわかっていたので、途中で途切れませんでした。Claudeでも同じようにできます。", endR: "先頭に戻って上限をリセット", botHi: "こんにちは、Tikoです！このバーはページの上限で、私はその端にぶら下がっています。", botEnd: "上限に到達！ページの分だけでよかった。", fml1: "コスト = w × [ 新しい入力 + キャッシュ外の履歴 + ツール入力 + 5 × (回答 + 思考) ]", fml2: "上限 % = k × コスト" },
+  zh: { ft4: "版本 0.13.2", gU: "已用 $1", gL: "剩余 $1", gM: "本条消息 ≈ $1", pgH: "这个页面也有额度。", pgP: "顶部的进度条显示你已经用掉了多少页面。把鼠标指向某个部分，它会在你跳转之前告诉你占比。扩展对你的消息做同样的事。", pgO: "$1：约占页面 $2", mB: "发送之前", mW: "使用之中", mA: "使用之后", mL_: "随着时间", endH: "这个页面的额度用完了。", endP: "没有半途中断，因为你一开始就知道要花多少。在 Claude 里也可以这样。", endR: "回到顶部，重置额度", botHi: "你好，我是 Tiko！这条进度条是页面的额度，我就挂在它的末端。", botEnd: "额度用完了！还好只是这个页面的。", fml1: "成本 = w × [ 新输入 + 未缓存的历史 + 工具输入 + 5 ×（回答 + 思考）]", fml2: "额度 % = k × 成本" }
+};
+const nx = (k) => (N18[lang] || N18.en)[k];
 const SX = TFD.sx;
 let lang = "en";
 (function () {
@@ -288,7 +302,7 @@ const TRtext = {};
 const CL = () => (lang === "tr" ? "tr" : "en"); // görsel/video/örnek içerik dili
 const nf = () => new Intl.NumberFormat(LOCALE[lang]);
 const t = (k, subs) => TF.format({ message: (MSG[lang] && MSG[lang][k]) || MSG.en[k] || k }, subs);
-const tx = (k) => (lang === "tr" ? TRtext[k] : ((SX[lang] && SX[lang].d && SX[lang].d[k]) ?? EN[k] ?? TRtext[k]));
+const tx = (k) => (N18[lang] || N18.en)[k] ?? (lang === "tr" ? TRtext[k] : ((SX[lang] && SX[lang].d && SX[lang].d[k]) ?? EN[k] ?? TRtext[k]));
 const MERGED = {};
 function Ui() {
   if (lang === "tr" || lang === "en") return UI[lang];
@@ -330,7 +344,7 @@ function renderCalc() {
   for (const k of k3) { wh[k] = (tokens * TF.E_TOKEN_MWH[k]) / 1000; L[k] = (wh[k] / 1000) * TF.WUE_L_PER_KWH[k]; }
   const tons = (v) => v / 1000, mwh = (v) => v / 1e6;
   const fill = (id, k, a) => { $(id).innerHTML = u(S(k) || STR.en[k], a); };
-  $("ccN").textContent = nf().format(n);
+  $("ccN").textContent = nf().format(n); $("tank").style.setProperty("--lv", (0.08 + 0.21 * (+r.value - 3)).toFixed(3));
   r.setAttribute("aria-valuetext", u(S("ccV") || STR.en.ccV, [nf().format(n)]));
   fill("ccW", "ccW", [sig(tons(L.mid), 3)]);
   const pools = tons(L.mid) / CC.POOL_T;
@@ -399,8 +413,7 @@ function compute() { cancelAnimationFrame(raf); raf = requestAnimationFrame(comp
 function computeNow() {
   const L = Ui();
   const text = $("prompt").value;
-  const used = Number($("used").value);
-  $("usedV").textContent = pct(used);
+  const used = clamp(Number($("used").value), 4, 99);
   const model = $("model").value, effort = $("effort").value, tier = $("plan").value;
   const ch = CHATS[$("chat").value];
   const history = ch.messages ? { ...ch, lastActivityAt: Date.now() - 6 * 60000 } : { messages: 0 };
@@ -418,7 +431,7 @@ function computeNow() {
   const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history, memoryOn: true });
   const s = fc.pct.session, w = fc.pct.weekly;
   $("big").innerHTML = `≈ ${esc(pct(s.mid))}`;
-  $("bigSub").innerHTML = `${esc(L.of5h)}<br><span class="mono">${esc(u(L.range, [pct(s.low), pct(s.high)]))}</span>`;
+  $("bigSub").innerHTML = `${esc(L.of5h)}<br><span class="num">${esc(u(L.range, [pct(s.low), pct(s.high)]))}</span>`;
   $("fType").textContent = lim ? t("typeNA") : `${t("type_" + cls.type)} · ${L.conf[cls.confidence]}`;
   $("fDom").textContent = lim ? "–" : domLabel(dom);
   $("fTok").textContent = u(L.tok, [num(pt.mid), `${num(fc.output.low)}–${num(fc.output.high)}`]);
@@ -432,13 +445,6 @@ function computeNow() {
   if (lim) { add("", t("warnLangLimited")); renderBanner(null); return; }
   const a = TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: ch.tokens?.mid || 0, cacheWarm: !!ch.messages, attachmentTokens: 0, emptyPrompt: false });
   renderBanner(a);
-}
-function setMeter(used, lo, mid, hi) {
-  const c = (x) => Math.max(0, Math.min(100, x));
-  $("mU").style.width = c(used) + "%";
-  $("mR").style.left = c(used) + "%"; $("mR").style.width = (c(used + hi) - c(used)) + "%";
-  $("mP").style.left = c(used) + "%"; $("mP").style.width = Math.max(mid > 0 ? 0.6 : 0, c(used + mid) - c(used)) + "%";
-  $("scaleNote").textContent = Ui().scale;
 }
 function domLabel(d) {
   if (!d || d.domain === "general") return t("dom_general");
@@ -539,15 +545,17 @@ function renderDomains() {
   const L = Xx();
   $("domGrid").innerHTML = Object.keys(DOM_KW).map((d) => {
     const p = TF.PROFILE[d] || {};
-    const tags = PROFILE_TAGS(p).map((k) => `<span class="badge${k === "risk" ? " risk" : ""}">${esc(L[k])}</span>`).join("");
-    const subs = (TF.SUBS[d] || []).map((sb) => `<span>${esc(t(`sub_${d}_${sb}`))}</span>`).join("");
-    return `<article class="dcard"><h3><span>${esc(t("dom_" + d))}</span>${tags}</h3><div class="subs">${subs}</div><p class="kw">${esc(DOM_KW[d][CL()])}</p></article>`;
+    const tags = PROFILE_TAGS(p).map((k) => `<span class="badge${k === "risk" ? " risk" : ""}">${esc(sent(L[k]))}</span>`).join("");
+    const subs = esc((TF.SUBS[d] || []).map((sb) => t(`sub_${d}_${sb}`)).join(", "));
+    return `<article class="dcard"><h3>${esc(t("dom_" + d))}</h3><div class="bs">${tags}</div><p class="subs">${subs}</p><p class="kw">${esc(DOM_KW[d][CL()].replace(/ · /g, ", "))}</p></article>`;
   }).join("");
 }
+const up1 = (s) => s.charAt(0).toLocaleUpperCase(LOCALE[lang]) + s.slice(1);
 function renderEffort() {
   const L = Xx();
-  $("effTable").innerHTML = `<div class="effrow" style="background:none;border:0;padding-bottom:0"><span class="muted mono" style="font-size:.75rem">EFFORT</span><span></span><span class="r muted" style="font-size:.72rem">${esc(L.effHead)}</span></div>` +
-    L.eff.map(([k, d, r]) => `<div class="effrow"><b>${esc(t("eff_" + k))}</b><span class="d">${esc(d)}</span><span class="r">${esc(r)}</span></div>`).join("");
+  const V = [0.25, 0.7, 1.6, 2.2, 3];
+  $("effTable").innerHTML = `<div class="effrow hd"><span>Effort</span><span>${esc(up1(L.effHead))}</span><span></span></div>` +
+    L.eff.map(([k, d, r], i) => `<div class="effrow"><b>${esc(t("eff_" + k))}</b><span class="eb"><i style="--v:${V[i] / 3}"></i>${esc(r)}</span><span class="d">${esc(d)}</span></div>`).join("");
 }
 function renderProof() {
   const L = Xx(), svg = $("proofChart");
@@ -556,8 +564,8 @@ function renderProof() {
   const yMin = 1, yMax = 2.4, y = (f) => m.t + (1 - (f - yMin) / (yMax - yMin)) * (H - m.t - m.b);
   const f2 = (v) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
   let s = `<title id="pfT">${esc(S("curve"))}</title>`;
-  [1, 1.4, 1.8, 2.2].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${f2(v)}×</text>`; });
-  LEARN.forEach((r, i) => { s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${esc(r.blok)}</text>`; });
+  [1, 1.4, 1.8, 2.2].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="inherit">${f2(v)}×</text>`; });
+  LEARN.forEach((r, i) => { s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="inherit">${esc(r.blok)}</text>`; });
   s += `<text x="${(m.l + W - m.r) / 2}" y="${H - m.b + 38}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(L.pfX)}</text>`;
   s += `<text x="12" y="${(m.t + H - m.b) / 2}" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 12 ${(m.t + H - m.b) / 2})">${esc(L.pfY)}</text>`;
   const line = (key, color, dash, w) => {
@@ -568,10 +576,10 @@ function renderProof() {
   };
   s += line("bazAgg", "var(--used)", "", 2.5) + line("oracleAgg", "var(--ok)", "5 4", 2) + line("ogrenAgg", "var(--meter)", "", 3);
   const first = LEARN[0], last = LEARN.at(-1);
-  s += `<text x="${x(0) + 8}" y="${y(first.ogrenAgg) - 10}" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2(first.ogrenAgg)}×</text>`;
-  s += `<text x="${x(n - 1) - 6}" y="${y(last.ogrenAgg) + 22}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2(last.ogrenAgg)}×</text>`;
-  s += `<text x="${x(n - 1) - 6}" y="${y(last.bazAgg) - 10}" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${f2(last.bazAgg)}×</text>`;
-  const lx = m.l + 6, ly = m.t + 2;
+  s += `<text x="${x(0) + 8}" y="${y(first.ogrenAgg) - 10}" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="inherit">${f2(first.ogrenAgg)}×</text>`;
+  s += `<text x="${x(n - 1) - 6}" y="${y(last.ogrenAgg) + 22}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="inherit">${f2(last.ogrenAgg)}×</text>`;
+  s += `<text x="${x(n - 1) - 6}" y="${y(last.bazAgg) - 10}" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="inherit">${f2(last.bazAgg)}×</text>`;
+  const lx = m.l + 6, ly = 2;
   [["var(--meter)", "", 0], ["var(--used)", "", 1], ["var(--ok)", "5 4", 2]].forEach(([c, d, i]) => {
     s += `<line x1="${lx + 230 * 0}" x2="${lx + 18}" y1="${ly + 8 + i * 17}" y2="${ly + 8 + i * 17}" stroke="${c}" stroke-width="3" ${d ? `stroke-dasharray="${d}"` : ""}/><text x="${lx + 24}" y="${ly + 12 + i * 17}" font-size="12" fill="var(--ink)">${esc(L.pfL[i])}</text>`;
   });
@@ -586,26 +594,16 @@ function renderModels() {
   $("modelCards").innerHTML = rows.map(([k, name, w]) => {
     const rel = w / 2;
     const relTxt = lang === "tr" ? `${nf().format(rel)} kat` : `${nf().format(rel)}×`;
-    return `<article class="model"><h3>${name}</h3>
-      <div class="w"><b class="mono">${relTxt}</b><span class="muted" style="font-size:.8rem">${esc(L.rel)}</span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(2, rel / 5 * 100)}%"></i></div>
-      <p>${esc(L.models[k][0])}</p><p class="when">${esc(L.models[k][1])}</p></article>`;
+    return `<article class="model"><h3>${name}</h3><div>
+      <div class="bar" style="--v:${rel / 5 * 100}%" aria-hidden="true"></div>
+      <div class="tx"><p>
+            <b>${relTxt}</b> ${esc(L.rel)}. ${esc(L.models[k][0])}</p><p class="when">${esc(L.models[k][1])}</p></div></div></article>`;
   }).join("");
 }
 
 function renderLoop() {
-  const steps = Ui().loop, g = document.getElementById("loopNodes");
-  const xs = [100, 300, 500, 700, 900];
-  let h = "";
-  steps.forEach((s, i) => {
-    const x = xs[i];
-    h += `<rect x="${x - 90}" y="22" width="180" height="46" rx="23" fill="var(--surface)" stroke="${i === 3 || i === 4 ? "var(--meter)" : "var(--line)"}" stroke-width="1.5"/>`;
-    h += `<text x="${x}" y="50">${esc(s)}</text>`;
-    if (i < 4) h += `<line x1="${x + 92}" y1="45" x2="${xs[i + 1] - 94}" y2="45" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/>`;
-  });
-  h += `<path d="M900 68 C900 100, 300 100, 300 72" fill="none" stroke="var(--meter)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)"/>`;
-  h += `<text x="600" y="117" font-size="13" fill="var(--muted)">${esc(S("loopNote"))}</text>`;
-  g.innerHTML = h;
+  $("loopNodes").innerHTML = Ui().loop.map((s) => `<li>${esc(s)}</li>`).join("");
+  $("loopNote").textContent = S("loopNote");
 }
 
 function renderSim() {
@@ -615,8 +613,8 @@ function renderSim() {
   const yMin = 1, yMax = 1.8;
   const y = (f) => m.t + (1 - (f - yMin) / (yMax - yMin)) * (H - m.t - m.b);
   let s = `<title id="simTitle">${esc(S("simTitle"))}</title>`;
-  [1, 1.2, 1.4, 1.6, 1.8].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${nf().format(v)}×</text>`; });
-  [0, 20, 40, 60, 80, 100].forEach((v) => { s += `<text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${v}</text>`; });
+  [1, 1.2, 1.4, 1.6, 1.8].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="inherit">${nf().format(v)}×</text>`; });
+  [0, 20, 40, 60, 80, 100].forEach((v) => { s += `<text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="inherit">${v}</text>`; });
   s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(L.simX)}</text>`;
   s += `<text x="14" y="${(m.t + H - m.b) / 2}" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 14 ${(m.t + H - m.b) / 2})">${esc(L.simY)}</text>`;
   const pts = SIM.map((p) => `${x(p.n).toFixed(1)},${y(p.factor).toFixed(1)}`);
@@ -627,13 +625,13 @@ function renderSim() {
     const anchor = n === 100 ? "end" : "start";
     s += `<circle cx="${x(n)}" cy="${y(p.factor)}" r="4.5" fill="var(--surface)" stroke="var(--meter)" stroke-width="2"/>`;
     const f2 = new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p.factor);
-    s += `<text x="${x(n) + (n === 100 ? -8 : 9)}" y="${y(p.factor) - 9}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2}×</text>`;
+    s += `<text x="${x(n) + (n === 100 ? -8 : 9)}" y="${y(p.factor) - 9}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="var(--ink)" font-family="inherit">${f2}×</text>`;
   });
   svg.innerHTML = s;
 }
 
 // Tiko'nun çizimi (14 × 17 ızgara). Gezen bot, sahnedeki büyük Tiko ve eklentideki mini Tiko aynı ızgarayı kullanır.
-const TIKO_SVG = (function () {
+const [TIKO_SVG, TIKO_HANG] = (function () {
   const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
   const rects = (rows, x0 = 0, y0 = 0) => {
     let o = "";
@@ -657,90 +655,104 @@ const TIKO_SVG = (function () {
     "...KKKKKKKK..."];           // satır 11..14
   const ARM_L = ["KO", "KO", "KO", "KK"], ARM_R = ["OK", "OK", "OK", "KK"];
   const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-  const LEG_B = ["...KKK..OK....", ".......KKK...."];
-  return `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
-    <g class="lgA">${rects(LEG_A, 0, 15)}</g><g class="lgB">${rects(LEG_B, 0, 15)}</g>
+  const draw = (hang) => `<svg viewBox="${hang ? "-1 -3 16 20" : "0 0 14 17"}" aria-hidden="true" focusable="false">
+    ${rects(LEG_A, 0, 15)}
     <g class="body">
-      <g class="armL">${rects(ARM_L, 1, 11)}</g><g class="armR">${rects(ARM_R, 11, 11)}</g>
+      ${hang ? rects(["KK", ...Array(13).fill("KO"), "KOOO", "KKKK"], -1, -3) + rects(["KK", ...Array(13).fill("OK")], 13, -3) + rects(["OOOK", "KKKK"], 11, 11) : rects(ARM_L, 1, 11) + rects(ARM_R, 11, 11)}
       ${rects(BODY, 0, 11)}${rects(HEAD, 0, 2)}
       <g class="lt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
       <g class="pupil"><rect x="3" y="5" width="2" height="2" fill="${PAL.K}"/><rect x="9" y="5" width="2" height="2" fill="${PAL.K}"/><rect x="3" y="5" width="1" height="1" fill="${PAL.W}"/><rect x="9" y="5" width="1" height="1" fill="${PAL.W}"/></g>
       <g class="lid"><rect x="2" y="5" width="4" height="2" fill="${PAL.O}"/><rect x="8" y="5" width="4" height="2" fill="${PAL.O}"/><rect x="3" y="6" width="2" height="1" fill="${PAL.K}"/><rect x="9" y="6" width="2" height="1" fill="${PAL.K}"/></g>
     </g></svg>`;
+  return [draw(false), draw(true)];
 })();
 
-// ---- Kahraman sahnesi, hikâye ve ölçüm: veriler eklentinin gerçek motorundan ----
-// Statik sayfada motor ilk boyamada çalışmaz: sayılar derlemede hesaplanıp sayfaya (tfStage) yazılır.
-let STAGE = null;
+// ---- Yeni tasarım: gösterge, sayfa limiti, sarkaç Tiko ----
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// Eski sözlükteki TÜMÜ BÜYÜK etiketleri cümle düzenine çevirir (Almancada her sözcük büyük başlar)
+function sent(s) {
+  const L = LOCALE[lang], up = (w) => w.charAt(0).toLocaleUpperCase(L) + w.slice(1), low = String(s).toLocaleLowerCase(L);
+  return (lang === "de" ? low.split(" ").map((w) => (/^(und|in|der|die|das|es|so|ist|für|was|mit|zu)$/.test(w) ? w : up(w))).map((w, i) => (i ? w : up(w))).join(" ") : up(low)).replace(/tiko|claude/gi, up).replace(/^faq$/i, "FAQ");
+}
+function sentAll() { document.querySelectorAll("[data-sent]").forEach((el) => { el.textContent = sent(el.textContent); }); }
+const EYE_TR = {"dnE": "KENDİN DENE", "mdE": "MODEL ÖNERİSİ", "shE": "EKLENTİDE", "gapE": "EKSİK OLAN", "dmE": "KONU VE EFFORT", "cmE": "TOPLULUK", "lmE": "SINIRLAMALAR", "fqE": "SIK SORULANLAR", "rmE": "YOL HARİTASI"};
+const eye = (k) => sent(lang === "tr" ? EYE_TR[k] : tx(k));
+
+function setMeter(used, lo, mid, hi) {
+  const H = $("dene"), c = (x) => clamp(x, 0, 100), over = mid > 0 && mid >= 100 - used;
+  H.style.setProperty("--u", used + "%");
+  H.style.setProperty("--m", (c(used + mid) - used).toFixed(2) + "%");
+  H.style.setProperty("--h", (c(used + hi) - used).toFixed(2) + "%");
+  H.classList.toggle("full", over);
+  $("gU").textContent = u(nx("gU"), [pct(used)]);
+  $("gL").textContent = (mid > 0 ? u(nx("gM"), [pct(mid)]) + ", " : "") + u(nx("gL"), [pct(100 - used)]);
+  $("used").setAttribute("aria-valuetext", $("gU").textContent + ", " + $("gL").textContent);
+  placeFlags();
+}
+function placeFlags() {
+  const W = $("dene").clientWidth, x = (Number($("used").value) / 100) * W, L = $("gL"), U = $("gU"), w = L.offsetWidth;
+  U.hidden = false; U.hidden = x < U.offsetWidth + 100;
+  const tight = x + 22 + w > W, left = x - 90 - U.offsetWidth - w; // sağda yer yoksa sola, orada da yoksa Tiko'nun üstüne
+  L.style.left = !tight ? "" : (left > 8 ? left : Math.max(8, W - w - 10)) + "px"; L.style.bottom = tight && left <= 8 ? "132px" : "";
+}
+$("used").addEventListener("input", (e) => { const v = clamp(+e.target.value, 4, 99); if (v !== +e.target.value) e.target.value = v; });
+(function () { // sınırı, Tiko'yu ya da cetveli sürükle
+  const hero = $("dene"), r = $("used"); let d = 0;
+  const set = (e) => { const b = hero.getBoundingClientRect(); r.value = Math.round(clamp(((e.clientX - b.left + d) / b.width) * 100, 4, 99)); r.dispatchEvent(new Event("input", { bubbles: true })); };
+  for (const el of [$("edge"), $("pusher"), document.querySelector(".ruler")]) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId); r.focus({ preventScroll: true });
+      const b = hero.getBoundingClientRect(); d = el.classList.contains("ruler") ? 0 : b.left + (r.value / 100) * b.width - e.clientX;
+      hero.classList.add("drag"); set(e);
+    });
+    el.addEventListener("pointermove", (e) => { if (el.hasPointerCapture(e.pointerId)) set(e); });
+    for (const ev of ["pointerup", "pointercancel"]) el.addEventListener(ev, () => hero.classList.remove("drag"));
+  }
+  addEventListener("resize", placeFlags);
+})();
+
+// Sayfanın dökümü: her bölümün sayfa yüksekliğindeki payı
+const PARTS = [["dene", () => eye("dnE")], ["modeller", () => eye("mdE")], ["ozellikler", () => tx("nav0")], ["ekran", () => eye("shE")], ["neden", () => eye("gapE")], ["nasil", () => tx("nav1")], ["alanlar", () => eye("dmE")],
+  ["ogrenme", () => tx("nav2")], ["olcum", () => tx("nav5")], ["doga", () => tx("nav6")], ["gizlilik", () => tx("nav3")], ["topluluk", () => eye("cmE")], ["kurulum", () => tx("nav4")], ["sinirlar", () => eye("lmE")], ["sss", () => eye("fqE")], ["yol", () => eye("rmE")]];
+const share = (id) => { const r = $(id).getBoundingClientRect(), H = document.documentElement.scrollHeight; return { a: (r.top + scrollY) / H, w: r.height / H }; };
+function renderSpines() {
+  const box = $("spines");
+  if (!box.children.length || !STATIC) box.innerHTML = PARTS.map(([id, l]) => `<a href="#${id}"><b>${esc(l())}</b><span></span></a>`).join("");
+  sizeSpines();
+}
+function sizeSpines() {
+  [...$("spines").children].forEach((a) => {
+    const p = Math.max(1, Math.round(share(a.hash.slice(1)).w * 100));
+    if (a._p === p) return;
+    a._p = p; a.style.setProperty("--w", p); a.lastElementChild.textContent = pct(p);
+  });
+}
+
+// "Şunu çevir" bir çeviridir, "çeviri sistemi olan site" değildir: ikisini de gerçek motor değerlendirir
 function analyze(text, model, effort) {
   const cls = TF.classify(text), dom = TF.detectDomain(text, cls), pt = TF.estimateTokens(text);
   const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier: "claude_pro", cls, history: { messages: 0 }, memoryOn: true });
-  const a = TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: 0, cacheWarm: false, attachmentTokens: 0, emptyPrompt: false });
-  return { cls, dom, pt, fc, a };
+  return { cls, a: TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: 0, cacheWarm: false, attachmentTokens: 0, emptyPrompt: false }) };
 }
-function buildStage() {
-  const L = Ui(), P = L.presets, used = 62;
-  const sig = (v) => new Intl.NumberFormat(LOCALE[lang], { maximumSignificantDigits: 2 }).format(v);
-  const mk = (i, model, effort) => {
-    const text = P[i][1], r = analyze(text, model, effort), se = r.fc.pct.session, h = advHead(r.a);
-    return { label: P[i][0], text, model, eff: t("eff_" + r.fc.effort), big: "≈ " + pct(se.mid), mid: se.mid, sub: L.of5h, range: u(L.range, [pct(se.low), pct(se.high)]),
-      m: [used, se.mid, se.high], tone: h.tone, icon: h.icon, adv: h.title, nod: r.a.kind === "save", tokN: r.pt.mid, week: "≈ " + pct(r.fc.pct.weekly.mid),
-      move: r.a.sugPct != null ? pct(r.a.curPct) + " → " + pct(r.a.sugPct) : "", cost: r.fc.cost.mid };
-  };
-  const ex = [mk(0, "Opus 5.5", "high"), mk(1, "Sonnet 5.5", "medium"), mk(2, "Sonnet 5.5", "medium")];
-  const trapText = CL() === "tr" ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job";
-  const tr = analyze(trapText, "Haiku 5.5", "medium"), th = advHead(tr.a);
-  const trap = { text: trapText, tone: th.tone, icon: th.icon, adv: th.title, note: t("type_" + tr.cls.type) + " · " + L.conf[tr.cls.confidence] };
-  // Su örneği: aynı çeviri, Opus 5.5 (Yüksek) yerine önerilen Haiku 5.5 (Düşük); N mesaj. Hesap eklentideki lib/eco.js.
-  const N = 50, light = analyze(P[0][1], "Haiku 5.5", "low"), ec = TF.ecoFromUnits(N * (ex[0].cost - light.fc.cost.mid));
-  const ml = (v) => (v >= 1000 ? sig(v / 1000) + " L" : sig(v) + " mL"), wh = (v) => sig(v) + " Wh";
-  const eco = { n: N, title: t("ecoTitle"), wL: t("ecoWater"), w: "≈ " + ml(ec.water.mid), wR: t("ecoRange", [ml(ec.water.low), ml(ec.water.high)]), wU: "≈ " + sig(ec.water.mid / 250) + " × " + t("ecoU_glass"), fill: clamp(ec.water.mid / 250, 0, 1),
-    eL: t("ecoEnergy"), e: "≈ " + wh(ec.energy.mid), eR: t("ecoRange", [wh(ec.energy.low), wh(ec.energy.high)]), eU: "≈ " + sig(ec.energy.mid / 19) + " × " + t("ecoU_phone"), ex: u(S("ecoEx") || STR.en.ecoEx, [String(N)]) };
-  ex.forEach((d) => delete d.cost);
-  return { ex, trap, eco, week: tx("fWeek"), pause: S("pause") || STR.en.pause, play: S("play") || STR.en.play, exL: S("exL") || STR.en.exL };
-}
-function stageShow(i) {
-  const d = STAGE.ex[i];
-  $("stUser").textContent = d.text; $("stBig").textContent = d.big; $("stSub").textContent = d.sub; $("stRg").textContent = d.range;
-  $("stU").style.width = d.m[0] + "%"; $("stR").style.left = d.m[0] + "%"; $("stR").style.width = (clamp(d.m[0] + d.m[2], 0, 100) - d.m[0]) + "%";
-  $("stP").style.left = d.m[0] + "%"; $("stP").style.width = Math.max(0.8, clamp(d.m[0] + d.m[1], 0, 100) - d.m[0]) + "%";
-  $("stAdv").className = "st-adv t-" + d.tone; $("stIc").textContent = d.icon; $("stAdvT").textContent = d.adv;
-  $("stModel").textContent = d.model; $("stEff").textContent = d.eff;
+function renderTwin() {
+  const tr = CL() === "tr", re = tr ? /çevir\S*/i : /translat\w+/i;
+  const rows = [[Ui().presets[0][1], "Opus 5.5", "high"], [tr ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job", "Haiku 5.5", "medium"]];
+  $("twin").innerHTML = rows.map(([text, m, e]) => {
+    const r = analyze(text, m, e), h = advHead(r.a);
+    return `<div><p class="q">${esc(text).replace(re, (x) => `<mark>${x}</mark>`)}</p><p class="a">${esc(h.title)}</p><p class="n">${esc(t("type_" + r.cls.type) + ", " + Ui().conf[r.cls.confidence])}</p></div>`;
+  }).join("");
 }
 function paintAll() {
-  if (!$("stage")) return;
-  if (STATIC) { try { STAGE = JSON.parse($("tfStage").textContent); } catch (_) { STAGE = null; } return; }
-  STAGE = buildStage();
-  let js = $("tfStage");
-  if (!js) { js = document.createElement("script"); js.type = "application/json"; js.id = "tfStage"; document.body.append(js); }
-  js.textContent = JSON.stringify(STAGE).replace(/</g, "\\u003c");
-  const d = STAGE.ex[0], E = STAGE.eco, T = STAGE.trap;
-  // sahne: son durum (JS'siz ve az hareket tercihinde görünen)
-  stageShow(0);
-  const st = $("stage"); st.dataset.ph = "done"; st.classList.add("pill-on", "adv-on");
-  $("stTiko").innerHTML = TIKO_SVG; $("stType").textContent = "";
-  $("stTabs").setAttribute("aria-label", STAGE.exL);
-  $("stTabs").innerHTML = STAGE.ex.map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${esc(x.label)}</button>`).join("");
-  $("stPlay").textContent = STAGE.pause;
-  $("stSr").textContent = STAGE.ex.map((x) => `${x.label} (${x.model}): ${x.big} ${x.sub}. ${x.adv}.`).join(" ");
-  // hikâye sahneleri
-  $("sc1T").textContent = d.text; $("sc1N").textContent = "≈ " + num(d.tokN) + " token";
-  $("sc2B").textContent = d.big; $("sc2S").textContent = d.sub; $("sc2R").textContent = d.range; $("sc2W").textContent = STAGE.week + " " + d.week;
-  $("sc2M").style.setProperty("--w-r", clamp(d.m[2], 0, 38) + "%"); $("sc2M").style.setProperty("--w-p", Math.max(0.8, clamp(d.m[1], 0, 38)) + "%");
-  const adv = (id, x) => { const el = $(id); el.className = "a t-" + x.tone; el.children[0].textContent = x.icon; el.children[1].textContent = x.adv; };
-  $("sc3Q1").textContent = d.text; adv("sc3A1", d); $("sc3N1").textContent = d.move;
-  $("sc3Q2").textContent = T.text; adv("sc3A2", T); $("sc3N2").textContent = T.note;
-  $("sc4K").innerHTML = TIKO_SVG;
-  const H = 122 * E.fill;
-  $("sc5G").innerHTML = `<defs><clipPath id="gcl"><path d="M14 10 L96 10 L86 140 L24 140 Z"/></clipPath></defs><g clip-path="url(#gcl)"><rect class="wtr" x="0" y="${(140 - H).toFixed(1)}" width="110" height="${H.toFixed(1)}" fill="var(--water)" opacity=".8"/></g><path d="M14 10 L96 10 L86 140 L24 140 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M27 24 L31 96" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`;
-  $("sc5T").textContent = E.title; $("sc5WL").textContent = E.wL; $("sc5W").textContent = E.w; $("sc5WR").textContent = E.wR; $("sc5WU").textContent = E.wU;
-  $("sc5EL").textContent = E.eL; $("sc5E").textContent = E.e; $("sc5ER").textContent = E.eR; $("sc5EU").textContent = E.eU; $("sc5X").textContent = E.ex;
-  // ölçüm
+  document.querySelectorAll("[data-tiko]").forEach((el) => { if (!el.firstChild) el.innerHTML = TIKO_SVG; });
+  if (STATIC) return;
+  $("rulerN").innerHTML = [10, 20, 30, 40, 50, 60, 70, 80, 90].map((n) => `<span class="n${n % 20 ? " odd" : ""}" style="left:${n}%">${n}</span>`).join("");
+  const cn = new Intl.NumberFormat(LOCALE[lang], { notation: "compact" });
+  $("tankM").innerHTML = [3, 4, 5, 6, 7].map((p) => `<span class="m" style="bottom:${8 + 21 * (p - 3)}%">${esc(cn.format(10 ** p))}</span>`).join("");
   $("mzDots").innerHTML = [["g", 19], ["c", 5], ["w", 33], ["", 1]].map(([c, n]) => `<i class="${c}"></i>`.repeat(n)).join("");
   const p1 = new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   document.querySelectorAll("#mzBars .v").forEach((el) => { el.textContent = t("pct", [p1.format(Number(el.dataset.v))]); });
-  if (window.__stageRefresh) window.__stageRefresh();
+  renderTwin(); sentAll(); renderSpines();
 }
 
 if (SUPPORT_URL) { $("destek").hidden = false; $("supportBtn").href = SUPPORT_URL; }
@@ -748,7 +760,7 @@ if (STATIC) {
   // Metin, bölümler ve demonun ilk çıktısı HTML'de hazır. Motorun ilk çalışması (sınıflandırıcı regex'leri) yavaş
   // telefonda ilk boyamayı saniyelerce geciktiriyordu; o yüzden demoya ilk dokunuşta (fare, odak, dokunma) çalışır.
   renderPresets(); paintAll(); renderCalc();
-  const demo = document.querySelector(".demo"), EV = ["pointerover", "focusin", "touchstart"];
+  const demo = document.querySelector(".demo-arm"), EV = ["pointerover", "focusin", "touchstart"];
   const arm = () => { EV.forEach((e) => demo.removeEventListener(e, arm)); computeNow(); };
   EV.forEach((e) => demo.addEventListener(e, arm, { passive: true }));
   // İlk kullanıcı hareketinde (kaydırma, fare, dokunma, tuş) sınıflandırıcı ifadeleri boşta parça parça derlenir;
@@ -758,7 +770,7 @@ if (STATIC) {
   const warm = () => { WE.forEach((e) => removeEventListener(e, warm)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };
   WE.forEach((e) => addEventListener(e, warm, { passive: true }));
 } else {
-  $("prompt").value = (lang === "tr" ? UI.tr : UI.en).presets[1][1];
+  $("prompt").value = (lang === "tr" ? UI.tr : UI.en).presets[2][1];
   applyLang();
 }
 // Görsele tıklayınca sayfa içinde büyüt (tek dosyalık sürümde yeni sekme açılamaz)
@@ -782,243 +794,83 @@ if (STATIC) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
 })();
 
-// ---- Kahraman sahnesi: örnek mesaj yazılır, hap belirir, Tiko cevabın üstüne oturur. Fare sahnedeyken Tiko fareyi izler. ----
+// ---- Üst çubuk: bu sayfanın limiti. Bir bağlantının üstüne gelince o bölümün payı önceden görünür. ----
 (function () {
-  const stage = $("stage");
-  if (!stage || !STAGE) return;
-  const tiko = $("stTiko"), playBtn = $("stPlay"), hero = stage.closest("section"), ans = $("stAns"), pill = $("stPill"), caret = stage.querySelector(".st-caret");
-  if (!tiko.firstChild) tiko.innerHTML = TIKO_SVG;
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  const T = [3200, 1900, 450, 3400, 1700], PH = ["type", "hold", "send", "ans", "done"], TOT = T.reduce((x, y) => x + y);
-  let ex = 0, e = TOT - T[4], last = 0, playing = !mq.matches, vis = false, raf = 0, ptr = null, ptrIn = false, ptrAt = 0, pos = null, shown = 0, chars = 0, ph = "done", pose = "sit", nodUntil = 0, tp = 5;
-  const tabs = () => [...$("stTabs").children];
-  const label = () => { playBtn.textContent = playing ? STAGE.pause : STAGE.play; playBtn.setAttribute("aria-pressed", String(!playing)); };
-  const measure = () => { tp = parseFloat(getComputedStyle(stage).getPropertyValue("--tp")) || 5; };
-  function render() {
-    let x = e, i = 0; while (i < 4 && x >= T[i]) { x -= T[i]; i++; }
-    const d = STAGE.ex[ex];
-    if (shown !== ex) { shown = ex; stageShow(ex); tabs().forEach((b, k) => b.setAttribute("aria-pressed", String(k === ex))); chars = -1; }
-    if (PH[i] !== ph) { ph = PH[i]; stage.dataset.ph = ph; if (ph === "hold" && d.nod) nodUntil = performance.now() + 1100; }
-    const n = ph === "type" ? Math.floor(d.text.length * x / T[0]) : ph === "hold" ? d.text.length : 0;
-    if (n !== chars) { chars = n; $("stType").textContent = d.text.slice(0, n); }
-    $("stPh").hidden = ph === "type" || ph === "hold";
-    stage.classList.toggle("pill-on", !(ph === "type" && x < T[0] * 0.22));
-    stage.classList.toggle("adv-on", ph !== "type");
+  const bar = $("pg"), f = $("pgF"), o = $("pgO");
+  const link = (e) => { const a = e.target.closest && e.target.closest('.top nav a[href^="#"], .spines a'); return a || null; };
+  function show(a) {
+    const id = a.hash.slice(1), s = share(id), name = a.querySelector("b") ? a.querySelector("b").textContent : a.textContent, W = innerWidth;
+    f.style.left = (s.a * 100).toFixed(2) + "%"; f.style.width = Math.max(0.6, s.w * 100).toFixed(2) + "%";
+    o.textContent = u(nx("pgO"), [name.trim(), pct(Math.max(1, Math.round(s.w * 100)))]);
+    o.style.transform = `translateX(${Math.round(clamp(s.a * W, 10, W - o.offsetWidth - 12))}px)`;
+    bar.classList.add("fc");
   }
-  function seat(now) { // Tiko'nun hedefi: [x, y, poz] (sahne koordinatı)
-    const w = 14 * tp, h = 17 * tp, W = stage.clientWidth, Hh = stage.clientHeight;
-    if (ptrIn && ptr && (ph === "type" || ph === "hold")) return [clamp(ptr.x - w / 2, 4, W - w - 4), clamp(ptr.y - h - 16, 38, Hh - h - 4), "fly"];
-    if (ph === "ans" || ph === "done") return [22, ans.offsetTop - 15 * tp, ph === "done" ? "sit clap" : "sit"];
-    if (ph === "send") return [22, ans.offsetTop - 15 * tp, "fly"];
-    if (stage.classList.contains("pill-on")) return [pill.offsetLeft + pill.offsetWidth - w - 8, pill.offsetTop - h + tp, now < nodUntil ? "nod" : ""];
-    const sr = stage.getBoundingClientRect(), cr = caret.getBoundingClientRect();
-    return [clamp(cr.left - sr.left - w / 2, 4, W - w - 4), cr.top - sr.top - h - 12, "fly"];
-  }
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(64, now - last); last = now;
-    if (playing) { e += dt; if (e >= TOT) { e = 0; ex = (ex + 1) % STAGE.ex.length; } }
-    render();
-    const [gx, gy, p] = seat(now);
-    if (!pos) { pos = { x: gx, y: gy }; stage.classList.add("live"); }
-    pos.x += (gx - pos.x) * 0.15; pos.y += (gy - pos.y) * 0.15;
-    const moving = Math.abs(gx - pos.x) + Math.abs(gy - pos.y) > 2;
-    if (!moving) { pos.x = gx; pos.y = gy; }
-    tiko.style.transform = `translate(${pos.x.toFixed(1)}px,${pos.y.toFixed(1)}px)`;
-    const np = moving ? "fly" : p;
-    if (np !== pose) { pose = np; tiko.className = "st-tiko tk " + np; }
-    // bakış: fare yakındaysa fareye, değilse işine (yazı ya da cevap)
-    let lx = 1, ly = 1;
-    if (ptr && now - ptrAt < 4000) { const dx = ptr.x - (pos.x + 7 * tp), dy = ptr.y - (pos.y + 6 * tp); lx = dx > 30 ? 1 : dx < -30 ? -1 : 0; ly = dy > 40 ? 1 : dy < -40 ? -1 : 0; }
-    else if (ph === "type" || ph === "hold") { lx = -1; ly = 1; }
-    tiko.style.setProperty("--lx", lx); tiko.style.setProperty("--ly", ly);
-    if (vis && !document.hidden && (playing || moving || now - ptrAt < 1500)) raf = requestAnimationFrame(frame);
-  }
-  const kick = () => {
-    if (raf || !vis || document.hidden) return;
-    if (mq.matches && !playing) { render(); return; } // az hareket tercihi: Tiko yerinde kalır, yalnızca metinler değişir
-    last = performance.now(); raf = requestAnimationFrame(frame);
-  };
-  $("stTabs").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    ex = tabs().indexOf(b); e = playing ? 0 : TOT - T[4]; shown = -1; ptrAt = performance.now(); kick();
-  });
-  playBtn.addEventListener("click", () => { playing = !playing; label(); ptrAt = performance.now(); kick(); });
-  hero.addEventListener("pointermove", (ev) => {
-    if (ev.pointerType === "touch") return;
-    const r = stage.getBoundingClientRect();
-    ptr = { x: ev.clientX - r.left, y: ev.clientY - r.top }; ptrIn = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= r.width && ptr.y <= r.height; ptrAt = performance.now(); kick();
-  }, { passive: true });
-  hero.addEventListener("pointerleave", () => { ptrIn = false; });
-  addEventListener("resize", () => { measure(); kick(); });
-  document.addEventListener("visibilitychange", kick);
-  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; kick(); }).observe(stage); else vis = true;
-  window.__stageRefresh = () => { shown = -1; label(); kick(); };
-  measure(); label();
+  const hide = () => bar.classList.remove("fc");
+  for (const ev of ["pointerover", "focusin"]) document.addEventListener(ev, (e) => { if (e.pointerType === "touch") return; const a = link(e); if (a) show(a); else if (ev === "pointerover") hide(); });
+  document.addEventListener("focusout", hide); document.addEventListener("click", hide);
+  $("reset").addEventListener("click", () => scrollTo({ top: 0 }));
 })();
 
-// ---- Hikâye: sahneler kaydırdıkça ilerler (--f). Az hareket tercihinde ve JS'siz: son durum. ----
+// ---- Tiko: çubuğun ucuna tutunmuş gerçek bir sarkaç (θ'' = −g/L·sinθ − c·θ' − a/L·cosθ). Tutup sallayabilirsin. ----
 (function () {
-  const chaps = [...document.querySelectorAll(".chap")];
-  if (!chaps.length || !STAGE || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const live = new Set(); let raf = 0;
-  const upd = {
-    1: (f) => { const d = STAGE.ex[0], g = Math.min(1, f * 1.2); $("sc1T").textContent = d.text.slice(0, Math.round(d.text.length * g)); $("sc1N").textContent = "≈ " + num(d.tokN * g) + " token"; },
-    2: (f) => { const d = STAGE.ex[0], g = Math.min(1, f * 1.25); $("sc2B").textContent = g >= 1 ? d.big : "≈ " + pct(d.mid * g * g); },
-    4: (f) => { const k = $("sc4K"), c = "tk " + (f > 0.96 ? "sit" : "fly"); if (k.className !== c) k.className = c; }
-  };
-  function tick() {
-    raf = 0;
-    const vh = innerHeight, wide = innerWidth >= 900;
-    live.forEach((li) => {
-      const sc = li.lastElementChild, top = (wide ? li : sc).getBoundingClientRect().top;
-      const f = Math.round(clamp((vh * (wide ? 0.84 : 0.94) - top) / (vh * (wide ? 0.62 : 0.5)), 0, 1) * 200) / 200;
-      if (sc._f === f) return;
-      sc._f = f; sc.style.setProperty("--f", f);
-      const fn = upd[sc.dataset.sc]; if (fn) fn(f);
-    });
-  }
-  const sched = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const io = new IntersectionObserver((es) => { es.forEach((x) => (x.isIntersecting ? live.add(x.target) : live.delete(x.target))); sched(); }, { rootMargin: "25% 0px" });
-  chaps.forEach((c) => io.observe(c));
-  addEventListener("scroll", sched, { passive: true }); addEventListener("resize", sched);
-})();
-
-// ---- Görünürken beliren bloklar (ekranın altında kalanlar; JS ve hareket tercihi uygunken) ----
-(function () {
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -6% 0px" });
-  // Hangi blok ekranın dışında? Tek tek ölçmek (getBoundingClientRect) her blokta yerleşimi yeniden hesaplatıyordu (açılışta ~1 sn'lik
-  // uzun görev); ilk IntersectionObserver bildirimi aynı bilgiyi yerleşimi zorlamadan verir. Görünen bloklara dokunulmaz.
-  const first = new IntersectionObserver((es) => {
-    first.disconnect();
-    es.forEach((x) => {
-      const el = x.target;
-      if (x.isIntersecting || el.classList.contains("rv")) return;
-      el.style.setProperty("--rd", ([...el.parentNode.children].indexOf(el) % 4) * 60 + "ms"); el.classList.add("rv"); io.observe(el);
-    });
-  });
-  const arm = () => document.querySelectorAll(".band .sec-head, .feat, .stat, .model, .dcard, .mcard, .shot, .note, .road > div, .layers li, .chap-txt").forEach((el) => first.observe(el));
-  if (document.readyState === "complete") arm(); else addEventListener("load", arm);
-})();
-
-// ---- Tiko: piksel bot. Fareyle (ya da dokunuşla) işaret ettiğin bloğun üstüne konar, sen kaydırdıkça seninle iner. ----
-// Kahraman bölümündeyken sahnedeki büyük Tiko odur; fare bölümden çıkınca sahneden atlayıp sayfada gezer (tek Tiko).
-(function () {
-  const svg = TIKO_SVG;
-
-  const bot = document.createElement("div");
-  bot.id = "tfbot"; bot.setAttribute("aria-hidden", "true");
-  bot.innerHTML = `<div class="shadow"></div><div class="sp">${svg}</div><span class="z">z z</span><div class="bub"></div>`;
+  const bot = document.createElement("button");
+  bot.type = "button"; bot.id = "tfbot"; bot.className = "tk"; bot.setAttribute("aria-label", "Tiko"); bot.hidden = true;
+  bot.innerHTML = `<span class="sw">${TIKO_HANG}</span><span class="bub" role="status"></span>`;
   document.body.append(bot);
-  const sp = bot.querySelector(".sp"), bub = bot.querySelector(".bub");
-  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const PERCH = ".scene,.chap-txt,.mcard,.feat,.stat,.shot,.fact,.model,.dcard,.effrow,.note,.tablebox,.chart,.proofchart,.honest,.loop,.layers li,.faq details,.road > div,.support,.demo,.vid,.readout,.formula,.terms > div,.sec-head,.alert,.banner,.lede,.hero h1,.cta,.trust";
-  const size = () => { const p = parseFloat(getComputedStyle(bot).getPropertyValue("--px")) || 4; return { w: 14 * p, h: 17 * p }; };
-  let enabled = true, ptr = null, cur = null, raf = 0, lastAct = Date.now(), landT = 0, sayT = 0, lineI = 0, started = false;
-  try { enabled = localStorage.getItem("tf-bot") !== "off"; } catch (_) {}
-
-  function targetFor(p) {
-    const hit = document.elementsFromPoint(p.x, p.y).find((el) => el !== bot && !bot.contains(el));
-    if (!hit) return null;
-    const blk = hit.closest(PERCH) || hit.closest(".wrap > *, header, footer, section");
-    if (!blk) return null;
-    const r = blk.getBoundingClientRect(), { w, h } = size();
-    let left = r.width < w + 12 ? r.left + (r.width - w) / 2 : Math.min(Math.max(p.x - w / 2, r.left + 6), r.right - w - 6);
-    left = Math.min(Math.max(left, 4), innerWidth - w - 4);
-    let feet = r.top + 3;
-    if (r.top < h + 10) feet = Math.max(p.y - 30, h + 14);      // bloğun tepesi ekran dışında: imlecin yanında yürür
-    feet = Math.min(feet, innerHeight - 8);
-    return { x: left + scrollX, y: feet - h + scrollY };
+  const sw = bot.firstElementChild, bub = bot.lastElementChild, bar = $("pg"), hero = $("dene");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)"), hover = matchMedia("(hover: hover)").matches;
+  const G = 34, C = 1.1, K = 0.011; // g/L, sönüm, eksen ivmesinin etkisi
+  let on = true, x = 0, v = 0, th = 0, om = 0, raf = 0, last = 0, out = false, held = null, moved = 0, hi = false, end = false, li = 0, st = 0;
+  try { on = localStorage.getItem("tf-bot") !== "off"; } catch (_) {}
+  const goal = () => { const H = document.documentElement.scrollHeight - innerHeight; const p = H > 0 ? clamp(scrollY / H, 0, 1) : 0; bar.style.setProperty("--pg", p.toFixed(4)); return p; };
+  const px = (p) => clamp(p * innerWidth, bot.offsetWidth / 2 + 6, innerWidth - bot.offsetWidth / 2 - 6);
+  function draw() {
+    bot.style.transform = `translate(${(x - bot.offsetWidth / 2).toFixed(1)}px, ${(bar.getBoundingClientRect().bottom - 7).toFixed(1)}px)`;
+    sw.style.transform = `rotate(${(-th * 57.3).toFixed(2)}deg)`;
+    bot.classList.toggle("r", x > innerWidth / 2);
   }
-  const face = (dx) => bot.style.setProperty("--lx", dx > 30 ? 1 : dx < -30 ? -1 : 0);
-  function look() {
-    if (!ptr || bot.classList.contains("go")) return;
-    const b = bot.getBoundingClientRect(), dx = ptr.x - (b.left + b.width / 2), dy = ptr.y - (b.top + b.height / 2);
-    bot.style.setProperty("--lx", dx > 40 ? 1 : dx < -40 ? -1 : 0);
-    bot.style.setProperty("--ly", dy > 60 ? 1 : dy < -60 ? -1 : 0);
-  }
-  function go(x, y) {
-    const first = !cur, dx = first ? 0 : x - cur.x, dy = first ? 0 : y - cur.y, dist = Math.hypot(dx, dy);
-    if (!first && dist < 3) return;
-    cur = { x, y };
-    const dur = reduce() || first ? 0 : Math.round(Math.min(950, 240 + dist * 0.55));
-    bot.style.transition = dur ? `transform ${dur}ms ${dy > 280 ? "cubic-bezier(.45,0,.9,.5)" : "cubic-bezier(.4,0,.2,1)"}` : "none";
-    bot.style.transform = `translate(${x}px,${y}px)`;
-    if (!dur) return;
-    bot.classList.add("go"); face(dx);
-    if (dist < 420) sp.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-Math.min(26, 8 + dist * 0.05)}px)`, offset: 0.45 }, { transform: "translateY(0)" }], { duration: dur, easing: "ease-in-out" });
-    clearTimeout(landT);
-    landT = setTimeout(() => { bot.classList.remove("go"); look(); if (!reduce()) sp.animate([{ transform: "scale(1.18,.8)" }, { transform: "scale(1,1)" }], { duration: 200, easing: "ease-out" }); }, dur);
-  }
-  const stageEl = document.getElementById("stage"), heroEl = stageEl && stageEl.closest("section");
-  let greeted = false;
-  const canHover = matchMedia("(hover: hover)").matches; // dokunmatik ekranda karşılama balonu metni örter ve "fare" der; yalnız dokununca konuşur
-  const inHero = (p) => { if (!heroEl) return false; const r = heroEl.getBoundingClientRect(); return r.bottom > 90 && p.y < r.bottom; };
-  function update() {
+  function step(now) {
     raf = 0;
-    if (!enabled) return;
-    const p = ptr || { x: innerWidth * 0.82, y: innerHeight * 0.5 };
-    const was = bot.classList.contains("away");
-    if (inHero(p)) { bot.classList.add("away"); bot.classList.remove("say"); stageEl.classList.remove("tk-out"); return; }
-    const t = targetFor(p);
-    if (was) { // sahnedeki Tiko'nun yerinden atlar
-      bot.classList.remove("away");
-      const r = document.getElementById("stTiko").getBoundingClientRect();
-      if (t && r.bottom > 0 && r.top < innerHeight) { cur = { x: r.left + scrollX, y: r.top + scrollY }; bot.style.transition = "none"; bot.style.transform = `translate(${cur.x}px,${cur.y}px)`; void bot.offsetWidth; }
-      if (!greeted) { greeted = true; if (canHover) setTimeout(() => { if (enabled && !bot.classList.contains("away")) say(Xx().bot[0], 5200); }, 1100); }
-    }
-    if (stageEl) stageEl.classList.add("tk-out");
-    if (t) go(t.x, t.y);
-    look();
+    const dt = Math.min(0.032, (now - last) / 1000 || 0.016); last = now;
+    const X = px(goal()), nv = (X - x) * 9, a = clamp((nv - v) / dt, -9000, 9000);
+    v = nv; x += v * dt;
+    if (!held) { om += (-G * Math.sin(th) - C * om - K * a * Math.cos(th)) * dt; th = clamp(th + om * dt, -1.5, 1.5); }
+    draw();
+    if (held || Math.abs(th) + Math.abs(om) > 0.004 || Math.abs(X - x) > 0.3) raf = requestAnimationFrame(step); else { th = om = 0; draw(); }
   }
-  const sched = () => { if (!raf) raf = requestAnimationFrame(update); };
-  const wake = () => { lastAct = Date.now(); bot.classList.remove("sleep"); };
-  addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; ptr = { x: e.clientX, y: e.clientY }; wake(); sched(); }, { passive: true });
-  addEventListener("pointerdown", (e) => { ptr = { x: e.clientX, y: e.clientY }; wake(); sched(); }, { passive: true });
-  addEventListener("scroll", () => { wake(); sched(); }, { passive: true });
-  addEventListener("resize", () => { cur = cur && { ...cur }; sched(); });
-  if ("ResizeObserver" in window) new ResizeObserver(() => sched()).observe(document.body);
-  setInterval(() => { if (enabled && Date.now() - lastAct > 18000) bot.classList.add("sleep"); }, 2000);
-
-  function say(text, ms = 4600) {
-    bub.textContent = text;
-    const r = bot.getBoundingClientRect();
-    bot.classList.toggle("bub-l", r.left < 130); bot.classList.toggle("bub-r", r.right > innerWidth - 130);
-    bot.classList.add("say"); clearTimeout(sayT); sayT = setTimeout(() => bot.classList.remove("say"), ms);
-  }
-  document.addEventListener("click", (e) => {
-    if (!enabled || bot.classList.contains("away") || e.target.closest("a,button,input,select,textarea,summary,label")) return;
-    const b = bot.getBoundingClientRect();
-    if (e.clientX >= b.left - 8 && e.clientX <= b.right + 8 && e.clientY >= b.top - 8 && e.clientY <= b.bottom + 8) {
-      bot.classList.add("wave"); setTimeout(() => bot.classList.remove("wave"), 1700);
-      const L = Xx().bot; lineI = (lineI + 1) % L.length; say(L[lineI]);
+  function kick() { if (raf || bot.hidden) return; if (calm.matches) { x = px(goal()); th = 0; draw(); return; } last = performance.now(); raf = requestAnimationFrame(step); }
+  function say(s, ms = 5200) { bub.textContent = s; bot.classList.add("say"); clearTimeout(st); st = setTimeout(() => bot.classList.remove("say"), ms); }
+  function sync() {
+    const p = goal(), want = on && hero.getBoundingClientRect().bottom < innerHeight * 0.45;
+    if (want !== out) {
+      out = want; bot.hidden = !want;
+      if (want) { x = px(p); v = 0; th = calm.matches ? 0 : 0.85; om = 0; if (!hi && hover) { hi = true; setTimeout(() => out && say(nx("botHi")), 500); } }
     }
+    if (out && p > 0.985 && !end) { end = true; say(nx("botEnd")); }
+    kick();
+  }
+  addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync);
+  bot.addEventListener("pointerdown", (e) => { held = e.pointerId; moved = 0; bot.setPointerCapture(e.pointerId); });
+  bot.addEventListener("pointermove", (e) => {
+    if (held !== e.pointerId || calm.matches) return;
+    const b = bar.getBoundingClientRect(), n = clamp(Math.atan2(e.clientX - x, Math.max(12, e.clientY - b.bottom)), -1.4, 1.4);
+    moved += Math.abs(n - th); om = clamp((n - th) * 30, -9, 9); th = n; kick();
   });
-
-  function setEnabled(on, persist) {
-    enabled = on; bot.hidden = !on;
-    if (persist) { try { localStorage.setItem("tf-bot", on ? "on" : "off"); } catch (_) {} }
-    const btn = document.getElementById("botToggle"); if (btn) btn.textContent = on ? Xx().off : Xx().on;
-    if (!on && stageEl) stageEl.classList.remove("tk-out");
-    if (on) { cur = null; start(true); }
-  }
-  function start(again) {
-    if (!enabled) return;
-    // yukarıdan düşerek gelir
-    const p = ptr || { x: innerWidth * 0.82, y: innerHeight * 0.5 }, t = targetFor(p);
-    if (inHero(p)) { started = true; bot.classList.add("away"); return; } // kahraman bölümünde sahnedeki Tiko yeter
-    if (!t) return;
-    cur = null; started = true; greeted = true;
-    const { w, h } = size();
-    bot.style.transition = "none"; bot.style.transform = `translate(${t.x}px,${scrollY - h - 30}px)`; cur = { x: t.x, y: scrollY - h - 30 };
-    void bot.offsetWidth;
-    requestAnimationFrame(() => { go(t.x, t.y); if (canHover) setTimeout(() => { if (enabled) say(Xx().bot[0], 5200); }, reduce() ? 100 : 1100); });
-  }
-  window.__tikoLang = () => { const btn = document.getElementById("botToggle"); if (btn) btn.textContent = enabled ? Xx().off : Xx().on; };
-  document.getElementById("botToggle").addEventListener("click", () => setEnabled(!enabled, true));
-  bot.hidden = !enabled; window.__tikoLang();
-  const boot = () => { if (!started && enabled) start(); };
-  if (document.readyState === "complete") setTimeout(boot, 500); else addEventListener("load", () => setTimeout(boot, 500));
-  window.__tiko = { bot, say, go, get cur() { return cur; }, update };
+  for (const ev of ["pointerup", "pointercancel"]) bot.addEventListener(ev, () => { held = null; kick(); });
+  bot.addEventListener("click", () => { if (moved > 0.12) { moved = 0; return; } const L = Xx().bot.filter((_, i) => i && i !== 5); say(L[li++ % L.length]); om += 3.2; kick(); });
+  // bakış: bütün Tiko'lar fareyi izler
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch") return;
+    for (const el of [bot, $("pusher")]) {
+      const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) continue;
+      const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      el.style.setProperty("--lx", dx > 30 ? 1 : dx < -30 ? -1 : 0); el.style.setProperty("--ly", dy > 40 ? 1 : dy < -40 ? -1 : 0);
+    }
+  }, { passive: true });
+  setInterval(() => { if (document.hidden) return; document.querySelectorAll(".tk").forEach((el) => el.classList.add("blink")); setTimeout(() => document.querySelectorAll(".tk").forEach((el) => el.classList.remove("blink")), 130); }, 4300);
+  const tg = $("botToggle"), lab = () => { tg.textContent = on ? Xx().off : Xx().on; };
+  tg.addEventListener("click", () => { on = !on; try { localStorage.setItem("tf-bot", on ? "on" : "off"); } catch (_) {} lab(); sync(); });
+  window.__tikoLang = lab; lab(); sync();
+  let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => { sizeSpines(); placeFlags(); sync(); }, 120); };
+  if ("ResizeObserver" in window) new ResizeObserver(re).observe(document.body); addEventListener("load", re);
 })();

@@ -1,6 +1,18 @@
 # Site kaynağı
 
-`python site/build/build.py` (kökte bir kez `npm install`; Python'da Pillow; yazı tipi alt kümesi için ağ)
+`python site/build/build.py` (kökte bir kez `npm install`; Python'da Pillow)
+
+## Tasarım fikri (22.12.2026): sayfa bir limit göstergesidir
+
+- **Kahraman** (`#dene`): bütün ekran 5 saatlik limittir. `--u` dolu kısım, `--m` bu mesaj, `--h` %80 aralığın üstü; hepsi demodaki gerçek
+  tahminden gelir (`setMeter`). Başlık rengi `background-clip: text` ile tam sınırda değişir. Sınır, Tiko ya da cetvel sürüklenir; `#used` klavye için.
+- **Üst çubuk** (`#pg`): sayfanın limiti. Kaydırdıkça dolar; menüde bir bağlantının üstüne gelince o bölümün payı önceden görünür.
+  Aynı paylar `#spines` dökümünde. Hepsi gerçek bölüm yüksekliğinden hesaplanır, elle yazılmış yüzde yoktur.
+- **Tiko**: çubuğun ucunda asılı sarkaç (θ'' = −g/L·sinθ − c·θ' − a/L·cosθ). Az hareket tercihinde sallanmaz.
+- Renk: kara tahta yeşili + Tiko turuncusu. Yazı: Sofia Sans ve Sofia Sans Extra Condensed (`fonts/`, SIL OFL), siteyle birlikte sunulur; Google Fonts'a istek yok.
+- Yeni tasarımın metinleri 10 dilde `index.src.html` içindeki `N18` sözlüğünde. Sürüm numarası `__VER__` manifest'ten gelir.
+
+## Derleme
 
 - Girdiler: `index.src.html` (sayfa + kod, Türkçe metin `data-i` ile), `entry.js` (demo motoru, `extension/lib`'den esbuild),
   `msgs.json`, `sim.json`, `learn.json`, `l10n/<dil>.json` (`tools/i18n/mk.py` üretir), `seo.json` (dil başına başlık,

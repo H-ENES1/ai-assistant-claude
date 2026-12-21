@@ -277,3 +277,9 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 
 ## 0.13.2 (1.12.2026)
 - Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası.
+
+## Site yeniden tasarımı (22.12.2026)
+- Sayfanın kendisi bir limit göstergesi: kahramanda bütün ekran 5 saatlik limit (gerçek motorla), üst çubuk sayfanın kendi limiti, Tiko ucunda sarkaç. Ayrıntı `site/build/OKU.md`.
+- Eski sahne, kaydırmalı hikâye ve gezen bot kaldırıldı; bölümler ve metinler duruyor. Yeni metinler `N18` sözlüğünde (10 dil, makine çevirisi).
+- Yazı tipleri siteyle sunulur, üçüncü taraf istek yok. `site-test.cjs` bunu da denetler.
+- Bilinen sorun (eklenti): `lib/tokens.js` `textLanguage()` bazı İtalyanca cümleleri İngilizce sanıyor, o zaman öneri çıkıyor.
