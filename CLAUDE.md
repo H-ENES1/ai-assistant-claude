@@ -277,3 +277,9 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 
 ## 0.13.2 (1.12.2026)
 - Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası.
+
+## Site yeniden tasarımı (22.12.2026)
+- Sıfırdan yazıldı: her nokta bir token. Tek nokta bulutu kaydırdıkça 12 sahneye dönüşür; sayılar gerçek motordan. Ayrıntı `site/build/OKU.md`. Yukarıdaki eski site notları (Yön A, kahraman sahnesi, hikâye, gezen Tiko, Doğa hesaplayıcısı yerleşimi) artık geçerli değil.
+- Metinler tek dosyada: `site/build/text.json` (10 dil; yeni metinler makine çevirisi). `l10n/`, `learn.json`, `tx-fit.*`, `tools/i18n/mk.py` ve site TSV'leri kaldırıldı.
+- Siteden çıkan bölümler: karşılaştırma tablosu, formül, 16 konu alanı, effort tablosu, öğrenme kanıtı grafiği, topluluk, yol haritası. Ölçümler README'de duruyor.
+- Bilinen sorun (eklenti): `lib/tokens.js` `textLanguage()` bazı İtalyanca cümleleri İngilizce sanıyor, o zaman öneri çıkıyor.

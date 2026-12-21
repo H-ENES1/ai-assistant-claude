@@ -17,7 +17,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
 
 (async () => {
   const srv = await serve();
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const errs = []; let fails = 0;
   const ok = (n, c, i = "") => { console.log(`${c ? "✓" : "✗"} ${n}${i ? " — " + i : ""}`); if (!c) fails++; };
   const watch = (p, tag) => {
@@ -56,16 +56,13 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     ok(`${T} JSON-LD FAQPage, 13 soru`, faq && faq.mainEntity.length === 13 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
     const body = raw.slice(raw.indexOf("<body>"));
     const h1 = (body.match(/<h1[^>]*>(.*?)<\/h1>/) || [])[1] || "";
-    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, model kartları`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 13 && (body.match(/<article class="model">/g) || []).length === 4, h1.replace(/<[^>]+>/g, ""));
-    ok(`${T} başka dilin metni sızmamış`, l === "tr" ? !/Know <em>before/.test(body) : !/Hesap yok|Sıkça|Aklına takılabilecekler/.test(body));
+    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, sahne metinleri`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 15 && (body.match(/<h2 data-i="s\d+h">[^<]{3,}</g) || []).length === 10, h1.replace(/<[^>]+>/g, ""));
+    ok(`${T} boş kalan metin yok`, !/data-i="\w+">(<\/|undefined)/.test(body), (body.match(/data-i="\w+">(<\/|undefined)/g) || []).join());
+    ok(`${T} başka dilin metni sızmamış`, l === "tr" ? !/Know before/.test(body) : !/Her nokta bir token|Aklına takılanlar/.test(body));
     ok(`${T} SSS yapısal verisi görünen SSS ile aynı`, faq && faq.mainEntity[0].name === ((body.match(/<summary data-i="q11">([^<]+)</) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
-
-    {
-      const st = (body.match(/<script type="application\/json" id="tfStage">(.*?)<\/script>/s) || [])[1];
-      let sj = null; try { sj = JSON.parse(st); } catch (_) {}
-      ok(`${T} sahne HTML'de son durumda (JS'siz): tahmin, öneri, Tiko, veri`, /id="stage"[^>]*data-ph="done"/.test(body) && /id="stBig">≈[^<]*\d[^<]*</.test(body) && /id="stAdvT">[^<]{8,}</.test(body) && /id="stTiko"[^>]*><svg/.test(body) && sj && sj.ex.length === 3 && sj.ex.every((x) => x.text.length > 20 && /\d/.test(x.big) && x.adv.length > 8), (body.match(/id="stBig">([^<]*)</) || [])[1]);
-      ok(`${T} hikâye 7 bölüm, su örneği ve ölçüm çubukları HTML'de`, (body.match(/<li class="chap">/g) || []).length === 7 && /id="sc5W">≈[^<]*\d[^<]*(mL|L)</.test(body) && (body.match(/class="v" data-v="[\d.]+">[^<]*\d[^<]*</g) || []).length === 4 && (body.match(/<i class="(g|c|w|)"><\/i>/g) || []).length >= 58, (body.match(/id="sc5W">([^<]*)</) || [])[1]);
-    }
+    const st = JSON.parse((body.match(/<script type="application\/json" id="story">(.*?)<\/script>/s) || [])[1] || "{}");
+    ok(`${T} hikâyenin sayıları HTML'de ve metinle aynı`, st.m > 10 && st.r > 100 && st.th.length === 5 && st.th[4] > st.th[0] && new RegExp("id=\"n1\">[^<]*" + st.m).test(body) && /id="big">≈[^<]*\d/.test(body) && /id="ccW">≈[^<]*\d/.test(body), JSON.stringify([st.m, st.r, st.th]));
+    ok(`${T} üçüncü taraf yazı tipi isteği yok`, !/fonts\.(googleapis|gstatic)\.com/.test(raw));
 
     // ---- tarayıcıda ----
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: HTML_LANG[l] || l, colorScheme: "light" });
@@ -73,89 +70,48 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     await p.goto(srv.base + url(l)); await p.waitForTimeout(1800);
     ok(`${T} otomatik yönlendirme yok, şerit yok (tarayıcı dili = sayfa dili)`, p.url() === srv.base + url(l) && (await p.evaluate(() => document.getElementById("langHint").hidden)));
     ok(`${T} lang ve seçici`, (await p.evaluate(() => [document.documentElement.lang, document.getElementById("langSel").value].join())) === `${HTML_LANG[l] || l},${l}`);
-    const im = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => ({ src: i.getAttribute("src"), set: i.getAttribute("srcset"), w: +i.getAttribute("width"), h: +i.getAttribute("height"), lazy: i.loading })));
     const cl = l === "tr" ? "tr" : "en";
-    ok(`${T} görseller: WebP, srcset, boyut, lazy, dile göre`, im.length === 5 && im.every((x) => x.src.includes(`img/${cl}/`) && /\.webp$/.test(x.src) && /-1x\.webp \d+w, .+\.webp \d+w/.test(x.set) && x.w > 100 && x.h > 100 && x.lazy === "lazy"), im.map((x) => x.src).join(","));
-    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 100)); } scrollTo(0, 0); });
-    // Sayfa uzadıkça (≈ 23.000 px) hızlı kaydırma tembel görselleri yetiştiremiyor: her görseli görünüme getirip yüklenmesini bekle
-    await p.evaluate(async () => { for (const i of document.querySelectorAll("img[data-img]")) { i.scrollIntoView({ block: "center" }); await Promise.race([i.decode().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]); } scrollTo(0, 0); });
-    await p.waitForTimeout(700);
-    const loaded = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => i.complete && i.naturalWidth > 100 && Math.abs(i.naturalWidth / i.naturalHeight - i.width / i.height) < 0.02));
-    ok(`${T} 5 görsel yüklendi, en-boy oranı width/height ile aynı`, loaded.every(Boolean), loaded.join(","));
-    const lb = await p.evaluate(async () => { document.querySelector("a.zoom").click(); await new Promise((r) => setTimeout(r, 400)); const x = document.getElementById("lbox"); const r = !x.hidden && x.querySelector("img").naturalWidth > 100; x.click(); return r && x.hidden; });
-    ok(`${T} görsel büyütme açılıp kapanıyor`, lb);
-    const vid = await p.evaluate(() => { const v = document.getElementById("vid"); return { src: v.getAttribute("src"), poster: v.getAttribute("poster"), pre: v.getAttribute("preload"), hid: document.getElementById("vidBox").hidden }; });
-    ok(`${T} video: dile göre, WebP kapak, preload=none`, !vid.hid && new RegExp(`video/tanitim-${cl}\\.mp4$`).test(vid.src) && new RegExp(`video/kapak-${cl}\\.webp$`).test(vid.poster) && vid.pre === "none", JSON.stringify(vid));
-    // demo
+    const go = async (id, t = 900) => { await p.evaluate((id) => { const e = document.getElementById(id); scrollTo({ top: e.getBoundingClientRect().top + scrollY + 4, behavior: "instant" }); }, id); await p.waitForTimeout(t); };
+    // görünen noktalar: [sayı, ortalama x, ortalama y, kırmızı sayısı]
+    const dots = () => p.evaluate(() => { const { P, C } = window.__dots; let n = 0, x = 0, y = 0, r = 0; for (let i = 0; i < P.length / 3; i++) { if (P[i * 3 + 2] < 1.5 || C[i * 4 + 3] < 0.2) continue; n++; x += P[i * 3]; y += P[i * 3 + 1]; if (C[i * 4] > 0.9 && C[i * 4 + 1] < 0.4 && C[i * 4 + 2] < 0.3) r++; } return { n, x: Math.round(x / n), y: Math.round(y / n), r }; });
+    const on = await p.evaluate(() => document.documentElement.classList.contains("dotsOn"));
+    await p.waitForTimeout(1200); let d = await dots(); const h1b = await p.locator("#h1").boundingBox();
+    ok(`${T} başlık noktalarla yazılıyor, içinde mesajın tokenı kadar kırmızı nokta`, on && d.n > 1200 && Math.abs(d.y - (h1b.y + h1b.height / 2)) < 40 && Math.abs(d.r - st.m) <= 2, JSON.stringify(d));
+    await go("mesaj", 1600); d = await dots(); ok(`${T} mesaj sahnesi: nokta sayısı = token sayısı`, d.n === st.m && d.r === st.m, `${d.n} / ${st.m}`);
+    await go("cevap", 1600); d = await dots(); ok(`${T} cevap sahnesi: nokta sayısı = mesaj + cevap`, d.n === st.m + st.r, `${d.n} / ${st.m + st.r}`);
+    await go("dusunme", 1200); await p.focus("#eff3"); await p.keyboard.press("End"); await p.waitForTimeout(1300);
+    d = await dots(); const n3 = (await p.textContent("#n3")).replace(/\D/g, "");
+    ok(`${T} düşünme sahnesi: effort artınca nokta artıyor`, +n3 === st.th[4] && Math.abs(d.n - (st.m + st.r + st.th[4])) <= 3, `${d.n} / ${st.m + st.r + st.th[4]}`);
+    await go("dene", 900);
     if (l === "tr" || l === "en") {
-      await p.fill("#prompt", l === "tr" ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job");
-      await p.waitForTimeout(400);
-      const dem = await p.evaluate(() => ({ fType: document.getElementById("fType").textContent, fDom: document.getElementById("fDom").textContent, banner: document.getElementById("banner").innerText }));
-      ok(`${T} demo: iş türü kod yazma, Haiku önerilmiyor`, !/Haiku/.test(dem.banner.split("\n")[0]) && /(code|kod)/i.test(dem.fType), dem.fType + " | " + dem.banner.split("\n")[0]);
-      ok(`${T} demo: konu satırı dolu`, dem.fDom && dem.fDom !== "–", dem.fDom);
-      await p.click("#whyBtn"); await p.waitForTimeout(200);
-      const bt = await p.evaluate(() => document.getElementById("banner").innerText);
-      ok(`${T} demo: Neden? içinde konu ve effort`, new RegExp(l === "tr" ? "Konu|Alan" : "Topic").test(bt) && /Effort/.test(bt), bt.replace(/\n/g, " | ").slice(0, 120));
+      await p.fill("#prompt", l === "tr" ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job"); await p.waitForTimeout(300);
+      const ad = await p.textContent("#adv"); ok(`${T} demo: çeviri sitesi için Haiku önerilmiyor`, ad.length > 8 && !/^[^.]*Haiku/.test(ad), ad.slice(0, 90));
     }
-    await p.selectOption("#effort", "xhigh"); await p.waitForTimeout(200);
-    ok(`${T} demo: Çok yüksek effort seçilebilir, token sayısı var`, (await p.inputValue("#effort")) === "xhigh" && /\d/.test(await p.textContent("#fTok")));
-    const cards = await p.locator("#domGrid .dcard").count(), rows = await p.locator("#effTable .effrow").count(), pbar = await p.locator("#proofChart circle").count(), stats = await p.locator("#proofStats .stat").count();
-    ok(`${T} alan kartları 16, effort 5(+başlık), kanıt grafiği ve 3 kutu`, cards === 16 && rows === 6 && pbar === 18 && stats === 3, `${cards}/${rows}/${pbar}/${stats}`);
-    // Tiko: her dilde konar, seninle iner, konuşur
-    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
-    {
-      // kahraman sahnesi: oynar, durdurulur, Tiko fareyi izler ve cevabın üstüne oturur
-      await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(200);
-      const sb = await p.locator("#stage").boundingBox();
-      await p.mouse.move(sb.x - 200, sb.y + 120, { steps: 3 }); await p.waitForTimeout(500);
-      const vis = await p.evaluate(() => { const x = document.getElementById("tfbot"), k = document.getElementById("stTiko"), st = document.getElementById("stage"); const r = k.getBoundingClientRect(); return { away: x.classList.contains("away"), hidden: x.hidden, w: r.width, out: st.classList.contains("tk-out"), op: getComputedStyle(k).opacity }; });
-      ok(`${T} kahramanda büyük Tiko görünür, gezen bot sahnede`, !vis.hidden && vis.away && vis.w >= 70 && !vis.out && vis.op === "1", JSON.stringify(vis));
-      await p.click("#stTabs button >> nth=0"); await p.waitForTimeout(1500);
-      const ty = await p.evaluate(() => ({ ph: document.getElementById("stage").dataset.ph, typed: document.getElementById("stType").textContent.length, pressed: document.querySelector("#stTabs button").getAttribute("aria-pressed") }));
-      ok(`${T} sahne: örnek mesaj yazılıyor`, ty.ph === "type" && ty.typed > 5 && ty.pressed === "true", JSON.stringify(ty));
-      await p.mouse.move(sb.x + sb.width * 0.7, sb.y + sb.height * 0.45, { steps: 4 }); await p.waitForTimeout(900);
-      const fol = await p.evaluate(() => { const r = document.getElementById("stTiko").getBoundingClientRect(); return { x: r.left + r.width / 2, bottom: r.bottom }; });
-      ok(`${T} sahne: Tiko fareyi izliyor`, Math.abs(fol.x - (sb.x + sb.width * 0.7)) < 40 && Math.abs(fol.bottom + 16 - (sb.y + sb.height * 0.45)) < 40, JSON.stringify(fol));
-      await p.waitForFunction(() => document.getElementById("stage").dataset.ph === "ans", null, { timeout: 9000 }); await p.waitForTimeout(1300);
-      const sit = await p.evaluate(() => { const k = document.getElementById("stTiko"), a = document.getElementById("stAns"), st = document.getElementById("stage"); const kr = k.getBoundingClientRect(), ar = a.getBoundingClientRect(); const tp = parseFloat(getComputedStyle(st).getPropertyValue("--tp")); return { d: kr.bottom - 2 * tp - ar.top, cls: k.className, pill: st.classList.contains("pill-on"), big: document.getElementById("stBig").textContent }; });
-      ok(`${T} sahne: tahmin hapı görünür, Tiko cevabın üstünde oturuyor`, Math.abs(sit.d) < 4 && /\bsit\b/.test(sit.cls) && sit.pill && /\d/.test(sit.big), JSON.stringify(sit));
-      await p.click("#stPlay"); const ph1 = await p.evaluate(() => document.getElementById("stage").dataset.ph + document.getElementById("stPlay").getAttribute("aria-pressed")); await p.waitForTimeout(2600);
-      const ph2 = await p.evaluate(() => document.getElementById("stage").dataset.ph + document.getElementById("stPlay").getAttribute("aria-pressed"));
-      ok(`${T} sahne: durdur düğmesi durduruyor`, ph1 === ph2 && /true$/.test(ph2), ph1 + " → " + ph2);
-      await p.click("#stPlay");
-      // hikâye: kaydırdıkça ilerler
-      const f = async (frac) => p.evaluate(async (frac) => { const li = document.querySelectorAll(".chap")[1]; scrollTo({ top: li.getBoundingClientRect().top + scrollY - innerHeight * frac, behavior: "instant" }); await new Promise((r) => setTimeout(r, 350)); return Number(li.lastElementChild.style.getPropertyValue("--f")); }, frac);
-      const f0 = await f(0.8), f1 = await f(0.2);
-      ok(`${T} hikâye: sahne kaydırdıkça ilerliyor (--f)`, f0 < 0.3 && f1 >= 0.95, `${f0} → ${f1}`);
-      await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(300);
-    }
-    {
-      await p.evaluate(() => document.getElementById("ozellikler").scrollIntoView()); await p.waitForTimeout(500);
-      const card = p.locator(".feat").nth(4); await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); const cb = await card.boundingBox();
-      await p.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2, { steps: 5 }); await p.waitForTimeout(1500);
-      const pos = await p.evaluate(() => { const r = document.getElementById("tfbot").getBoundingClientRect(); return { x: r.x, bottom: r.bottom }; });
-      ok(`${T} Tiko fareyle kartın üstüne kondu`, Math.abs(pos.bottom - cb.y) < 14 && pos.x > cb.x - 60 && pos.x < cb.x + cb.width, `bot alt ${pos.bottom.toFixed(0)} · kart üst ${cb.y.toFixed(0)}`);
-      await p.mouse.wheel(0, 900); await p.waitForTimeout(1800);
-      const under = await p.evaluate(() => document.getElementById("tfbot").getBoundingClientRect().bottom);
-      const hover = await p.evaluate(({ x, y }) => { const el = document.elementsFromPoint(x, y).find((e) => e.id !== "tfbot"); const blk = el.closest(".feat,.stat,.shot,.fact,.model,.dcard,.effrow,.note,.tablebox,.chart,.proofchart,.honest,.loop,.faq details,.road > div,.demo,.sec-head,.formula,.terms > div,.layers li") || el.closest(".wrap > *") || el.closest("section") || el; return blk.getBoundingClientRect().top; }, { x: cb.x + cb.width / 2, y: cb.y + cb.height / 2 });
-      const cy = cb.y + cb.height / 2, exp = hover < 78 ? Math.max(cy - 30, 82) : hover + 3; // blok tepesi ekran dışındaysa imlecin yanında yürür
-      // imleç iki kartın arasındaki boşluğa denk gelirse Tiko yandaki kartın tepesine konar: o da doğru
-      const tops = await p.evaluate((x) => [...document.querySelectorAll(".feat,.stat,.sec-head")].map((e) => e.getBoundingClientRect()).filter((r) => r.left - 60 < x && r.right + 60 > x && r.top > 60 && r.top < innerHeight).map((r) => r.top), cb.x + cb.width / 2);
-      ok(`${T} kaydırınca Tiko seninle indi`, Math.abs(under - exp) < 110 || tops.some((tp) => Math.abs(under - tp) < 34), `bot alt ${under.toFixed(0)} · beklenen ${exp.toFixed(0)} · blok üst ${hover.toFixed(0)}`);
-    }
-    const bb = await p.evaluate(() => { const r = document.getElementById("tfbot").getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
-    await p.mouse.click(bb.x, bb.y); await p.waitForTimeout(300);
-    const said = await p.evaluate(() => ({ say: document.getElementById("tfbot").classList.contains("say"), txt: document.querySelector("#tfbot .bub").textContent }));
-    ok(`${T} Tiko'ya tıklayınca konuşuyor`, said.say && said.txt.length > 6, said.txt);
-    await p.evaluate(() => document.getElementById("botToggle").scrollIntoView()); await p.waitForTimeout(200);
-    await p.click("#botToggle"); await p.waitForTimeout(200);
-    const hid = await p.evaluate(() => document.getElementById("tfbot").hidden);
-    await p.click("#botToggle"); await p.waitForTimeout(1200);
-    ok(`${T} Tiko gizlenip geri geliyor`, hid && !(await p.evaluate(() => document.getElementById("tfbot").hidden)));
+    await p.selectOption("#model", "Opus 5.5"); await p.selectOption("#effort", "max"); await p.click("#preset-4"); await p.fill("#used", "98"); await p.waitForTimeout(1500);
+    d = await dots(); const w = await p.evaluate(() => ({ warn: !!document.querySelector("#adv .warn"), v: document.getElementById("usedV").textContent }));
+    ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 60, JSON.stringify({ ...w, ...d }));
+    await go("modeller", 600); await p.click("#bub button >> nth=1"); const mo = await p.textContent("#modO"); ok(`${T} modeller: ikinci istekte öneri değişiyor`, mo === st.mod[1].t && st.mod[0].k === 0 && st.mod[1].k >= 1, mo);
+    await go("deniz", 1500); const y1 = (await dots()).y, w1 = await p.textContent("#ccW"); await p.fill("#ccR", "7"); await p.waitForTimeout(1500); const y2 = (await dots()).y; ok(`${T} deniz: kullanıcı artınca su yükseliyor`, y2 < y1 - 15 && (await p.textContent("#ccW")) !== w1, `${y1} → ${y2}`);
+    await go("gizlilik", 1500);
+    const fr = await p.locator(".win").boundingBox(); await p.mouse.move(fr.x + 60, fr.y + 200); await p.mouse.move(fr.x + fr.width - 20, fr.y + fr.height - 60, { steps: 10 }); await p.waitForTimeout(200);
+    const out = await p.evaluate(([x, y, r, b]) => { const { P } = window.__dots; let k = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 3 && (P[i * 3] < x || P[i * 3] > r || P[i * 3 + 1] < y || P[i * 3 + 1] > b)) k++; return k; }, [fr.x, fr.y, fr.x + fr.width, fr.y + fr.height]);
+    ok(`${T} gizlilik: itince de hiçbir nokta pencereden çıkmıyor`, out === 0, String(out));
+    // sekmeler, görseller, video
+    await go("ekran", 400);
+    const im = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => ({ src: i.getAttribute("src"), set: i.getAttribute("srcset"), w: +i.getAttribute("width"), alt: i.alt, lazy: i.loading })));
+    ok(`${T} görseller: WebP, srcset, lazy, alt, dile göre`, im.length === 4 && im.every((x) => x.src.includes(`img/${cl}/`) && /\.webp$/.test(x.src) && /-1x\.webp \d+w, .+\.webp \d+w/.test(x.set) && x.w > 100 && x.alt.length > 15 && x.lazy === "lazy"), im.map((x) => x.src).join());
+    const vid = await p.evaluate(() => { const v = document.getElementById("vid"); return [v.getAttribute("src"), v.getAttribute("poster"), v.getAttribute("preload")].join(); });
+    ok(`${T} video: dile göre, WebP kapak, preload=none`, new RegExp(`video/tanitim-${cl}\\.mp4,.*video/kapak-${cl}\\.webp,none$`).test(vid), vid);
+    for (const k of [4, 1, 2, 3]) { await p.click(`[data-tabs=shot] button >> nth=${k}`); await p.waitForTimeout(550); }
+    const lod = await p.evaluate(async () => { const i = document.querySelector('#stage figure:not([hidden]) img'); await i.decode().catch(() => {}); return document.querySelectorAll("#stage figure:not([hidden])").length === 1 && i.naturalWidth > 100; });
+    ok(`${T} sekmeler tek görsel gösteriyor ve yükleniyor`, lod);
+    await p.click("#stage figure:not([hidden]) a.zoom"); await p.waitForTimeout(300); const op = await p.evaluate(() => document.getElementById("lbox").open); await p.keyboard.press("Escape");
+    ok(`${T} görsel büyütme açılıp kapanıyor`, op && !(await p.evaluate(() => document.getElementById("lbox").open)));
+    await go("son", 2600); d = await dots(); ok(`${T} kapanış: başlık yeniden yazılıyor`, d.n > 1200, JSON.stringify(d));
     ok(`${T} yatay taşma yok`, !(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
     // dil seçici: bir sonraki dilin adresine gider
     const nx = LANGS[(LANGS.indexOf(l) + 1) % LANGS.length];
-    await p.evaluate(() => scrollTo(0, 0));
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await Promise.all([p.waitForURL(srv.base + url(nx)), p.selectOption("#langSel", nx)]);
     ok(`${T} dil seçici ${nx} adresine gidiyor`, p.url() === srv.base + url(nx) && (await p.evaluate(() => document.documentElement.lang)) === (HTML_LANG[nx] || nx));
     await ctx.close();
@@ -167,7 +123,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const p = await ctx.newPage(); watch(p, "şerit");
     await p.goto(srv.base); await p.waitForTimeout(800);
     const h = await p.evaluate(() => { const e = document.getElementById("langHint"); return { hidden: e.hidden, txt: e.innerText, href: document.getElementById("lhA").getAttribute("href"), lang: e.lang, top: e.getBoundingClientRect().top }; });
-    ok("şerit: tarayıcı İngilizce, sayfa Türkçe → üstte İngilizce öneri, yönlendirme yok", !h.hidden && /available in English/.test(h.txt) && h.href === "en/" && h.lang === "en" && h.top === 0 && p.url() === srv.base, JSON.stringify(h));
+    ok("şerit: tarayıcı İngilizce, sayfa Türkçe → altta İngilizce öneri, yönlendirme yok", !h.hidden && /available in English/.test(h.txt) && h.href === "en/" && h.lang === "en" && h.top > 400 && p.url() === srv.base, JSON.stringify(h));
     await p.click("#lhX");
     await p.reload(); await p.waitForTimeout(500);
     ok("şerit: kapatınca bir daha çıkmıyor", await p.evaluate(() => document.getElementById("langHint").hidden));
@@ -181,16 +137,14 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     ok("şerit: bağlantı Japonca sayfaya götürüyor, orada şerit yok", (await q.evaluate(() => document.getElementById("langHint").hidden)) && (await q.evaluate(() => document.documentElement.lang)) === "ja");
     await c2.close();
   }
-  // ---- az hareket tercihi: sahne ve hikâye hareketsiz, son durumda ----
+  // ---- az hareket tercihi: noktalar kıpırdamaz, sahneler yine kurulur ----
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: "tr-TR", reducedMotion: "reduce" });
     const p = await ctx.newPage(); watch(p, "az hareket");
-    await p.goto(srv.base); await p.waitForTimeout(3500);
-    const r = await p.evaluate(() => { const st = document.getElementById("stage"); return { ph: st.dataset.ph, live: st.classList.contains("live"), rv: document.querySelectorAll(".rv").length, f: document.querySelector(".scene").style.getPropertyValue("--f"), play: document.getElementById("stPlay").getAttribute("aria-pressed"), big: document.getElementById("stBig").textContent, tk: document.getElementById("stTiko").getBoundingClientRect().width }; });
-    ok("az hareket: sahne son durumda duruyor, oynatma kapalı, bloklar görünür", r.ph === "done" && !r.live && r.rv === 0 && r.f === "" && r.play === "true" && /\d/.test(r.big) && r.tk >= 70, JSON.stringify(r));
-    await p.keyboard.press("Tab");
-    const keys = await p.evaluate(() => ({ tabs: [...document.querySelectorAll("#stTabs button")].every((x) => x.tabIndex === 0), play: document.getElementById("stPlay").tabIndex === 0, sr: document.getElementById("stSr").textContent.length, hid: document.getElementById("stage").getAttribute("aria-hidden") }));
-    ok("erişim: sahne düğmeleri klavyeyle ulaşılır, sahnenin metin karşılığı var", keys.tabs && keys.play && keys.sr > 60 && keys.hid === "true", JSON.stringify(keys));
+    await p.goto(srv.base); await p.waitForTimeout(1500);
+    await p.evaluate(() => scrollTo(0, document.getElementById("cevap").offsetTop + 4)); await p.waitForTimeout(500);
+    const r = await p.evaluate(async () => { const a = window.__dots.P.slice(0, 900); await new Promise((r) => setTimeout(r, 500)); return { same: a.every((v, i) => v === window.__dots.P[i]), n: a[2] }; });
+    ok("az hareket: noktalar yerinde ve hareketsiz", r.same && r.n > 1, JSON.stringify(r));
     await ctx.close();
     // 0.13 öncesi app.js 299.340 bayttı (site-seo); yeni sahne, hikâye ve ölçüm kodu 100 KB'ı geçmemeli
     const added = fs.statSync(path.join(DOCS, "app.js")).size - 299340;
@@ -201,8 +155,8 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, javaScriptEnabled: false });
     const p = await ctx.newPage();
     await p.goto(srv.base + "fr/");
-    const t = await p.evaluate(() => ({ h1: document.querySelector("h1").innerText, faq: document.querySelectorAll(".faq details").length, model: document.querySelectorAll("#modelCards article").length, links: document.querySelectorAll("footer .langs a[hreflang]").length }));
-    ok("JS kapalı: Fransızca metin, SSS, model kartları ve 10 dil bağlantısı görünüyor", /envoyer/.test(t.h1) && t.faq === 13 && t.model === 4 && t.links === 10, JSON.stringify(t));
+    const t = await p.evaluate(() => ({ h1: document.querySelector("h1").innerText, col: getComputedStyle(document.querySelector("h1")).color, faq: document.querySelectorAll("#faq details").length, bg: getComputedStyle(document.getElementById("cevap")).backgroundColor, links: document.querySelectorAll("footer .langs a[hreflang]").length }));
+    ok("JS kapalı: Fransızca metin görünür, sahne renkleri, SSS ve 10 dil bağlantısı", /envoyer/.test(t.h1) && t.col === "rgb(13, 14, 22)" && t.bg === "rgb(255, 208, 47)" && t.faq === 13 && t.links === 10, JSON.stringify(t));
     await ctx.close();
   }
   console.log(errs.length ? "HATA:\n" + errs.join("\n") : "konsol hatası yok");

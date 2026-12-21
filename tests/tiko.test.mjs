@@ -172,7 +172,7 @@ t("sitedeki Tiko ile aynı çizim (kafa, gövde, renkler)", (() => {
   const site = readFileSync(new URL("../site/build/index.src.html", import.meta.url), "utf8");
   const grab = (text, name) => (text.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`)) || [])[1]?.replace(/\s+/g, "") || null;
   const pal = (text) => (text.match(/K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a"/) || [])[0];
-  return ["HEAD", "BODY", "LEG_A", "LEG_B"].every((k) => grab(site, k) && grab(site, k) === grab(src, k)) && !!pal(site) && !!pal(src);
+  return ["HEAD", "BODY"].every((k) => grab(site, k) && grab(site, k) === grab(src, k)) && !!pal(site) && !!pal(src);
 })());
 const en = JSON.parse(readFileSync(new URL("../extension/_locales/en/messages.json", import.meta.url), "utf8"));
 const tr = JSON.parse(readFileSync(new URL("../extension/_locales/tr/messages.json", import.meta.url), "utf8"));

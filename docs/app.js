@@ -8,639 +8,31 @@ var TF=(()=>{var sA=Object.defineProperty;var Ce=Object.getOwnPropertyDescriptor
 `+f.slice(-1500):f,t=rf(i),s={};for(let[g,y]of Object.entries(WA))for(let[I,F]of y)for(let fA of t){let h=fA.match(I);if(h){r[g]+=F;let C=(h[0]||"").trim();fA.length===i.length&&h.index!=null&&(C=i.slice(h.index,h.index+h[0].length).trim()||C),C&&C.length<=40&&!/^[=∫∑√∂≤≥π^\d\s*/+-]+$/.test(C)&&((s[g]||=[]).includes(C)||s[g].push(C));break}}let a=/```/.test(f)||e.hasCodeBlock,o=f.slice(0,2e4).split(`
 `).filter(g=>/[{}();=]/.test(g)&&/[a-zA-Z_]\w*\s*[(=]/.test(g)).length;(a||o>=3)&&(n.push("code"),/(error|exception|traceback|hata|çalışmı|doesn'?t work|not working|bug|fix|düzelt|neden|why)/i.test(i)?r.code_fix+=1.5:r.code_write>0?r.code_write+=1.2:r.code_fix+=1);let P=e.attachments||[],l=P.filter(g=>g.kind==="pdf"||g.kind==="office"||g.kind==="text"||g.kind==="pasted"),D=P.filter(g=>/\.(csv|tsv|xlsx|xls|ods)$/i.test(g.name||"")),u=P.filter(g=>g.kind==="image");l.length&&(r.summarize+=1.2,r.explain+=.4,n.push("document")),D.length&&(r.data_analysis+=2.5,n.push("sheet")),u.length&&(r.explain+=.6,n.push("image"));let c=V($A,t),Q=V(Ae,t),p=V(ee,t),z=(c||Q)&&!p;if(z){for(let g of["translate","summarize","rewrite"])r[g]*=.15;c&&(r.code_write+=2.6,n.push("build"))}v>250&&r.rewrite+r.summarize+r.translate===0&&(r.summarize+=.6);let w=rA.reduce((g,y)=>r[y]>r[g]?y:g,rA[0]),E=r[w];E===0?(w=v<=8?"short_qa":"explain",r[w]=.5,E=.5,n.push("default")):w==="explain"&&v<=12&&/\?\s*$/.test(f)&&r.explain<3;let k=Object.values(r).sort((g,y)=>y-g),j=k[0]-(k[1]||0),B=n.includes("default")?"low":j>=2?"high":j>=.8?"medium":"low",b=w,K=B,m=null,q=e.model||cA;if(q&&e.useModel!==!1&&v>=2)try{m=OA(q,MA(f,r,q.dim),e.personal||null)}catch{m=null}if(m){w=m.type;let g=m.type===b&&!n.includes("default");B=g&&(K!=="low"||m.prob>=.5)||m.prob>=.75?"high":m.prob>=.5||g&&m.prob>=.35?"medium":"low",g||n.push("model");let y=g||(r[m.type]||0)>=qe&&m.prob>=We||v<=Ke&&m.prob>=_e;if(e.lightGuard!==!1&&UA.has(m.type)&&!y){let I=null;for(let F of rA)!UA.has(F)&&(I===null||(m.probs[F]||0)>(m.probs[I]||0))&&(I=F);w=I,B="low",n.push("light_guard")}}c&&w==="code_fix"&&!n.includes("code")&&r.code_fix<1&&(w="code_write"),(z&&["translate","summarize","rewrite"].includes(w)||c&&!p&&w==="short_qa")&&(w=["translate","summarize","rewrite"].includes(b)?c?"code_write":"explain":b,B==="high"&&(B="medium"));let eA=t.map(g=>g.match(fe)||[]).sort((g,y)=>y.length-g.length)[0]||[],x=eA.length,H=[...new Set(eA.map(g=>g.trim()))].slice(0,3),d=(i.match(/^\s*([-*•]|\d+[.)])\s+/gm)||[]).length,L=P.reduce((g,y)=>g+(y.high||0),0),X=.12*Math.min(1,v/150)*2+.13*Math.min(4,x)+(/(kanıtla|ispatla|türet|prove|derive|rigorous)/i.test(i)?.12:0)+.05*Math.min(4,d)+.15*Math.min(1,L/5e4)+(w==="math"?.15:0)+(w==="code_write"||w==="code_fix"?.1:0)+(w==="research"?.1:0)+(c?.2:0);X=Math.max(0,Math.min(1,X));let Y=1;return V(VA,t)&&(Y*=.55,n.push("short")),V(ZA,t)&&(Y*=1.7,n.push("long")),d>=3&&(Y*=1+.08*Math.min(8,d)),{type:w,confidence:B,scores:r,complexity:X,lengthHint:Y,signals:n,words:v,hits:(s[w]||[]).slice(0,3),hardWords:H,bullets:d,attTokens:L,ruleType:b,ruleConfidence:K,source:m?"model":"rules",modelProb:m?Math.round(m.prob*100)/100:null}}var _={version:0,updated:null,contributors:0,k:{},outBias:null};var R={"fable 5.2":{id:"claude-fable-5-2",family:"fable",weight:10,ctx:1e6,eff:{def:"medium",x:!0}},"fable 5.1":{id:"claude-fable-5-1",family:"fable",weight:10,ctx:1e6,eff:{def:"high",x:!0}},"fable 5":{id:"claude-fable-5",family:"fable",weight:10,ctx:5e5,eff:{def:"high",x:!0}},"opus 5.5":{id:"claude-opus-5-5",family:"opus",weight:4,ctx:1e6,eff:{def:"medium",x:!0}},"opus 5":{id:"claude-opus-5",family:"opus",weight:5,ctx:1e6,eff:{def:"high",x:!0}},"opus 4.8":{id:"claude-opus-4-8",family:"opus",weight:5,ctx:5e5,eff:{def:"high",x:!0}},"opus 4.7":{id:"claude-opus-4-7",family:"opus",weight:5,ctx:5e5,eff:{def:"high",x:!0}},"opus 4.6":{id:"claude-opus-4-6",family:"opus",weight:5,ctx:5e5,eff:{def:"high",x:!1}},"opus 4.5":{id:"claude-opus-4-5",family:"opus",weight:5,ctx:2e5},"sonnet 5.5":{id:"claude-sonnet-5-5",family:"sonnet",weight:2,ctx:1e6,eff:{def:"high",x:!1}},"sonnet 5":{id:"claude-sonnet-5",family:"sonnet",weight:2,ctx:1e6,eff:{def:"high",x:!1}},"sonnet 4.6":{id:"claude-sonnet-4-6",family:"sonnet",weight:3,ctx:5e5,eff:{def:"high",x:!1}},"sonnet 4.5":{id:"claude-sonnet-4-5",family:"sonnet",weight:3,ctx:2e5},"haiku 5.5":{id:"claude-haiku-5-5",family:"haiku",weight:.1,longWeight:.5,longAbove:1e5,ctx:1e6,eff:{def:"medium",x:!1}},"haiku 4.5":{id:"claude-haiku-4-5",family:"haiku",weight:1,ctx:2e5}},af={fable:"fable 5.2",opus:"opus 5.5",sonnet:"sonnet 5.5",haiku:"haiku 5.5"},N={haiku:"Haiku 5.5",sonnet:"Sonnet 5.5",opus:"Opus 5.5",fable:"Fable 5.2"};var Pf=94900,tf=24800,sf=3600*1e3,of=0,zA=5,DA={claude_free:{session:375e3,weekly:375e4},claude_pro:{session:3e6,weekly:3e7},claude_team:{session:375e4,weekly:375e5},claude_max_5x:{session:15e6,weekly:15e7},claude_max_20x:{session:6e7,weekly:6e8}},lf=.8,T={multiplier:1.5,logSd:.4,startHour:5,endHour:11,tz:"America/Los_Angeles",tiers:["claude_free","claude_pro","claude_team","claude_max_5x","claude_max_20x"]};function gf(A){let e=new Intl.DateTimeFormat("en-US",{timeZone:T.tz,weekday:"short",hour:"numeric",hourCycle:"h23"}),f=Object.fromEntries(e.formatToParts(A).map(v=>[v.type,v.value]));return{wd:f.weekday,h:Number(f.hour)}}function bA(A=new Date){let{wd:e,h:f}=gf(A);return e!=="Sat"&&e!=="Sun"&&f>=T.startHour&&f<T.endHour}function ie(A=new Date){let e=new Date(A.toLocaleString("en-US",{timeZone:T.tz})),f=e.getTime()-new Date(A.toLocaleString("en-US",{timeZone:"UTC"})).getTime(),v=new Date(Date.UTC(e.getFullYear(),e.getMonth(),e.getDate()));return{start:v.getTime()+T.startHour*36e5-f,end:v.getTime()+T.endHour*36e5-f}}var mA={off:{m:0,sd:0},low:{m:.25,sd:.6},medium:{m:.7,sd:.6},high:{m:1.6,sd:.6},xhigh:{m:2.2,sd:.7},max:{m:3,sd:.7},auto:{m:.7,sd:.8}},QA=Object.fromEntries(Object.entries(mA).map(([A,e])=>[A,e.m]));function wf(A){let e=String(A||"").toLocaleLowerCase("tr");return/çok yüksek|ekstra|extra|x-?high/.test(e)?"xhigh":/maks|max/.test(e)?"max":/düşük|low/.test(e)?"low":/orta|medium/.test(e)?"medium":/yüksek|high/.test(e)?"high":/kapalı|off|none/.test(e)?"off":"auto"}var Z={beta:{code_fix:5.706,code_write:5.772,data_analysis:5.338,explain:5.624,file_create:6.061,math:5.412,research:5.327,rewrite:4.361,short_qa:5.31,summarize:4.807,translate:4.722,writing:5.779},sd:{code_fix:.594,code_write:.431,data_analysis:.578,explain:1.042,file_create:.573,math:.854,research:1.197,rewrite:1.262,short_qa:1.128,summarize:1.122,translate:1.345,writing:1.048},lengthHint:.157,complexity:1.047},ne=_.outBias&&_.outBias.users>=3?{mean:_.outBias.mean,sd:_.outBias.sd}:{mean:Math.log(1.3),sd:.35},uA={research:{median:1200,sd:.7,tool:{median:25e3,sd:.8}},file_create:{median:2500,sd:.7},data_analysis_with_file:{median:900,sd:.8,tool:{median:4e3,sd:1}}};function $(A){let e=String(A||"").toLowerCase(),f=e.match(/(fable|opus|sonnet|haiku)\s*(\d+(?:\.\d+)?)/);if(!f){let n=e.match(/(fable|opus|sonnet|haiku)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/);n&&(f=[n[0],n[1],n[3]?`${n[2]}.${n[3]}`:n[2]])}if(!f)return{key:null,info:null};let v=`${f[1]} ${f[2]}`;if(R[v])return{key:v,info:R[v]};let r=af[f[1]];return{key:r,info:R[r],approx:!0}}function iA(A,e){return A?A.longWeight&&e>A.longAbove?A.longWeight:A.weight:4}function cf(A){let e=A>>>0;return()=>{e=e+1831565813>>>0;let f=e;return f=Math.imul(f^f>>>15,f|1),f^=f+Math.imul(f^f>>>7,f|61),((f^f>>>14)>>>0)/4294967296}}function zf(A){let e=null;return()=>{if(e!==null){let n=e;return e=null,n}let f=0,v=0;for(;f===0;)f=A();v=A();let r=Math.sqrt(-2*Math.log(f));return e=r*Math.sin(2*Math.PI*v),r*Math.cos(2*Math.PI*v)}}var aA=(A,e)=>A[Math.min(A.length-1,Math.max(0,Math.floor(e*(A.length-1))))],ae=A=>{let e=Math.max(1,A.low||0),f=Math.max(e,A.high||0),v=Math.max(e,Math.min(f,A.mid||Math.sqrt(e*f)));return{mu:Math.log(v),sd:Math.max(.01,(Math.log(f)-Math.log(e))/(2*1.2816))}};function Df(A,e={},f=null){let v=A.type,r,n,i=null,t=e.promptTokens?.mid||0,s=e.attachmentTokens?.mid||0;if((v==="translate"||v==="rewrite")&&t>150)r=Math.log(1.05*t+40),n=.3;else if(v==="summarize"&&s+t>1500)r=Math.log(Math.min(1800,150+.03*(s+t))),n=.6;else if(v==="research"){let o=uA.research;r=Math.log(o.median),n=o.sd,i=o.tool}else if(v==="file_create"){let o=uA.file_create;r=Math.log(o.median),n=o.sd}else if(v==="data_analysis"&&s>0){let o=uA.data_analysis_with_file;r=Math.log(o.median),n=o.sd,i=o.tool}else r=Z.beta[v]??Z.beta.explain,n=Z.sd[v]??1;r+=Z.lengthHint*Math.log(A.lengthHint||1)+Z.complexity*(A.complexity||0);let a=f?.outputAdjust?.(v)||{mean:ne.mean,sd:ne.sd};return r+=a.mean,n=Math.sqrt(n*n+a.sd*a.sd)*(f?.outputScale?.()||1),{mu:r,sd:n,tool:i}}function uf(A){return{mu:A.mu+Math.log(T.multiplier),sd:Math.sqrt(A.sd*A.sd+T.logSd*T.logSd)}}function Bf(A,e){let f=_.k?.[A]?.[e];return f&&f.users>=3&&Number.isFinite(f.mu)&&Number.isFinite(f.sd)?{mu:f.mu,sd:f.sd}:null}function BA(A,e){let f=Bf(A,e);if(f)return f;let r=(DA[A]||DA.claude_pro)[e];return{mu:Math.log(100/r),sd:lf+(DA[A]?0:.4)}}function Pe(A,{samples:e=800}={}){let f=A.now??Date.now(),v=$(A.model),r=wf(A.effort),n=!1;r==="auto"&&v.info?.eff?.def&&(r=v.info.eff.def,n=!0);let i=mA[r]||mA.auto,t=A.tier||"claude_pro",s=A.cls,a=A.calib||null,o=A.promptTokens||{low:0,mid:0,high:0},P=A.attachmentTokens||{low:0,mid:0,high:0},l=A.history?.tokens||{low:0,mid:0,high:0},D=(A.history?.messages||0)>0&&l.high>0,u=A.history?.lastActivityAt||null,c="none",Q=0,p=null;D&&(u?(p=Math.max(0,(f-u)/6e4),c=f-u<sf?"warm":"cold",Q=c==="cold"?1:0):(c="unknown",Q=.5));let z=Pf+(A.memoryOn?tf:0),w=z+o.mid+P.mid+l.mid,E=iA(v.info,w),k=Df(s,{promptTokens:o,attachmentTokens:P},a),j=ae({low:o.low+P.low,mid:o.mid+P.mid,high:o.high+P.high}),B=ae(l),b=T.tiers.includes(t)&&bA(new Date(f)),K=(b?a?.kPosterior?.(t,"session_peak"):a?.kPosterior?.(t,"session"))||(b?uf(BA(t,"session")):BA(t,"session")),m=a?.kPosterior?.(t,"weekly")||BA(t,"weekly"),q=1,eA=Math.round(o.mid*7+P.mid*13+l.mid*3+s.type.length*101)||1,x=zf(cf(eA)),H={out:[],cost:[],sess:[],week:[],think:[]},d={input:0,history:0,tool:0,output:0,thinking:0};for(let h=0;h<e;h++){let C=x(),J=Math.exp(k.mu+k.sd*C),W=i.m>0?J*i.m*Math.exp(i.sd*x()-i.sd*i.sd/2):0,yA=o.mid+P.mid>0?Math.exp(j.mu+j.sd*x()):0,de=D?Math.exp(B.mu+B.sd*x()):0,he=Q>=1||Q>0&&h%2===0,pA=de*(he?1:of),EA=k.tool?Math.exp(Math.log(k.tool.median)+k.tool.sd*x()):0,tA=E*(yA+pA+EA+zA*(J+W)),HA=x();H.out.push(J),H.think.push(W),H.cost.push(tA),d.input+=yA,d.history+=pA,d.tool+=EA,d.output+=zA*J,d.thinking+=zA*W,H.sess.push(tA*Math.exp(K.mu+K.sd*HA)*q),H.week.push(tA*Math.exp(m.mu+m.sd*HA))}let L=h=>{let C=[...h].sort((J,W)=>J-W);return{low:aA(C,.1),mid:aA(C,.5),high:aA(C,.9),p80:aA(C,.8)}},X=L(H.sess),Y=L(H.week),g=a?.intervalScale?.()||1;if(g!==1)for(let h of[X,Y])mf(h,g);let y=d.input+d.history+d.tool+d.output+d.thinking,I=Object.fromEntries(Object.entries(d).map(([h,C])=>[h,y>0?C/y:0])),F=X.high/Math.max(1e-9,X.low),fA=F<3?"high":F<8?"medium":"low";return{model:v.key,modelApprox:!!v.approx,weight:E,effort:r,effortAssumed:n,tier:t,peak:b,cache:c,minutesSince:p,output:L(H.out),thinking:L(H.think),cost:L(H.cost),pct:{session:X,weekly:Y},confidence:fA,breakdown:I,context:{used:z+o.high+P.high+l.high+L(H.out).high,usedLow:z+o.low+P.low+l.low,window:v.info?.ctx||2e5,system:z}}}function mf(A,e){let f=A.mid;if(!(f>0)||!(e>0))return A;for(let v of["low","high","p80"])A[v]>0&&(A[v]=f*Math.pow(A[v]/f,e));return A}var se=["science","math","engineering","software","data_ai","academic","project","literature","business","finance","law","health","education","language","humanities","daily","general"],S={science:{stakes:1,depth:2},math:{stakes:1,depth:2},engineering:{stakes:1,depth:2},software:{stakes:1,depth:1},data_ai:{stakes:0,depth:1},academic:{stakes:1,depth:1},project:{stakes:0,depth:1,plan:1},literature:{stakes:0,depth:0,creative:1},business:{stakes:0,depth:0},finance:{stakes:2,depth:1},law:{stakes:2,depth:1},health:{stakes:2,depth:1},education:{stakes:0,depth:1},language:{stakes:0,depth:0,light:1},humanities:{stakes:0,depth:1},daily:{stakes:0,depth:0,light:1},general:{stakes:0,depth:0}},oe={science:["physics","chemistry","biology","astronomy","earth"],math:["pure","statistics"],engineering:["electrical","mechanical","civil","control"],software:["web","mobile","systems","general"],data_ai:["ml","llm","data"],academic:["paper","thesis","grant"],project:["planning","agile","startup"],literature:["poetry","fiction","analysis","screen"],business:["career","marketing","management"],finance:["investing","personal","accounting","economics"],law:["contract","civil","privacy","ip"],health:["medical","nutrition","fitness","mental"],education:["exam","homework","teaching"],language:["grammar","learning","translation"],humanities:["history","philosophy","society","psychology"],daily:["food","travel","home","fun","people"]},bf=[[/\b(fizik|kuantum|görelilik|izafiyet|elektromanyeti|manyetik alan|elektrik alan|parçacık|foton|elektron\b|elektronun|elektronlar|proton|nötron|optik|lazer|kırınım|girişim deseni|çift yarık|dalga fonksiyon|schrödinger|schrodinger|hamiltonyen|lagranj|kinetik enerji|potansiyel enerji|termodinami|entropi|ışık hızı|yerçekim|kütle çekim|kütleçekim|newton yasa|maxwell denklem|plazmon|yarı ?iletken|süper ?iletken|katı hal|spektroskopi|kırılma indis|polarizasyon|interferometre|michelson|fizeau|dalga boy|saçılma|frekans|rezonans)/i,2,"science","physics"],[/\b(physics|quantum|relativity|electromagnet\w*|particles?|photons?|electrons?|protons?|neutrons?|optics|lasers?|diffraction|wave ?function|schr[öo]dinger|hamiltonian|lagrangian|kinetic energy|potential energy|thermodynamics?|entropy|speed of light|gravity|gravitation\w*|maxwell'?s equations|plasmon\w*|semiconductors?|superconduct\w*|condensed matter|spectroscopy|refractive index|polari[sz]ation|interferometer|double[- ]slit|wavelengths?|scattering|rayleigh|resonance)\b/i,2,"science","physics"],[/\b(momentum|ivme|atom|hız vektör|sürtünme|eylemsizlik)/i,1,"science","physics"],[/\b(kimya|molekül|tepkime|reaksiyon denklem|asit|organik kimya|bileşik|katalizör|oksidasyon|indirgenme|kovalent|iyonik bağ|polimer|stokiyometri|titrasyon|periyodik tablo|elektronegatif|mol kütle)/i,2,"science","chemistry"],[/\b(chemistry|chemical|molecules?|molecular|acids?|organic chemistry|compounds?|catalysts?|oxidation|covalent|ionic bond|polymers?|stoichiometr\w*|titration|periodic table|electronegativ\w*|molar)\b/i,2,"science","chemistry"],[/\b(biyoloji|hücre zar|hücre bölün|mitoz|mayoz|dna|rna|genetik|enzim|evrim|türleşme|doğal seçilim|ekoloji|bakteri|virüs|mitokondri|fotosentez|nöron|organizma|kromozom|mutasyon|ekosistem)/i,2,"science","biology"],[/\b(biology|biological|dna|rna|genes?|genetics?|genome|enzymes?|evolution\w*|natural selection|ecolog\w*|bacteri\w*|virus\w*|mitochondri\w*|photosynthesis|neurons?|organisms?|chromosomes?|mutations?|ecosystems?|species)\b/i,2,"science","biology"],[/\b(protein|hücre)/i,1,"science","biology"],[/\b(astronomi|astrofizik|gezegen|galaksi|kara delik|karadelik|kozmoloji|teleskop|güneş sistemi|nebula|süpernova|ötegezegen|karanlık madde|büyük patlama|evrenin)/i,2,"science","astronomy"],[/\b(astronom\w*|astrophysics|planets?|galax\w*|black holes?|cosmolog\w*|telescopes?|solar system|nebula\w*|supernova\w*|exoplanets?|dark matter|big bang)\b/i,2,"science","astronomy"],[/\b(jeoloji|deprem|fay hatt|volkan|yanardağ|iklim değişik|küresel ısınma|atmosfer|tektonik|kayaç|mineral|okyanus akıntı)/i,2,"science","earth"],[/\b(geolog\w*|earthquakes?|volcan\w*|climate change|global warming|atmospher\w*|tectonic\w*|minerals?|ocean currents?)\b/i,2,"science","earth"],[/\b(bilim|bilimsel|deney\b|deneyi\b|deneyde|deneyler|deney düzene|hipotez|laboratuvar)/i,1,"science",null],[/\b(science|scientific|experiments?|hypothes[ie]s|laboratory|lab report)\b/i,1,"science",null],[/\b(matematik|denklem|türev|integral|diferansiyel|matris|özdeğer|özvektör|olasılık (hesab|dağılım|teori|yoğunluk)|koşullu olasılık|olasılığını hesapla|kombinasyon|permütasyon|teorem|lemma|ispat|kanıtla|polinom|logaritma|trigonometri|geometri|üçgen|asal sayı|topoloji|lineer cebir|doğrusal cebir|kalkülüs|fourier|laplace|koordinat sistem|küresel koordinat|silindirik koordinat|vektör alan|gradyan|diverjans|rotasyonel|seri açılım|taylor seri)/i,2,"math","pure"],[/\b(math\w*|equations?|derivatives?|integrals?|differential|matrix|matrices|eigen\w*|probability|combinatoric\w*|permutations?|theorems?|lemmas?|proofs?|prove|polynomials?|logarithms?|trigonometr\w*|geometry|prime numbers?|topolog\w*|linear algebra|algebra|calculus|fourier|laplace|coordinate systems?|vector fields?|divergence|taylor series)\b/i,2,"math","pure"],[/\b(istatistik|standart sapma|varyans|hipotez testi|p-?değeri|güven aralığı|regresyon|korelasyon|normal dağılım|olasılık dağılım|örneklem)/i,2,"math","statistics"],[/\b(statistic\w*|standard deviation|variance|hypothesis test\w*|p-?values?|confidence intervals?|regression|correlation|normal distribution|probability distribution|sample size)\b/i,2,"math","statistics"],[/\b(elektronik|devre(?! dışı)(\b|si|ler|yi|nin|de\b)|direnç|kondansatör|kapasitör|bobin|transistör|diyot|op-?amp|mosfet|arduino|raspberry|mikrodenetleyici|esp32|sensör|pcb|lehim|voltaj|kirchhoff|thevenin|norton eşdeğer|empedans|osiloskop|sinyal işleme|güç kaynağı|motor sürücü|röle|doğrultucu|yükselteç|lojik kapı|flip-?flop|alçak geçiren|yüksek geçiren|bant geçiren|kesim frekans|rc devre|rlc)/i,2,"engineering","electrical"],[/\b(electronics?|circuits?|resistors?|capacitors?|inductors?|transistors?|diodes?|op[- ]?amps?|mosfets?|arduino|raspberry pi|microcontrollers?|esp32|sensors?|pcb|solder\w*|voltage|kirchhoff|thevenin|impedance|oscilloscope|signal processing|power supply|relays?|rectifier|amplifiers?|logic gates?|flip-?flops?|low-pass|high-pass|band-pass|cutoff frequency|rc filter|rlc)\b/i,2,"engineering","electrical"],[/\b(gerilim|akım|ohm)/i,1,"engineering","electrical"],[/\b(makine mühendis|mukavemet|tork|dişli|rulman|solidworks|autocad|ısı transfer|akışkanlar mekaniği|türbin|hidrolik|pnömatik|cnc|3d yazıcı|sonlu eleman|teknik resim)/i,2,"engineering","mechanical"],[/\b(mechanical engineering|torque|gears?|bearings?|solidworks|autocad|heat transfer|fluid mechanics|turbines?|hydraulic\w*|pneumatic\w*|cnc|3d print\w*|finite element|fea|technical drawing)\b/i,2,"engineering","mechanical"],[/\b(inşaat mühendis|yapı statiği|betonarme|kiriş|zemin etüd|deprem yönetmeli|köprü tasarım|taşıyıcı sistem)/i,2,"engineering","civil"],[/\b(civil engineering|structural analysis|reinforced concrete|soil mechanics|bridge design|load-bearing)\b/i,2,"engineering","civil"],[/\b(kontrol sistem|pid|plc|scada|otomasyon|transfer fonksiyon|kararlılık analiz|endüstri mühendis|yalın üretim|kalite kontrol|üretim planlama)/i,2,"engineering","control"],[/\b(control systems?|pid|plc|scada|automation|transfer functions?|bode|nyquist|stability analysis|industrial engineering|lean manufacturing|six sigma|quality control)\b/i,2,"engineering","control"],[/\b(mühendis|prototip|teknik şartname)/i,1,"engineering",null],[/\b(engineering|engineers?|prototyp\w*|specifications?)\b/i,1,"engineering",null],[/\b(html|css|javascript|typescript|react|vue|angular|next\.?js|node\.?js|express\b|django|flask|fastapi|frontend|backend|web sitesi|web sayfası|tarayıcı eklenti|chrome eklenti|tailwind)/i,2,"software","web"],[/\b(html|css|javascript|typescript|react|vue|angular|next\.?js|node\.?js|express|django|flask|fastapi|frontend|backend|website|web app|browser extension|chrome extension|tailwind|rest api|graphql)\b/i,2,"software","web"],[/\b(android|ios uygulama|swift|kotlin|flutter|react native|mobil uygulama)/i,2,"software","mobile"],[/\b(android|ios app|swift|kotlin|flutter|react native|mobile app)\b/i,2,"software","mobile"],[/\b(sql|postgres|mysql|mongodb|veritabanı|docker|kubernetes|linux|bash\b|github|gitlab|ci\/cd|deploy|sunucu|aws|azure|nginx)/i,2,"software","systems"],[/\b(sql|postgres\w*|mysql|mongodb|database|docker|kubernetes|linux|bash|git (commit|push|pull|merge|rebase|branch|clone)|github|gitlab|ci\/cd|deploy\w*|servers?|aws|azure|gcp|nginx)\b/i,2,"software","systems"],[/\b(kod|yazılım|algoritma|nesneye yönelik|oop\b|python|java\b|c\+\+|c#|rust|golang|regex|debug|refactor|derleme|kütüphane|framework|npm|pip install|nesne yönelimli|veri yapı)/i,2,"software","general"],[/\b(code|coding|software|algorithms?|python|java|c\+\+|c#|rust|golang|regex|debug\w*|refactor\w*|compil\w*|library|framework|npm|pip|object[- ]oriented|data structures?|unit tests?|api)\b/i,2,"software","general"],[/\b(fonksiyon|program|uygulama)/i,1,"software","general"],[/\b(functions?|program|application|app)\b/i,1,"software","general"],[/\b(makine öğren|derin öğren|yapay zek|sinir ağ|model eğit|veri set|aşırı öğrenme|sınıflandırıcı|transformer|attention|dikkat mekanizma|pytorch|tensorflow|scikit|keras|hugging ?face|öznitelik|eğitim verisi)/i,2,"data_ai","ml"],[/\b(machine learning|deep learning|artificial intelligence|ai|neural net\w*|train(ing)? (a|the) model|datasets?|overfit\w*|classifiers?|transformers?|attention mechanism|self-attention|pytorch|tensorflow|scikit|keras|hugging ?face|features? engineering|training data)\b/i,2,"data_ai","ml"],[/\b(llm|büyük dil model|prompt|token|gpt|claude|chatgpt|gemini|embedding|fine-?tun|ince ayar|rag\b|ajan\b|ajanlar|ajanı|agent)/i,2,"data_ai","llm"],[/\b(llms?|large language models?|prompts?|prompting|tokens?|gpt|claude|chatgpt|gemini|embeddings?|fine-?tun\w*|rag|agents?|agentic)\b/i,2,"data_ai","llm"],[/\b(veri analiz|veri bilim|pandas|numpy|dataframe|csv|excel|grafik çiz|görselleştir|dashboard|power bi|tableau|pivot)/i,2,"data_ai","data"],[/\b(data analysis|data science|pandas|numpy|dataframes?|csv|spreadsheets?|excel|visuali[sz]\w*|dashboards?|power bi|tableau|pivot tables?)\b/i,2,"data_ai","data"],[/\b(akademik|tez\b|tezim|tezin|tezde|tezi\b|doktora tez|yüksek lisans|literatür|kaynakça|atıf|apa format|ieee format|hakem yorum|hakem değerlendir|hakemler|dergi(ye)? gönder|yayınlanmış|yayın listesi|konferans|bildiri\b|bildirisi|bildiri özet|araştırma sorusu|yöntem bölüm|bulgular bölüm|tartışma bölüm|giriş bölüm|abstract|makale(mi|yi|nin)? (yaz|düzenle|gözden)|bilimsel makale|yorum makalesi|preprint|arxiv)/i,2,"academic","paper"],[/\b(academic|thesis|dissertation|phd|master'?s|literature review|bibliography|citations?|cite|apa style|ieee style|mla|peer review\w*|reviewers?|journals?|publications?|conference paper|manuscript|research question|methodology|findings|abstract|preprint|arxiv|research paper)\b/i,2,"academic","paper"],[/\b(tez\b|tezim|bitirme projesi|bitirme tezi)/i,1,"academic","thesis"],[/\b(tübitak|2209|1001|2247|burs başvuru|proje öneri|hibe|fon başvuru|motivasyon mektub|niyet mektub)/i,2,"academic","grant"],[/\b(grant proposal|research proposal|funding application|scholarship|fellowship|statement of purpose|motivation letter)\b/i,2,"academic","grant"],[/\b(makale)/i,1,"academic","paper"],[/\b(proje plan|proje yönetim|iş paket|iş plan|zaman çizelge|gantt|kilometre taş|yol harita|görev dağılım|paydaş|risk yönetim|fizibilite|teslim tarihi|iş akışı|takvim(i)? (çıkar|hazırla|oluştur)|planlama)/i,2,"project","planning"],[/\b(project plan\w*|project management|work packages?|business plan|timelines?|gantt|milestones?|roadmap|stakeholders?|risk management|feasibility|deliverables?)\b/i,2,"project","planning"],[/\b(deadlines?|workflow|schedule)\b/i,1,"project","planning"],[/\b(sprint|scrum|agile|çevik|kanban|backlog|jira|trello)/i,2,"project","agile"],[/\b(sprints?|scrum|agile|kanban|backlog|jira|trello|okrs?)\b/i,2,"project","agile"],[/\b(girişim|startup|mvp|iş modeli|yatırımcı sunum|pitch deck|ürün yönetim)/i,2,"project","startup"],[/\b(startups?|mvp|business model|pitch deck|product management|go-to-market)\b/i,2,"project","startup"],[/\b(proje|plan\b|planla|planı\b|planın|planlar)/i,1,"project",null],[/\b(projects?|plan)\b/i,1,"project",null],[/\b(şiir|dize\b|dizeler|dizesi|kafiye|uyak|hece ölçü|aruz|nazım|serbest vezin|gazel)/i,2,"literature","poetry"],[/\b(poems?|poetry|verses?|rhym\w*|stanzas?|limericks?|free verse)\b/i,2,"literature","poetry"],[/\b(hikaye|hikâye|öykü|roman(?! (empire|imparatorlu|hukuk|rakam))\b|romanı|romanın|romanda|romanlar|ana karakter|karakter gelişim|karakter analiz|kurgu|olay örgü|anlatıcı|masal|fantastik|bilim ?kurgu|distopya|ütopya|kahraman|diyalog yaz)/i,2,"literature","fiction"],[/\b(story|stories|short story|novel|main characters?|character development|fiction|plot twist|storyline|narrator|fairy tales?|fantasy|sci-?fi|science fiction|dystopi\w*|protagonist|dialogue)\b/i,2,"literature","fiction"],[/\b(edebiyat|edebi\b|edebî|edebi (akım|eser|metin|tür)|şair|metin çözümleme|metin inceleme|romanın teması|şiirin teması|ana tema|motif|sembol|alegori|divan edebiyat|tanzimat|servet-i fünun|kitap özeti|kitabın ana fikri|okuma notu|orhan pamuk|sait faik|nazım hikmet|yaşar kemal|oğuz atay|shakespeare|dostoyevski|tolstoy|kafka|camus)/i,2,"literature","analysis"],[/\b(literature|literary|poets?|close reading|central theme|theme of the (novel|poem|story|book)|motifs?|symbolism|allegor\w*|book summary|book review|shakespeare|dostoevsky|tolstoy|kafka|camus|orwell)\b/i,2,"literature","analysis"],[/\b(film senaryo|dizi senaryo|senaryo yaz|sahne|tiyatro|oyun metni)/i,2,"literature","screen"],[/\b(screenplay|theat(er|re)|stage play|film script)\b/i,2,"literature","screen"],[/\b(yaratıcı yazı|yazarı\b|yazarın|yazarlar)/i,1,"literature",null],[/\b(creative writing|authors?|writers?)\b/i,1,"literature",null],[/\b(özgeçmiş|cv\b|ön yazı|iş başvuru|mülakat|linkedin|kariyer|terfi|maaş görüşme|işe alım|insan kaynak|staj başvuru)/i,2,"business","career"],[/\b(resume|cv|cover letter|job application|job interview|interview|linkedin|career|promotion|salary negotiation|hiring|recruit\w*|human resources|internship)\b/i,2,"business","career"],[/\b(pazarlama|reklam|kampanya|marka|müşteri|satış|sosyal medya|instagram|tiktok|seo|e-?ticaret|içerik takvim|hedef kitle|rakip analiz|swot)/i,2,"business","marketing"],[/\b(marketing|advertis\w*|campaigns?|brand\w*|customers?|sales|social media|instagram|tiktok|seo|e-?commerce|content calendar|target audience|competitor analysis|swot)\b/i,2,"business","marketing"],[/\b(yönetici|ekip yönet|ekip arkadaş|çalışanım|çalışanlar|toplantı|performans değerlendir|şirket|kurumsal|iş e-?posta|müdür|geri bildirim ver)/i,1.5,"business","management"],[/\b(manager|team lead\w*|team members?|employees?|coworkers?|colleagues?|meetings?|performance review|company|corporate|business email|kpis?|give feedback)\b/i,1.5,"business","management"],[/\b(borsa|hisse|yatırım|fon\b|kripto|bitcoin|portföy|temettü|halka arz)/i,2,"finance","investing"],[/\b(stocks?|shares|invest(ing|ment|ments|or|ors)?|funds?|crypto\w*|bitcoin|portfolio|dividends?|ipo|etf)\b/i,2,"finance","investing"],[/\b(kredi|konut kredi|faiz|bütçe|tasarruf|emeklilik|bes\b|sigorta|borç|taksit|kira artış)/i,2,"finance","personal"],[/\b(loans?|mortgage|interest rates?|budget\w*|savings|retirement|pension|insurance|debt|installments?)\b/i,2,"finance","personal"],[/\b(vergi|kdv|muhasebe|bilanço|gelir tablo|nakit akış|fatura|e-?fatura|amortisman|maliyet muhasebe)/i,2,"finance","accounting"],[/\b(tax(es)?|taxation|taxable|vat|accounting|balance sheet|income statement|cash flow|invoices?|depreciation|bookkeeping)\b/i,2,"finance","accounting"],[/\b(ekonomi|enflasyon|döviz|kur farkı|merkez bankası|gsyh|makroekonomi|mikroekonomi|arz ve talep|resesyon)/i,2,"finance","economics"],[/\b(econom\w*|inflation|exchange rates?|currency|central bank|gdp|macroeconomic\w*|microeconomic\w*|supply and demand|recession)\b/i,2,"finance","economics"],[/\b(sözleşme|kira sözleşme|kiracı|ev sahibi|ihtarname|tazminat|kıdem tazminat|iş hukuk|lisans sözleşme|kullanım koşul|hizmet sözleşme)/i,2,"law","contract"],[/\b(contracts?|lease|tenants?|landlords?|damages|severance|employment law|license agreement|terms of (service|use)|nda|non-disclosure)\b/i,2,"law","contract"],[/\b(hukuk|kanun|yasa\b|yasası|yasal|yönetmelik|hakem heyet|tüketici hak|dava|mahkeme|avukat|hakim|savcı|dilekçe|miras|boşanma|velayet|anayasa|tck|tmk|icra\b|icra takib|tebligat)/i,2,"law","civil"],[/\b(law|legal\w*|statutes?|regulations?|lawsuits?|courts?|attorneys?|lawyers?|judges?|petitions?|inheritance|divorce|custody|constitution\w*|liability|litigation|appeals?)\b/i,2,"law","civil"],[/\b(kvkk|gdpr|kişisel veri|gizlilik politika|aydınlatma metn|çerez politika)/i,2,"law","privacy"],[/\b(gdpr|ccpa|personal data|privacy polic\w*|cookie polic\w*|data protection)\b/i,2,"law","privacy"],[/\b(telif|marka tescil|patent|fikri mülkiyet|lisans hakk|açık kaynak lisans|gpl|mit lisans)/i,2,"law","ip"],[/\b(copyright|trademarks?|patents?|intellectual property|open[- ]source licen[sc]e|gpl|mit license|fair use)\b/i,2,"law","ip"],[/\b(sağlık|sağlıklı|doktor(\b|um|u\b|lar)|hekim|baş ağrı|baş dönme|bulanık görme|bulantı|kusma|öksürük|ishal|nefes darlı|çarpıntı|hastane|ilaç|doz|yan etki|belirti|semptom|tansiyon|şeker hastalığ|diyabet|kolesterol|enfeksiyon|antibiyotik|aşı\b|aşısı|aşılar|aşılama|hastalık|tedavi|teşhis|kanser|migren|alerji|hamile|gebelik|reçete|muayene|tahlil|kan değer)/i,2,"health","medical"],[/\b(health|healthy|doctors?|hospital|headaches?|dizziness|nausea|cough\w*|shortness of breath|medications?|medicine|dose|dosage|side effects?|symptoms?|blood pressure|diabetes|cholesterol|infections?|antibiotics?|vaccines?|diseases?|treatment|diagnos\w*|cancer|migraine|allerg\w*|pregnan\w*|prescription|lab results)\b/i,2,"health","medical"],[/\b(beslenme|diyet|kalori|vitamin|protein tozu|protein ihtiyac|günlük protein|makro besin|öğün plan|aralıklı oruç)/i,2,"health","nutrition"],[/\b(nutrition|diet\w*|calories?|vitamins?|protein powder|protein intake|macros|meal plan|intermittent fasting|fasting)\b/i,2,"health","nutrition"],[/\b(egzersiz|antrenman|spor salonu|kas yap|koşu program|esneme|fitness)/i,2,"health","fitness"],[/\b(exercise routine|workouts?|gym|running plan|stretching|fitness)\b/i,2,"health","fitness"],[/\b(psikolog|psikiyatr|terapi|kaygı|anksiyete|depresyon|stres|uyku|motivasyonum|tükenmişlik)/i,2,"health","mental"],[/\b(psychologists?|psychiatr\w*|therapy|therapist|anxiety|depression|stress(?! test)|insomnia|sleep (schedule|quality|problems?)|burnout)\b/i,2,"health","mental"],[/\b(parasetamol|ibuprofen|aspirin|majezik|parol|nurofen|antidepresan|antihistamin|kortizon|insülin|metformin|tansiyon ilac|ağrı kesici|kas gevşetici)/i,2,"health","medical"],[/\b(paracetamol|acetaminophen|ibuprofen|aspirin|antidepressants?|antihistamines?|cortisone|insulin|metformin|painkillers?|can i take)\b/i,2,"health","medical"],[/\b(ağrı|ateş|kilo|kalp)/i,1,"health","medical"],[/\b(pain|fever|weight loss|heart)\b/i,1,"health","medical"],[/\b(sınav|vize sınav|vizeler|final sınav|finaller|quiz|yks|tyt|ayt|kpss|ales|lgs|soru bankas|çoktan seçmeli|deneme sınav|sınava hazırlan)/i,2,"education","exam"],[/\b(exams?|midterms?|finals|quiz\w*|gre|gmat|multiple[- ]choice|practice test|test prep)\b/i,2,"education","exam"],[/\b(ödev|ödevim|ders not|ders çalış|konu anlatım|çalışma plan|dönem ödev|proje ödev|hoca)/i,2,"education","homework"],[/\b(homework|assignments?|lecture notes|study plan|study guide|coursework|problem sets?)\b/i,2,"education","homework"],[/\b(öğretmen|öğrenci|müfredat|ders plan|ders anlat|sınıf yönetim|eğitim materyal|kazanım)/i,2,"education","teaching"],[/\b(teachers?|students?|curriculum|syllab\w*|lesson plans?|classroom|teaching materials?|learning outcomes?)\b/i,2,"education","teaching"],[/\b(ders|üniversite|lise|okul)/i,1,"education",null],[/\b(course|classroom|university|college|school)\b/i,1,"education",null],[/\b(dil ?bilgisi|gramer|eş anlam|zıt anlam|telaffuz|okunuş|deyim|atasöz|cümle yapı|imla|yazım kural|noktalama|kelime anlam)/i,2,"language","grammar"],[/\b(grammar|synonyms?|antonyms?|pronunciation|idioms?|proverbs?|sentence structure|spelling|punctuation|vocabulary|tenses?|present perfect|past perfect)\b/i,2,"language","grammar"],[/\b(ingilizce öğren|almanca öğren|dil öğren|ielts|toefl|yds|yökdil|kelime ezber|seviye testi)/i,2,"language","learning"],[/\b(learn (english|german|french|spanish|turkish|japanese)|language learning|ielts|toefl|cefr|flashcards?)\b/i,2,"language","learning"],[/\b(çevir|tercüme|ingilizcesi|türkçesi|almancası|ingilizceye|türkçeye)/i,2,"language","translation"],[/\b(translat\w*|into english|into turkish|how do you say)\b/i,2,"language","translation"],[/\b(tarihsel|tarihte|tarihçi|tarih dersi|osmanlı|selçuklu|bizans|imparatorluk|kurtuluş savaşı|dünya savaşı|antik|ortaçağ|rönesans|sanayi devrimi|fransız devrimi)/i,2,"humanities","history"],[/\b(history of|historical|historians?|world history|art history|in history|ottoman|byzantine|empires?|world war|ancient|medieval|renaissance|industrial revolution|french revolution)\b/i,2,"humanities","history"],[/\b(felsefe|filozof|etik\b|etiği|ahlak|varoluş|epistemoloji|ontoloji|metafizik|nietzsche|kant\b|platon|aristoteles|sokrates|stoacı)/i,2,"humanities","philosophy"],[/\b(philosoph\w*|ethic\w*|moral\w*|existential\w*|epistemolog\w*|ontolog\w*|metaphysic\w*|nietzsche|kant|plato|aristotle|socrates|stoic\w*)\b/i,2,"humanities","philosophy"],[/\b(sosyoloji|toplum|kültür|antropoloji|siyaset|siyasi|politikacı|seçimler|seçim sonuç|genel seçim|yerel seçim|demokrasi|ideoloji|mitoloji|din\b|teoloji|arkeoloji|coğrafya|göç)/i,2,"humanities","society"],[/\b(sociolog\w*|society|cultur\w*|anthropolog\w*|politic\w*|elections?|democracy|ideolog\w*|mytholog\w*|religions?|theolog\w*|archaeolog\w*|geography)\b/i,2,"humanities","society"],[/\b(psikoloji|bilişsel|davranış bilim|bilinçaltı)/i,2,"humanities","psychology"],[/\b(psychology|cognitive|behavio(u)?ral science|subconscious)\b/i,2,"humanities","psychology"],[/\b(yemek|tarif\b|tarifi|tarifler|mutfak|kahvaltı|akşam yemeğ|fırında|pişir|tatlı tarif|çorba|salata|malzeme listesi)/i,2,"daily","food"],[/\b(recipes?|cook(ing|ed|s)?|kitchen|breakfast|dinner|lunch|bak(e|ing)|soup|salad|ingredients?)\b/i,2,"daily","food"],[/\b(seyahat|tatil|gezi\b|gezisi|otel|uçak bilet|gezilecek yer|rota\b|rotası|vize başvuru|schengen|valiz|kamp\b|kampa|kamping)/i,2,"daily","travel"],[/\b(travel\w*|vacation|holiday|trip|hotels?|flights?|itinerar\w*|places to visit|packing list|camping)\b/i,2,"daily","travel"],[/\b(ev temizli|dekorasyon|bahçe|bitki bakım|evcil hayvan|kedi|köpek|tadilat|mobilya|alışveriş|hangi telefon|hangi laptop)/i,2,"daily","home"],[/\b(house cleaning|decor\b|decorat(e|ing|ion)|garden\w*|houseplants?|pets?|cats?|dogs?|renovat\w*|furniture|shopping|which (phone|laptop) should)\b/i,2,"daily","home"],[/\b(film öneri|dizi öneri|kitap öneri|oyun öneri|kutu oyun|hobi|futbol|maç|kıyafet|moda\b|modası|makyaj|şaka|bilmece|bulmaca)/i,2,"daily","fun"],[/\b(movie recommendations?|board games?|family night|tv shows?|book recommendations?|game recommendations?|hobb(y|ies)|football|soccer|outfits?|fashion|makeup|jokes?|riddles?|puzzles?)\b/i,2,"daily","fun"],[/\b(sevgilim|arkadaşım|annem|babam|ailem|ilişkim|ilişki tavsiye|doğum günü|hediye|düğün|davetiye|tebrik)/i,2,"daily","people"],[/\b(girlfriend|boyfriend|my friend|my mom|my dad|my family|my relationship|relationship advice|dating|birthday|gifts?|wedding|invitation|congratulat\w*)\b/i,2,"daily","people"],[/\b(manyeti|süperpozisyon|belirsizlik ilkesi|heisenberg|dalga-parçacık|fotoelektrik|higgs|bozon|kuark|nükleer|radyoaktif|yarılanma ömr|fisyon|füzyon|kaldırma kuvvet|arşimet|statik elektrik|donma noktas|kaynama noktas|buharlaşma|maddenin hal|gel-?git|ayın evre|güneş tutulma|ay tutulma|kuyruklu yıldız|meteor|yörünge|astronot|roket|uzay istasyon|ozon|sera gaz|karbon salın|fosil|dinozor|bağışıklık|antikor|hormon|metabolizma|sinir sistem|kalıtım|mendel|nesli tüken|izotop|elektroliz|alaşım|ışığın|sesin hız|basınç)/i,1.5,"science",null],[/\b(magnet\w*|superposition|uncertainty principle|heisenberg|photoelectric|higgs|bosons?|quarks?|nuclear|radioactiv\w*|half-life|fission|fusion|buoyancy|archimedes|static electricity|freezing point|boiling point|evaporation|states of matter|tides?|moon phases?|eclipses?|comets?|meteors?|orbits?|astronauts?|rockets?|space station|ozone|greenhouse gas\w*|carbon emissions?|fossils?|dinosaurs?|immune system|antibod\w*|hormones?|metabolism|nervous system|heredity|mendel\w*|extinct\w*|isotopes?|electrolysis|alloys?|speed of sound|air pressure)\b/i,1.5,"science",null],[/\b(yıldızın|yıldızlar|metaller|bitkiler|hayvanlar|canlılar|sıcaklık|donar|erir)/i,1,"science",null],[/\b(stars?|metals?|plants?|animals|temperature|freez(e|es|ing)|melt(s|ing)?)\b/i,1,"science",null],[/\b(alt küme|boş küme|kümeler|bölünebil|asal|tam sayı|kesir|oran ?orantı|faktöriyel|yakınsa|ıraksa|limit al|limitini|sınır değer|parabol|hiperbol|elips|pisagor|sinüs|kosinüs|tanjant|determinant|doğrusal denklem|denklem sistem|eşitsizli|mutlak değer|karmaşık sayı|kompleks sayı|bayes|beklenen değer|rastgele değişken|binom|poisson|markov|graf teori|kombinatorik|modüler aritmetik|sayılar teori|2 sigma|sigma dışı)/i,1.5,"math",null],[/\b(subsets?|empty set|set theory|divisib\w*|primes?|integers?|fractions?|factorial|converg\w*|parabola|hyperbola|ellipse|pythagor\w*|sine|cosine|tangent line|determinant|linear equations?|system of equations|solve the system|absolute value|complex numbers?|bayes\w*|posterior|expected value|random variables?|binomial|poisson|markov|graph theory|combinatorics|modular arithmetic|number theory)\b/i,1.5,"math",null],[/\b(series|limits?|prior|angles?|circle|vectors?)\b/i,1,"math",null],[/\b(ac motor|dc motor|step motor|servo|enkoder|555|entegre devre|şarj kontrol|güneş panel|batarya|akü|invertör|inverter|trafo|transformatör|jeneratör|kablo kesit|topraklama|elektrik tesisat|rüzgar yük|statik hesap|yük hesab|basınç kab|kaynak dikiş|cıvata|tolerans|malzeme seçim|robot|drone|dron|iha\b|baz direnc|anahtar olarak|pascal ilke)/i,1.5,"engineering",null],[/\b(ac motors?|dc motors?|stepper|servos?|encoders?|555 timer|integrated circuits?|charge controller|solar panels?|batter(y|ies)|inverters?|generators?|wiring|grounding|wind load|load calculation|pressure vessels?|welding|bolts?|tolerances?|material selection|robot\w*|drones?|3d printer|stepper motor)\b/i,1.5,"engineering",null],[/\b(motor|çelik|alüminyum|verim)/i,1,"engineering",null],[/\b(motors?|steel|aluminum|efficiency)\b/i,1,"engineering",null],[/\b(monorepo|paket yönetici|bellek sızıntı|iş parçacığı|thread|coroutine|async|asenkron|promise|callback|generic tip|derleyici|birim test|test yaz|betik|komut satır|terminal|kod taban|commit|branch|pull request|bağımlılık|endpoint|json|yaml|dosyaları yeniden adlandır|index out of|stack overflow|null pointer)/i,1.5,"software",null],[/\b(monorepo|repo(sitory)?|package manager|memory leaks?|threads?|coroutines?|async|await|promises?|callbacks?|generics?|interfaces?|compilers?|unit tests?|scripts?|command line|cli|vs ?code|ide|codebase|commits?|branch(es)?|pull requests?|merge conflicts?|dependenc(y|ies)|endpoints?|json|yaml|xml|index out of bounds|stack overflow|runtime|panics?)\b/i,1.5,"software",null],[/\b(dil model|yapay zeka model|kendi verim|verimle|gradyan iniş|kayıp fonksiyon|doğruluk oran|tahmin model|öneri sistem|görüntü işleme|nesne tanıma|ses tanıma|chatbot|sohbet bot|kümeleme|k-means|karar ağac|rastgele orman|xgboost|veri temizle|veriyi görselleştir|grafikle|grafiğe dök)/i,1.5,"data_ai",null],[/\b(language models?|gradient descent|loss function|accuracy|precision and recall|predictive models?|recommendation systems?|computer vision|image recognition|object detection|speech recognition|chatbots?|clustering|k-means|decision trees?|random forest|xgboost|data cleaning|visuali[sz]e|charts?|graphs?|inference|benchmarks?|model weights)\b/i,1.5,"data_ai",null],[/\b(araştırma öneri|doktora başvuru|yüksek lisans başvuru|kapak mektub|editöre|sistematik derleme|meta-?analiz|et al|kaynak göster|alıntı|intihal|benzerlik oran|turnitin|akademik dil|bilimsel yazım|deney rapor|lab rapor|sempozyum|yazar sıra|impact factor|scopus|web of science)/i,1.5,"academic",null],[/\b(systematic reviews?|meta-?analys[ie]s|et al|citing|plagiarism|turnitin|academic writing|scientific writing|lab reports?|symposium|authorship|impact factor|scopus|web of science|letter to the editor|research proposals?|phd application|grad school|papers)\b/i,1.5,"academic",null],[/\b(organizasyon|etkinlik plan|yapılacaklar|görev liste|önceliklendir|öncelik sıra|haftalık görev|aylık hedef|kaynak tahsis|proje bütçe|iş bölüm|lansman plan|takip tablo|ilerleme rapor|retrospektif|hedeflere böl|adımlara böl)/i,1.5,"project",null],[/\b(event planning|to-?do lists?|task lists?|prioriti[sz]\w*|rice scoring|moscow method|weekly tasks|break (this|it) (down|into)|action plan|resource allocation|project budget|launch plan|trackers?|progress reports?|retrospectives?)\b/i,1.5,"project",null],[/\b(anısına|ağıt|dörtlük|mısra|büyü sistem|dünya kurgu|ejderha|kötü karakter|antagonist|hikayeye devam|hikâyeye devam|devamını yaz|yabancılaşma|dönüşüm'?ün|kitap incele|kitap yorum|edebi akım|realizm|natüralizm|postmodern)/i,1.5,"literature",null],[/\b(elegy|memorial poem|haiku-style|haiku poem|magic systems?|worldbuilding|dragons?|villains?|antagonists?|continue (this|the) story|chapters?|narratives?|alienation|metamorphosis|book analysis|literary movements?|realism|romanticism|postmodern\w*)\b/i,1.5,"literature",null],[/\b(oryantasyon|yeni başlayan|basın bülten|ürün lansman|ürün tanıtım|zam iste|maaş artış|patron|yöneticim|müdürüm|satış görüşme|itirazları|fiyat teklif|müşteri şikayet|iş ortaklı|tedarikçi|bayi|franchise|şirket kur|resmi e-?posta|kurumsal iletişim|halkla ilişki|yeni işim)/i,1.5,"business",null],[/\b(onboarding|new hires?|press release|product launch|ask (my )?(boss|manager) for a raise|pay raise|boss|sales calls?|objection handling|customer complaints?|partnerships?|suppliers?|vendors?|franchise|announcing my new job|new job|job offer|negotiat\w*|public relations)\b/i,1.5,"business",null],[/\b(altın\b|altını|gram altın|dolar\b|doları|dolar kur|euro|para biriktir|birikim|taksit|kredi kart|maaşım|gelir gider|giderler|kâr|değerleme|dcf|şirket değer|hisse senedi|tahvil|bono|mevduat|vadeli|yatırım fon|kripto para|net servet)/i,1.5,"finance",null],[/\b(gold|dollars?|euros?|save money|savings account|compound interest|installments?|credit cards?|salary|income|expenses?|profit|valuation|dcf|bonds?|deposits?|car loan|pay off|net worth|financial|money)\b/i,1.5,"finance",null],[/\b(yasal olarak|hukuken|kanunen|haklarım|hakkım var mı|şikayet et|savcılı|polise|gürültü|trafik ceza|cezasına itiraz|şarkı söz|telif hakk|izin almadan|sözleşme taslağ|gizlilik sözleşme|noter|vekaletname|tapu|imar|miras pay|nafaka|işten çıkar|mobbing|sgk|ihbar süre)/i,1.5,"law",null],[/\b(legally|my rights|is it legal|sue|police|noise complaints?|traffic tickets?|song lyrics|without permission|draft (a|an) (contract|agreement)|notary|power of attorney|deeds?|zoning|alimony|wrongful termination|harassment|evictions?|copyrighted)\b/i,1.5,"law",null],[/\b(ateşi|ateş düşür|çocuğumun|bebeğimin|kas ağrı|sıcak mı soğuk mu|buz koy|su içmeli|kaç litre su|koşu\b|koşuya|koşmaya|5 km|yürüyüş|kansızlık|demir eksik|b12|d vitamin|tahlil sonuç|kan tahlil|röntgen|ultrason|eczane|şurup|merhem|sivilce|egzama|saç dökül|diş\b|dişim|diş ağrı|diş eti|dişçi|gözüm|gözlük|kulak ağrı|boğaz ağrı|grip|soğuk algınlığı|covid|nezle|astım|uykusuzluk|yorgunluk|halsizlik|kilo ver|kilo al|zayıfla|hangi besin|besinler)/i,1.5,"health",null],[/\b(drink (enough )?water|hydration|go running|start running|beginner run\w*|5k|10k|marathon|jogging|anemia|iron deficiency|b12|vitamin d|blood tests?|x-?rays?|mri|ultrasound|pharmacy|syrup|ointment|acne|eczema|hair loss|toothache|sore throat|flu|cold symptoms|covid|asthma|fatigue|lose weight|gain weight|muscle pain|sore muscles|ice or heat|fever|my (child|baby|son|daughter) (has|is))\b/i,1.5,"health",null],[/\b(öğretir gibi|yaşındaki birine|çocuğa anlat|ezber teknik|ezberle|çalışma teknik|pomodoro|not alma|konu tekrar|lise öğrenci|ortaokul|ilkokul|sözlü sınav|not ortalama|transkript|ders seçim|bölüm seçim)/i,1.5,"education",null],[/\b(like i'?m (5|five|a child|ten)|eli5|teach me|memori[sz]\w*|study techniques?|pomodoro|note-?taking|revision|high school|middle school|elementary school|gpa|transcripts?|quiz me|test me|lessons?)\b/i,1.5,"education",null],[/\b(fransızca|almanca|ispanyolca|italyanca|japonca|korece|çince|rusça|fiil çekim|çekimleri|geçmiş zaman|gelecek zaman|nasıl söylenir|nasıl denir|sözcük|cümle kur|dil kurs|aksan)/i,1.5,"language",null],[/\b(french|german|spanish|italian|japanese|korean|chinese|mandarin|russian|conjugat\w*|past tense|future tense|how (do|would) (you|i) say|phrasal verbs?|accent|fluent|fluency)\b/i,1.5,"language",null],[/\b(rönesans|reform hareket|aydınlanma çağ|sömürge|kolonyal|padişah|atatürk|cumhuriyet|devrim|ihtilal|antik yunan|roma imparator|mezopotamya|medeniyet|uygarlı|özgür irade|determinizm|bilinç nedir|zihin felsefe|hayatın anlam|faydacılık|varoluşçuluk|nihilizm|marksizm|kapitalizm|sosyalizm|liberalizm|feminizm|insan hakları|şehirleşme|kentleşme|nüfus|demografi|eşitsizlik|savaşı|savaşın)/i,1.5,"humanities",null],[/\b(renaissance|reformation|enlightenment|coloni\w*|emperors?|sultans?|revolution|civili[sz]ations?|ancient (greece|rome|egypt)|mesopotamia|free will|determinism|consciousness|philosophy of mind|meaning of life|utilitarian\w*|existentialism|nihilism|marxism|capitalism|socialism|liberalism|feminism|human rights|urbani[sz]ation|populations?|demograph\w*|inequality|art movements?|wars?)\b/i,1.5,"humanities",null],[/\b(ekmek|mayala|hamur|kek\b|keki|kurabiye|börek|pilav|tavuk|sebze|meyve|kahve|balon tur|kapadokya|müze|plaj|tatile|ne giysem|ne giyeyim|tuvalet eğitim|mama\b|veteriner|yavru|akvaryum|saksı|çiçek|leke|çamaşır|ütü|bulaşık|evlilik teklif|buluşma|sürpriz|bayram|yılbaşı|hafta sonu|piknik|bisiklet|telefon öneri|laptop öneri|kulaklık)/i,1.5,"daily",null],[/\b(bread|dough|yeast|cakes?|pasta|rice|chicken|vegetables?|fruits?|coffee|tea|balloon (ride|tour)|tours?|museums?|beach|pack for|what (should i|to) (wear|pack)|potty training|vet|veterinar\w*|puppy|kitten|aquarium|flowers?|stains?|laundry|ironing|dishes|date night|surprise|celebrat\w*|weekend|picnic|bikes?|headphones|which (phone|laptop|car))\b/i,1.5,"daily",null],[/\b(levha tektonig|levha tektoniğ|mikroorganizma|elektrik yuku|elektrik yükü|karbondioksit|serbest dusme|serbest düşme|besin zincir|erime nokta|yer cekimi|yer çekimi|egik atis|eğik atış|ışık yılı|isik yili|mikroskop|yarı ömür|yari omur|asteroit|hidrojen|molarite|omurgalı|omurgali|cozelti|çözelti|element|erozyon|fenotip|genotip|oksijen|ozkutle|özkütle|memeli|mercek|redoks|magma|azot|iyon)/i,1.5,"science",null],[/\b(reaksiyon|yogunluk|yoğunluk|enerji|kuvvet|yıldız|yildiz|evren|hacim|kutle|kütle|uzay)/i,1,"science",null],[/\b(carbon dioxide|cell membrane|newton's laws|acceleration|microscope|phenotype|asteroid|friction|genotype|hydrogen|molarity|nitrogen|meiosis|mitosis|nucleus|oxygen|ionic|nasa)\b/i,1.5,"science",null],[/\b(elements|universe|density|element|energy|nature|cells|earth|waves|cell|mass|wave|lab)\b/i,1,"science",null],[/\b(aritmetik ortalama|bileske fonksiyon|bileşke fonksiyon|ikinci dereceden|carpanlara ayir|çarpanlara ayır|aritmetik dizi|ters fonksiyon|rasyonel sayı|rasyonel sayi|standart hata|birim cember|birim çember|diskriminant|guven aralig|güven aralığ|hipotez test|paralelkenar|tanım kümesi|tanim kumesi|zincir kural|dogal sayi|doğal sayı|irrasyonel|kenarortay|koklu sayi|köklü sayı|sureklilik|süreklilik|hipotenus|hipotenüs|kovaryans|tumevarim|tümevarım|uslu sayi|üslü sayı|aciortay|açıortay|asimptot|olasılık|olasilik|p degeri|p değeri|karekok|karekök|ki kare|t testi|cember|cokgen|çember|çokgen|radyan|vektor|vektör|anova|cebir|ebob|ekok)/i,1.5,"math",null],[/\b(negatif sayı|negatif sayi|pozitif sayı|pozitif sayi|toplamı kaç|toplami kac|kok icinde|kök içinde|sadelestir|sadeleştir|kaca esit|kaça eşit|esittir|eşittir|ondalık|ondalik|yuzdesi|yüzdesi|carpim|çarpım|karesi|küpü|üssü)/i,1,"math",null],[/\b(rational number|cross product|group theory|inequalities|dot product|solve for x|square root|arithmetic|chain rule|chi-square|covariance|hypotenuse|irrational|asymptote|exponents|quadratic|exponent|triangle|radians|tangent|median|t-test|anova|gcd|lcm)\b/i,1.5,"math",null],[/\b(calculation|percentage|formulas|multiply|simplify|divide|equals|curve|slope|solve)\b/i,1,"math",null],[/\b(akışkanlar mekaniğ|akiskanlar mekanig|titresim analiz|titreşim analiz|gerilme analiz|guc elektronig|güç elektroniğ|talasli imalat|talaşlı imalat|cekme dayanim|çekme dayanım|egilme moment|eğilme moment|elektrik pano|gomulu sistem|gömülü sistem|malzeme bilim|geri besleme|uretim hatti|üretim hattı|altı sigma|alti sigma|mekatronik|multimetre|kompresor|kompresör|ergonomi|korozyon|sanziman|simulink|şanzıman|burulma|hakedis|hakediş|santiye|şantiye|trifaze|donatı|donati|matlab|metraj|amper|ansys|beton|freze|pompa|torna|valf|vana)/i,1.5,"engineering",null],[/\b(kalibrasyon|mekanik|tesisat|insaat|inşaat|montaj|statik|kablo|boru|vida)/i,1,"engineering",null],[/\b(embedded systems|tensile strength|bending moment|yield strength|manufacturing|mechatronics|photovoltaic|three-phase|breadboard|compressor|horsepower|multimeter|schematics|datasheet|machining|schematic|actuator|firmware|simulink|gearbox|verilog|matlab|valves|ansys|beams|kicad|lathe|rebar|stm32|truss|valve|amps|beam|fpga|hvac|cad|cfd|rpm)\b/i,1.5,"engineering",null],[/\b(calibration|electrical|mechanical|structural|assembly|concrete|machines|material|machine|signal|pump|wire)\b/i,1,"engineering",null],[/\b(birincil anahtar|degisken tanimla|değişken tanımla|kimlik dogrulama|kimlik doğrulama|yabancı anahtar|yabanci anahtar|form dogrulama|form doğrulama|isletim sistem|işletim sistem|oturum yonetim|oturum yönetim|siber guvenlik|siber güvenlik|bulut bilisim|bulut bilişim|calisma zaman|çalışma zaman|durum yonetim|durum yönetim|guvenlik acig|güvenlik açığ|nesne olustur|nesne oluştur|sınıf tanımla|sinif tanimla|surum kontrol|sürüm kontrol|tasarım desen|tasarim desen|yetkilendirme|hata veriyor|konsol cikti|konsol çıktı|kurulum hata|sanal makine|bagli liste|bağlı liste|canlıya çık|canliya cik|derlenmiyor|dizi eleman|gelistirici|geliştirici|hata ayıkla|hata ayikla|komut istem|konsola yaz|mikroservis|paket yukle|paket yükle|veri tabanı|veri tabani|barındırma|barindirma|canlıya al|canliya al|dosya yolu|hata mesaj|ozyineleme|özyineleme|sızma test|sizma test|soz dizimi|söz dizimi|eszamanli|eşzamanlı|import et|makro yaz|sifreleme|şifreleme|web sayfa|alan adı|alan adi|onbellek|önbellek|sozdizim|sözdizim|tarayıcı|tarayici|uc nokta|uç nokta|eklenti|islemci|istemci|işlemci|zafiyet|arayuz|arayüz|pushla|metot|sorgu)/i,1.5,"software",null],[/\b(calismiyor|çalışmıyor|guncelleme|güncelleme|bilesen|bileşen|cokuyor|çöküyor|klasor|klasör|uzantı|uzanti|bulut|surum|sürüm)/i,1,"software",null],[/\b(syntax error|spring boot|stack trace|powershell|localhost|recursion|undefined|variables|firebase|boolean|laravel|queries|arrays|ubuntu|oauth|redis|http|jwt|php|ssh|vba)\b/i,1.5,"software",null],[/\b(developer|exception|password|variable|browser|install|syntax|array|crash|error|files|query|bugs|bug)\b/i,1,"software",null],[/\b(pekistirmeli ogrenme|pekiştirmeli öğrenme|sınıflandırma model|siniflandirma model|denetimsiz ogrenme|denetimsiz öğrenme|bilgisayarlı görü|bilgisayarli goru|denetimli ogrenme|denetimli öğrenme|metin sınıflandır|metin siniflandir|capraz dogrulama|çapraz doğrulama|dogal dil isleme|doğal dil işleme|ozellik muhendis|özellik mühendis|vektor veritaban|vektör veritaban|veri madencilig|veri madenciliğ|baglam pencere|bağlam pencere|difuzyon model|difüzyon model|dogrulama seti|doğrulama seti|hiperparametre|istem muhendis|istem mühendis|destek vektor|destek vektör|ozellik cikar|özellik çıkar|uretken model|uretken yapay|üretken model|üretken yapay|veri etiketle|aykırı değer|aykiri deger|duygu analiz|geri yayılım|geri yayilim|nesne tespit|normalize et|ogrenme oran|öğrenme oran|sistem istem|veri cerceve|veri çerçeve|veri on isle|veri ön işle|egitim seti|egitim veri|eğitim seti|eğitim veri|eksik deger|eksik değer|gorsel uret|görsel üret|modeli egit|modeli eğit|yapay sinir|buyuk veri|büyük veri|eksik veri|veri ambar|yuz tanima|yüz tanıma|zaman seri|caprazara|çaprazara|test seti|veri kume|veri küme|duseyara|düşeyara|veriseti|web kazı|web kazi|egersay|eğersay|f1 skor|etopla|epok)/i,1.5,"data_ai",null],[/\b(halusinasyon|halüsinasyon|sınıflandır|siniflandir|dogruluk|doğruluk|uretken|üretken|etiket|katman|metrik|veriyi|yapay)/i,1,"data_ai",null],[/\b(reinforcement learning|sentiment analysis|stable diffusion|backpropagation|diffusion model|hyperparameters|classification|context window|data scientist|hallucinations|hyperparameter|hallucination|learning rate|unsupervised|web scraping|time series|batch size|midjourney|supervised|anthropic|outliers|jupyter|mistral|sklearn|vlookup|xlookup|epochs|kaggle|openai|colab|epoch|llama|cnn|nlp)\b/i,1.5,"data_ai",null],[/\b(predictions|matplotlib|prediction|analytics|training|metrics|predict|trained|weights|column|labels|bot)\b/i,1,"data_ai",null],[/\b(bilimsel arastirma|bilimsel araştırma|arastirma gorevli|araştırma görevli|kavramsal cerceve|kavramsal çerçeve|veri toplama arac|veri toplama araç|arastirma yontem|araştırma yöntem|kuramsal cerceve|kuramsal çerçeve|doktora program|nitel arastirma|nitel araştırma|referans mektub|arastirma soru|araştırma soru|deneysel desen|tavsiye mektub|tematik analiz|bilimsel yazı|bilimsel yazi|icerik analiz|içerik analiz|sınırlılıklar|sinirliliklar|karma yontem|karma yöntem|kontrol grub|kontrol grup|poster sunum|vaka calisma|vaka çalışma|akademisyen|doktora yap|etki faktor|etki faktör|hakem rapor|meta analiz|ozgun deger|özgün değer|anket form|danışmanım|danismanim|lisansustu|lisansüstü|yayın etiğ|yayin etig|alanyazın|alanyazin|dergipark|betimsel|bulgular|bursiyer|revizyon|tr dizin|hakemli|dipnot|docent|doçent|yoktez|yöktez|zotero|apa 7|nicel|jüri)/i,1.5,"academic",null],[/\b(yarı yapılandırılmış|yari yapilandirilmis|anahtar kelime|calismanin|çalışmanın|calismada|çalışmada|profesor|profesör|hipotez|editor|editör|kongre|taslak|dergi)/i,1,"academic",null],[/\b(letter of recommendation|recommendation letter|harvard referencing|poster presentation|revise and resubmit|discussion section|personal statement|research questions|research statement|thematic analysis|content analysis|funding proposal|methods section|research design|semi-structured|google scholar|chicago style|mixed methods|peer-reviewed|camera-ready|quantitative|researchgate|limitations|qualitative|case study|hypotheses|hypothesis|lit review|footnotes|fulbright|scholarly|doctoral|footnote|overleaf|rebuttal|endnote|h-index|postdoc|pubmed|zotero|cited|latex|orcid|apa|doi|irb)\b/i,1.5,"academic",null],[/\b(introduction|future work|submission|supervisor|paragraph|professor|proposal|erasmus|outline|publish|editor|grant)\b/i,1,"academic",null],[/\b(minimum uygulanabilir|hızlandırıcı program|hizlandirici program|surec iyilestir|süreç iyileştir|urun pazar uyum|ürün pazar uyum|pazar buyuklug|pazar büyüklüğ|aksiyon madde|hedef belirle|zaman yonetim|zaman yönetim|kurucu ortak|ortak kurucu|risk sermaye|termin tarih|deger oneri|değer öneri|gelir model|risk analiz|is kirilim|iş kırılım|kritik yol|urun sahib|ürün sahib|teknokent|teknopark|is model|is takip|iş model|iş takip|start-up|clickup|is akis|iş akış|kickoff|kulucka|kuluçka|kanvas|kosgeb|asana)/i,1.5,"project",null],[/\b(durum guncelleme|durum güncelleme|koordinasyon|son teslim|ilerleme|organize|oncelik|öncelik|takvim|asama|aşama|gorev|görev|ekip)/i,1,"project",null],[/\b(product-market fit|value proposition|time management|venture capital|work breakdown|bootstrapping|critical path|product owner|revenue model|risk register|status update|action items|y combinator|accelerator|lean canvas|market size|scope creep|co-founder|monday\.com|seed round|cap table|cofounder|incubator|waterfall|workflows|burndown|founders|kick-off|pre-seed|series a|stand-up|clickup|founder|kickoff|standup|asana|retro|raci|gtm|pmp|prd|wbs)\b/i,1.5,"project",null],[/\b(coordinate|objectives|priorities|checklist|organize|priority|progress|agenda|launch|phases|goals|phase|scope|tasks|goal)\b/i,1,"project",null],[/\b(sabahattin ali|cemal sureya|cemal süreya|kisilestirme|kişileştirme|kitap analiz|kurk mantolu|kürk mantolu|yaratıcı yaz|yaratici yaz|baskarakter|başkarakter|bilinc akis|bilinç akış|doruk nokta|suc ve ceza|suç ve ceza|ic monolog|iç monolog|kitap ozet|kitap özet|oyun yazar|yunus emre|betimleme|kısa film|kisa film|romantizm|soz sanat|söz sanat|benzetme|polisiye|sinopsis|tanpınar|tanpinar|istiare|kurmaca|mesnevi|metafor|monolog|novella|romancı|romanci|trajedi|wattpad|destan|replik|tasvir|tesbih|teşbih|beyit|haiku|mecaz|rubai|tirat|uslub|uslup|üslub|üslup|fabl|imge|sone)/i,1.5,"literature",null],[/\b(karakter|yayınevi|yayinevi|catisma|çatışma|diyalog|rol yap|senaryo|komedi|mizah|dram|eser)/i,1,"literature",null],[/\b(personification|hero's journey|character arc|foreshadowing|screenwriting|alliteration|first person|third person|fanfiction|pentameter|playwright|backstory|hemingway|metaphors|monologue|metaphor|novelist|roleplay|synopsis|dickens|imagery|logline|macbeth|novella|odyssey|subplot|tragedy|wattpad|austen|ballad|fanfic|gatsby|hamlet|iambic|lyrics|memoir|novels|satire|scenes|simile|sonnet|tropes|haiku|irony|prose|scene|trope|ao3|pov)\b/i,1.5,"literature",null],[/\b(characters|character|fictional|themes|drama|genre|theme|book|epic|hero|tale)\b/i,1,"literature",null],[/\b(performans gorusme|performans görüşme|buyume strateji|büyüme strateji|kendinizi tanıt|kendinizi tanit|pazar arastirma|pazar araştırma|rekabet avantaj|sadakat program|uzaktan calisma|uzaktan çalışma|fiyatlandırma|fiyatlandirma|konumlandırma|konumlandirma|soguk e-posta|soğuk e-posta|teklif mektub|urun aciklama|ürün açıklama|vizyon misyon|donusum oran|dönüşüm oran|dropshipping|tanıtım yazı|tanitim yazi|tıklama oran|tiklama oran|distributor|distribütör|gorev tanim|görev tanım|hepsiburada|is ariyorum|is degistir|iş arıyorum|iş değiştir|soguk arama|soğuk arama|beyaz yaka|influencer|is arkadas|is gorusme|iş arkadaş|iş görüşme|sponsorluk|is mektub|is teklif|iş mektub|iş teklif|mavi yaka|pazar pay|yetkinlik|is tanim|iş tanım|liderlik|muzakere|müzakere|trendyol|is ilan|ise gir|iş ilan|işe gir|is bul|istifa|iş bul|misyon|onyazi|önyazı|slogan)/i,1.5,"business",null],[/\b(danışmanlık|danismanlik|profesyonel|is hayat|iş hayat|pazarlık|pazarlik|e-posta|rekabet|tedarik|bordro|sektor|sektör|ajans|firma|ciro|staj|ürün)/i,1,"business",null],[/\b(product description|professional email|business proposal|mission statement|pricing strategy|conversion rate|job description|lead generation|market research|elevator pitch|buyer persona|dropshipping|facebook ads|market share|interviewer|resignation|sponsorship|cold email|freelancer|google ads|influencer|job search|leadership|workplace|ad copy|clients|shopify|tagline|resign|slogan|upsell|saas|ads|b2b|b2c|crm|ppc)\b/i,1.5,"business",null],[/\b(professional|competitors|consulting|companies|industry|strategy|pricing|churn|leads|pitch|raise)\b/i,1,"business",null],[/\b(issizlik oran|işsizlik oran|teknik analiz|asgari ucret|asgari ücret|mali musavir|mali müşavir|merkez banka|dış ticaret|dis ticaret|arz talep|beyanname|brut maas|brüt maaş|cari acik|cari açık|kar zarar|ethereum|getirisi|kaldıraç|kaldirac|kar marj|kur fark|likidite|net maas|net maaş|altcoin|findeks|iktisat|ithalat|sermaye|dekont|ekstre|havale|makbuz|matrah|stopaj|emtia|forex|kasko|nakit|iban|tüfe)/i,1.5,"finance",null],[/\b(fiyat artış|fiyat artis|para kazan|gelirim|harcama|paranın|paranin|cuzdan|cüzdan|kazanc|kazanç|masraf|parayı|parayi|piyasa|banka|zamlı|zamli|lira|vade)/i,1,"finance",null],[/\b(accounts receivable|accounts payable|federal reserve|monetary policy|capital gains|fiscal policy|amortization|credit score|bear market|bull market|deductible|liquidity|refinance|ethereum|roth ira|treasury|altcoin|payroll|revenue|s&p 500|trading|ebitda|nasdaq|trader|forex|401k|etfs|apy|btc|irs|roi)\b/i,1.5,"finance",null],[/\b(accountant|leverage|spending|finance|premium|afford|equity|prices|yield|cash)\b/i,1,"finance",null],[/\b(haksız rekabet|haksiz rekabet|ticaret sicil|mal paylasim|mal paylaşım|mucbir sebep|mücbir sebep|veri sorumlu|calisma izn|çalışma izn|emsal karar|fazla mesai|haksız fiil|haksiz fiil|yıllık izin|yillik izin|zaman asimi|zaman aşımı|adli sicil|ayıplı mal|ayipli mal|cezai sart|cezai şart|oturma izn|suc duyuru|suç duyuru|zamanasimi|zamanaşımı|acik riza|açık rıza|arabulucu|bilirkisi|bilirkişi|cayma hak|tutuklama|danıştay|danistay|depozito|dolandır|dolandir|ise iade|işe iade|muvekkil|müvekkil|yargıtay|yargitay|durusma|duruşma|gozalti|gözaltı|hakaret|ictihat|içtihat|istinaf|kontrat|tahliye|vasiyet|vekalet|vekâlet|veraset|beraat|feshet|iltica|sabıka|sabika|tahkim|temyiz|delil|fesih|haciz|hapis|iflas|tanık|tanik|baro|hacz)/i,1.5,"law",null],[/\b(yukumluluk|yükümlülük|e-devlet|ev sahib|garanti|mevzuat|magdur|mağdur|tehdit|beyan|hukum|hüküm|ihlal|ihtar|ceza|iade|imza)/i,1,"law",null],[/\b(terms and conditions|cease and desist|discrimination|child support|force majeure|infringement|jurisdiction|small claims|arbitration|citizenship|immigration|misdemeanor|non-compete|compliance|defamation|green card|negligence|affidavit|agreement|defendant|indemnify|licensing|mediation|notarized|plaintiff|probation|testimony|arrested|criminal|subpoena|consent|illegal|probate|verdict|witness|asylum|felony|liable|prenup|crime|evict|hipaa|suing|dmca|jury|sued|llc)\b/i,1.5,"law",null],[/\b(obligations|obligation|settlement|complaint|violation|binding|dispute|enforce|license|penalty|claims|clause|estate|rights|claim|fines|laws|visa)\b/i,1,"law",null],[/\b(dogum kontrol|doğum kontrol|karbonhidrat|doktora gid|doktora git|panik atak|prospektus|prospektüs|ruh saglig|ruh sağlığ|karaciger|karaciğer|ameliyat|hemogram|intihar|kardiyo|yag yak|yağ yak|bobrek|böbrek|gluten|glüten|kronik|tiroid|travma|anemi|fıtık|fitik|kabız|kabiz|nabız|nabiz|reflu|reflü|sinav|şınav|tumor|tümör|dehb|kalb|mhrs|mide|regl)/i,1.5,"health",null],[/\b(alışkanlık|aliskanlik|motivasyon|spor salon|hareket|ozguven|özgüven|randevu|takviye|terleme|endise|endişe|yorgun|hasta|nefes|seker|şeker|vucud|vucut|vücud|vücut|spor)/i,1,"health",null],[/\b(birth control|chemotherapy|blood sugar|supplements|blood work|prescribed|depressed|physician|creatine|diabetic|diarrhea|suicidal|anxious|bipolar|chronic|surgeon|surgery|thyroid|cardio|clinic|trauma|carbs|tumor|adhd|keto|meds|ptsd|rash|ocd)\b/i,1.5,"health",null],[/\b(exercise|patients|illness|medical|patient|protein|stomach|stroke|blood|pills|sleep|tired|hair|mood|pill|sick|skin)\b/i,1,"health",null],[/\b(olcme degerlendirme|ölçme değerlendirme|bloom taksonomi|yeni nesil soru|calisma yaprag|çalışma yaprağ|etkinlik kagid|etkinlik kağıd|hazırlık sınıf|hazirlik sinif|ogrenme guclug|öğrenme güçlüğ|tercih listesi|bosluk doldur|boşluk doldur|calisma kagid|calisma kagit|çalışma kağıd|çalışma kağıt|dogru yanlis|doğru yanlış|acikogretim|açıköğretim|basari sira|başarı sıra|cift anadal|cikmis soru|çıkmış soru|çift anadal|devamsızlık|devamsizlik|dikey gecis|dikey geçiş|kaynastirma|kaynaştırma|ozel egitim|özel eğitim|sınıf düzey|sinif duzey|yatay gecis|yatay geçiş|yıllık plan|yillik plan|flash kart|puan hesap|soru banka|taban puan|acik uclu|açık uçlu|butunleme|bütünleme|formasyon|konu ozet|konu özet|mezuniyet|net hesap|rehberlik|pedagoji|soru coz|soru çöz|test coz|test çöz|anaokul|rubrik|yandal|karne|sikki|şıkkı|zumre|zümre|agno|akts|ösym|veli)/i,1.5,"education",null],[/\b(cevap anahtar|alıştırma|alistirma|ogretici|öğretici|sıralama|siralama|cozumlu|çözümlü|sınıfta|sinifta|sorular|sınıfa|sınıfı|sinifa|sinifi|soruyu|etüt)/i,1,"education",null],[/\b(learning objectives|practice questions|fill in the blank|special education|study schedule|group project|homeschooling|true or false|undergraduate|khan academy|kindergarten|book report|answer key|homeschool|study tips|worksheets|sat score|sophomore|textbooks|undergrad|worksheet|coursera|freshman|lecturer|lectures|pedagogy|studying|teaching|tutoring|a-level|grading|lecture|grades|rubric|tutor|udemy|anki|gcse|lsat|mcat|mooc|dgs|meb)\b/i,1.5,"education",null],[/\b(educational|practice|essays|topics|essay|major)\b/i,1,"education",null],[/\b(anlatım bozukluğ|anlatim bozuklug|dolaylı anlatım|dolayli anlatim|kelime dagarcig|kelime dağarcığ|konusma pratig|konuşma pratiğ|unsuz yumusama|ünsüz yumuşama|duzensiz fiil|düzensiz fiil|simdiki zaman|şimdiki zaman|yerellestirme|yerelleştirme|isim tamlama|karsiligi ne|karşılığı ne|kesme isaret|kesme işaret|yazım yanlış|yazim yanlis|genis zaman|geniş zaman|kelime kart|ozne yuklem|özne yüklem|yabancı dil|yabanci dil|dil seviye|hollandaca|portekizce|redaksiyon|sesli harf|akkusativ|b1 seviye|b2 seviye|c1 seviye|dilek kip|etimoloji|unlu uyum|ünlü uyum|cekim ek|çekim ek|duolingo|ettirgen|ses olay|tercuman|tercüman|yapım ek|yapim ek|ana dil|artikel|ek fiil|latince|yunanca|anadil|arapca|arapça|baglac|bağlaç|dublaj|farsca|farsça|tumlec|tümleç|cogul|çoğul|kanji|lehce|lehçe|tekil|zamir|edat|fiil|hece|şive)/i,1.5,"language",null],[/\b(nasıl yazılır|nasil yazilir|kulaga dogal|kulağa doğal|yazım hata|yazim hata|kısaltma|kisaltma|altyazı|altyazi|dinleme|alfabe|sozluk|sözlük|virgul|virgül|koken|köken)/i,1,"language",null],[/\b(speaking practice|irregular verbs|reported speech|native speaker|sounds natural|grammatically|passive voice|prepositions|proofreading|conjunction|der die das|grammatical|linguistics|preposition|subjunctive|word choice|accusative|adjectives|apostrophe|linguistic|paraphrase|adjective|bilingual|etymology|phonetics|pronounce|proofread|semicolon|alphabet|cyrillic|duolingo|genitive|hiragana|katakana|pronouns|rephrase|singular|adverbs|dialect|pronoun|adverb|dative|hangul|pinyin|plural|reword|kanji|nouns|verbs|vocab|noun|verb|esl)\b/i,1.5,"language",null],[/\b(portuguese|meaning|phrases|arabic|phrase|comma|dutch|greek|hindi|latin|spell)\b/i,1,"language",null],[/\b(uluslararası ilişki|uluslararasi iliski|kurtulus savas|kurtuluş savaş|milli mucadele|milli mücadele|baglanma stil|bağlanma stil|kuresellesme|küreselleşme|dunya savas|dunya tarih|dünya savaş|dünya tarih|kisilik tip|kişilik tip|soguk savas|soğuk savaş|diyalektik|ibn haldun|jeopolitik|mesrutiyet|meşrutiyet|milliyetci|milliyetçi|psikanaliz|tarih ders|canakkale|çanakkale|descartes|diplomasi|hristiyan|feminist|foucault|komunizm|komünizm|orta cag|orta çağ|soykırım|soykirim|inkılap|inkilap|kolelik|kölelik|laiklik|onyargi|önyargı|safsata|aristo|budizm|fasizm|faşizm|marksi|sartre|sovyet|yahudi|freud|hegel|islam|lozan|stoik|ayet|marx)/i,1.5,"humanities",null],[/\b(ozgurluk|özgürlük|arguman|argüman|dusunur|düşünür|gelenek|adalet|bilinc|bilinç|yuzyil|yüzyıl|inanc|inanç|kuram|savas|savaş|tanrı|tanri|teori)/i,1,"humanities",null],[/\b(thought experiment|attachment style|trolley problem|psychoanalysis|psychological|christianity|human nature|geopolitics|imperialism|nationalism|communism|descartes|fallacies|holocaust|religious|feminist|foucault|genocide|napoleon|ataturk|dynasty|fallacy|fascism|history|marxist|slavery|gender|sartre|soviet|bible|freud|hegel|islam|quran|jung|marx|mbti|nazi|wwii|ww2)\b/i,1.5,"humanities",null],[/\b(government|traditions|arguments|centuries|tradition|behavior|identity|beliefs|century|concept|freedom|justice|logical|belief|debate|logic|bias|mind|era)\b/i,1,"humanities",null],[/\b(erkek arkadas|erkek arkadaş|kız arkadaş|kiz arkadas|playstation|rezervasyon|malzemeler|ruya tabir|rüya tabir|astroloji|dogum gun|doğum gün|gezilecek|airfryer|ayakkabı|ayakkabi|havaalan|pasaport|ayrılık|ayrilik|baharat|ehliyet|makarna|misafir|nakliye|netflix|tencere|airbnb|kızart|kizart|koltuk|konser|lezzet|musluk|araba|bilet|espri|fıkra|fikra|flort|flört|kıyma|kiyma|kopeg|köpeğ|muzik|müzik|sarki|sofra|şarkı|vegan|burç|uçuş)/i,1.5,"daily",null],[/\b(buzdolab|temizlik|eglence|eğlence|eşim|menü)/i,1,"daily",null],[/\b(things to do in|anniversary|playstation|video games|baby names|first date|restaurant|vegetarian|video game|air fryer|astrology|christmas|horoscope|meal prep|passport|playlist|roommate|skincare|airport|breakup|concert|dessert|grocery|husband|netflix|spotify|weather|airbnb|movies|zodiac|anime|chess|meals|movie|songs|vegan|dish|meal|oven|song|wife|car|diy)\b/i,1.5,"daily",null],[/\b(recommendations|relationship|apartment|groceries|recommend|friends|family|games|watch|band|game|home|dad|fun)\b/i,1,"daily",null]],te="[\\p{L}\\p{N}_]",Qf=A=>{let e=A.source;return e.startsWith("\\b")&&(e=`(?<!${te})`+e.slice(2)),e=e.replaceAll("\\b",`(?!${te})`),new RegExp(e,"giu")},le=bf.map(([A,e,f,v])=>({src:A,re:null,pts:e,dom:f,sub:v})),ge=A=>A.re||(A.re=Qf(A.src)),we=()=>le.map(A=>()=>ge(A)),kf={translate:[["language",2]],code_write:[["software",2]],code_fix:[["software",2]],math:[["math",1.5]],data_analysis:[["data_ai",1.5]]};function df(A){let e=A.toLocaleLowerCase("tr"),f=A.toLowerCase();return e===f?[e]:[e,f]}function ce(A,e=null){let f=String(A||""),v=f.length>3500?f.slice(0,2500)+`
 `+f.slice(-1e3):f,r=df(v),n={},i={},t={};for(let z of le){let w=null,E=ge(z);for(let B of r){E.lastIndex=0;let b=B.match(E);b&&(!w||b.length>w.length)&&(w=b)}if(!w)continue;let k=[...new Set(w.map(B=>B.trim()))],j=z.pts*Math.min(3,k.length);n[z.dom]=(n[z.dom]||0)+j,z.sub&&((i[z.dom]||={})[z.sub]=((i[z.dom]||{})[z.sub]||0)+j);for(let B of k)if(B.length>=2&&B.length<=30){let b=t[z.dom]||=[];!b.includes(B)&&b.length<6&&b.push(B)}}if((e?.words||0)>=3&&e?.confidence!=="low"&&(!e.ruleType||e.ruleType===e.type))for(let[z,w]of kf[e?.type]||[])n[z]=(n[z]||0)+w;(e?.signals||[]).includes("code")&&(n.software=(n.software||0)+2),(e?.signals||[]).includes("sheet")&&(n.data_ai=(n.data_ai||0)+1.5);let s=Object.entries(n).sort((z,w)=>w[1]-z[1]),[a,o]=s[0]||["general",0],[P,l]=s[1]||[null,0];if(o<1.5)return{domain:"general",sub:null,second:null,score:o,confidence:"low",hits:[]};let D=i[a]||{},u=Object.keys(D).sort((z,w)=>D[w]-D[z])[0]||null,c=o-l,Q=c>=3||o>=4&&c>=2?"high":c>=1?"medium":"low",p=P&&l>=2&&l>=.6*o?P:null;return{domain:a,sub:u,second:p,score:o,confidence:Q,hits:(t[a]||[]).slice(0,3)}}var G=["low","medium","high","xhigh","max"],ze=A=>G.indexOf(A);function kA(A){let e=$(A),f=e.info?.eff;return f?{model:e.key,def:f.def,xhigh:!!f.x,levels:f.x?G:G.filter(v=>v!=="xhigh")}:null}var hf={short_qa:0,translate:0,rewrite:0,summarize:0,explain:1,writing:1,file_create:1,data_analysis:1,code_fix:1,code_write:1,research:1,math:2};var Cf=/^(kanıtla|ispatla|türet|prove|proof|derive|derivation|rigorous|kanıt)$/i;function PA({cls:A,dom:e,model:f,prefs:v=null,attachmentTokens:r=0}){let n=kA(f);if(!n||!A)return null;let i=[],t=S[e?.domain]||S.general,s=A.complexity||0,a=hf[A.type]??1;i.push(a===0?"e_light_type":a===1?"e_mid_type":"e_deep_type"),A.type==="summarize"&&r>2e4&&(a+=1,i.push("e_big_doc")),(A.type==="code_write"||A.type==="research")&&(s>=.3||(A.signals||[]).includes("long"))&&(a+=1,i[0]="e_deep_type"),t.stakes>=2&&(i.push("e_stakes"),a<1?a=1:["explain","research","data_analysis"].includes(A.type)&&s>=.15&&(a+=1)),t.depth>=2&&["explain","short_qa","research","data_analysis","writing"].includes(A.type)&&s>=.15&&(a+=1,i.push("e_depth")),t.plan&&["explain","writing","file_create"].includes(A.type)?(a+=1,i.push("e_plan")):t.plan&&e?.sub==="planning"&&a<1&&(a=1,i.push("e_plan")),s>=.5&&(a+=1,i.push("e_complex")),s>=.85&&(a+=1,i.push("e_hardest")),(A.hardWords||[]).some(u=>Cf.test(u))&&a<2&&(a=2,i.push("e_proof")),t.creative&&["writing","rewrite"].includes(A.type)&&a>1&&(a=1,i.push("e_creative")),t.light&&t.stakes<2&&a>0&&(a-=1,i.push("e_light_domain")),(A.signals||[]).includes("short")&&a>0&&a<=2&&t.stakes<2&&(a-=1,i.push("e_short"));let o=v?.types?.[A.type]?.effOff||0;o&&(a+=o,i.push("e_pref")),t.stakes>=2&&a<1&&(a=1);let P=["code_write","code_fix","data_analysis","file_create"].includes(A.type),l=["math","research"].includes(A.type)||t.depth>=2;P&&s>=.5&&n.xhigh&&a>=2&&(a=Math.max(a,3),i.includes("e_long_code")||i.push("e_long_code")),a>=4&&!(l&&s>=.85)&&(a=3),a===3&&!(P&&n.xhigh)&&(a=l&&s>=.85?4:2),a=Math.max(0,Math.min(4,a));let D=G[a];return n.levels.includes(D)||(D="high"),{level:D,why:[...new Set(i)].slice(0,4),model:n.model,def:n.def,levels:n.levels}}function De(A,e,{assumed:f=!1,breakdown:v=null}={}){if(!A)return null;let r=e==="off"?"low":G.includes(e)?e:A.def,n=ze(r),i=ze(A.level),t={from:r,to:A.level,assumed:f||!G.includes(e),why:A.why,def:A.def},s=QA[r]??.7,a=QA[A.level]??.7,o=v?.thinking??null,P=v?.output??null;if(i<n){let l=o!==null&&s>0?o*(1-a/s):null;return l!==null&&l<.08?{...t,kind:"ok",tiny:l}:{...t,kind:"lower",saving:l}}if(i>n){if(i<2&&i-n<2)return{...t,kind:"ok"};let l=P!==null?P*(a-s):null;return{...t,kind:"raise",extra:l}}return{...t,kind:"ok"}}var yf=["haiku","sonnet","opus","fable"],ue={haiku:"haiku 5.5",sonnet:"sonnet 5.5",opus:"opus 5.5",fable:"fable 5.2"},AA=new Set(["translate","rewrite","summarize","short_qa"]),pf={short_qa:"sonnet",translate:"sonnet",rewrite:"sonnet",summarize:"sonnet",explain:"sonnet",writing:"sonnet",data_analysis:"sonnet",file_create:"sonnet",code_write:"sonnet",code_fix:"sonnet",research:"sonnet",math:"sonnet"},Ef=.3,Hf=.02,U=A=>yf.indexOf(A);function jf(A,e={}){let f=[];return AA.has(A.type)||f.push("type"),A.confidence==="low"&&f.push("confidence"),(A.complexity||0)>=.25&&f.push("complexity"),(A.words||0)<3&&f.push("too_short"),A.type==="short_qa"&&(A.words||0)>25&&f.push("long_question"),(A.signals||[]).includes("code")&&f.push("code"),(e.attachmentTokens||0)>5e4&&f.push("big_attachment"),(A.hardWords||[]).length&&f.push("hard_words"),(S[e.domain]?.stakes||0)>=2&&f.push("stakes"),AA.has(A.type)&&A.ruleType&&!AA.has(A.ruleType)&&A.ruleConfidence&&A.ruleConfidence!=="low"&&!(A.signals||[]).includes("default")&&f.push("rules_heavy"),{ok:f.length===0,reasons:f}}function Tf(A,e={},f=null){let v=[],r=pf[A.type]||"sonnet",n=jf(A,e);n.ok?(r="haiku",v.push("simple_task")):AA.has(A.type)&&(n.reasons.includes("confidence")||n.reasons.includes("rules_heavy"))?v.push("unsure_safe"):AA.has(A.type)&&n.reasons.includes("stakes")&&v.push("stakes");let i=A.complexity||0;i>=.5&&U(r)<U("opus")&&(r="opus",v.push("complex")),i>=.85&&["math","code_write","research"].includes(A.type)&&(r="fable",v.push("hardest"));let t=f?.types?.[A.type];return t?.floor&&U(r)<U(t.floor)&&(r=t.floor,v.push("pref_floor")),t?.ceil&&U(r)>U(t.ceil)&&(r=t.ceil,v.push("pref_ceil")),{tier:r,why:v,gate:n}}function Lf(A,e={}){let f=[];return A.hits?.length&&f.push({key:"ev_trigger",params:[A.hits.slice(0,2).map(v=>`\u201C${v}\u201D`).join(", ")]}),A.hardWords?.length&&f.push({key:"ev_hard",params:[A.hardWords.slice(0,3).map(v=>`\u201C${v}\u201D`).join(", ")]}),(A.signals||[]).includes("code")&&f.push({key:"ev_code",params:[]}),(e.attachmentTokens||0)>0&&f.push({key:"ev_attach",params:[Math.round(e.attachmentTokens)]}),(A.bullets||0)>=3&&f.push({key:"ev_bullets",params:[A.bullets]}),(A.signals||[]).includes("long")&&f.push({key:"ev_long",params:[]}),(A.signals||[]).includes("short")&&f.push({key:"ev_short",params:[]}),A.source==="model"&&Number.isFinite(A.modelProb)&&f.push({key:"ev_ml",params:[String(Math.min(99,Math.round(A.modelProb*100)))]}),e.dom?.hits?.length&&e.dom.domain!=="general"&&f.push({key:"ev_domain",params:[e.dom.hits.slice(0,2).map(v=>`\u201C${v}\u201D`).join(", ")]}),f.push({key:"ev_words",params:[A.words||0]}),f.slice(0,5)}function xf(A){return A>=.5?"high":A>=.25?"mid":"low"}function Xf(A){let{cls:e,fc:f}=A;if(!e||!f||A.emptyPrompt||A.analyzing||(e.words||0)<3&&!(A.attachmentTokens>0))return null;let v=$(A.currentModel);if(!v.info)return null;let r=v.info.family,n=A.dom||null,i=Tf(e,{attachmentTokens:A.attachmentTokens||0,domain:n?.domain},A.prefs),t=ue[i.tier],s=R[t],a=f.context?.usedLow||0,o=iA(v.info,a),P=iA(s,a),l=(f.cost?.mid||0)/Math.max(1e-9,f.weight||o),D=f.pct?.session?.mid||0,u=l>0?D/(l*o):0,c={current:v.key?If(v.key):N[r],suggested:N[i.tier],tier:i.tier,curTier:r,type:e.type,confidence:e.confidence,level:xf(e.complexity||0),evidence:Lf(e,{attachmentTokens:A.attachmentTokens||0,dom:n}),domain:n?{domain:n.domain,sub:n.sub,second:n.second,confidence:n.confidence}:null,why:i.why,gate:i.gate,basisKey:`basis_${i.tier}`,typeBasisKey:`tbasis_${e.type}`,whenKey:`when_${i.tier}`,curPct:D},Q=U(r),p=U(i.tier);if(p===Q)return{...c,kind:"ok"};if(p>Q)return{...c,kind:"upgrade",extraFrac:P/o-1,sugPct:l*P*u};let z=1-P/o,w=D*z,E=A.historyTokens||0,k=A.cacheWarm&&E>0?E:0,j=l*o,B=(l+k)*P;if(k>0&&B>=j*.9)return{...c,kind:"save_next",savingFrac:z,savedPct:w,switchExtraTokens:k,switchPct:B*u};if(z<Ef||w<Hf)return{...c,kind:"ok",tinySaving:{model:N[i.tier],savedPct:w}};let b=1-B/j;return{...c,kind:"save",savingFrac:b,savedPct:D*b,sugPct:B*u,switchExtraTokens:k}}function Be(A){let e=Xf(A);if(!e)return null;try{let f=e.kind==="save"||e.kind==="upgrade",v=f?ue[e.tier]:A.currentModel,r=PA({cls:A.cls,dom:A.dom,model:v,prefs:A.prefs,attachmentTokens:A.attachmentTokens||0});r?(e.effort=f?{kind:"with_switch",to:r.level,why:r.why,def:r.def,model:N[e.tier]}:De(r,A.effort,{assumed:!!A.effortAssumed,breakdown:A.fc?.breakdown}),e.effort&&Number.isFinite(e.curPct)&&(e.effort.saving!=null&&(e.effort.savedPct=e.curPct*e.effort.saving),e.effort.extra!=null&&(e.effort.extraPct=e.curPct*e.effort.extra))):e.effort=null}catch{e.effort=null}return e}function If(A){return A.replace(/\b\w/g,e=>e.toUpperCase())}var Ff={tr:{dir:"tr",locale:"tr-TR",name:"T\xFCrk\xE7e"},en:{dir:"en",locale:"en-US",name:"English"},de:{dir:"de",locale:"de-DE",name:"Deutsch"},fr:{dir:"fr",locale:"fr-FR",name:"Fran\xE7ais"},es:{dir:"es",locale:"es-ES",name:"Espa\xF1ol"},it:{dir:"it",locale:"it-IT",name:"Italiano"},pt:{dir:"pt_BR",locale:"pt-BR",name:"Portugu\xEAs"},ru:{dir:"ru",locale:"ru-RU",name:"\u0420\u0443\u0441\u0441\u043A\u0438\u0439"},ja:{dir:"ja",locale:"ja-JP",name:"\u65E5\u672C\u8A9E"},zh:{dir:"zh_CN",locale:"zh-CN",name:"\u7B80\u4F53\u4E2D\u6587"}},cv=Object.keys(Ff);function me(A,e=[]){if(!A)return"";let f=A.message||"",v=Array.isArray(e)?e.map(String):[String(e)];if(A.placeholders)for(let[r,n]of Object.entries(A.placeholders)){let i=String(n.content||"").replace(/\$(\d)/g,(t,s)=>v[Number(s)-1]??"");f=f.replace(new RegExp(`\\$${r}\\$`,"gi"),i)}return f=f.replace(/\$(\d)/g,(r,n)=>v[Number(n)-1]??""),f.replace(/\$\$/g,"$")}var Mf=R["sonnet 5.5"].weight*5,dA={low:.6,mid:1.3,high:3},hA={low:3.6,mid:4.2,high:5.3},Of=[{key:"drop",ml:.05},{key:"tsp",ml:5},{key:"glass",ml:250},{key:"bottle",ml:500},{key:"bucket",ml:1e4},{key:"tub",ml:136e3}],Rf=9,Gf=[{key:"led",wh:Rf/60},{key:"phone",wh:19},{key:"kettle",wh:93}],Uf=.5,CA=(A,e)=>({low:e(A.low,"low"),mid:e(A.mid,"mid"),high:e(A.high,"high")});var Yf=A=>CA(dA,e=>A*e/1e3),Nf=A=>CA(hA,(e,f)=>A[f]*e);function be(A,e,f){let v=A[0];for(let r of A)e.mid/r[f]>=1&&(v=r);return{key:v.key,size:v[f],count:CA(e,r=>r/v[f])}}var Sf=A=>be(Of,A,"ml"),Jf=A=>be(Gf,A,"wh");function Qe(A){let e=Number.isFinite(A)?A:0,f=Math.abs(e)/Mf,v=f<Uf?"zero":e>0?"pos":"neg",r=Yf(v==="zero"?0:f),n=Nf(r);return{sign:v,units:e,tokens:v==="zero"?0:f,energy:r,water:n,waterUnit:Sf(n),energyUnit:Jf(r)}}var _f=["warm up the cache","\u0131s\u0131nma: \u015Fu \u011F"];var Kf=(A,e)=>{let f=A.lastIndex;A.lastIndex=0,A.test(e),A.lastIndex=f};function ke(A,{sliceMs:e=8,now:f=()=>performance.now(),schedule:v=qf}={}){let r=[...new Set(A)].filter(s=>s instanceof RegExp||typeof s=="function"),n=[];for(let s of r){let a=s instanceof RegExp?s:null;a||n.push(()=>{a=s()});for(let o of _f)for(let P=0;P<3;P++)n.push(()=>{a instanceof RegExp&&Kf(a,o)})}let i=0,t=0;return new Promise(s=>{let a=()=>{let o=f();for(;i<n.length;){try{n[i]()}catch{}if(i++,f()-o>=e)break}t+=f()-o,i<n.length?v(a):s({n:r.length,steps:n.length,ms:t})};v(a)})}function qf(A){typeof requestIdleCallback=="function"?requestIdleCallback(A,{timeout:2e3}):setTimeout(A,16)}return je(Wf);})();
-// ---- Ayarlar (geliştirici doldurur) ----
-const SUPPORT_URL = ""; // ör. GitHub Sponsors bağlantısı; boşken destek bölümü görünmez
-const STORE_URL = "https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige";
-const RELEASES_URL = "https://github.com/H-ENES1/ai-assistant-claude/releases"; // GitHub sürümleri sayfası
-const CONTRIB_URL = "https://github.com/H-ENES1/ai-assistant-claude/issues/new?template=katki.yml"; // topluluk katkı formu (GitHub konu formu)
-const SURVEY_URL = "https://github.com/H-ENES1/ai-assistant-claude/issues/new?template=anket.yml"; // 2 dakikalık anket formu
-const VIDEO = { tr: "video/tanitim-tr.mp4", en: "video/tanitim-en.mp4" }; // boşsa video bölümü gizlenir
-// Tek dosyalık sürümde görseller ve videolar sayfaya gömülür (build.py doldurur); klasörlü sürümde dosya yolu kullanılır.
-const TF_ASSETS = null;
-// Dil başına statik sayfa (GitHub Pages): build.py her sayfaya window.TF_PAGE koyar. Dil URL'den gelir, tarayıcı diline göre değişmez.
-// TFD.done: metin önceden HTML'e yazıldı (prerender.cjs); o zaman data-i metinlerine ve görsellere dokunulmaz.
-const TFD = window.TF_PAGE || null;
-const PAGE_LANG = TFD ? TFD.lang : null, STATIC = !!(TFD && TFD.done);
-const ROOT = (TFD && TFD.root) || "", IMGX = (TFD && TFD.ext) || "png";
-const A = (p) => (TF_ASSETS && TF_ASSETS[p]) || ROOT + p;
-
-const MSG = TFD.msg;
-const SIM = [{"n":0,"factor":1.677},{"n":1,"factor":1.608},{"n":2,"factor":1.433},{"n":3,"factor":1.344},{"n":4,"factor":1.328},{"n":5,"factor":1.285},{"n":10,"factor":1.189},{"n":15,"factor":1.146},{"n":20,"factor":1.128},{"n":25,"factor":1.123},{"n":30,"factor":1.124},{"n":35,"factor":1.11},{"n":40,"factor":1.102},{"n":45,"factor":1.103},{"n":50,"factor":1.097},{"n":55,"factor":1.095},{"n":60,"factor":1.093},{"n":65,"factor":1.09},{"n":70,"factor":1.087},{"n":75,"factor":1.086},{"n":80,"factor":1.085},{"n":85,"factor":1.082},{"n":90,"factor":1.082},{"n":95,"factor":1.08},{"n":100,"factor":1.079}];
-
-const EN = {
-  brand: "Token Forecast", nav0: "Features", nav1: "How it works", nav2: "Learning", nav3: "Privacy", nav4: "Install",
-  eyebrow: "Free browser extension for your Claude usage limit",
-  h1: "Know <em>before</em> you send.",
-  lede: "Token Forecast tells you how much of your 5-hour and weekly Claude limit a message will use before you hit send. It also shows which model is enough, with its reasons, and learns your plan over time.",
-  cta1: "Add to Chrome · free", cta2: "How it works",
-  tr1: "No account", tr2: "No server", tr3: "Your messages never leave your device", tr4: "10 interface languages",
-  demoT: "TRY IT LIVE", demoS: "The extension's real forecasting engine, running in your browser", demoL: "YOUR MESSAGE",
-  cModel: "Model", cEffort: "Effort", cPlan: "Plan", cChat: "Chat", eLow: "Low", eMed: "Medium", eHigh: "High", eMax: "Max",
-  chNew: "New chat", chMid: "Short history (8K)", chLong: "Long history (190K)", usedL: "5-hour limit used now",
-  fType: "TASK", fTok: "INPUT → REPLY", fWeek: "WEEKLY",
-  gapE: "WHAT'S MISSING", gapH: "Claude Code shows your usage. The chat screen doesn't.",
-  gapP: "On claude.ai you have to open Settings → Usage, and it only tells you what you've already used. Limits often run out in the middle of a task, on a message you didn't expect. Token Forecast brings this into the chat and goes one step further: before you send.",
-  t0: "Feature", t1: "Settings → Usage", t2: "Usage meters*", t3: "Token Forecast",
-  r1: "5-hour and weekly percentage, reset time", r2: "Inside the chat, next to the message box", r3: "What this message will cost, before sending", r4: "Which model is enough, and why", r5: "The hidden cost of switching models mid-chat", r6: "Roughly how many tasks your remaining limit allows", r7: "Learns from your plan and habits",
-  r8: "“Why did this message cost so much?” explanation", r9: "Weekly report, hour heatmap and personal tips", r10: "Cache and peak-hour countdowns", part: "partly", part2: "partly",
-  gapF: "* None of the eight usage extensions whose pages we reviewed in October 2026 offers a per-message estimate before sending or a reasoned model suggestion; all show usage after you send. One has a cache countdown, one a peak-hour countdown, one a heatmap.",
-  ftE: "WHAT IT DOES", ftH: "Before, while and after you spend your limit.", ftP: "Everything runs in your browser. Features added in this release are marked.",
-  fk1: "BEFORE", fk2: "WHILE", fk3: "AFTER", fk4: "LEARNS", nw: "NEW",
-  f1h: "Estimate before sending", f1p: "While you type, it shows how much of your 5-hour and weekly limit will go, with an 80% range. It accounts for attachments, chat history, model and thinking effort.",
-  f2h: "Model suggestion with reasons", f2p: "It tells you which model is enough, what it looked at and how much you'd save. When unsure it never suggests a light model.",
-  f3h: "Cost breakdown", f3p: "How much of the cost comes from the answer, thinking, history and attachments, at a glance on the card.",
-  f4h: "Cache and peak-hour countdowns", f4p: "How many more minutes the chat history is read for free, and when peak hours end.",
-  f5h: "When will it run out at this pace?", f5p: "Looking at your last hour, it tells you whether the 5-hour limit will fill before it resets.",
-  f6h: "Handoff summary", f6p: "When a chat gets too long, one click copies a ready prompt asking Claude for a short summary to carry into a new chat.",
-  f7h: "“Why did that cost so much?”", f7p: "If a message uses far more than estimated, it tells you why: history re-read after a long break, peak hours, a long answer, or use on another device.",
-  f8h: "Weekly report", f8p: "Messages, limit used, peak-hour share, model and task mix, an hour heatmap and tips made for you. Monday-morning notification, CSV export.",
-  f9h: "On-device learned model", f9p: "It recognizes the task type with rules plus a small learned model. When you correct it, it learns on your device.",
-  f10h: "Personal calibration", f10p: "After every message it measures how your limit actually changed, learning your plan's size and the answer lengths Claude gives you.",
-  vidC: "56-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
-  sh3: "Weekly report (with sample data). Computed only in your browser, from records with no message text.",
-  mlE: "MACHINE LEARNING", mlH: "Rules start it, a model learns, you correct it.",
-  mlP: "Knowing what kind of task a message is underpins both the estimate and the model suggestion. The old version recognized it with rules only. Now the rule scores feed a small learned model that runs on your device. The model is 128 KB, never goes online and runs within a keystroke.",
-  st1v: '64%<span class="arrow">→</span><span class="good">88%</span>',
-  st1: "Task type recognized correctly: rules → rules + model. On 120 everyday messages written without looking (no diacritics, greetings, typos).",
-  st2: "Dangerous errors: taking a hard task (code, math, research) for a simple one. Two test sets, 240 messages.",
-  st3: "Correct Haiku suggestions on truly simple tasks. Wrong Haiku suggestions 0 → 1 (“17% of 2350”).",
-  ly1h: "Personal calibration", ly1p: "From your limit percentage read before and after every message, it learns your plan's size, the peak-hour effect and the answer lengths Claude gives you.",
-  ly2h: "Personal corrections", ly2p: "When you say “wrong task type?” in the suggestion and pick the right one, the model updates on your device; 👍/👎 tune the suggestion bounds. What's stored is weight differences, not text.",
-  ly3h: "Community (optional)", ly3p: "If you share a text-free summary of what was learned, new users start from real measurements instead of guesses.",
-  mlF: "Honest note: the training and test messages were also written by the project; accuracy on real user messages hasn't been measured yet. That's exactly what community contributions are for. Answer quality (was Haiku really enough?) wasn't measured.",
-  cmE: "COMMUNITY", cmH: "More accurate, together.",
-  cmP: "Anthropic doesn't publish limit sizes; every user learns their plan by measuring. Combine those measurements and a newcomer gets accurate estimates from their first message. Nothing is sent automatically.",
-  cmL: "How to contribute",
-  cm1: "<span>In the extension window, <b>Contribute to the community</b> → <b>Show contribution summary</b>. It contains only numbers and labels.</span>",
-  cm2: "<span><b>Copy and open the form</b>, paste it into the form and submit.</span>",
-  cm3: "<span>Summaries are combined; the next release ships better starting values for everyone.</span>",
-  cmSoon: "The contribution form and a 2-minute survey will appear here once the project page is live.",
-  fqE: "FAQ", fqH: "Things you might wonder.",
-  q1: "Does it cost anything?", a1: "No. You don't need an account either.",
-  q2: "Does it read my messages and send them somewhere?", a2: "It reads the message box in your browser to count tokens, but sends nothing anywhere. The extension has no server, no analytics, no tracking. The weekly report and learned values contain no message text.",
-  q3: "How accurate are the estimates?", a3: "Ranges are wide for the first messages because limit sizes start as rough guesses. It narrows by measuring every message; in simulation the error drops to 1.13× after 20 messages and 1.08× after 100. The window shows how many measurements fell inside the range.",
-  q4: "How is it different from Claude's own usage screen?", a4: "Settings → Usage shows what you've already used. Token Forecast tells you, before you send, how much this message will use, which model is enough, and why something cost so much.",
-  q5: "Could it harm my account?", a5: "It isn't an official Anthropic tool. It reads the usage data claude.ai's own pages use, with your session; it never sends messages, changes settings or automates anything.",
-  q6: "Which browsers?", a6: "Chrome, Opera, Edge and Brave (Chromium 116 or later). A Firefox version is on the roadmap.",
-  q7: "Is the source code open?", a7: "Yes. The code is open under the GNU AGPL-3.0: you can read, run, modify and share it. If you distribute a modified version, you must release it under the same license with its source code and keep the copyright notice. The name and logo “Token Tahmini / Token Forecast” are not covered by the license; modified versions must use a different name.",
-  rmE: "ROADMAP", rmH: "What's next?",
-  rm1h: "Opera and Firefox", rm1p: "Live on the Chrome Web Store; Opera add-ons and Firefox are next.",
-  rm2h: "First community starting values", rm2p: "Limit sizes per plan and answer lengths, from contributions.",
-  rm3h: "Blind quality test", rm3p: "Compare different models' answers to the same question without labels; tune suggestion thresholds from it.",
-  rm4h: "Shared report for teams", rm4p: "Team-wide usage and shared tips on Team plans, still text-free.",
-  rm5h: "Multiple accounts", rm5p: "Separate limits and learned values per account.",
-  ft3: "© 2026 Hayrettin Enes Karalı. Open source under the GNU AGPL-3.0.",
-  shE: "IN THE EXTENSION", shH: "A forecast while you type, a measurement when you send.",
-  shP: "A small pill and a reasoned suggestion above the message box; in the toolbar, your limits, what your remaining limit allows, and learning status.",
-  sh1: "The suggestion notice with “Why?” open: the task it detected, the signals it saw, and its basis.", sh2: "Toolbar window.",
-  hwE: "HOW IT WORKS", hwH: "Less like a price list, more like a measuring instrument.",
-  hwP: "Anthropic doesn't publish exact limit sizes. So the extension starts from a rough prior and corrects itself on every message by measuring how your real usage percentage changes before and after.",
-  d1: "The model's relative price. The gap between Haiku, Sonnet, Opus and Fable shows up in your limit at the same ratio (an assumption, corrected by measurement).",
-  d2t: "history", d2: "A chat used within the last hour is read from cache and doesn't count against your limit. Wait an hour and the whole history counts again; the extension warns you.",
-  d3t: "reply", d3: "Reply length comes from a distribution per task type (CASTILLO dataset, 12 task types). That's why you see an 80% range, not a single number.",
-  d4t: "5 ×", d4: "Output tokens cost five times input tokens. Thinking (effort) tokens are invisible but they count.",
-  d5: "“What percentage of my limit is one cost unit?” Specific to your plan. Learned after every message with a Gamma-Poisson update; tracked separately for peak hours.",
-  simC: "Simulation: 300 virtual plans deviating up to 2× from the prior, using the extension's real calibration code. Median estimate error is 1.68× on the first message, 1.13× after 20 messages, 1.08× after 100.",
-  mdE: "MODEL SUGGESTION", mdH: "Not the lightest model. The lightest model that's enough.",
-  mdP: "Suggesting a light model is a worse mistake than suggesting an expensive one: a bad answer means asking again. The extension suggests Haiku only for clearly simple tasks it's confident about; when unsure it says at least Sonnet. Its basis is Anthropic's model selection guide, a 60-prompt suggestion test set (100% fit, zero too-light suggestions) and the on-device learned model.",
-  mdF: "Relative cost: assumed proportional to API price and corrected by calibration. On claude.ai the system prompt and memory push the context above 100K tokens, so Haiku's long-context price applies. Switching models in a long chat means the new model re-reads the whole history; in that case the extension says “pick it in your next new chat”.",
-  pvE: "PRIVACY", pvH: "Everything is computed in your browser.", pvP: "The extension has no server. Your messages, attachments and chats never leave your device; no analytics, no tracking. It only runs on claude.ai, with your own session.",
-  pvL: "What it reads, and why", pv1: "claude.ai's usage page data: your 5-hour and weekly percentage.", pv2: "The open chat's history length: for cache and context math (text is counted locally).", pv3: "The text and attachments in the message box: only to count tokens, locally.", pv4: "Permissions: storage, alarms, notifications, and only the <code>claude.ai</code> site.",
-  inE: "INSTALL", inH: "Installs in two minutes.", inP: "Install it in one click from the Chrome Web Store; Edge and Brave can use the same page, and Opera works with the “Install Chrome Extensions” add-on. If you'd rather install it by hand, the steps are below.",
-  s1: "<span>Download the release zip: <span id=\"dl\">download page (coming soon)</span>.</span>",
-  s2: "<span>Right-click the zip → <b>Extract all</b>. You get a folder with <code>manifest.json</code> directly inside.</span>",
-  s3: "<span>Go to <code>chrome://extensions</code> (Opera: <code>opera://extensions</code>) and turn on <b>Developer mode</b>.</span>",
-  s4: "<span><b>Load unpacked</b> → choose the extracted folder.</span>",
-  s5: "<span>Reload your claude.ai tab. A pill appears above the message box; start typing.</span>",
-  upH: "Don't lose what it learned when updating", upP: "Before removing the old version, open the extension window: Settings → <b>Export my data</b>. After installing the new one, use <b>Import my data</b>.",
-  hcH: "If something doesn't work", hcP: "<b>Health check</b> in the window shows the state of every step. Use <b>Copy log</b> when reporting a bug; the log contains no message text.",
-  lmE: "LIMITATIONS", lmH: "We also tell you what we don't know.",
-  l1: "It relies on claude.ai's undocumented internals. If Anthropic changes the page, an update is needed; the health check shows it right away.",
-  l2: "Ranges are wide for the first messages; limit sizes start as rough estimates.",
-  l3: "Model suggestions come from rules plus a small learned model; answer quality was not measured. Your 👍/👎 and task-type corrections tune them to you.",
-  l4: "During peak hours (weekdays 05:00–11:00 Pacific) the 5-hour limit fills faster; Anthropic hasn't published the multiplier, so the extension learns it by measuring.",
-  l5: "Using the same account on another device or in Claude Code at the same time can disturb measurements; the outlier filter removes most of them.",
-  l6: "Thinking tokens are never visible on claude.ai; they're only learned indirectly from usage changes.",
-  spH: "Support the project", spP: "Token Forecast will stay free. If you'd like to help it keep going:", spB: "Support ☕",
-  ft1: "Token Forecast is an independent project and is not affiliated with Anthropic. Claude is a trademark of Anthropic.",
-  ft2: "Sources: Anthropic's model selection guide and docs · CASTILLO dataset (CC BY 4.0) · lugia19/Claude-Usage-Extension measurements (GPL-3.0; observations only, no code copied)."
-};
-
-Object.assign(EN, {
-  fDomL: "TOPIC",
-  nav5: "Proof", eXh: "Extra high",
-  ccH: "The more people, the more water.", ccP: "Pick the number of users with the slider. If everyone wrote 100 messages a week and followed the suggestions, you instantly see how much water and energy would not be wasted in a year.", ccL: "Number of users", ccF: "Same math as above: ≈ 40% less compute when following the suggestions, a reply of ≈ 400 tokens per message, 52 weeks a year. The big number is the middle estimate; the range shows the most optimistic and most pessimistic assumptions. Olympic pool 50 × 25 × 2 m = 2,500 m³, phone charge 19 Wh (US EPA).",
-  nav6: "Nature", ecE: "NATURE", ecH: "Not wasting compute is the easiest saving.", ecP: "Every Claude answer is made in data centers that use electricity, and water for cooling. Picking the strongest model and the highest effort for a simple task means more compute than needed. In our tests, following the suggestions cut compute by <b>≈ 40%</b>.", ec1v: "≈ 40%", ec1: "Less compute when following the suggestions, across 240 sample messages (between 38% and 50%).", ec2v: "10–50 <small>MWh</small>", ec2: "Energy saved per week if 1 million people sent 100 messages each. A week of electricity for hundreds of homes.", ec3v: "35–250 <small>tons</small>", ec3: "Water saved per week in the same scenario. 100 tons is a day's drinking water for 50,000 people.", ecF: "These are estimates. We assumed an answer of ≈ 400 tokens per message, 0.6–3 mWh of energy per token (0.24–1.2 Wh per message) and 3.6–5.3 L of water per kWh (≈ 0.9–6 mL per message; data center cooling plus power generation). Sources: Epoch AI 2025, Jegham et al. 2025, Li et al. 2023, Google's Gemini measurement (August 2025: median prompt 0.24 Wh). Long messages with thinking use more. Anthropic doesn't publish these figures for Claude. For one person: ≈ 10–50 Wh a week, enough to run a 9 W LED bulb for 1–5 hours.",
-  lede: "Token Forecast tells you how much of your 5-hour and weekly Claude limit a message will use before you hit send. It also shows which model and which effort setting are enough, with reasons, and learns your plan over time.",
-  f11h: "Recognizes the topic", f11p: "Sorts a message into 16 topic areas and sub-topics (Science · Physics, Engineering · Electrical…) with about 2,600 keywords. For health, law and money questions it never suggests a light model.",
-  f12h: "Effort suggestion", f12p: "From Low to Max: which effort level is enough for this task, and how much limit you save if your current setting is higher. It knows each model's default and the Extra high level.",
-  f13h: "Looks at the task, not the word", f13p: "“I need a website with a translation system built” is a build job, not a translation. The extension tells the difference and does not suggest Haiku.",
-  f14h: "A pill you can move", f14p: "Drag the pill wherever you like. It steps aside by itself when claude.ai's effort or model menu opens, and Alt + arrow keys move it too.",
-  f15h: "Proof of learning", f15p: "The report shows, from your own measurements, whether the forecast error is shrinking over time. If it isn't, it says so.",
-  sh1: "A translation request: Haiku and Low effort. With “Why?” open you see the detected task, topic, effort suggestion, signals and basis.",
-  sh4: "Effort suggestion: if Medium is enough instead of Max, it tells you how much limit you would save.",
-  sh5: "It looks at the task, not the word: “a site with a translation system” is a build job, so Haiku is not suggested.",
-  sh3: "Weekly report (with simulated sample data): topics, effort mix and proof of learning. Computed only in your browser, from records with no message text.",
-  alt1: "Suggestion notice for a translation request: Haiku 5.5 is enough, effort Low; sections for detected task, topic, effort suggestion, signals and basis",
-  alt2: "Effort suggestion notice: Medium is enough instead of Max, with the amount of limit saved",
-  alt3: "Sonnet 5.5 suggestion for a request to build a website that includes a translation system; Haiku is not suggested",
-  alt4: "Extension window: 5-hour session, weekly limit, what the remaining limit can do, weekly report row and personal calibration status",
-  alt5: "Weekly report page: spending tiles, tips, model, task, topic and effort mix, hour heat map, proof-of-learning chart, most expensive messages",
-  dmE: "TOPIC AND EFFORT", dmH: "Same question, different topic: different model, different effort.",
-  dmP: "A second axis next to the task type: it sorts a message into 16 topic areas and sub-topics (on your device, by keywords). For health, law and money questions it never suggests a light model and keeps effort at Medium or above. In science, math and engineering it raises effort one level for explanations. In poetry and fiction it caps effort at Medium, because long thinking adds little there.",
-  dmF: "Keywords are shortened examples for each area. If it can't find an area it says “General” and the suggestion doesn't change.",
-  efF: "Basis: Anthropic's effort documentation and support article. The thinking-cost ratios (relative to the visible reply length) are the extension's assumption and get corrected by your own measurements. Whether the suggested effort preserves answer quality has not been measured.",
-  pfE: "PROOF", pfH: "Does it learn over time? We measured.",
-  pfP: "200 simulated users with hidden true values (120 messages each), running the extension's real forecast and calibration code. Each message is forecast first, then the truth is seen and learned. A copy that doesn't learn and a perfect forecaster that knows the true values run on the same message stream.",
-  pfC: "In the total limit of the messages in each block, how many times off the forecast was (1.00× is perfect). Lower is better.",
-  hnH: "What this does not prove",
-  hn1: "The users are simulated. Real accounts may differ, which is why the report's “Proof of learning” section checks you against your own measurements.",
-  hn2: "The spend of one message can't be known in advance: reply length and hidden thinking are random. The learning forecast comes down to this randomness floor (1.7×) and can't go below it. The goal is to keep the total and the range right.",
-  hn3: "For task recognition, personal corrections did not give a measurable accuracy gain on 240 varied messages (it stayed around 90%). Corrections are for fixing your own recurring patterns, they don't raise general accuracy.",
-  hn4: "The experiments are reproducible: tests/learning-proof.mjs and tests/classifier-learning.mjs.",
-  l7: "Topic recognition is keyword-based. On a nearly blind set of 90 messages written after the rules were finished, it found 71% with 1 wrong area; when it can't find one it says “General” and the suggestion doesn't change. Whether the suggested effort preserves answer quality has not been measured.",
-  q8: "Why doesn't it suggest Haiku when my message contains “translate”?", a8: "It looks at the task, not the word. “Translate this: …” is a translation request and Haiku is enough. “I need a site with a translation system built” is a build job and at least Sonnet is suggested. 15 such trap sentences and real translation requests are in the automated tests.",
-  q9: "How do I see that it really learns?", a9: "Extension window → Weekly report → Proof of learning. After 30 measurements it compares the error of the first and the latest measurements, and says so if it did not drop. The experiment we ran with simulated users is in the Proof section above.",
-  l8: "The interface comes in 10 languages, but message analysis (task type, topic, model and effort suggestions) currently works only for Turkish and English messages. In other languages you still get the token and limit forecast (the token count is tuned per language, though measured on fewer samples), but no suggestions.",
-  q11: "What is the Claude usage limit (rate limit), and when does it reset?",
-  a11: "claude.ai has two limits: a 5-hour session limit and a weekly limit. Anthropic doesn’t publish their exact size; Settings → Usage shows how much you’ve used and when it resets. Token Forecast shows the same percentage inside the chat and estimates how much of it a message will use before you send it.",
-  q12: "Does it work as a Claude token counter?",
-  a12: "Yes. It counts the tokens of your message, attachments and chat history in your browser; in the demo above you see them in the “INPUT → REPLY” row. Claude’s tokenizer isn’t public, so the count is an estimate, tuned per language. Its real job is telling you what share of your limit those tokens are.",
-  q10: "Which languages does it work in?",
-  a10: "The extension and this site come in Turkish, English, German, French, Spanish, Italian, Portuguese, Russian, Japanese and Chinese; pick one in the settings. Message analysis (task type, topic, model and effort suggestions) is done only for Turkish and English messages. If you write in another language, the token and limit forecast still works, no suggestion is shown and the extension tells you so. The intro video and screenshots are in Turkish and English; the other languages see the English ones.",
-  rm6h: "A learned model for topics", rm6p: "For messages where keywords are not enough; with user corrections.",
-  ft4: "Version 0.13.0 · November 2026"
-});
-/*EN13*/
-Object.assign(EN, {
- "lede": "Token Forecast tells you how much of your Claude limit a message will use before you hit send. If it won't fit, it warns you first, so no work gets cut off halfway. It accounts for chat history, attachments, cache and peak hours, and learns your plan over time.",
- "syFk": "3 · WILL IT FIT?",
- "syFh": "It warns you before the limit runs out.",
- "syFp": "If the message won't fit in what you have left, it says so before you send and shows when the limit resets. Nothing gets cut off halfway: wait for the reset, split the job or start a new chat.",
- "fitL": "5-hour session",
- "fitU": "used 91% · this message ≈ 13%",
- "fitW": "This will likely not fit in your 5-hour session (9% left). Resets in 1 h 20 min.",
- "fitO1": "Wait for the reset",
- "fitO2": "Split the job",
- "fitO3": "Start a new chat",
- "fAh": "Warns you if it won't fit",
- "fAp": "If a message won't fit in your 5-hour or weekly limit, it warns you before you send, showing which limit runs out first and when it resets. Long jobs don't get cut off halfway.",
- "fBh": "What fits in what's left",
- "fBp": "It tells you how many short questions, explanations, code fixes or document summaries still fit in your remaining limit, so you can plan around it.",
- "q13": "Does it work on the free plan?",
- "a13": "Yes. It works on Free, Pro, Team and Max; it reads your plan type from claude.ai. Limits are smallest on the free plan, so the warning helps most there. Usage shows up after you send your first message on claude.ai.",
- "sy3k": "4 · MODEL SUGGESTION"
-});
-Object.assign(EN, {
- "stOn": "on claude.ai",
- "stRep": "illustrative interface",
- "stPh": "Write your message…",
- "stNote": "The interface is illustrative; the numbers come from the extension's real forecasting engine (assuming a Pro plan, a new chat and 62% of the 5-hour limit used).",
- "stTry": "Try your own message ↓",
- "syE": "A MESSAGE'S JOURNEY",
- "syH": "From the first keystroke to the end of the week.",
- "syP": "Scroll down to see, step by step, what the extension does with a single message.",
- "sy1k": "1 · TYPE",
- "sy1h": "Start typing.",
- "sy1p": "While you type, the extension counts your message, attachments and chat history in your browser. Nothing you write leaves your device.",
- "sy2k": "2 · FORECAST",
- "sy2h": "See what it will cost before you send.",
- "sy2p": "The pill shows the share of your 5-hour and weekly limit this message will take, with an 80% range. A range rather than a single number, because the length of the answer can't be known in advance.",
- "sy3k": "4 · MODEL SUGGESTION",
- "sy3h": "The lightest model that's enough.",
- "sy3p": "For a simple translation it says Haiku is enough and how much you'd save. When unsure it doesn't suggest a light model: “a site with a translation system” is a build job, not a translation.",
- "sy4k": "5 · TIKO",
- "sy4h": "Tiko sits next to you.",
- "sy4p": "The tiny bot beside the message box shows three things the extension already knows: the forecast, the suggestion, the limit. It follows your cursor while you type and sits on top of the answer, swinging its feet, while it arrives. It reads no text, and you can turn it off in the settings.",
- "sy5k": "6 · WEEKLY REPORT",
- "sy5h": "By the end of the week, the glass fills.",
- "sy5p": "For the messages where you switched to the lighter setting it suggested, the weekly report shows the water and energy equivalent of the compute you avoided. Every figure is an estimate with a low, middle and high range; Anthropic doesn't publish these numbers.",
- "sy6k": "7 · NATURE",
- "sy6h": "Small choices add up.",
- "sy6p": "Not picking the strongest model for a simple task is the easiest saving. The assumptions and sources behind the math are in the Nature section.",
- "syGo": "Go to the Nature section ↓",
- "dnE": "TRY IT YOURSELF",
- "dnH": "Try it with your own message.",
- "dnP": "The box below runs the extension's real forecasting engine. Type your message; change the model, effort and plan. The forecast and suggestion update instantly, and nothing you type leaves your browser.",
- "mzE": "MEASUREMENT",
- "mzH": "How accurate is it? The numbers as they are.",
- "mzP": "In November 2026 we measured two things from the outside for the first time: is the suggested model really enough, and how well does the extension recognize the task type in messages it has never seen. The results are clearly lower than our older tests; we report both.",
- "mzAh": "Is the suggested model enough?",
- "mzLg1": "fits",
- "mzLg2": "too light",
- "mzLg3": "heavier than needed",
- "mzLg4": "not measurable",
- "mz1": "In all 13 prompts where Haiku was suggested, Haiku's answer scored 4 out of 5 or higher.",
- "mz2": "Too-light suggestions (9%; 95% confidence interval 4–19%). In four of them Sonnet was suggested and only Opus was enough.",
- "mz3": "Suggestions heavier than needed (57%). Read this as an upper bound: answers were capped at 400 words, and at that length a stronger model's advantage on long tasks doesn't show.",
- "mzAf": "Method: 80 prompts were answered separately by Haiku 5.5, Sonnet 5.5 and Opus 5.5; the answers were shuffled without labels and scored by a model (Fable 5.2). The numbers cover the 58 prompts that can be answered on their own. The judge is not a human and scored once; effort suggestions and the Fable tier were not measured.",
- "mzBh": "Task type on messages it has never seen",
- "mzL1": "Old test 1 · 120 short messages we wrote ourselves",
- "mzL2": "Old test 2 · 120 everyday messages we wrote ourselves",
- "mzL3": "Blind set 4 · 350 messages written by others",
- "mzL4": "Blind set 5 · 300 long messages written by others",
- "mzBp": "Why did the old tests look so high? The project wrote the first two sets itself, while writing the rules, and every message is short. The blind sets were written by authors who never saw the repository: 45–60% of the messages are longer than 20 words, with an email, table, code or error output pasted in. Real use is closer to the second kind. The long-message problem is not solved.",
- "mzS1": "The safety side: on blind set 5 (300 messages) Haiku was suggested 10 times and 2 of those were wrong. We did not ship new weights that raised accuracy from 36% to 67%, because they raised wrong Haiku suggestions to 12.",
- "mzS2": "The confidence label works: on blind set 4 the extension was right 75% of the time when it said “high confidence”, 60% for “medium” and 23% for “low”; with low confidence no light model is suggested. Topic recognition was acceptable for 84% of blind set 5.",
- "mzF": "Raw results and the limits of the method are in the repository: tests/quality/RAPOR.md (suggestion quality), tests/blind4.mjs and tests/blind5.mjs (blind sets). No rule or weight was added by looking at the blind sets.",
- "f16h": "Tiko",
- "f16p": "A tiny pixel bot that lives next to the message box. It strains when the forecast is heavy, nods when a lighter model is enough, sits on top of the answer while it arrives and gets worried as your limit fills. It reads no text and can be turned off in the settings.",
- "f17h": "Water and energy you saved",
- "f17p": "In the weekly report: the water and energy equivalent of the compute you avoided on messages where you switched to the suggested lighter setting, in drops, glasses and phone charges. All estimates with ranges; sources are in the report.",
- "f18h": "Fable 5.2",
- "f18p": "The top model is covered by the forecast and the suggestions too. If claude.ai reports a separate weekly share for Fable, the extension shows it and warns you before it runs out.",
- "st2": "Dangerous errors: taking a hard task (code, math, research) for a simple one. On the same two test sets, 240 messages: rules → the released version.",
- "st3v": "36%",
- "st3": "The same version on 300 long messages written by people who never saw the repository (blind set 5). Good on short messages, weak on long and pasted content; details in the Measurement section.",
- "mlF": "Honest note: the project wrote the test messages in the first two tiles itself, and they are short. Accuracy on real user messages hasn't been measured yet; that's exactly what community contributions are for. The first measurement of whether the suggested model is really enough is in the Measurement section.",
- "mdP": "Suggesting a light model is a worse mistake than suggesting an expensive one: a bad answer means asking again. The extension suggests Haiku only for clearly simple tasks it's confident about; when unsure it says at least Sonnet. Its basis is Anthropic's model selection guide, a 72-prompt suggestion test set (zero too-light suggestions) and the on-device learned model. We also measured whether the suggested model is really enough; the results are in the Measurement section.",
- "l3": "Model suggestions come from rules plus a small learned model. Answer quality was measured only once, on 58 prompts with a model as judge (Measurement section); it has not been measured with human judges. Your 👍/👎 and task-type corrections tune the suggestions to you.",
- "vidC": "56-second intro. The interface shown is illustrative; the numbers come from the extension's own engine.",
- "nav5": "Measurement"
-});
-/*END13*/
-const UI = {
-  tr: { of5h: "5 saatlik limitinin", range: "%80 aralık: $1–$2", week: "$1", noFit: "Bu mesaj kalan limitine sığmayabilir (kalan $1).", maybeFit: "Kötü durumda kalan limitini aşabilir (kalan $1).", peak: "Şu an yoğun saatler: 5 saatlik limit daha hızlı doluyor.", empty: "Bir şey yaz ya da yukarıdan bir örnek seç.", tok: "$1 → $2", conf: { high: "güven yüksek", medium: "güven orta", low: "güven düşük" }, scale: "gri: kullanılan · turuncu: bu mesaj",
-    presets: [["Çeviri", "Bu paragrafı İngilizceye çevir: Yarın sabahki toplantıya katılamayacağım, notları akşam paylaşırım."], ["Kod hatası", "Bu kodu çalıştırınca IndexError alıyorum, neden?\n```py\nfor i in range(len(a)+1):\n    print(a[i])\n```"], ["Türetme", "Hidrojen atomu için radyal dalga fonksiyonlarını adım adım türet ve Laguerre polinomlarıyla ilişkisini kanıtla."], ["Makale", "Kara delikler hakkında popüler bilim dergisi için 1500 kelimelik, örneklerle dolu bir makale yaz."], ["Mimari", "Bir milyon kullanıcılı gerçek zamanlı sohbet uygulaması için ölçeklenebilir bir mimari tasarla; veritabanı bölümleme ve yedeklilik dahil."]],
-    models: { haiku: ["En düşük gecikme ve fiyat. Çeviri, yazım düzeltme, kısa özet, tek cevaplı sorular.", "Eklenti yalnızca açıkça basit ve emin olduğu işlerde önerir."], sonnet: ["Günlük işler için hız ve yetenek: kod, veri analizi, yazı, açıklama.", "Çoğu iş için varsayılan öneri; emin olmadığında güvenli taraf."], opus: ["Karmaşık kodlama ve kurumsal işler: büyük refactor, sistem tasarımı, uzun ajan işleri.", "Zorluk işaretleri (kanıtla, mimari, kapsamlı…) yüksek olduğunda."], fable: ["En yüksek yetenek: saatler süren ajan işleri, çok adımlı derin araştırma.", "Yalnızca çok zor türetme, tasarım ve araştırmalarda."] },
-    rel: "Sonnet'e göre", loop: ["Yaz", "Tahmin et", "Gönder", "Ölç", "Öğren"], simX: "gönderilen mesaj sayısı", simY: "tahmin hatası (kat)" },
-  en: { of5h: "of your 5-hour limit", range: "80% range: $1–$2", week: "$1", noFit: "This message may not fit your remaining limit ($1 left).", maybeFit: "In a bad case it could exceed your remaining limit ($1 left).", peak: "Peak hours right now: the 5-hour limit fills faster.", empty: "Type something or pick an example above.", tok: "$1 → $2", conf: { high: "high confidence", medium: "medium confidence", low: "low confidence" }, scale: "grey: used · orange: this message",
-    presets: [["Translate", "Translate this paragraph into Turkish: I can't make tomorrow morning's meeting, I'll share my notes in the evening."], ["Code bug", "I get an IndexError when I run this, why?\n```py\nfor i in range(len(a)+1):\n    print(a[i])\n```"], ["Derivation", "Derive the radial wave functions of the hydrogen atom step by step and prove their relation to Laguerre polynomials."], ["Article", "Write a 1500-word popular science article about black holes, full of examples."], ["Architecture", "Design a scalable architecture for a real-time chat app with 1M users, including database sharding and failover."]],
-    models: { haiku: ["The lowest latency and price. Translation, proofreading, short summaries, single-answer questions.", "Suggested only for clearly simple tasks it's confident about."], sonnet: ["Speed and capability for everyday work: code, data analysis, writing, explanations.", "The default suggestion for most tasks; the safe side when unsure."], opus: ["Complex coding and enterprise work: large refactors, systems design, long agent runs.", "When difficulty cues (prove, architecture, comprehensive…) are high."], fable: ["The highest capability: multi-hour agent sessions, multistep deep research.", "Only for very hard derivations, designs and research."] },
-    rel: "vs Sonnet", loop: ["Type", "Forecast", "Send", "Measure", "Learn"], simX: "messages sent", simY: "estimate error (×)" }
-};
-
-// Arayüz dilleri. Tanıtım videosu, ekran görüntüleri, örnek mesajlar ve anahtar kelimeler yalnızca Türkçe ve İngilizce; diğer diller İngilizce olanı görür.
+// ---- Dil ve metin ----
+const VIDEO = { tr: "video/tanitim-tr.mp4", en: "video/tanitim-en.mp4" };
+const YT = { tr: "https://www.youtube.com/watch?v=0c4zPDzFAXE", en: "https://www.youtube.com/watch?v=ud46oLRb4Fw" };
+const TF_ASSETS = null; // tek dosyalık sürümde görseller ve videolar gömülür (build.py)
+// GitHub Pages'te her dilin kendi sayfası var: build.py window.TF_PAGE koyar. done: metin HTML'e önceden yazıldı (prerender.cjs).
+const TFD = window.TF_PAGE || null, PAGE_LANG = TFD ? TFD.lang : null, STATIC = !!(TFD && TFD.done);
+const ROOT = (TFD && TFD.root) || "", IMGX = (TFD && TFD.ext) || "png", A = (p) => (TF_ASSETS && TF_ASSETS[p]) || ROOT + p;
+const MSG = TFD.msg, TEXT = TFD.tx, SIM = [{"n":0,"factor":1.677},{"n":1,"factor":1.608},{"n":2,"factor":1.433},{"n":3,"factor":1.344},{"n":4,"factor":1.328},{"n":5,"factor":1.285},{"n":10,"factor":1.189},{"n":15,"factor":1.146},{"n":20,"factor":1.128},{"n":25,"factor":1.123},{"n":30,"factor":1.124},{"n":35,"factor":1.11},{"n":40,"factor":1.102},{"n":45,"factor":1.103},{"n":50,"factor":1.097},{"n":55,"factor":1.095},{"n":60,"factor":1.093},{"n":65,"factor":1.09},{"n":70,"factor":1.087},{"n":75,"factor":1.086},{"n":80,"factor":1.085},{"n":85,"factor":1.082},{"n":90,"factor":1.082},{"n":95,"factor":1.08},{"n":100,"factor":1.079}];
 const LANGS = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"], ["fr", "Français"], ["es", "Español"], ["it", "Italiano"], ["pt", "Português"], ["ru", "Русский"], ["ja", "日本語"], ["zh", "简体中文"]];
 const LOCALE = { tr: "tr-TR", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-BR", ru: "ru-RU", ja: "ja-JP", zh: "zh-CN" };
-const SX = TFD.sx;
-let lang = "en";
-(function () {
-  if (PAGE_LANG) { lang = PAGE_LANG; return; }
-  const codes = LANGS.map((l) => l[0]);
-  let saved = null; try { saved = localStorage.getItem("tf-lang"); } catch (_) {}
-  if (codes.includes(saved)) { lang = saved; return; }
-  const b = String(navigator.language || "en").toLowerCase().split(/[-_]/)[0];
-  lang = codes.includes(b) ? b : "en";
-})();
-const $ = (id) => document.getElementById(id);
-const TRtext = {};
-const CL = () => (lang === "tr" ? "tr" : "en"); // görsel/video/örnek içerik dili
-const nf = () => new Intl.NumberFormat(LOCALE[lang]);
+let lang = PAGE_LANG || "en";
+if (!PAGE_LANG) { let s = null; try { s = localStorage.getItem("tf-lang"); } catch (_) {} const b = String(navigator.language || "en").toLowerCase().split(/[-_]/)[0]; lang = TEXT[s] ? s : TEXT[b] ? b : "en"; }
+const $ = (id) => document.getElementById(id), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const CL = () => (lang === "tr" ? "tr" : "en"); // video, görsel ve örnek mesaj dili
+const T = () => TEXT[lang], U = () => TEXT[lang].u;
+const nf = (o) => new Intl.NumberFormat(LOCALE[lang], o), num = (n) => nf().format(Math.round(n));
 const t = (k, subs) => TF.format({ message: (MSG[lang] && MSG[lang][k]) || MSG.en[k] || k }, subs);
-const tx = (k) => (lang === "tr" ? TRtext[k] : ((SX[lang] && SX[lang].d && SX[lang].d[k]) ?? EN[k] ?? TRtext[k]));
-const MERGED = {};
-function Ui() {
-  if (lang === "tr" || lang === "en") return UI[lang];
-  if (MERGED["u" + lang]) return MERGED["u" + lang];
-  const o = (SX[lang] && SX[lang].ui) || {};
-  return (MERGED["u" + lang] = { ...UI.en, ...o, conf: { ...UI.en.conf, ...(o.conf || {}) }, models: { ...UI.en.models, ...(o.models || {}) },
-    presets: UI.en.presets.map(([l, txt], i) => [(o.presetLabels && o.presetLabels[i]) || l, txt]) });
-}
-function Xx() {
-  if (lang === "tr" || lang === "en") return X[lang];
-  if (MERGED["x" + lang]) return MERGED["x" + lang];
-  const o = (SX[lang] && SX[lang].x) || {};
-  return (MERGED["x" + lang] = { ...X.en, ...o });
-}
-const STR = {
-  tr: { title: "Token Tahmini – Claude limit tahmini eklentisi", ytL: "▶ Ayrıntılı tanıtım videosu (YouTube, 4 dk)", dlPage: "indirme sayfası", contribForm: "Katkı formu", survey: "2 dakikalık anket", curve: "Öğrenme eğrisi", loopNote: "k ve cevap uzunluğu güncellenir", simTitle: "Kalibrasyon simülasyonu", close: "Kapat ✕", vidEn: "", pause: "⏸ Durdur", play: "▶ Oynat", exL: "Örnek mesajlar", ecoEx: "Örnek: $1 kısa çeviride Opus 5.5 yerine önerilen Haiku 5.5 ve Düşük effort ile gönderirsen. Tahmin.", ccW: "≈ $1 <small>ton su</small>", ccWx: "Bir yılda boşa gitmeyen su (aralık $1–$2 ton). ≈ $3 kişinin bir yıllık içme suyu (günde 2 L).", ccPool: "Yaklaşık $1 olimpik yüzme havuzu.", ccE: "≈ $1 <small>MWh</small>", ccEx: "Bir yılda boşa gitmeyen enerji (aralık $1–$2 MWh). ≈ $3 telefon şarjı.", ccV: "$1 kullanıcı" },
-  en: { title: "Token Forecast – Claude usage limit forecast extension", ytL: "▶ Full walkthrough video (YouTube, 4 min)", dlPage: "download page", contribForm: "Contribution form", survey: "2-minute survey", curve: "Learning curve", loopNote: "k and reply length are updated", simTitle: "Calibration simulation", close: "Close ✕", vidEn: "The video is in English.", pause: "⏸ Pause", play: "▶ Play", exL: "Example messages", ecoEx: "Example: if you send $1 short translations with the suggested Haiku 5.5 and Low effort instead of Opus 5.5. An estimate.", ccW: "≈ $1 <small>tons of water</small>", ccWx: "Water not wasted in a year (range $1–$2 tons). ≈ a year of drinking water for $3 people (2 L a day).", ccPool: "About $1 Olympic swimming pools.", ccE: "≈ $1 <small>MWh</small>", ccEx: "Energy not wasted in a year (range $1–$2 MWh). ≈ $3 phone charges.", ccV: "$1 users" }
-};
-const S = (k) => (lang === "tr" ? STR.tr : { ...STR.en, ...((SX[lang] && SX[lang].s) || {}) })[k];
 const u = (s, subs = []) => s.replace(/\$(\d)/g, (_, d) => subs[d - 1] ?? "");
-function pct(x) {
-  const v = !(x > 0) ? 0 : x < 0.1 ? Math.max(0.01, Math.round(x * 100) / 100) : x < 10 ? Math.round(x * 10) / 10 : Math.round(x);
-  return t("pct", [nf().format(v)]);
-}
-const num = (n) => nf().format(Math.round(n));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (x) => x * x * (3 - 2 * x);
+function pct(x) { const v = !(x > 0) ? 0 : x < 0.1 ? Math.max(0.01, Math.round(x * 100) / 100) : x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return t("pct", [nf().format(v)]); }
 
-// Su hesaplayıcısı (Doğa): N kullanıcı × haftada 100 mesaj × 52 hafta; önerilere uyunca ≈ %40 daha az işlem.
-// Katsayılar eklentideki lib/eco.js'ten (E_TOKEN_MWH, WUE_L_PER_KWH); yukarıdaki sabit senaryoyla aynı hesap.
-const CC = { TOK: 400, SAVE: 0.4, MSG_YEAR: 100 * 52, DRINK_L_YEAR: 2 * 365, POOL_T: 2500, PHONE_WH: 19 };
-function renderCalc() {
-  const r = $("ccR"); if (!r || !TF.E_TOKEN_MWH) return;
-  const sig = (v, d = 2) => new Intl.NumberFormat(LOCALE[lang], { maximumSignificantDigits: d }).format(v);
-  // Kişi ve şarj sayısı tam sayıdır; milyondan büyükse "5,7 milyon" gibi yazılır
-  const big = (v) => { const x = Math.max(1, Number(Math.round(v).toPrecision(2))); return x >= 1e6 ? new Intl.NumberFormat(LOCALE[lang], { notation: "compact", compactDisplay: "long", maximumSignificantDigits: 2 }).format(x) : nf().format(x); };
-  const n = Number(Math.pow(10, +r.value).toPrecision(2));
-  const tokens = n * CC.MSG_YEAR * CC.TOK * CC.SAVE, k3 = ["low", "mid", "high"];
-  const wh = {}, L = {};
-  for (const k of k3) { wh[k] = (tokens * TF.E_TOKEN_MWH[k]) / 1000; L[k] = (wh[k] / 1000) * TF.WUE_L_PER_KWH[k]; }
-  const tons = (v) => v / 1000, mwh = (v) => v / 1e6;
-  const fill = (id, k, a) => { $(id).innerHTML = u(S(k) || STR.en[k], a); };
-  $("ccN").textContent = nf().format(n);
-  r.setAttribute("aria-valuetext", u(S("ccV") || STR.en.ccV, [nf().format(n)]));
-  fill("ccW", "ccW", [sig(tons(L.mid), 3)]);
-  const pools = tons(L.mid) / CC.POOL_T;
-  $("ccWx").textContent = u(S("ccWx") || STR.en.ccWx, [sig(tons(L.low)), sig(tons(L.high)), big(L.mid / CC.DRINK_L_YEAR)]) + (pools >= 1 ? " " + u(S("ccPool") || STR.en.ccPool, [sig(pools)]) : "");
-  fill("ccE", "ccE", [sig(mwh(wh.mid), 3)]);
-  $("ccEx").textContent = u(S("ccEx") || STR.en.ccEx, [sig(mwh(wh.low)), sig(mwh(wh.high)), big(wh.mid / CC.PHONE_WH)]);
-}
-$("ccR") && $("ccR").addEventListener("input", renderCalc);
-
-function applyLang() {
-  document.documentElement.lang = LOCALE[lang].replace(/^(tr|en|de|fr|es|it|ru|ja)-.*$/, "$1");
-  if (!PAGE_LANG) document.title = S("title");
-  if (!STATIC) document.querySelectorAll("[data-i]").forEach((el) => {
-    const k = el.dataset.i;
-    if (!(k in TRtext)) TRtext[k] = el.innerHTML;
-    el.innerHTML = tx(k);
-  });
-  $("langSel").value = lang;
-  const dl = $("dl");
-  if (dl && RELEASES_URL) dl.innerHTML = `<a href="${esc(RELEASES_URL)}" target="_blank" rel="noopener noreferrer">${esc(S("dlPage"))}</a>`;
-  const links = [];
-  if (CONTRIB_URL) links.push(`<a href="${esc(CONTRIB_URL)}" target="_blank" rel="noopener noreferrer">${esc(S("contribForm"))}</a>`);
-  if (SURVEY_URL) links.push(`<a href="${esc(SURVEY_URL)}" target="_blank" rel="noopener noreferrer">${esc(S("survey"))}</a>`);
-  if (links.length && !STATIC) $("cmLinks").innerHTML = links.join(" · ");
-  const v = $("vid"), vsrc = VIDEO[CL()] || VIDEO.tr;
-  if (vsrc) { if (v.dataset.k !== vsrc) { v.dataset.k = vsrc; v.setAttribute("poster", A(`video/kapak-${CL()}.${IMGX === "webp" ? "webp" : "jpg"}`)); v.setAttribute("src", A(vsrc)); } $("vidBox").hidden = false; } else $("vidBox").hidden = true;
-  { const ya = $("ytA"); if (ya) { ya.textContent = S("ytL") || STR.en.ytL; ya.href = lang === "tr" ? "https://www.youtube.com/watch?v=0c4zPDzFAXE" : "https://www.youtube.com/watch?v=ud46oLRb4Fw"; } }
-  { const vc = $("vidBox").querySelector("figcaption"); if (vc && lang !== "tr" && lang !== "en" && !STATIC) vc.textContent += " " + S("vidEn"); }
-  if (!STATIC) document.querySelectorAll("[data-img]").forEach((el) => {
-    const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`);
-    if (el.tagName === "A") el.href = f;
-    else {
-      el.src = f;
-      const k = el.dataset.altI;
-      if (k) { if (!(("alt:" + k) in TRtext)) TRtext["alt:" + k] = el.alt; el.alt = lang === "tr" ? TRtext["alt:" + k] : (((SX[lang] && SX[lang].d && SX[lang].d[k]) ?? EN[k]) ?? TRtext["alt:" + k]); }
-    }
-  });
-  renderPresets(); renderModels(); renderLoop(); renderSim(); renderDomains(); renderEffort(); renderProof(); compute(); paintAll(); renderCalc();
-  if (window.__tikoLang) window.__tikoLang();
-}
-function setLang(l) {
-  try { localStorage.setItem("tf-lang", l); } catch (_) {}
-  // Statik sayfada dil değişimi o dilin adresine gider (her dilin kendi URL'si var)
-  if (PAGE_LANG) { if (l !== PAGE_LANG && TFD.urls && TFD.urls[l]) location.href = TFD.urls[l]; return; }
-  lang = l; applyLang();
-}
-$("langSel").innerHTML = LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? " selected" : ""}>${n}</option>`).join("");
-if (!STATIC) $("langSel").addEventListener("change", (e) => setLang(e.target.value)); // statik sayfada sayfa sonundaki küçük betik yapar
-
-function renderPresets() {
-  const box = $("presets"); box.replaceChildren();
-  Ui().presets.forEach(([label, text], i) => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = label; b.id = "preset-" + i;
-    b.addEventListener("click", () => { $("prompt").value = text; compute(); });
-    box.append(b);
-  });
-}
-
-const CHATS = {
-  new: { messages: 0 },
-  mid: { messages: 6, tokens: { low: 6000, mid: 8000, high: 11000 } },
-  long: { messages: 60, tokens: { low: 150000, mid: 190000, high: 240000 } }
-};
-let raf = 0, bannerOpen = false, bannerKey = "";
-function compute() { cancelAnimationFrame(raf); raf = requestAnimationFrame(computeNow); }
-function computeNow() {
-  const L = Ui();
-  const text = $("prompt").value;
-  const used = Number($("used").value);
-  $("usedV").textContent = pct(used);
-  const model = $("model").value, effort = $("effort").value, tier = $("plan").value;
-  const ch = CHATS[$("chat").value];
-  const history = ch.messages ? { ...ch, lastActivityAt: Date.now() - 6 * 60000 } : { messages: 0 };
-  const alerts = $("alerts"); alerts.replaceChildren();
-  if (!text.trim()) {
-    $("big").innerHTML = "–"; $("bigSub").textContent = L.empty; $("fType").textContent = "–"; $("fDom").textContent = "–"; $("fTok").textContent = "–"; $("fWeek").textContent = "–";
-    setMeter(used, 0, 0, 0); $("banner").replaceChildren(); return;
-  }
-  // Mesaj analizi yalnızca Türkçe/İngilizce; diğer dillerde eklentideki gibi tarafsız sınıf, öneri yok
-  const lim = ["other", "cyrillic", "cjk"].includes(TF.textLanguage(text));
-  let cls = TF.classify(text);
-  let dom = TF.detectDomain(text, cls);
-  if (lim) { cls = { ...cls, type: "explain", confidence: "low", complexity: Math.min(cls.complexity || 0, 0.15) }; dom = { domain: "general" }; }
-  const pt = TF.estimateTokens(text);
-  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history, memoryOn: true });
-  const s = fc.pct.session, w = fc.pct.weekly;
-  $("big").innerHTML = `≈ ${esc(pct(s.mid))}`;
-  $("bigSub").innerHTML = `${esc(L.of5h)}<br><span class="mono">${esc(u(L.range, [pct(s.low), pct(s.high)]))}</span>`;
-  $("fType").textContent = lim ? t("typeNA") : `${t("type_" + cls.type)} · ${L.conf[cls.confidence]}`;
-  $("fDom").textContent = lim ? "–" : domLabel(dom);
-  $("fTok").textContent = u(L.tok, [num(pt.mid), `${num(fc.output.low)}–${num(fc.output.high)}`]);
-  $("fWeek").textContent = `≈ ${pct(w.mid)}`;
-  setMeter(used, s.low, s.mid, s.high);
-  const remaining = 100 - used;
-  const add = (cls2, msg) => { const d = document.createElement("p"); d.className = "alert " + cls2; d.textContent = msg; alerts.append(d); };
-  if (s.mid >= remaining) add("crit", u(L.noFit, [pct(remaining)]));
-  else if (s.high >= remaining) add("warn", u(L.maybeFit, [pct(remaining)]));
-  if (fc.peak) add("", L.peak);
-  if (lim) { add("", t("warnLangLimited")); renderBanner(null); return; }
-  const a = TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: ch.tokens?.mid || 0, cacheWarm: !!ch.messages, attachmentTokens: 0, emptyPrompt: false });
-  renderBanner(a);
-}
-function setMeter(used, lo, mid, hi) {
-  const c = (x) => Math.max(0, Math.min(100, x));
-  $("mU").style.width = c(used) + "%";
-  $("mR").style.left = c(used) + "%"; $("mR").style.width = (c(used + hi) - c(used)) + "%";
-  $("mP").style.left = c(used) + "%"; $("mP").style.width = Math.max(mid > 0 ? 0.6 : 0, c(used + mid) - c(used)) + "%";
-  $("scaleNote").textContent = Ui().scale;
-}
-function domLabel(d) {
-  if (!d || d.domain === "general") return t("dom_general");
-  let x = t("dom_" + d.domain) + (d.sub ? " · " + t(`sub_${d.domain}_${d.sub}`) : "");
-  if (d.second) x += " + " + t("dom_" + d.second);
-  return x;
-}
-function advHead(a) {
-  const ef = a.effort || null, effName = (l) => t("eff_" + l);
-  let tone = { save: "save", save_next: "next", upgrade: "up", ok: "ok" }[a.kind];
-  let icon = { save: "↓", save_next: "i", upgrade: "↑", ok: "✓" }[a.kind];
-  let title, detail = "";
-  if (a.kind === "save") { title = t("advSave", [a.suggested]); detail = t("advSaveDetail", [pct(a.curPct), a.suggested, pct(a.sugPct), String(Math.round(a.savingFrac * 100))]); }
-  else if (a.kind === "save_next") { title = t("advSaveNext", [a.suggested]); detail = t("advSaveNextDetail", [num(a.switchExtraTokens), a.suggested]); }
-  else if (a.kind === "upgrade") { title = t("advUpgrade", [a.current, a.suggested]); detail = t("advUpgradeDetail", [a.suggested, (1 + a.extraFrac).toFixed(1).replace(/\.0$/, ""), a.current]); }
-  else { title = t("advOk", [a.current]); detail = a.tinySaving ? t("advOkTiny", [a.tinySaving.model, pct(a.tinySaving.savedPct)]) : ""; }
-  if (ef?.kind === "with_switch") title += " · " + t("advEffWith", [effName(ef.to)]);
-  else if (a.kind === "ok" && ef?.kind === "lower") {
-    tone = "save"; icon = "↓";
-    title = t("advEffLowerTitle", [effName(ef.to), ef.savedPct > 0 ? pct(ef.savedPct) : "–"]);
-    detail = t("advEffLowerDetail", [effName(ef.from) + (ef.assumed ? " " + t("effDefaultMark") : ""), effName(ef.to), ef.saving != null ? String(Math.round(ef.saving * 100)) : "–"]);
-  } else if (a.kind === "ok" && ef?.kind === "raise") {
-    tone = "up"; icon = "↑";
-    title = t("advEffRaiseTitle", [effName(ef.to)]);
-    detail = t("advEffRaiseDetail", [effName(ef.from) + (ef.assumed ? " " + t("effDefaultMark") : ""), effName(ef.to), ef.extra != null ? String(Math.round(ef.extra * 100)) : "–"]);
-  } else if (a.kind === "ok" && ef?.kind === "ok") title += " · " + t("advEffWith", [effName(ef.to)]);
-  else if (a.kind !== "ok" && ef?.kind === "lower") detail += (detail ? " " : "") + t("advEffAlsoLower", [effName(ef.to)]);
-  return { tone, icon, title, detail, ef, effName };
-}
-function renderBanner(a) {
-  const box = $("banner");
-  if (!a) { box.replaceChildren(); return; }
-  const { tone, icon, title, detail, ef, effName } = advHead(a);
-  const conf = t(a.confidence === "high" ? "confidenceHigh" : a.confidence === "medium" ? "confidenceMedium" : "confidenceLow");
-  const chips = a.evidence.map((e) => t(e.key, e.params.map((x) => (typeof x === "number" ? num(x) : x))));
-  const basis = [t(a.typeBasisKey), t(a.basisKey), ...a.why.map((wk) => t("why_" + wk))].join(" ") + (ef ? " " + t("effBasis") : "");
-  const domSec = a.domain && a.domain.domain !== "general" ? `<div><div class="lbl">${esc(t("advDomain"))}</div>${esc(domLabel(a.domain) + ". " + t("dbasis_" + a.domain.domain))}</div>` : "";
-  let effSec = "";
-  if (ef) {
-    const cur = ef.kind === "with_switch" ? t("advEffForModel", [ef.model]) : t("advEffNow", [effName(ef.from) + (ef.assumed ? " " + t("effDefaultMark") : "")]);
-    effSec = `<div><div class="lbl">${esc(t("advEffort"))}</div>${esc(t("advEffortVal", [effName(ef.to)]) + " " + cur)}<div class="tags">${(ef.why || []).map((k) => `<span class="tag">${esc(t("ewhy_" + k))}</span>`).join("")}</div></div>`;
-  }
-  box.innerHTML = `<div class="banner t-${tone}">
-    <div class="line"><span class="ic" aria-hidden="true">${icon}</span><span class="ttl">${esc(title)}</span>
-      <button type="button" id="whyBtn" aria-expanded="${bannerOpen}" aria-controls="whyBody">${esc(t("advWhy"))}</button></div>
-    <div class="body" id="whyBody" ${bannerOpen ? "" : "hidden"}>
-      ${detail ? `<p>${esc(detail)}</p>` : ""}
-      <div><div class="lbl">${esc(t("advDetected"))}</div>${esc(t("advDetectedVal", [t("type_" + a.type), t("level_" + a.level), conf]))}</div>
-      ${domSec}
-      <div><div class="lbl">${esc(t("advSignals"))}</div><div class="tags">${chips.map((c) => `<span class="tag">${esc(c)}</span>`).join("")}</div></div>
-      ${effSec}
-      <div><div class="lbl">${esc(t("advBasis"))}</div>${esc(basis)}</div>
-      <div><div class="lbl">${esc(t("advWhen"))}</div>${esc(t(a.whenKey))}</div>
-      <p class="cav">${esc(t("advCaveat"))} <a href="https://platform.claude.com/docs/en/about-claude/models/choosing-a-model" target="_blank" rel="noopener noreferrer">${esc(t("advSource"))}</a></p>
-    </div></div>`;
-  $("whyBtn").addEventListener("click", () => { bannerOpen = !bannerOpen; $("whyBody").hidden = !bannerOpen; $("whyBtn").setAttribute("aria-expanded", String(bannerOpen)); });
-}
-["prompt", "model", "effort", "plan", "chat", "used"].forEach((id) => $(id).addEventListener("input", compute));
-
-
-const LEARN = [{"blok":"1\u20133","ogren":2.1846710970601344,"ogrenKapsama":0.7866666666666666,"baz":2.460628073298071,"bazKapsama":0.77,"oracle":1.7584722217636537,"ogrenAgg":2.0410200452643132,"bazAgg":2.215144008849846,"oracleAgg":1.6748824776384845},{"blok":"4\u201310","ogren":1.931690036100101,"ogrenKapsama":0.8107142857142857,"baz":2.358191935048378,"bazKapsama":0.7821428571428571,"oracle":1.7059840533142998,"ogrenAgg":1.5723864213912422,"bazAgg":2.0652904841208493,"oracleAgg":1.5244807399666847},{"blok":"11\u201320","ogren":1.8688215199393914,"ogrenKapsama":0.8135,"baz":2.434967554223626,"bazKapsama":0.7795,"oracle":1.7273679253190755,"ogrenAgg":1.539555231279662,"bazAgg":2.158876914861926,"oracleAgg":1.4704885986707712},{"blok":"21\u201340","ogren":1.8059304556643365,"ogrenKapsama":0.7985,"baz":2.451879428131807,"bazKapsama":0.765,"oracle":1.7222536008120517,"ogrenAgg":1.4390294036527624,"bazAgg":2.2027218829387682,"oracleAgg":1.3836262808195159},{"blok":"41\u201380","ogren":1.7521070841031832,"ogrenKapsama":0.794875,"baz":2.3554340758799968,"bazKapsama":0.768625,"oracle":1.7131896523378036,"ogrenAgg":1.4066511653787042,"bazAgg":2.100153780069016,"oracleAgg":1.4098606952369719},{"blok":"81\u2013120","ogren":1.736365999705881,"ogrenKapsama":0.785875,"baz":2.3669925989956018,"bazKapsama":0.768625,"oracle":1.7115782364602663,"ogrenAgg":1.3978785683856056,"bazAgg":2.1283542888063645,"oracleAgg":1.37250258627355}];
-const DOM_KW = {
-  science: { tr: "kuantum · hücre · tepkime · galaksi · deney", en: "quantum · cell · reaction · galaxy · experiment" },
-  math: { tr: "türev · ispat · matris · olasılık · integral", en: "derivative · proof · matrix · probability · integral" },
-  engineering: { tr: "devre · Arduino · gerilim · statik · PID", en: "circuit · Arduino · voltage · statics · PID" },
-  software: { tr: "hata · API · React · Python · sunucu", en: "bug · API · React · Python · server" },
-  data_ai: { tr: "veri seti · LLM · sınıflandırma · regresyon", en: "dataset · LLM · classifier · regression" },
-  academic: { tr: "makale · tez · atıf · hakem · özet", en: "paper · thesis · citation · reviewer · abstract" },
-  project: { tr: "yol haritası · kilometre taşı · sprint · görev", en: "roadmap · milestone · sprint · task list" },
-  literature: { tr: "şiir · öykü · roman · karakter · diyalog", en: "poem · story · novel · character · dialogue" },
-  business: { tr: "müşteri · pazarlama · mülakat · CV · teklif", en: "customer · marketing · interview · résumé · pitch" },
-  finance: { tr: "yatırım · kredi · vergi · enflasyon · bütçe", en: "investing · loan · tax · inflation · budget" },
-  law: { tr: "sözleşme · kira · dava · tüketici hakları · KVKK", en: "contract · lease · lawsuit · consumer rights · GDPR" },
-  health: { tr: "ilaç · belirti · egzersiz · beslenme · uyku", en: "medication · symptoms · exercise · nutrition · sleep" },
-  education: { tr: "sınav · ödev · ders çalışma · öğretmen · quiz", en: "exam · homework · studying · teacher · quiz" },
-  language: { tr: "çeviri · gramer · kelime · İngilizce · telaffuz", en: "translation · grammar · vocabulary · English · pronunciation" },
-  humanities: { tr: "tarih · felsefe · sosyoloji · psikoloji · savaş", en: "history · philosophy · sociology · psychology · war" },
-  daily: { tr: "yemek tarifi · gezi · ev · hobi · alışveriş", en: "recipe · trip · home · hobby · shopping" }
-};
-const X = {
-  tr: { risk: "RİSKLİ ALAN", deep: "DERİN AKIL YÜRÜTME", plan: "PLANLAMA", creative: "YARATICI", light: "HAFİF",
-    eff: [["low", "Rutin işler: çeviri, kısa soru, düzeltme. Limiti en az harcar.", "0,25×"], ["medium", "Çoğu sıradan iş: açıklama, yazı, basit kod. Opus 5.5 ve Haiku 5.5'in varsayılanı.", "0,7×"],
-      ["high", "En iyi genel denge, diğer modellerin varsayılanı. İspat, zor açıklama, planlama.", "1,6×"], ["xhigh", "Uzun kodlama ve ajan işleri. Yalnızca Opus 4.7 ve sonrası ile Fable'da.", "2,2×"], ["max", "En derin akıl yürütme: en zor matematik ve araştırma. En yavaş ve en pahalı.", "3×"]],
-    effHead: "düşünme / cevap", pfL: ["Öğrenen", "Öğrenmeyen kopya", "Kusursuz bilgili (taban)"], pfX: "mesaj bloğu", pfY: "hata (×)",
-    ps: [["2,04× → 1,40×", "Blok toplamı hatası: ilk 3 mesaj → son 40 mesaj. Öğrenmeyen kopya 2,1–2,2× civarında kalıyor."], ["≈ %79", "%80'lik tahmin aralığı gerçeği yaklaşık %79 kapsıyor (hedef %80). Aralıklar ne fazla dar ne fazla geniş."], ["1,74× / 1,71×", "Tek mesaj hatası: öğrenen / kusursuz bilgili taban. Kalan hata cevap uzunluğunun rastgeleliğidir; öğrenmeyle düzelmez."]],
-    off: "Botu gizle", on: "Botu göster",
-    bot: ["Selam, ben Tiko! Fareyi nereye götürürsen oraya konarım. Beni tıklayabilirsin.", "Bu sayfayı okumak limitinden hiçbir şey harcamaz.", "Önbellek 60 dakika bedava. Uzun ara verirsen geçmiş baştan okunur.", "Rutin işte Düşük ya da Orta effort genelde yeter.", "Emin değilsem Haiku önermem.", "Hapı sürükleyebilirsin. Beni değil, ne yazık ki.", "Tahmin: bu sohbet balonu limitinden %0 harcadı."] },
-  en: { risk: "HIGH STAKES", deep: "DEEP REASONING", plan: "PLANNING", creative: "CREATIVE", light: "LIGHT",
-    eff: [["low", "Routine tasks: translation, short questions, proofreading. Uses the least limit.", "0.25×"], ["medium", "Most everyday tasks: explanations, writing, simple code. The default for Opus 5.5 and Haiku 5.5.", "0.7×"],
-      ["high", "The best general balance, the default for other models. Proofs, hard explanations, planning.", "1.6×"], ["xhigh", "Long coding and agent work. Only on Opus 4.7 and later, and Fable.", "2.2×"], ["max", "The deepest reasoning: the hardest math and research. Slowest and most expensive.", "3×"]],
-    effHead: "thinking / reply", pfL: ["Learning", "Copy that doesn't learn", "Perfect forecaster (floor)"], pfX: "message block", pfY: "error (×)",
-    ps: [["2.04× → 1.40×", "Block-total error: first 3 messages → last 40 messages. The copy that doesn't learn stays around 2.1–2.2×."], ["≈ 79%", "The 80% forecast range covers the truth about 79% of the time (target 80%). The ranges are neither too narrow nor too wide."], ["1.74× / 1.71×", "Single-message error: learning / perfect forecaster floor. The remaining error is the randomness of reply length; learning can't fix it."]],
-    off: "Hide the bot", on: "Show the bot",
-    bot: ["Hi, I'm Tiko! I perch wherever you point the mouse. You can click me.", "Reading this page costs your limit nothing.", "The cache is free for 60 minutes. After a long break the history is read again.", "For routine work, Low or Medium effort is usually enough.", "If I'm not sure, I don't suggest Haiku.", "You can drag the pill. Not me, sadly.", "Forecast: this speech bubble used 0% of your limit."] }
-};
-const PROFILE_TAGS = (p) => [p.stakes >= 2 ? "risk" : null, p.depth >= 2 ? "deep" : null, p.plan ? "plan" : null, p.creative ? "creative" : null, p.light ? "light" : null].filter(Boolean);
-function renderDomains() {
-  const L = Xx();
-  $("domGrid").innerHTML = Object.keys(DOM_KW).map((d) => {
-    const p = TF.PROFILE[d] || {};
-    const tags = PROFILE_TAGS(p).map((k) => `<span class="badge${k === "risk" ? " risk" : ""}">${esc(L[k])}</span>`).join("");
-    const subs = (TF.SUBS[d] || []).map((sb) => `<span>${esc(t(`sub_${d}_${sb}`))}</span>`).join("");
-    return `<article class="dcard"><h3><span>${esc(t("dom_" + d))}</span>${tags}</h3><div class="subs">${subs}</div><p class="kw">${esc(DOM_KW[d][CL()])}</p></article>`;
-  }).join("");
-}
-function renderEffort() {
-  const L = Xx();
-  $("effTable").innerHTML = `<div class="effrow" style="background:none;border:0;padding-bottom:0"><span class="muted mono" style="font-size:.75rem">EFFORT</span><span></span><span class="r muted" style="font-size:.72rem">${esc(L.effHead)}</span></div>` +
-    L.eff.map(([k, d, r]) => `<div class="effrow"><b>${esc(t("eff_" + k))}</b><span class="d">${esc(d)}</span><span class="r">${esc(r)}</span></div>`).join("");
-}
-function renderProof() {
-  const L = Xx(), svg = $("proofChart");
-  const W = 520, H = 350, m = { l: 62, r: 14, t: 66, b: 56 };
-  const n = LEARN.length, x = (i) => m.l + (i + 0.5) / n * (W - m.l - m.r);
-  const yMin = 1, yMax = 2.4, y = (f) => m.t + (1 - (f - yMin) / (yMax - yMin)) * (H - m.t - m.b);
-  const f2 = (v) => new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
-  let s = `<title id="pfT">${esc(S("curve"))}</title>`;
-  [1, 1.4, 1.8, 2.2].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${f2(v)}×</text>`; });
-  LEARN.forEach((r, i) => { s += `<text x="${x(i)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${esc(r.blok)}</text>`; });
-  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - m.b + 38}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(L.pfX)}</text>`;
-  s += `<text x="12" y="${(m.t + H - m.b) / 2}" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 12 ${(m.t + H - m.b) / 2})">${esc(L.pfY)}</text>`;
-  const line = (key, color, dash, w) => {
-    const pts = LEARN.map((r, i) => `${x(i).toFixed(1)},${y(r[key]).toFixed(1)}`);
-    let g = `<path d="M${pts.join(" L")}" fill="none" stroke="${color}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>`;
-    LEARN.forEach((r, i) => { g += `<circle cx="${x(i).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="3.5" fill="var(--surface)" stroke="${color}" stroke-width="2"/>`; });
-    return g;
-  };
-  s += line("bazAgg", "var(--used)", "", 2.5) + line("oracleAgg", "var(--ok)", "5 4", 2) + line("ogrenAgg", "var(--meter)", "", 3);
-  const first = LEARN[0], last = LEARN.at(-1);
-  s += `<text x="${x(0) + 8}" y="${y(first.ogrenAgg) - 10}" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2(first.ogrenAgg)}×</text>`;
-  s += `<text x="${x(n - 1) - 6}" y="${y(last.ogrenAgg) + 22}" text-anchor="end" font-size="12.5" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2(last.ogrenAgg)}×</text>`;
-  s += `<text x="${x(n - 1) - 6}" y="${y(last.bazAgg) - 10}" text-anchor="end" font-size="12.5" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${f2(last.bazAgg)}×</text>`;
-  const lx = m.l + 6, ly = m.t + 2;
-  [["var(--meter)", "", 0], ["var(--used)", "", 1], ["var(--ok)", "5 4", 2]].forEach(([c, d, i]) => {
-    s += `<line x1="${lx + 230 * 0}" x2="${lx + 18}" y1="${ly + 8 + i * 17}" y2="${ly + 8 + i * 17}" stroke="${c}" stroke-width="3" ${d ? `stroke-dasharray="${d}"` : ""}/><text x="${lx + 24}" y="${ly + 12 + i * 17}" font-size="12" fill="var(--ink)">${esc(L.pfL[i])}</text>`;
-  });
-  svg.innerHTML = s;
-  $("proofStats").innerHTML = L.ps.map(([v, p]) => `<div class="stat"><div class="v">${esc(v)}</div><p>${esc(p)}</p></div>`).join("");
-}
-
-function renderModels() {
-  const L = Ui();
-  // claude.ai'de sistem talimatı ve hafızayla bağlam 100K'yı aştığı için Haiku'nun uzun bağlam fiyatı geçerli (0,5)
-  const rows = [["haiku", "Haiku 5.5", 0.5], ["sonnet", "Sonnet 5.5", 2], ["opus", "Opus 5.5", 4], ["fable", "Fable 5.2", 10]];
-  $("modelCards").innerHTML = rows.map(([k, name, w]) => {
-    const rel = w / 2;
-    const relTxt = lang === "tr" ? `${nf().format(rel)} kat` : `${nf().format(rel)}×`;
-    return `<article class="model"><h3>${name}</h3>
-      <div class="w"><b class="mono">${relTxt}</b><span class="muted" style="font-size:.8rem">${esc(L.rel)}</span></div>
-      <div class="bar" aria-hidden="true"><i style="width:${Math.max(2, rel / 5 * 100)}%"></i></div>
-      <p>${esc(L.models[k][0])}</p><p class="when">${esc(L.models[k][1])}</p></article>`;
-  }).join("");
-}
-
-function renderLoop() {
-  const steps = Ui().loop, g = document.getElementById("loopNodes");
-  const xs = [100, 300, 500, 700, 900];
-  let h = "";
-  steps.forEach((s, i) => {
-    const x = xs[i];
-    h += `<rect x="${x - 90}" y="22" width="180" height="46" rx="23" fill="var(--surface)" stroke="${i === 3 || i === 4 ? "var(--meter)" : "var(--line)"}" stroke-width="1.5"/>`;
-    h += `<text x="${x}" y="50">${esc(s)}</text>`;
-    if (i < 4) h += `<line x1="${x + 92}" y1="45" x2="${xs[i + 1] - 94}" y2="45" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ar)"/>`;
-  });
-  h += `<path d="M900 68 C900 100, 300 100, 300 72" fill="none" stroke="var(--meter)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#ar)"/>`;
-  h += `<text x="600" y="117" font-size="13" fill="var(--muted)">${esc(S("loopNote"))}</text>`;
-  g.innerHTML = h;
-}
-
-function renderSim() {
-  const L = Ui(), svg = $("simChart");
-  const W = 520, H = 300, m = { l: 52, r: 18, t: 18, b: 46 };
-  const x = (n) => m.l + (n / 100) * (W - m.l - m.r);
-  const yMin = 1, yMax = 1.8;
-  const y = (f) => m.t + (1 - (f - yMin) / (yMax - yMin)) * (H - m.t - m.b);
-  let s = `<title id="simTitle">${esc(S("simTitle"))}</title>`;
-  [1, 1.2, 1.4, 1.6, 1.8].forEach((v) => { s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${nf().format(v)}×</text>`; });
-  [0, 20, 40, 60, 80, 100].forEach((v) => { s += `<text x="${x(v)}" y="${H - m.b + 18}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${v}</text>`; });
-  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${esc(L.simX)}</text>`;
-  s += `<text x="14" y="${(m.t + H - m.b) / 2}" text-anchor="middle" font-size="12" fill="var(--muted)" transform="rotate(-90 14 ${(m.t + H - m.b) / 2})">${esc(L.simY)}</text>`;
-  const pts = SIM.map((p) => `${x(p.n).toFixed(1)},${y(p.factor).toFixed(1)}`);
-  s += `<path d="M${pts.join(" L")} L${x(100)},${y(yMin)} L${x(0)},${y(yMin)} Z" fill="var(--meter)" opacity=".12"/>`;
-  s += `<path d="M${pts.join(" L")}" fill="none" stroke="var(--meter)" stroke-width="2.5" stroke-linejoin="round"/>`;
-  [[0], [20], [100]].forEach(([n]) => {
-    const p = SIM.find((q) => q.n === n); if (!p) return;
-    const anchor = n === 100 ? "end" : "start";
-    s += `<circle cx="${x(n)}" cy="${y(p.factor)}" r="4.5" fill="var(--surface)" stroke="var(--meter)" stroke-width="2"/>`;
-    const f2 = new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p.factor);
-    s += `<text x="${x(n) + (n === 100 ? -8 : 9)}" y="${y(p.factor) - 9}" text-anchor="${anchor}" font-size="13" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${f2}×</text>`;
-  });
-  svg.innerHTML = s;
-}
-
-// Tiko'nun çizimi (14 × 17 ızgara). Gezen bot, sahnedeki büyük Tiko ve eklentideki mini Tiko aynı ızgarayı kullanır.
-const TIKO_SVG = (function () {
-  const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
-  const rects = (rows, x0 = 0, y0 = 0) => {
-    let o = "";
-    rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === "." || c === " ") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } });
-    return o;
-  };
-  const HEAD = [
+// ---- Tiko'nun ızgarası (14 × 17): hem marka simgesi hem noktalardan çizilen büyük Tiko ----
+const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
+const HEAD = [
     "..KKKKKKKKKK..",
     ".KOOOOOOOOOOK.",
     ".KOHHOOOOOOOK.",
@@ -650,375 +42,369 @@ const TIKO_SVG = (function () {
     ".KOOOKKKKOOOK.",
     ".KOOOOOOOOOOK.",
     "..KKKKKKKKKK.."];          // satır 2..10
-  const BODY = [
+const BODY = [
     "...KOOOOOOK...",
     "...KOGGYROK...",
     "...KOOOOOOK...",
     "...KKKKKKKK..."];           // satır 11..14
-  const ARM_L = ["KO", "KO", "KO", "KK"], ARM_R = ["OK", "OK", "OK", "KK"];
-  const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-  const LEG_B = ["...KKK..OK....", ".......KKK...."];
-  return `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
-    <g class="lgA">${rects(LEG_A, 0, 15)}</g><g class="lgB">${rects(LEG_B, 0, 15)}</g>
-    <g class="body">
-      <g class="armL">${rects(ARM_L, 1, 11)}</g><g class="armR">${rects(ARM_R, 11, 11)}</g>
-      ${rects(BODY, 0, 11)}${rects(HEAD, 0, 2)}
-      <g class="lt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
-      <g class="pupil"><rect x="3" y="5" width="2" height="2" fill="${PAL.K}"/><rect x="9" y="5" width="2" height="2" fill="${PAL.K}"/><rect x="3" y="5" width="1" height="1" fill="${PAL.W}"/><rect x="9" y="5" width="1" height="1" fill="${PAL.W}"/></g>
-      <g class="lid"><rect x="2" y="5" width="4" height="2" fill="${PAL.O}"/><rect x="8" y="5" width="4" height="2" fill="${PAL.O}"/><rect x="3" y="6" width="2" height="1" fill="${PAL.K}"/><rect x="9" y="6" width="2" height="1" fill="${PAL.K}"/></g>
-    </g></svg>`;
-})();
+const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
+// anten, kafa, gövde (iki yanına kollar), bacaklar: 17 satır
+const TIKO = ["......YY......", "......KK......", ...HEAD, ...BODY.map((q, i) => (i < 3 ? ".KO" + q.slice(3, 11) + "OK." : ".KK" + q.slice(3, 11) + "KK.")), ...LEG_A], PUP = [[3, 5], [4, 5], [3, 6], [4, 6], [9, 5], [10, 5], [9, 6], [10, 6]];
+const TIKO_SVG = `<svg viewBox="0 0 14 17" focusable="false">${TIKO.map((r, y) => [...r].map((c, x) => (c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`)).join("")).join("")}${PUP.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL.K}"/>`).join("")}</svg>`;
 
-// ---- Kahraman sahnesi, hikâye ve ölçüm: veriler eklentinin gerçek motorundan ----
-// Statik sayfada motor ilk boyamada çalışmaz: sayılar derlemede hesaplanıp sayfaya (tfStage) yazılır.
-let STAGE = null;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-function analyze(text, model, effort) {
-  const cls = TF.classify(text), dom = TF.detectDomain(text, cls), pt = TF.estimateTokens(text);
-  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier: "claude_pro", cls, history: { messages: 0 }, memoryOn: true });
-  const a = TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: 0, cacheWarm: false, attachmentTokens: 0, emptyPrompt: false });
-  return { cls, dom, pt, fc, a };
+// ---- Hikâyenin sayıları: eklentinin tahmin motoru (statik sayfada derlemede hesaplanıp #story'ye yazılır) ----
+const MODELS = [["Haiku 5.5", 0.5], ["Sonnet 5.5", 2], ["Opus 5.5", 4], ["Fable 5.2", 10]], EFF = ["low", "medium", "high", "xhigh", "max"];
+let ST = null;
+function run(text, model, effort, tier, history) {
+  const lim = ["other", "cyrillic", "cjk"].includes(TF.textLanguage(text)); // iş türü analizi yalnız Türkçe ve İngilizce
+  let cls = TF.classify(text), dom = TF.detectDomain(text, cls);
+  if (lim) { cls = { ...cls, type: "explain", confidence: "low", complexity: Math.min(cls.complexity || 0, 0.15) }; dom = { domain: "general" }; }
+  const pt = TF.estimateTokens(text), h = history || { messages: 0 };
+  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history: h, memoryOn: true });
+  const a = lim ? null : TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: h.tokens?.mid || 0, cacheWarm: !!h.messages, attachmentTokens: 0, emptyPrompt: false });
+  return { lim, cls, pt, fc, a };
 }
-function buildStage() {
-  const L = Ui(), P = L.presets, used = 62;
-  const sig = (v) => new Intl.NumberFormat(LOCALE[lang], { maximumSignificantDigits: 2 }).format(v);
-  const mk = (i, model, effort) => {
-    const text = P[i][1], r = analyze(text, model, effort), se = r.fc.pct.session, h = advHead(r.a);
-    return { label: P[i][0], text, model, eff: t("eff_" + r.fc.effort), big: "≈ " + pct(se.mid), mid: se.mid, sub: L.of5h, range: u(L.range, [pct(se.low), pct(se.high)]),
-      m: [used, se.mid, se.high], tone: h.tone, icon: h.icon, adv: h.title, nod: r.a.kind === "save", tokN: r.pt.mid, week: "≈ " + pct(r.fc.pct.weekly.mid),
-      move: r.a.sugPct != null ? pct(r.a.curPct) + " → " + pct(r.a.sugPct) : "", cost: r.fc.cost.mid };
-  };
-  const ex = [mk(0, "Opus 5.5", "high"), mk(1, "Sonnet 5.5", "medium"), mk(2, "Sonnet 5.5", "medium")];
-  const trapText = CL() === "tr" ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job";
-  const tr = analyze(trapText, "Haiku 5.5", "medium"), th = advHead(tr.a);
-  const trap = { text: trapText, tone: th.tone, icon: th.icon, adv: th.title, note: t("type_" + tr.cls.type) + " · " + L.conf[tr.cls.confidence] };
-  // Su örneği: aynı çeviri, Opus 5.5 (Yüksek) yerine önerilen Haiku 5.5 (Düşük); N mesaj. Hesap eklentideki lib/eco.js.
-  const N = 50, light = analyze(P[0][1], "Haiku 5.5", "low"), ec = TF.ecoFromUnits(N * (ex[0].cost - light.fc.cost.mid));
-  const ml = (v) => (v >= 1000 ? sig(v / 1000) + " L" : sig(v) + " mL"), wh = (v) => sig(v) + " Wh";
-  const eco = { n: N, title: t("ecoTitle"), wL: t("ecoWater"), w: "≈ " + ml(ec.water.mid), wR: t("ecoRange", [ml(ec.water.low), ml(ec.water.high)]), wU: "≈ " + sig(ec.water.mid / 250) + " × " + t("ecoU_glass"), fill: clamp(ec.water.mid / 250, 0, 1),
-    eL: t("ecoEnergy"), e: "≈ " + wh(ec.energy.mid), eR: t("ecoRange", [wh(ec.energy.low), wh(ec.energy.high)]), eU: "≈ " + sig(ec.energy.mid / 19) + " × " + t("ecoU_phone"), ex: u(S("ecoEx") || STR.en.ecoEx, [String(N)]) };
-  ex.forEach((d) => delete d.cost);
-  return { ex, trap, eco, week: tx("fWeek"), pause: S("pause") || STR.en.pause, play: S("play") || STR.en.play, exL: S("exL") || STR.en.exL };
+function advHead(a) {
+  const ef = a.effort || null, en = (l) => t("eff_" + l), mk = (e) => en(e.from) + (e.assumed ? " " + t("effDefaultMark") : "");
+  let title, detail = "";
+  if (a.kind === "save") { title = t("advSave", [a.suggested]); detail = t("advSaveDetail", [pct(a.curPct), a.suggested, pct(a.sugPct), String(Math.round(a.savingFrac * 100))]); }
+  else if (a.kind === "save_next") { title = t("advSaveNext", [a.suggested]); detail = t("advSaveNextDetail", [num(a.switchExtraTokens), a.suggested]); }
+  else if (a.kind === "upgrade") { title = t("advUpgrade", [a.current, a.suggested]); detail = t("advUpgradeDetail", [a.suggested, (1 + a.extraFrac).toFixed(1).replace(/\.0$/, ""), a.current]); }
+  else title = t("advOk", [a.current]);
+  if (ef?.kind === "with_switch") title += " · " + t("advEffWith", [en(ef.to)]);
+  else if (a.kind === "ok" && ef?.kind === "lower") { title = t("advEffLowerTitle", [en(ef.to), ef.savedPct > 0 ? pct(ef.savedPct) : "–"]); detail = t("advEffLowerDetail", [mk(ef), en(ef.to), ef.saving != null ? String(Math.round(ef.saving * 100)) : "–"]); }
+  else if (a.kind === "ok" && ef?.kind === "raise") { title = t("advEffRaiseTitle", [en(ef.to)]); detail = t("advEffRaiseDetail", [mk(ef), en(ef.to), ef.extra != null ? String(Math.round(ef.extra * 100)) : "–"]); }
+  else if (a.kind === "ok" && ef?.kind === "ok") title += " · " + t("advEffWith", [en(ef.to)]);
+  return { title, detail };
 }
-function stageShow(i) {
-  const d = STAGE.ex[i];
-  $("stUser").textContent = d.text; $("stBig").textContent = d.big; $("stSub").textContent = d.sub; $("stRg").textContent = d.range;
-  $("stU").style.width = d.m[0] + "%"; $("stR").style.left = d.m[0] + "%"; $("stR").style.width = (clamp(d.m[0] + d.m[2], 0, 100) - d.m[0]) + "%";
-  $("stP").style.left = d.m[0] + "%"; $("stP").style.width = Math.max(0.8, clamp(d.m[0] + d.m[1], 0, 100) - d.m[0]) + "%";
-  $("stAdv").className = "st-adv t-" + d.tone; $("stIc").textContent = d.icon; $("stAdvT").textContent = d.adv;
-  $("stModel").textContent = d.model; $("stEff").textContent = d.eff;
-}
-function paintAll() {
-  if (!$("stage")) return;
-  if (STATIC) { try { STAGE = JSON.parse($("tfStage").textContent); } catch (_) { STAGE = null; } return; }
-  STAGE = buildStage();
-  let js = $("tfStage");
-  if (!js) { js = document.createElement("script"); js.type = "application/json"; js.id = "tfStage"; document.body.append(js); }
-  js.textContent = JSON.stringify(STAGE).replace(/</g, "\\u003c");
-  const d = STAGE.ex[0], E = STAGE.eco, T = STAGE.trap;
-  // sahne: son durum (JS'siz ve az hareket tercihinde görünen)
-  stageShow(0);
-  const st = $("stage"); st.dataset.ph = "done"; st.classList.add("pill-on", "adv-on");
-  $("stTiko").innerHTML = TIKO_SVG; $("stType").textContent = "";
-  $("stTabs").setAttribute("aria-label", STAGE.exL);
-  $("stTabs").innerHTML = STAGE.ex.map((x, i) => `<button type="button" class="chip" aria-pressed="${i === 0}">${esc(x.label)}</button>`).join("");
-  $("stPlay").textContent = STAGE.pause;
-  $("stSr").textContent = STAGE.ex.map((x) => `${x.label} (${x.model}): ${x.big} ${x.sub}. ${x.adv}.`).join(" ");
-  // hikâye sahneleri
-  $("sc1T").textContent = d.text; $("sc1N").textContent = "≈ " + num(d.tokN) + " token";
-  $("sc2B").textContent = d.big; $("sc2S").textContent = d.sub; $("sc2R").textContent = d.range; $("sc2W").textContent = STAGE.week + " " + d.week;
-  $("sc2M").style.setProperty("--w-r", clamp(d.m[2], 0, 38) + "%"); $("sc2M").style.setProperty("--w-p", Math.max(0.8, clamp(d.m[1], 0, 38)) + "%");
-  const adv = (id, x) => { const el = $(id); el.className = "a t-" + x.tone; el.children[0].textContent = x.icon; el.children[1].textContent = x.adv; };
-  $("sc3Q1").textContent = d.text; adv("sc3A1", d); $("sc3N1").textContent = d.move;
-  $("sc3Q2").textContent = T.text; adv("sc3A2", T); $("sc3N2").textContent = T.note;
-  $("sc4K").innerHTML = TIKO_SVG;
-  const H = 122 * E.fill;
-  $("sc5G").innerHTML = `<defs><clipPath id="gcl"><path d="M14 10 L96 10 L86 140 L24 140 Z"/></clipPath></defs><g clip-path="url(#gcl)"><rect class="wtr" x="0" y="${(140 - H).toFixed(1)}" width="110" height="${H.toFixed(1)}" fill="var(--water)" opacity=".8"/></g><path d="M14 10 L96 10 L86 140 L24 140 Z" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M27 24 L31 96" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>`;
-  $("sc5T").textContent = E.title; $("sc5WL").textContent = E.wL; $("sc5W").textContent = E.w; $("sc5WR").textContent = E.wR; $("sc5WU").textContent = E.wU;
-  $("sc5EL").textContent = E.eL; $("sc5E").textContent = E.e; $("sc5ER").textContent = E.eR; $("sc5EU").textContent = E.eU; $("sc5X").textContent = E.ex;
-  // ölçüm
-  $("mzDots").innerHTML = [["g", 19], ["c", 5], ["w", 33], ["", 1]].map(([c, n]) => `<i class="${c}"></i>`.repeat(n)).join("");
-  const p1 = new Intl.NumberFormat(LOCALE[lang], { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  document.querySelectorAll("#mzBars .v").forEach((el) => { el.textContent = t("pct", [p1.format(Number(el.dataset.v))]); });
-  if (window.__stageRefresh) window.__stageRefresh();
+const TWO = () => (lang === "tr" ? ["Bu paragrafı İngilizceye çevir: Yarın sabahki toplantıya katılamayacağım.", "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş"] : ["Translate this paragraph into Turkish: I can't make tomorrow morning's meeting.", "I need a website built with a translation system, it is a hard job"]);
+function buildStory() {
+  const text = U().pt[2], th = EFF.map((e) => run(text, "Sonnet 5.5", e, "claude_free")), P = th[2].fc.pct.session;
+  const mod = TWO().map((x, i) => { const r = run(x, i ? "Haiku 5.5" : "Opus 5.5", i ? "medium" : "high", "claude_free"); return { x, k: MODELS.findIndex((m) => m[0] === (r.a.suggested || r.a.current)), t: advHead(r.a).title }; });
+  return { m: Math.round(th[2].pt.mid), r: Math.round(th[2].fc.output.mid), th: th.map((q) => Math.round(q.fc.thinking.mid)), fit: [58, P.mid, P.high], mod };
 }
 
-if (SUPPORT_URL) { $("destek").hidden = false; $("supportBtn").href = SUPPORT_URL; }
-if (STATIC) {
-  // Metin, bölümler ve demonun ilk çıktısı HTML'de hazır. Motorun ilk çalışması (sınıflandırıcı regex'leri) yavaş
-  // telefonda ilk boyamayı saniyelerce geciktiriyordu; o yüzden demoya ilk dokunuşta (fare, odak, dokunma) çalışır.
-  renderPresets(); paintAll(); renderCalc();
-  const demo = document.querySelector(".demo"), EV = ["pointerover", "focusin", "touchstart"];
-  const arm = () => { EV.forEach((e) => demo.removeEventListener(e, arm)); computeNow(); };
-  EV.forEach((e) => demo.addEventListener(e, arm, { passive: true }));
-  // İlk kullanıcı hareketinde (kaydırma, fare, dokunma, tuş) sınıflandırıcı ifadeleri boşta parça parça derlenir;
-  // demoya gelindiğinde ilk tahmin takılmaz (önce ilk dokunuş masaüstünde ≈ 0,2 sn, telefonda ≈ 1 sn sürüyordu).
-  // Yükleme sırasında değil: o zaman ilk etkileşime hazır olma süresini uzatırdı.
-  const WE = ["scroll", "pointermove", "touchstart", "keydown"];
-  const warm = () => { WE.forEach((e) => removeEventListener(e, warm)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };
-  WE.forEach((e) => addEventListener(e, warm, { passive: true }));
-} else {
-  $("prompt").value = (lang === "tr" ? UI.tr : UI.en).presets[1][1];
-  applyLang();
+// ---- Metni sayfaya yaz ----
+const lines = (el, s) => { el.innerHTML = s.split("|").map((x) => `<span>${esc(x)}</span>`).join(" "); };
+function applyText() {
+  document.documentElement.lang = LOCALE[lang].replace(/^(tr|en|de|fr|es|it|ru|ja)-.*$/, "$1");
+  $("langSel").innerHTML = LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? " selected" : ""}>${n}</option>`).join("");
+  if (STATIC) return;
+  if (!PAGE_LANG) document.title = T().brand;
+  $$("[data-i]").forEach((el) => { el.innerHTML = T()[el.dataset.i] ?? ""; });
+  $$("[data-alt-i]").forEach((el) => { el.alt = T()[el.dataset.altI]; });
+  $$("[data-img]").forEach((el) => { const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`); if (el.tagName === "A") el.href = f; else el.src = f; });
+  $$("[data-tiko]").forEach((el) => { el.innerHTML = TIKO_SVG; });
+  lines($("h1"), T().h1); lines($("endh"), T().h1);
+  const v = $("vid"); v.poster = A(`video/kapak-${CL()}.${IMGX === "webp" ? "webp" : "jpg"}`); v.src = A(VIDEO[CL()]); $("ytA").href = YT[CL()];
+  if (lang !== "tr" && lang !== "en") $("vidC").textContent += " " + U().vidEn;
+  ST = buildStory();
+  let js = $("story"); if (!js) { js = document.createElement("script"); js.type = "application/json"; js.id = "story"; document.body.append(js); }
+  js.textContent = JSON.stringify(ST).replace(/</g, "\\u003c");
+  $("prompt").value = U().pt[2];
+  const f2 = (n) => nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(SIM.find((q) => q.n === n).factor);
+  $("lrnC").textContent = u(T().s6c, [f2(0), f2(100)]);
+  $("modFig").innerHTML = MODELS.map(([n, w]) => `<span class="lb">${n}<small>${nf().format(w / 2)}×</small></span>`).join("");
+  $("rail").innerHTML = $$(".sc").map((s) => { const h = s.querySelector("h1, h2, .endh"); return `<a href="#${s.id}"><i></i><span>${esc(h.textContent)}</span></a>`; }).join("");
+  counts(1, 1, 1); effort3(); compute(); calc(); pickModel(0);
 }
-// Görsele tıklayınca sayfa içinde büyüt (tek dosyalık sürümde yeni sekme açılamaz)
-(function () {
-  const box = document.createElement("div");
-  box.id = "lbox"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
-  box.innerHTML = '<button type="button"></button><img alt="">';
-  document.body.append(box);
-  const img = box.querySelector("img"), btn = box.querySelector("button");
-  const close = () => { box.hidden = true; img.removeAttribute("src"); document.body.style.overflow = ""; };
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a.zoom");
-    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    const im = a.querySelector("img");
-    img.src = im ? im.currentSrc || im.src : a.href; img.alt = im ? im.alt : "";
-    btn.textContent = S("close");
-    box.hidden = false; box.scrollTop = 0; document.body.style.overflow = "hidden"; btn.focus();
-  });
-  box.addEventListener("click", close);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
-})();
+function counts(a, b, c) {
+  const set = (el, n) => { const s = u(T().tok, [num(n)]); if (el.textContent !== s) el.textContent = s; };
+  set($("n1"), ST.m * a); set($("n2"), ST.r * b); set($("n3"), ST.th[+$("eff3").value] * c);
+}
+const rangeAt = (r) => r.style.setProperty("--at", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
+function effort3() { const r = $("eff3"), n = t("eff_" + EFF[+r.value]); $("eff3v").textContent = n; r.setAttribute("aria-valuetext", n); rangeAt(r); }
+function presets() {
+  $("presets").innerHTML = U().pl.map((l, i) => `<button type="button" class="chip" id="preset-${i}">${esc(l)}</button>`).join("");
+  $$("#presets button").forEach((b, i) => b.addEventListener("click", () => { $("prompt").value = U().pt[i]; compute(); }));
+  $("bub").innerHTML = ST.mod.map((m, i) => `<button type="button" class="chip" aria-pressed="${!i}">${esc(m.x)}</button>`).join("") + `<output id="modO">${esc(ST.mod[0].t)}</output>`;
+  $$("#bub button").forEach((b, i) => b.addEventListener("click", () => pickModel(i)));
+}
+let pick = 0;
+function pickModel(i) { pick = i; $$("#bub button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); const o = $("modO"); if (o) o.textContent = ST.mod[i].t; relay("mod"); }
 
-// ---- Kahraman sahnesi: örnek mesaj yazılır, hap belirir, Tiko cevabın üstüne oturur. Fare sahnedeyken Tiko fareyi izler. ----
-(function () {
-  const stage = $("stage");
-  if (!stage || !STAGE) return;
-  const tiko = $("stTiko"), playBtn = $("stPlay"), hero = stage.closest("section"), ans = $("stAns"), pill = $("stPill"), caret = stage.querySelector(".st-caret");
-  if (!tiko.firstChild) tiko.innerHTML = TIKO_SVG;
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  const T = [3200, 1900, 450, 3400, 1700], PH = ["type", "hold", "send", "ans", "done"], TOT = T.reduce((x, y) => x + y);
-  let ex = 0, e = TOT - T[4], last = 0, playing = !mq.matches, vis = false, raf = 0, ptr = null, ptrIn = false, ptrAt = 0, pos = null, shown = 0, chars = 0, ph = "done", pose = "sit", nodUntil = 0, tp = 5;
-  const tabs = () => [...$("stTabs").children];
-  const label = () => { playBtn.textContent = playing ? STAGE.pause : STAGE.play; playBtn.setAttribute("aria-pressed", String(!playing)); };
-  const measure = () => { tp = parseFloat(getComputedStyle(stage).getPropertyValue("--tp")) || 5; };
-  function render() {
-    let x = e, i = 0; while (i < 4 && x >= T[i]) { x -= T[i]; i++; }
-    const d = STAGE.ex[ex];
-    if (shown !== ex) { shown = ex; stageShow(ex); tabs().forEach((b, k) => b.setAttribute("aria-pressed", String(k === ex))); chars = -1; }
-    if (PH[i] !== ph) { ph = PH[i]; stage.dataset.ph = ph; if (ph === "hold" && d.nod) nodUntil = performance.now() + 1100; }
-    const n = ph === "type" ? Math.floor(d.text.length * x / T[0]) : ph === "hold" ? d.text.length : 0;
-    if (n !== chars) { chars = n; $("stType").textContent = d.text.slice(0, n); }
-    $("stPh").hidden = ph === "type" || ph === "hold";
-    stage.classList.toggle("pill-on", !(ph === "type" && x < T[0] * 0.22));
-    stage.classList.toggle("adv-on", ph !== "type");
-  }
-  function seat(now) { // Tiko'nun hedefi: [x, y, poz] (sahne koordinatı)
-    const w = 14 * tp, h = 17 * tp, W = stage.clientWidth, Hh = stage.clientHeight;
-    if (ptrIn && ptr && (ph === "type" || ph === "hold")) return [clamp(ptr.x - w / 2, 4, W - w - 4), clamp(ptr.y - h - 16, 38, Hh - h - 4), "fly"];
-    if (ph === "ans" || ph === "done") return [22, ans.offsetTop - 15 * tp, ph === "done" ? "sit clap" : "sit"];
-    if (ph === "send") return [22, ans.offsetTop - 15 * tp, "fly"];
-    if (stage.classList.contains("pill-on")) return [pill.offsetLeft + pill.offsetWidth - w - 8, pill.offsetTop - h + tp, now < nodUntil ? "nod" : ""];
-    const sr = stage.getBoundingClientRect(), cr = caret.getBoundingClientRect();
-    return [clamp(cr.left - sr.left - w / 2, 4, W - w - 4), cr.top - sr.top - h - 12, "fly"];
-  }
-  function frame(now) {
-    raf = 0;
-    const dt = Math.min(64, now - last); last = now;
-    if (playing) { e += dt; if (e >= TOT) { e = 0; ex = (ex + 1) % STAGE.ex.length; } }
-    render();
-    const [gx, gy, p] = seat(now);
-    if (!pos) { pos = { x: gx, y: gy }; stage.classList.add("live"); }
-    pos.x += (gx - pos.x) * 0.15; pos.y += (gy - pos.y) * 0.15;
-    const moving = Math.abs(gx - pos.x) + Math.abs(gy - pos.y) > 2;
-    if (!moving) { pos.x = gx; pos.y = gy; }
-    tiko.style.transform = `translate(${pos.x.toFixed(1)}px,${pos.y.toFixed(1)}px)`;
-    const np = moving ? "fly" : p;
-    if (np !== pose) { pose = np; tiko.className = "st-tiko tk " + np; }
-    // bakış: fare yakındaysa fareye, değilse işine (yazı ya da cevap)
-    let lx = 1, ly = 1;
-    if (ptr && now - ptrAt < 4000) { const dx = ptr.x - (pos.x + 7 * tp), dy = ptr.y - (pos.y + 6 * tp); lx = dx > 30 ? 1 : dx < -30 ? -1 : 0; ly = dy > 40 ? 1 : dy < -40 ? -1 : 0; }
-    else if (ph === "type" || ph === "hold") { lx = -1; ly = 1; }
-    tiko.style.setProperty("--lx", lx); tiko.style.setProperty("--ly", ly);
-    if (vis && !document.hidden && (playing || moving || now - ptrAt < 1500)) raf = requestAnimationFrame(frame);
-  }
-  const kick = () => {
-    if (raf || !vis || document.hidden) return;
-    if (mq.matches && !playing) { render(); return; } // az hareket tercihi: Tiko yerinde kalır, yalnızca metinler değişir
-    last = performance.now(); raf = requestAnimationFrame(frame);
-  };
-  $("stTabs").addEventListener("click", (ev) => {
-    const b = ev.target.closest("button"); if (!b) return;
-    ex = tabs().indexOf(b); e = playing ? 0 : TOT - T[4]; shown = -1; ptrAt = performance.now(); kick();
-  });
-  playBtn.addEventListener("click", () => { playing = !playing; label(); ptrAt = performance.now(); kick(); });
-  hero.addEventListener("pointermove", (ev) => {
-    if (ev.pointerType === "touch") return;
-    const r = stage.getBoundingClientRect();
-    ptr = { x: ev.clientX - r.left, y: ev.clientY - r.top }; ptrIn = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= r.width && ptr.y <= r.height; ptrAt = performance.now(); kick();
-  }, { passive: true });
-  hero.addEventListener("pointerleave", () => { ptrIn = false; });
-  addEventListener("resize", () => { measure(); kick(); });
-  document.addEventListener("visibilitychange", kick);
-  if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; kick(); }).observe(stage); else vis = true;
-  window.__stageRefresh = () => { shown = -1; label(); kick(); };
-  measure(); label();
-})();
+// ---- Canlı tahmin ----
+const CHATS = { new: { messages: 0 }, mid: { messages: 6, tokens: { low: 6000, mid: 8000, high: 11000 } }, long: { messages: 60, tokens: { low: 150000, mid: 190000, high: 240000 } } };
+let FIT = [58, 4.6, 20], last = null;
+function showUsed() { const r = $("used"); $("usedV").textContent = pct(+r.value); rangeAt(r); }
+function compute() {
+  const text = $("prompt").value, c = CHATS[$("chat").value];
+  $$("#presets button").forEach((b, i) => b.setAttribute("aria-pressed", String(U().pt[i] === text)));
+  last = text.trim() ? run(text, $("model").value, $("effort").value, $("plan").value, c.messages ? { ...c, lastActivityAt: Date.now() - 6 * 60000 } : null) : null;
+  paint();
+}
+function paint() {
+  showUsed();
+  const used = +$("used").value, left = 100 - used, adv = $("adv");
+  if (!last) { if (STATIC && !armed) { FIT = [used, FIT[1], FIT[2]]; relay("fit"); return; } $("big").textContent = "–"; $("sub4").textContent = U().empty; adv.innerHTML = ""; FIT = [used, 0, 0]; relay("fit"); return; }
+  const s = last.fc.pct.session;
+  $("big").textContent = "≈ " + pct(s.mid);
+  $("sub4").innerHTML = `<b>${esc(U().of5h)}</b><br>${esc(u(U().range, [pct(s.low), pct(s.high)]))}`;
+  const h = last.a ? advHead(last.a) : { title: t("warnLangLimited"), detail: "" };
+  const w = s.mid >= left ? U().noFit : s.high >= left ? U().maybeFit : "";
+  adv.innerHTML = (w ? `<span class="warn">${esc(u(w, [pct(left)]))}</span><br>` : "") + esc(h.title) + (h.detail ? `<small>${esc(h.detail)}</small>` : "");
+  FIT = [used, s.mid, s.high]; relay("fit");
+}
+let armed = false;
+const arm = () => { if (!armed) { armed = true; compute(); } };
+$("prompt").addEventListener("input", () => { armed = true; compute(); });
+for (const id of ["model", "effort", "plan", "chat"]) $(id).addEventListener("change", () => { armed = true; compute(); });
+$("used").addEventListener("input", () => { arm(); paint(); });
+$("eff3").addEventListener("input", () => { effort3(); counts(1, 1, 1); relay("thk"); });
 
-// ---- Hikâye: sahneler kaydırdıkça ilerler (--f). Az hareket tercihinde ve JS'siz: son durum. ----
-(function () {
-  const chaps = [...document.querySelectorAll(".chap")];
-  if (!chaps.length || !STAGE || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const live = new Set(); let raf = 0;
-  const upd = {
-    1: (f) => { const d = STAGE.ex[0], g = Math.min(1, f * 1.2); $("sc1T").textContent = d.text.slice(0, Math.round(d.text.length * g)); $("sc1N").textContent = "≈ " + num(d.tokN * g) + " token"; },
-    2: (f) => { const d = STAGE.ex[0], g = Math.min(1, f * 1.25); $("sc2B").textContent = g >= 1 ? d.big : "≈ " + pct(d.mid * g * g); },
-    4: (f) => { const k = $("sc4K"), c = "tk " + (f > 0.96 ? "sit" : "fly"); if (k.className !== c) k.className = c; }
-  };
-  function tick() {
-    raf = 0;
-    const vh = innerHeight, wide = innerWidth >= 900;
-    live.forEach((li) => {
-      const sc = li.lastElementChild, top = (wide ? li : sc).getBoundingClientRect().top;
-      const f = Math.round(clamp((vh * (wide ? 0.84 : 0.94) - top) / (vh * (wide ? 0.62 : 0.5)), 0, 1) * 200) / 200;
-      if (sc._f === f) return;
-      sc._f = f; sc.style.setProperty("--f", f);
-      const fn = upd[sc.dataset.sc]; if (fn) fn(f);
-    });
-  }
-  const sched = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const io = new IntersectionObserver((es) => { es.forEach((x) => (x.isIntersecting ? live.add(x.target) : live.delete(x.target))); sched(); }, { rootMargin: "25% 0px" });
-  chaps.forEach((c) => io.observe(c));
-  addEventListener("scroll", sched, { passive: true }); addEventListener("resize", sched);
-})();
+// ---- Su: N kişi × haftada 100 mesaj × 52 hafta × 400 token, ≈ %40 daha az işlem (katsayılar lib/eco.js) ----
+function calc() {
+  const r = $("ccR"), sig = (v, d = 2) => nf({ maximumSignificantDigits: d }).format(v), n = Number(Math.pow(10, +r.value).toPrecision(2)), L = {};
+  for (const k of ["low", "mid", "high"]) L[k] = ((n * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH[k]) / 1e6) * TF.WUE_L_PER_KWH[k];
+  const big = (v) => { const x = Math.max(1, Number(Math.round(v).toPrecision(2))); return x >= 1e6 ? nf({ notation: "compact", compactDisplay: "long", maximumSignificantDigits: 2 }).format(x) : nf().format(x); };
+  $("ccN").textContent = nf().format(n); r.setAttribute("aria-valuetext", u(U().ccV, [nf().format(n)])); rangeAt(r);
+  $("ccW").innerHTML = u(U().ccW, [sig(L.mid / 1000, 3)]);
+  const pools = L.mid / 1000 / 2500;
+  $("ccWx").textContent = u(U().ccWx, [sig(L.low / 1000), sig(L.high / 1000), big(L.mid / 730)]) + (pools >= 1 ? " " + u(U().ccPool, [sig(pools)]) : "");
+  relay("sea");
+}
+$("ccR").addEventListener("input", calc);
 
-// ---- Görünürken beliren bloklar (ekranın altında kalanlar; JS ve hareket tercihi uygunken) ----
-(function () {
-  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const io = new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -6% 0px" });
-  // Hangi blok ekranın dışında? Tek tek ölçmek (getBoundingClientRect) her blokta yerleşimi yeniden hesaplatıyordu (açılışta ~1 sn'lik
-  // uzun görev); ilk IntersectionObserver bildirimi aynı bilgiyi yerleşimi zorlamadan verir. Görünen bloklara dokunulmaz.
-  const first = new IntersectionObserver((es) => {
-    first.disconnect();
-    es.forEach((x) => {
-      const el = x.target;
-      if (x.isIntersecting || el.classList.contains("rv")) return;
-      el.style.setProperty("--rd", ([...el.parentNode.children].indexOf(el) % 4) * 60 + "ms"); el.classList.add("rv"); io.observe(el);
-    });
-  });
-  const arm = () => document.querySelectorAll(".band .sec-head, .feat, .stat, .model, .dcard, .mcard, .shot, .note, .road > div, .layers li, .chap-txt").forEach((el) => first.observe(el));
-  if (document.readyState === "complete") arm(); else addEventListener("load", arm);
-})();
+// =====================================================================================================
+// NOKTALAR. 5200 parçacık, her biri yay ve sönümle hedefine gider; hedef iki sahne arasında kaydırmayla karışır.
+// =====================================================================================================
+const N = 5200, TAU = Math.PI * 2, GOLD = 2.399963;
+const R1 = new Float32Array(N), R2 = new Float32Array(N), R3 = new Float32Array(N);
+{ let s = 20261222; const r = () => { s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; for (let i = 0; i < N; i++) { R1[i] = r(); R2[i] = r(); R3[i] = r(); } }
+const hex = (h, a = 1) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a];
+const RED = hex("#ff4b2b"), INK = hex("#0d0e16"), WHITE = hex("#ffffff"), YEL = hex("#ffd02f"), BLUE = hex("#1d4dff");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let W = innerWidth, H = innerHeight, SC = [];
+class Lay { // bir sahnenin hedefleri: konum (bx, by → X, Y), boy S, renk C
+  constructor() { this.bx = new Float32Array(N); this.by = new Float32Array(N); this.X = new Float32Array(N); this.Y = new Float32Array(N); this.S = new Float32Array(N); this.C = new Float32Array(N * 4); this.move = null; this.n = 0; }
+  put(i, x, y, s, c) { this.bx[i] = this.X[i] = x; this.by[i] = this.Y[i] = y; this.S[i] = s; const k = i * 4; this.C[k] = c[0]; this.C[k + 1] = c[1]; this.C[k + 2] = c[2]; this.C[k + 3] = c[3]; }
+  rest(n, x, y, r = 30) { this.n = n; for (let i = n; i < N; i++) { const a = R1[i] * TAU, q = r * Math.sqrt(R2[i]); this.put(i, x + Math.cos(a) * q, y + Math.sin(a) * q, 0, [this.C[0], this.C[1], this.C[2], 0]); } }
+}
+const spin = (L, cx, cy, w) => (tm) => { const c = Math.cos(tm * w), s = Math.sin(tm * w); for (let i = 0; i < L.n; i++) { const x = L.bx[i] - cx, y = L.by[i] - cy; L.X[i] = cx + x * c - y * s; L.Y[i] = cy + x * s + y * c; } };
 
-// ---- Tiko: piksel bot. Fareyle (ya da dokunuşla) işaret ettiğin bloğun üstüne konar, sen kaydırdıkça seninle iner. ----
-// Kahraman bölümündeyken sahnedeki büyük Tiko odur; fare bölümden çıkınca sahneden atlayıp sayfada gezer (tek Tiko).
-(function () {
-  const svg = TIKO_SVG;
+// Metni, sayfadaki yazının tam üstüne denk gelen noktalara çevirir
+function textDots(L, el, pin, ink) {
+  const P = pin.getBoundingClientRect(), cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), cv = document.createElement("canvas"), q = 2;
+  cv.width = Math.ceil(W * q); const box = el.getBoundingClientRect(), y0 = box.top - P.top - fs * 0.3; cv.height = Math.ceil((box.height + fs * 0.6) * q);
+  const g = cv.getContext("2d", { willReadFrequently: true }); g.scale(q, q); g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; g.textBaseline = "alphabetic";
+  const m = g.measureText("Hg"), asc = m.fontBoundingBoxAscent, dsc = m.fontBoundingBoxDescent, rg = document.createRange();
+  for (const sp of el.children) for (const nd of sp.childNodes) { const s = nd.data || ""; for (let i = 0; i < s.length; i++) { rg.setStart(nd, i); rg.setEnd(nd, i + 1); const r = rg.getBoundingClientRect(); if (s[i] !== " ") g.fillText(s[i], r.left - P.left, r.top - P.top - y0 + (r.height - asc - dsc) / 2 + asc); } }
+  const D = g.getImageData(0, 0, cv.width, cv.height).data, on = (x, y) => { const X = Math.round(x * q), Y = Math.round(y * q); return X >= 0 && Y >= 0 && X < cv.width && Y < cv.height && D[(Y * cv.width + X) * 4 + 3] > 120; };
+  let st = Math.max(2, fs * 0.0265), pts;
+  for (;;) { pts = []; const h = cv.height / q; for (let y = st / 2, k = 0; y < h; y += st * 0.866, k++) for (let x = k % 2 ? st / 2 : 0; x < W; x += st) if (on(x, y) && on(x - st * 0.3, y) && on(x + st * 0.3, y) && on(x, y - st * 0.3) && on(x, y + st * 0.3)) pts.push(x, y); if (pts.length / 2 <= N) break; st *= 1.04; }
+  const n = pts.length / 2, ord = [...Array(n).keys()].sort((a, b) => R1[a % N] - R1[b % N] || a - b);
+  ord.forEach((k, i) => L.put(i, pts[k * 2], pts[k * 2 + 1] + y0, st * (st < 2.7 ? 1.14 : 0.94), i < ST.m ? RED : ink));
+  L.rest(n, W / 2, H * 0.5, W * 0.5);
+  L.move = (tm) => { for (let i = 0; i < n; i++) { const a = L.bx[i] * 0.006 + tm * 0.9; L.Y[i] = L.by[i] + Math.sin(a) * 2.4; L.X[i] = L.bx[i] + Math.cos(a * 1.3) * 1.2; } };
+}
+// Ayçiçeği dizilişi: yarıçap ∝ √n, yani alan token sayısıyla doğru orantılı
+function disc(L, from, n, cx, cy, c, s, col) { for (let k = 0; k < n; k++) { const r = c * Math.sqrt(k + 0.5), a = k * GOLD; L.put(from + k, cx + r * Math.cos(a), cy + r * Math.sin(a), s, typeof col === "function" ? col(k) : col); } }
+const simAt = (n) => { let i = 1; while (i < SIM.length - 1 && SIM[i].n < n) i++; const a = SIM[i - 1], b = SIM[i]; return a.factor + (b.factor - a.factor) * clamp((n - a.n) / (b.n - a.n), 0, 1); };
 
-  const bot = document.createElement("div");
-  bot.id = "tfbot"; bot.setAttribute("aria-hidden", "true");
-  bot.innerHTML = `<div class="shadow"></div><div class="sp">${svg}</div><span class="z">z z</span><div class="bub"></div>`;
-  document.body.append(bot);
-  const sp = bot.querySelector(".sp"), bub = bot.querySelector(".bub");
-  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const PERCH = ".scene,.chap-txt,.mcard,.feat,.stat,.shot,.fact,.model,.dcard,.effrow,.note,.tablebox,.chart,.proofchart,.honest,.loop,.layers li,.faq details,.road > div,.support,.demo,.vid,.readout,.formula,.terms > div,.sec-head,.alert,.banner,.lede,.hero h1,.cta,.trust";
-  const size = () => { const p = parseFloat(getComputedStyle(bot).getPropertyValue("--px")) || 4; return { w: 14 * p, h: 17 * p }; };
-  let enabled = true, ptr = null, cur = null, raf = 0, lastAct = Date.now(), landT = 0, sayT = 0, lineI = 0, started = false;
-  try { enabled = localStorage.getItem("tf-bot") !== "off"; } catch (_) {}
-
-  function targetFor(p) {
-    const hit = document.elementsFromPoint(p.x, p.y).find((el) => el !== bot && !bot.contains(el));
-    if (!hit) return null;
-    const blk = hit.closest(PERCH) || hit.closest(".wrap > *, header, footer, section");
-    if (!blk) return null;
-    const r = blk.getBoundingClientRect(), { w, h } = size();
-    let left = r.width < w + 12 ? r.left + (r.width - w) / 2 : Math.min(Math.max(p.x - w / 2, r.left + 6), r.right - w - 6);
-    left = Math.min(Math.max(left, 4), innerWidth - w - 4);
-    let feet = r.top + 3;
-    if (r.top < h + 10) feet = Math.max(p.y - 30, h + 14);      // bloğun tepesi ekran dışında: imlecin yanında yürür
-    feet = Math.min(feet, innerHeight - 8);
-    return { x: left + scrollX, y: feet - h + scrollY };
-  }
-  const face = (dx) => bot.style.setProperty("--lx", dx > 30 ? 1 : dx < -30 ? -1 : 0);
-  function look() {
-    if (!ptr || bot.classList.contains("go")) return;
-    const b = bot.getBoundingClientRect(), dx = ptr.x - (b.left + b.width / 2), dy = ptr.y - (b.top + b.height / 2);
-    bot.style.setProperty("--lx", dx > 40 ? 1 : dx < -40 ? -1 : 0);
-    bot.style.setProperty("--ly", dy > 60 ? 1 : dy < -60 ? -1 : 0);
-  }
-  function go(x, y) {
-    const first = !cur, dx = first ? 0 : x - cur.x, dy = first ? 0 : y - cur.y, dist = Math.hypot(dx, dy);
-    if (!first && dist < 3) return;
-    cur = { x, y };
-    const dur = reduce() || first ? 0 : Math.round(Math.min(950, 240 + dist * 0.55));
-    bot.style.transition = dur ? `transform ${dur}ms ${dy > 280 ? "cubic-bezier(.45,0,.9,.5)" : "cubic-bezier(.4,0,.2,1)"}` : "none";
-    bot.style.transform = `translate(${x}px,${y}px)`;
-    if (!dur) return;
-    bot.classList.add("go"); face(dx);
-    if (dist < 420) sp.animate([{ transform: "translateY(0)" }, { transform: `translateY(${-Math.min(26, 8 + dist * 0.05)}px)`, offset: 0.45 }, { transform: "translateY(0)" }], { duration: dur, easing: "ease-in-out" });
-    clearTimeout(landT);
-    landT = setTimeout(() => { bot.classList.remove("go"); look(); if (!reduce()) sp.animate([{ transform: "scale(1.18,.8)" }, { transform: "scale(1,1)" }], { duration: 200, easing: "ease-out" }); }, dur);
-  }
-  const stageEl = document.getElementById("stage"), heroEl = stageEl && stageEl.closest("section");
-  let greeted = false;
-  const canHover = matchMedia("(hover: hover)").matches; // dokunmatik ekranda karşılama balonu metni örter ve "fare" der; yalnız dokununca konuşur
-  const inHero = (p) => { if (!heroEl) return false; const r = heroEl.getBoundingClientRect(); return r.bottom > 90 && p.y < r.bottom; };
-  function update() {
-    raf = 0;
-    if (!enabled) return;
-    const p = ptr || { x: innerWidth * 0.82, y: innerHeight * 0.5 };
-    const was = bot.classList.contains("away");
-    if (inHero(p)) { bot.classList.add("away"); bot.classList.remove("say"); stageEl.classList.remove("tk-out"); return; }
-    const t = targetFor(p);
-    if (was) { // sahnedeki Tiko'nun yerinden atlar
-      bot.classList.remove("away");
-      const r = document.getElementById("stTiko").getBoundingClientRect();
-      if (t && r.bottom > 0 && r.top < innerHeight) { cur = { x: r.left + scrollX, y: r.top + scrollY }; bot.style.transition = "none"; bot.style.transform = `translate(${cur.x}px,${cur.y}px)`; void bot.offsetWidth; }
-      if (!greeted) { greeted = true; if (canHover) setTimeout(() => { if (enabled && !bot.classList.contains("away")) say(Xx().bot[0], 5200); }, 1100); }
+const LAY = {
+  hero: (L, f, pin) => textDots(L, $("h1"), pin, INK),
+  end: (L, f, pin) => textDots(L, $("endh"), pin, WHITE),
+  msg(L, f) { const c = Math.min(f.w, f.h) / 19; disc(L, 0, ST.m, f.cx, f.cy, c, c * 1.36, RED); L.rest(ST.m, f.cx, f.cy, c * 6); L.move = spin(L, f.cx, f.cy, 0.12); },
+  rep(L, f) { const n = ST.m + ST.r, c = Math.min(f.w, f.h) * 0.45 / Math.sqrt(n); disc(L, 0, n, f.cx, f.cy, c, c * 1.4, (k) => (k < ST.m ? RED : INK)); L.rest(n, f.cx, f.cy, c * 26); L.move = spin(L, f.cx, f.cy, 0.05); },
+  thk(L, f) {
+    const a = ST.m + ST.r, n = Math.min(N, a + ST.th[+$("eff3").value]), c = Math.min(f.w, f.h) * 0.49 / Math.sqrt(a + ST.th[4]);
+    disc(L, 0, n, f.cx, f.cy, c, c * 1.42, (k) => (k < ST.m ? RED : k < a ? WHITE : YEL)); L.rest(n, f.cx, f.cy, c * 60);
+    const sp = spin(L, f.cx, f.cy, 0.035); L.move = (tm) => { sp(tm); for (let i = a; i < n; i++) L.S[i] = c * (1.1 + 0.55 * Math.sin(tm * 2.2 + R1[i] * TAU)); };
+  },
+  fit(L, f) {
+    // 1000 nokta = limitin tamamı, alttan yukarı dolar; sığmayan taşar
+    let cols = 40, best = 0; for (const k of [20, 25, 40, 50]) { const c = Math.min(f.w / k, (f.h * 0.9) / (1000 / k)); if (c > best) { best = c; cols = k; } }
+    const g = best, rows = 1000 / cols, x0 = f.cx - (cols * g) / 2 + g / 2, yb = f.cy + (rows * g) / 2 + f.h * 0.04 - g / 2;
+    const [us, mid, hi] = FIT, a = Math.round(us * 10), b = a + (mid > 0 ? Math.max(1, Math.round(mid * 10)) : 0), c = Math.max(b, a + Math.round(hi * 10)), used = hex("#8f98b5"), free = hex("#ffffff", 0.85), may = hex("#ffab9b"), n = clamp(b, 1000, 1700);
+    for (let i = 0; i < n; i++) {
+      if (i < 1000) L.put(i, x0 + (i % cols) * g, yb - Math.floor(i / cols) * g, g * 0.84, i < a ? used : i < b ? RED : i < c ? may : free);
+      else { const k = i - 1000, w = cols * 0.7, h = Math.floor(k / w); L.put(i, f.cx + ((k % w) - w / 2 + R1[i]) * g * (1 - h * 0.05), yb - (rows + 0.6 + h * 0.8 + R2[i] * 0.5) * g, g * 0.84, RED); }
     }
-    if (stageEl) stageEl.classList.add("tk-out");
-    if (t) go(t.x, t.y);
-    look();
+    L.rest(n, f.cx, f.cy, f.w * 0.4);
+    L.move = (tm) => { for (let i = a; i < Math.min(b, n); i++) L.S[i] = g * (0.84 + 0.12 * Math.sin(tm * 3.2 - (i - a) * 0.12)); };
+  },
+  mod(L, f, pin, sec) {
+    const u0 = 3600 / 8.25, q = MODELS.map((m) => Math.round((m[1] / 2) * u0 * 0.998)), r = q.map(Math.sqrt), lab = $$(".lb", sec), phone = f.w < 620 || f.h > f.w * 0.85, by = [];
+    let c;
+    if (!phone) { c = Math.min((f.w - 90) / (2 * (r[0] + r[1] + r[2] + r[3])), (f.h - 60) / (2 * r[3])); let x = f.cx - c * (r[0] + r[1] + r[2] + r[3]) - 45; q.forEach((_, k) => { by.push([x + c * r[k], f.y + f.h - 56 - c * r[k]]); x += 2 * c * r[k] + 30; }); }
+    else { c = Math.min((f.w / 3 - 8) / (2 * r[2]), (f.h - 112) / (2 * (r[2] + r[3]))); const ty = f.y + c * r[2] * 2; [0, 1, 2].forEach((k) => by.push([f.x + (f.w * (k * 2 + 1)) / 6, ty - c * r[k]])); by.push([f.cx, f.y + f.h - 50 - c * r[3]]); }
+    let i = 0; const own = new Uint8Array(N);
+    q.forEach((n, k) => { n = Math.min(n, N - i); disc(L, i, n, by[k][0], by[k][1], c, c * 1.4, k === ST.mod[pick].k ? WHITE : INK); own.fill(k, i, i + n); i += n; lab[k].style.left = by[k][0] - f.x + "px"; lab[k].style.top = by[k][1] - f.y + c * r[k] + 8 + "px"; });
+    L.rest(i, f.cx, f.cy);
+    L.move = (tm) => { for (let j = 0; j < L.n; j++) { const k = own[j], w = tm * (0.16 / (k + 1)) * (k % 2 ? -1 : 1), cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - by[k][0], y = L.by[j] - by[k][1]; L.X[j] = by[k][0] + x * cs - y * sn; L.Y[j] = by[k][1] + x * sn + y * cs; } };
+  },
+  lrn(L, f) {
+    // huni: ±medyan hata (SIM). Noktalar soldan sağa akar, ölçtükçe gerçeğe yaklaşır
+    const m = 130, amp = (f.h * 0.43) / Math.log(SIM[0].factor), n = 2600, s = clamp(f.h / 70, 3, 6.4), cy = f.y + f.h * 0.48, x0 = f.x - f.w * 0.02, w = f.w * 1.04;
+    for (let i = 0; i < n; i++) { if (i < m) L.put(i, f.x + (f.w * (i + 0.5)) / m, cy, s * 0.9, RED); else L.put(i, R1[i], R2[i] * 2 - 1, s, R3[i] < 0.5 ? BLUE : hex("#8ea7ff")); }
+    L.rest(n, f.cx, cy, f.w * 0.3); L.tele = true;
+    L.move = (tm) => { for (let i = m; i < n; i++) { const p = (R1[i] + tm * (0.022 + R3[i] * 0.02)) % 1; L.X[i] = x0 + p * w; L.Y[i] = cy + (R2[i] * 2 - 1) * amp * Math.log(simAt(p * 100)); L.S[i] = s * Math.min(1, p * 14, (1 - p) * 14); } };
+    L.move(0);
+  },
+  msr(L, f) {
+    let cols = 8, g = 0; for (let k = 5; k <= 12; k++) { const c = Math.min(f.w / k, f.h / Math.ceil(58 / k)); if (c > g) { g = c; cols = k; } }
+    const per = 60, rows = Math.ceil(58 / cols), x0 = f.cx - (cols * g) / 2 + g / 2, y0 = f.cy - (rows * g) / 2 + g / 2, c = (g * 0.4) / Math.sqrt(per), own = [], K = [WHITE, hex("#6f7aa3"), RED, hex("#343a55")];
+    for (let b = 0; b < 58; b++) { const cx = x0 + (b % cols) * g, cy = y0 + Math.floor(b / cols) * g; own.push([cx, cy]); disc(L, b * per, per, cx, cy, c, c * 1.5, K[b < 19 ? 0 : b < 52 ? 1 : b < 57 ? 2 : 3]); }
+    L.rest(58 * per, f.cx, f.cy, f.w * 0.3);
+    L.move = (tm) => { for (let i = 0; i < 58 * per; i++) { const b = (i / per) | 0, o = own[b], w = tm * 0.5 + b, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[i] - o[0], y = L.by[i] - o[1], h = Math.sin(tm * 1.1 + b * 0.7) * g * 0.05; L.X[i] = o[0] + x * cs - y * sn; L.Y[i] = o[1] + h + x * sn + y * cs; } };
+  },
+  sea(L, f) {
+    const lv = 0.16 + 0.8 * ((+$("ccR").value - 3) / 4), top = f.y + f.h * (1 - lv), D = H + 20 - top, s = clamp(W / 210, 3.4, 7);
+    for (let i = 0; i < N; i++) { const d = Math.pow(R2[i], 1.35); L.put(i, -20 + R1[i] * (W + 40), top + d * D, s * (0.55 + 0.75 * R3[i]), [1, 1, 1, 1 - 0.78 * d]); }
+    L.n = N;
+    L.move = (tm) => { for (let i = 0; i < N; i++) { const x = L.bx[i], k = 1 - ((L.by[i] - top) / D) * 0.8; L.Y[i] = L.by[i] + k * (Math.sin(x * 0.008 + tm * 1.25) * 15 + Math.sin(x * 0.021 - tm * 1.9) * 7); L.X[i] = x + k * Math.cos(x * 0.008 + tm * 1.25) * 12; } };
+  },
+  box(L, f) {
+    const n = 420, b = L.wall = { x: f.x + 3, y: f.y + 53, r: f.x + f.w - 3, b: f.y + f.h - 3 }, K = [INK, INK, RED, BLUE, YEL], tri = (v) => { v = v % 2; return v < 1 ? v : 2 - v; }, q = clamp(f.w / 560, 0.55, 1.1);
+    for (let i = 0; i < n; i++) L.put(i, 0, 0, (7 + R3[i] * R3[i] * 24) * q, K[i % 5]);
+    L.rest(n, (b.x + b.r) / 2, (b.y + b.b) / 2, 60);
+    L.move = (tm) => { for (let i = 0; i < n; i++) { const r = L.S[i] / 2, sp = 0.05 + 0.1 * R2[i]; L.X[i] = b.x + r + (b.r - b.x - 2 * r) * tri(R1[i] * 2 + tm * sp); L.Y[i] = b.y + r + (b.b - b.y - 2 * r) * tri(R3[(i * 7) % N] * 2 + tm * sp * (0.6 + R1[(i * 3) % N])); } };
+    L.move(0);
+  },
+  tik(L, f) {
+    const g = Math.min(f.w / 15, f.h / 18.4), k = 4, x0 = f.cx - 7 * g, y0 = f.cy - 8.5 * g, d = g / k, col = {}; let i = 0; for (const c in PAL) col[c] = hex(PAL[c]);
+    const cell = (x, y, c) => { for (let a = 0; a < k; a++) for (let b = 0; b < k && i < N; b++) L.put(i++, x0 + (x + (a + 0.5) / k) * g, y0 + (y + (b + 0.5) / k) * g, d * 1.02, c); };
+    TIKO.forEach((r, y) => [...r].forEach((c, x) => c !== "." && cell(x, y, col[c]))); const pu = i; PUP.forEach(([x, y]) => cell(x, y, col.K));
+    L.rest(i, f.cx, f.cy, g * 6); const top = 11 * g + y0; let lx = 0, ly = 0;
+    L.move = (tm) => {
+      const bl = tm % 4.2 < 0.13 ? 0.15 : 1, tx = clamp((ptr.x - f.cx) / 260, -1, 1) * g * 0.95, ty = clamp((ptr.y - f.cy) / 260, -1, 1) * g * 0.8; lx += ((ptr.on ? tx : 0) - lx) * 0.12; ly += ((ptr.on ? ty : 0) - ly) * 0.12;
+      const bob = Math.sin(tm * 2) * g * 0.16, sw = Math.sin(tm * 1.3) * 0.028;
+      for (let j = 0; j < L.n; j++) { const y = L.by[j], hd = y < top, e = j >= pu; let X = L.bx[j], Y = y; if (hd) { X += (top - y) * sw + (e ? lx : 0); Y += bob; } if (e) { const cy = y0 + 6 * g; Y = cy + (y - cy) * bl + bob + ly; } L.X[j] = X; L.Y[j] = Y; }
+    };
   }
-  const sched = () => { if (!raf) raf = requestAnimationFrame(update); };
-  const wake = () => { lastAct = Date.now(); bot.classList.remove("sleep"); };
-  addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; ptr = { x: e.clientX, y: e.clientY }; wake(); sched(); }, { passive: true });
-  addEventListener("pointerdown", (e) => { ptr = { x: e.clientX, y: e.clientY }; wake(); sched(); }, { passive: true });
-  addEventListener("scroll", () => { wake(); sched(); }, { passive: true });
-  addEventListener("resize", () => { cur = cur && { ...cur }; sched(); });
-  if ("ResizeObserver" in window) new ResizeObserver(() => sched()).observe(document.body);
-  setInterval(() => { if (enabled && Date.now() - lastAct > 18000) bot.classList.add("sleep"); }, 2000);
+};
 
-  function say(text, ms = 4600) {
-    bub.textContent = text;
-    const r = bot.getBoundingClientRect();
-    bot.classList.toggle("bub-l", r.left < 130); bot.classList.toggle("bub-r", r.right > innerWidth - 130);
-    bot.classList.add("say"); clearTimeout(sayT); sayT = setTimeout(() => bot.classList.remove("say"), ms);
+const ptr = { x: 0, y: 0, on: false, at: 0 };
+let relayQ = new Set(), DOTS = null;
+function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
+
+(function () {
+  const cv = $("dots"), root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
+  SC = secs.map((el) => { const bg = el.style.getPropertyValue("--bg"), fg = el.style.getPropertyValue("--fg"); return { el, k: el.dataset.k, bg, fg, pin: el.querySelector(".pin"), fig: el.querySelector(".fig"), L: new Lay(), top: 0, oy: 0 }; });
+  let gl = null, g2 = null, prog, bP, bC, uR, dpr = 1;
+  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (_) {}
+  if (!gl) g2 = cv.getContext("2d");
+  if (gl) {
+    const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec4 c;uniform vec3 r;varying vec4 v;varying float s;void main(){gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);s=p.z*r.z;gl_PointSize=s+1.;v=c;if(p.z<.15)gl_Position=vec4(2.,2.,0.,1.);}"));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec4 v;varying float s;void main(){float d=length(gl_PointCoord-.5)*(s+1.);float a=v.a*clamp(s*.5+.5-d,0.,1.);gl_FragColor=vec4(v.rgb*a,a);}"));
+    gl.linkProgram(prog); gl.useProgram(prog); bP = gl.createBuffer(); bC = gl.createBuffer(); uR = gl.getUniformLocation(prog, "r");
+    const at = (b, n, sz) => { const l = gl.getAttribLocation(prog, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, N * sz * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 0, 0); };
+    at(bP, "p", 3); at(bC, "c", 4); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
-  document.addEventListener("click", (e) => {
-    if (!enabled || bot.classList.contains("away") || e.target.closest("a,button,input,select,textarea,summary,label")) return;
-    const b = bot.getBoundingClientRect();
-    if (e.clientX >= b.left - 8 && e.clientX <= b.right + 8 && e.clientY >= b.top - 8 && e.clientY <= b.bottom + 8) {
-      bot.classList.add("wave"); setTimeout(() => bot.classList.remove("wave"), 1700);
-      const L = Xx().bot; lineI = (lineI + 1) % L.length; say(L[lineI]);
+  const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
+  let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false;
+
+  const build = (s) => { root.classList.add("meas"); const L = s.L; L.move = null; L.tele = false; L.wall = null; const pr = s.pin.getBoundingClientRect(), r = (s.fig || s.pin).getBoundingClientRect(), f = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; f.cx = f.x + f.w / 2; f.cy = f.y + f.h / 2; s.c = { x: f.cx, y: s.fig ? f.cy : H * 0.42 }; LAY[s.k](L, f, s.pin, s.el); root.classList.remove("meas"); };
+  function fitH(el) { el.style.setProperty("--k", ".1"); const fs = parseFloat(getComputedStyle(el).fontSize); let w = 0; const rg = document.createRange(); for (const sp of el.children) { rg.selectNodeContents(sp); w = Math.max(w, rg.getBoundingClientRect().width); } el.style.setProperty("--k", (fs / (w * 1.01)).toFixed(4)); }
+  function measure() {
+    W = root.clientWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform3f(uR, W, H, dpr); }
+    fitH($("h1")); fitH($("endh"));
+    tops(); for (const s of SC) s.dirty = true; // sahneler görünmeden hemen önce ya da boşta kurulur (açılışta uzun görev olmasın)
+    lazy();
+    ready = true;
+  }
+  const need = (s) => { if (s.dirty) { s.dirty = false; build(s); } };
+  let lz = 0; const lazy = () => { clearTimeout(lz); lz = setTimeout(() => { const s = SC.find((q) => q.dirty); if (s) { need(s); lazy(); } }, 70); };
+  function pose() { // kaydırma → hangi iki sahne, ne kadar
+    const y = scrollY; let b = 0; for (let i = 1; i < SC.length; i++) if (y >= SC[i].top - H) b = i;
+    const p = b ? clamp((y - (SC[b].top - H)) / H, 0, 1) : 0;
+    return { a: b && p < 1 ? b - 1 : b, b, p: b ? p : 1 };
+  }
+  function theme(q) {
+    const A = SC[q.a], B = SC[q.b], sr = sheet.getBoundingClientRect(), st = root.style, same = q.a === q.b;
+    // yeni sahnenin rengi, noktaların toplandığı yerden büyüyen bir daire olarak açılır
+    const f = B.c || { x: W / 2, y: H / 2 }, far = Math.hypot(Math.max(f.x, W - f.x), Math.max(f.y, H - f.y)), g = same ? 1 : clamp((q.p - 0.24) / 0.5, 0, 1), rad = far * g * g * (3 - 2 * g) * 1.02;
+    st.setProperty("--ba", same ? B.bg : A.bg); wipe.style.background = B.bg; wipe.style.clipPath = `circle(${same || A.bg === B.bg ? 0 : rad.toFixed(1)}px at ${f.x.toFixed(0)}px ${f.y.toFixed(0)}px)`;
+    // üst satırın iki ucu ve sağdaki noktalar, dairenin içinde mi dışında mı olduklarına göre renk alır
+    for (const [el, x, y] of [[brand, 90, 36], [hdr, W - 230, 36], [rail, W - 28, H / 2]]) { const S = same || Math.hypot(x - f.x, y - f.y) < rad ? B : A; if (el._s !== S) { el._s = S; el.style.setProperty("--fg", S.fg); el.style.setProperty("--bg", S.bg); } }
+    cover = sr.top <= 0 && sr.bottom >= H; hdr.classList.toggle("over", sr.top < 60 && sr.bottom > 60); rail.classList.toggle("off", sr.top < H * 0.7 && sr.bottom > H * 0.5);
+    SC.forEach((s, i) => { const v = i === q.b ? (q.a === q.b ? 1 : q.p) : i === q.a ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", i === q.a && q.a !== q.b ? -0.4 : 1); } });
+    const now = q.p > 0.5 ? q.b : q.a; if (now !== cur) { cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
+    const of = (k) => { const i = SC.findIndex((s) => s.k === k); return i < q.a || i === q.a && q.a !== q.b ? 1 : i === q.b ? (q.a === q.b ? 1 : ease(clamp(q.p * 1.15 - 0.15, 0, 1))) : i < q.b ? 1 : 0; };
+    if (!calm.matches && q.b <= 4) counts(of("msg"), of("rep"), of("thk"));
+  }
+  function step(now) {
+    raf = 0; if (document.hidden) return;
+    const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016); lastT = now; tm += dt;
+    if (relayQ.size) { for (const s of SC) if (relayQ.has(s.k)) s.dirty = true; relayQ.clear(); lazy(); }
+    const q = pose(); need(SC[q.a]); need(SC[q.b]); theme(q);
+    if (cover) return;
+    const A = SC[q.a], B = SC[q.b], still = calm.matches;
+    for (const s of A === B ? [A] : [A, B]) { s.oy = s.tall ? clamp(s.pin.getBoundingClientRect().top, H - s.tall, 0) : 0; if (s.L.move && !still) s.L.move(tm); }
+    const LA = A.L, LB = B.L, same = A === B, pp = same ? 1 : clamp((q.p - 0.06) / 0.8, 0, 1), kc = 1 - Math.exp(-dt * 9), age = Math.min(1, born * 1.1); born += dt;
+    // dokunmatik ekranda ve fare gelmeden önce: başlığın üstünden kendi kendine geçen görünmez bir parmak
+    let mx = ptr.x, my = ptr.y, on = ptr.on, R = clamp(W * 0.085, 54, 120);
+    if (!on && q.b === 0 && born > 1.6) { const c = (born - 1.6) % 6; if (c < 1.9) { const r = $("h1").getBoundingClientRect(); mx = r.left + ((c / 1.9) * 1.2 - 0.1) * r.width; my = r.top + r.height * (0.5 + 0.3 * Math.sin(c * 4)); on = true; } }
+    if (shock) { shock.t += dt; if (shock.t > 0.7) shock = null; }
+    const wall = same ? LB.wall : null, tele = same && LB.tele;
+    for (let i = 0; i < N; i++) {
+      const i2 = i * 2, i3 = i * 3, i4 = i * 4; let tx, ty, ts, e = 1;
+      if (same) { tx = LB.X[i]; ty = LB.Y[i] + B.oy; ts = LB.S[i]; }
+      else { e = ease(clamp(pp * 1.45 - R1[i] * 0.45, 0, 1)); const arc = Math.sin(e * Math.PI) * (R2[i] - 0.5), ax = LA.X[i], ay = LA.Y[i] + A.oy, bx = LB.X[i], by = LB.Y[i] + B.oy; tx = ax + (bx - ax) * e - (by - ay) * arc * 0.7; ty = ay + (by - ay) * e + (bx - ax) * arc * 0.7; ts = LA.S[i] + (LB.S[i] - LA.S[i]) * e; }
+      let x = P[i3], y = P[i3 + 1];
+      if (still) { if (!same) { const w = q.p < 0.5 ? LA : LB, o = q.p < 0.5 ? A.oy : B.oy; tx = w.X[i]; ty = w.Y[i] + o; ts = w.S[i]; e = q.p < 0.5 ? 0 : 1; } P[i3] = tx; P[i3 + 1] = ty; P[i3 + 2] = ts; for (let k = 0; k < 4; k++) C[i4 + k] = LA.C[i4 + k] + (LB.C[i4 + k] - LA.C[i4 + k]) * e; continue; }
+      if (tele && Math.abs(tx - x) > W * 0.5) { x = tx; y = ty; V[i2] = V[i2 + 1] = 0; }
+      const k = 62 + 70 * R3[i], d = 1.45 * Math.sqrt(k); let fx = (tx - x) * k - V[i2] * d, fy = (ty - y) * k - V[i2 + 1] * d;
+      if (on) { const dx = x - mx, dy = y - my, r2 = dx * dx + dy * dy; if (r2 < R * R) { const r = Math.sqrt(r2) || 1, f = (1 - r / R) * 9000; fx += (dx / r) * f; fy += (dy / r) * f; } }
+      if (shock) { const dx = x - shock.x, dy = y - shock.y, r = Math.hypot(dx, dy) || 1, w = Math.abs(r - shock.t * 1100); if (w < 70) { const f = (1 - w / 70) * 16000 * (1 - shock.t / 0.7); fx += (dx / r) * f; fy += (dy / r) * f; } }
+      V[i2] += fx * dt; V[i2 + 1] += fy * dt; x += V[i2] * dt; y += V[i2 + 1] * dt;
+      if (wall) { const r = ts / 2, t0 = wall.y + B.oy, b0 = wall.b + B.oy; if (x < wall.x + r) { x = wall.x + r; V[i2] = Math.abs(V[i2]) * 0.6; } else if (x > wall.r - r) { x = wall.r - r; V[i2] = -Math.abs(V[i2]) * 0.6; } if (y < t0 + r) { y = t0 + r; V[i2 + 1] = Math.abs(V[i2 + 1]) * 0.6; } else if (y > b0 - r) { y = b0 - r; V[i2 + 1] = -Math.abs(V[i2 + 1]) * 0.6; } }
+      P[i3] = x; P[i3 + 1] = y; P[i3 + 2] += (ts * age - P[i3 + 2]) * kc;
+      for (let c = 0; c < 4; c++) { const w = LA.C[i4 + c] + (LB.C[i4 + c] - LA.C[i4 + c]) * e; C[i4 + c] += (w - C[i4 + c]) * kc; }
     }
-  });
-
-  function setEnabled(on, persist) {
-    enabled = on; bot.hidden = !on;
-    if (persist) { try { localStorage.setItem("tf-bot", on ? "on" : "off"); } catch (_) {} }
-    const btn = document.getElementById("botToggle"); if (btn) btn.textContent = on ? Xx().off : Xx().on;
-    if (!on && stageEl) stageEl.classList.remove("tk-out");
-    if (on) { cur = null; start(true); }
+    draw();
+    if (!still) raf = requestAnimationFrame(step);
   }
-  function start(again) {
-    if (!enabled) return;
-    // yukarıdan düşerek gelir
-    const p = ptr || { x: innerWidth * 0.82, y: innerHeight * 0.5 }, t = targetFor(p);
-    if (inHero(p)) { started = true; bot.classList.add("away"); return; } // kahraman bölümünde sahnedeki Tiko yeter
-    if (!t) return;
-    cur = null; started = true; greeted = true;
-    const { w, h } = size();
-    bot.style.transition = "none"; bot.style.transform = `translate(${t.x}px,${scrollY - h - 30}px)`; cur = { x: t.x, y: scrollY - h - 30 };
-    void bot.offsetWidth;
-    requestAnimationFrame(() => { go(t.x, t.y); if (canHover) setTimeout(() => { if (enabled) say(Xx().bot[0], 5200); }, reduce() ? 100 : 1100); });
+  function draw() {
+    if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C); gl.drawArrays(gl.POINTS, 0, N); return; }
+    g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) { const s = P[i * 3 + 2]; if (s < 0.3) continue; const k = i * 4; g2.fillStyle = `rgba(${(C[k] * 255) | 0},${(C[k + 1] * 255) | 0},${(C[k + 2] * 255) | 0},${C[k + 3].toFixed(2)})`; g2.beginPath(); g2.arc(P[i * 3], P[i * 3 + 1], s / 2, 0, TAU); g2.fill(); }
   }
-  window.__tikoLang = () => { const btn = document.getElementById("botToggle"); if (btn) btn.textContent = enabled ? Xx().off : Xx().on; };
-  document.getElementById("botToggle").addEventListener("click", () => setEnabled(!enabled, true));
-  bot.hidden = !enabled; window.__tikoLang();
-  const boot = () => { if (!started && enabled) start(); };
-  if (document.readyState === "complete") setTimeout(boot, 500); else addEventListener("load", () => setTimeout(boot, 500));
-  window.__tiko = { bot, say, go, get cur() { return cur; }, update };
+  const wake = () => { if (ready && !raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } };
+  function start() {
+    measure(); { const q = pose(); need(SC[q.a]); need(SC[q.b]); } const L = SC[pose().b].L;
+    for (let i = 0; i < N; i++) { const a = R2[i] * TAU, r = 40 + 260 * R3[i]; P[i * 3] = L.X[i] + Math.cos(a) * r; P[i * 3 + 1] = L.Y[i] + Math.sin(a) * r; for (let c = 0; c < 4; c++) C[i * 4 + c] = L.C[i * 4 + c]; }
+    root.classList.add("dotsOn", "anim"); wake();
+  }
+  DOTS = { wake, measure, get P() { return P; }, get C() { return C; }, pose, stop() { ready = false; cancelAnimationFrame(raf); raf = 0; } };
+  const tops = () => { for (const s of SC) { const h = s.pin.offsetHeight, ch = h !== s.h; s.h = h; s.tall = h > H + 1 ? h : 0; s.pin.style.top = s.tall ? H - h + "px" : ""; s.top = s.el.getBoundingClientRect().top + scrollY; if (ch && ready) relayQ.add(s.k); } };
+  // telefonda adres çubuğu gizlenince yükseklik değişir: 90 px'e kadar olan farkta her şeyi yeniden kurma
+  let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => { if (!ready) return; const dh = Math.abs(innerHeight - H); if (root.clientWidth !== W || dh > ("ontouchstart" in window ? 90 : 0)) measure(); else tops(); wake(); }, 140); };
+  addEventListener("resize", re); new ResizeObserver(re).observe(document.querySelector("main"));
+  addEventListener("scroll", wake, { passive: true }); document.addEventListener("visibilitychange", wake);
+  addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; wake(); }, { passive: true });
+  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; if (e.target.closest("a,button,input,select,textarea,summary,video,.sheet")) return; shock = { x: e.clientX, y: e.clientY, t: 0 }; wake(); }, { passive: true });
+  for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, (e) => { if (e.pointerType === "touch") ptr.on = false; }, { passive: true });
+  document.addEventListener("pointerleave", () => { ptr.on = false; });
+  calm.addEventListener("change", wake);
+  DOTS.start = () => { const f = getComputedStyle($("h1")), go = () => { try { start(); } catch (e) { root.classList.remove("dotsOn", "anim"); throw e; } }; Promise.race([document.fonts.load(`${f.fontWeight} 60px Unbounded`, $("h1").textContent), new Promise((r) => setTimeout(r, 2500))]).then(go, go); };
 })();
+
+// ---- Sekmeler, büyütme ----
+$$("[data-tabs]").forEach((bar) => {
+  const k = bar.dataset.tabs, bs = $$("button", bar), sets = k === "shot" ? [$$('[data-p="shot"]'), $$('[data-p="cap"]')] : [$$('[data-p="feat"]')];
+  const show = (i) => { bs.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); sets.forEach((s) => s.forEach((p, j) => { p.hidden = i !== j; })); if (k === "shot") { $("stage").classList.toggle("tall", i === 2 || i === 3); if (i !== 4) $("vid").pause(); } };
+  const go = (i) => { if (document.startViewTransition && !calm.matches) document.startViewTransition(() => show(i)); else show(i); };
+  bs.forEach((b, i) => { b.addEventListener("click", () => go(i)); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const j = (i + d + bs.length) % bs.length; bs[j].focus(); go(j); }); });
+  show(0);
+});
+{
+  const d = $("lbox"), im = d.querySelector("img"), b = d.querySelector("button");
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a.zoom"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const s = a.querySelector("img"); im.src = STATIC ? a.href : s.src; im.alt = s.alt; b.textContent = U().close; d.showModal(); });
+  d.addEventListener("click", () => d.close());
+}
+
+// ---- Başlat ----
+if (STATIC) { ST = JSON.parse($("story").textContent); FIT = ST.fit.slice(); }
+applyText(); presets(); effort3(); rangeAt($("used")); rangeAt($("ccR"));
+if (!STATIC) compute();
+if (!PAGE_LANG) $("langSel").addEventListener("change", (e) => { try { localStorage.setItem("tf-lang", e.target.value); } catch (_) {} lang = e.target.value; const y = scrollY; applyText(); presets(); compute(); DOTS.start(); scrollTo(0, y); });
+DOTS.start();
+{ // sınıflandırıcı ifadeleri ilk harekette boşta ısınır; demoya gelince takılmaz
+  const E = ["scroll", "pointermove", "touchstart", "keydown"], w = () => { E.forEach((e) => removeEventListener(e, w)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };
+  E.forEach((e) => addEventListener(e, w, { passive: true }));
+}
+window.__dots = DOTS;
