@@ -711,7 +711,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   }
   const wake = () => { if (ready && !raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } };
   function start() {
-    measure(); { const q = pose(); need(SC[q.a]); need(SC[q.b]); } const L = SC[pose().b].L;
+    cur = -1; measure(); { const q = pose(); need(SC[q.a]); need(SC[q.b]); } const L = SC[pose().b].L;
     for (let i = 0; i < N; i++) { const a = R2[i] * TAU, r = 40 + 260 * R3[i]; P[i * 3] = L.X[i] + Math.cos(a) * r; P[i * 3 + 1] = L.Y[i] + Math.sin(a) * r; for (let c = 0; c < 4; c++) C[i * 4 + c] = L.C[i * 4 + c]; }
     root.classList.add("dotsOn", "anim"); wake();
   }
