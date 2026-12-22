@@ -4,7 +4,7 @@
 
 **Bir mesajın ne kadar limit harcayacağını göndermeden önce bil.**
 
-claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatlik ve haftalık Claude limitinden ne kadar yiyeceğini gönder tuşuna basmadan söyler, **sığmayacaksa önceden uyarır** ki uzun bir iş yarıda kalmasın. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; işe yeten daha hafif bir model ya da effort varsa onu da önerir ve zamanla planını öğrenir. Ücretsiz, Pro, Team ve Max planlarda çalışır; her şey tarayıcında hesaplanır.
+claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatlik ve haftalık Claude limitinden ne kadar yiyeceğini gönder tuşuna basmadan söyler, **sığmayacaksa önceden uyarır** ki uzun bir iş yarıda kalmasın. Sohbet geçmişini, ekleri, önbelleği ve yoğun saatleri hesaba katar; işe yeten daha hafif bir model ya da effort varsa onu da önerir ve zamanla planını öğrenir. Ücretsiz, Pro, Team, Max ve Ultra planlarda, Opus 5.6 ve Sonnet 5.6 ile çalışır; her şey tarayıcında hesaplanır.
 
 **[⬇ Chrome'a ekle — ücretsiz, Chrome Web Mağazası](https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige)**
 
@@ -24,7 +24,17 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 © 2026 Hayrettin Enes Karalı. [GNU AGPL-3.0-or-later](LICENSE) ile açık kaynak: okuyabilir, çalıştırabilir, değiştirebilir ve paylaşabilirsin; değiştirilmiş sürüm dağıtırsan aynı lisansla ve kaynak koduyla yayımlamalı, telif bildirimini korumalısın. **"Token Tahmini" / "Token Forecast" adı ve logo lisans dışındadır** ([NOTICE](NOTICE)). Bu proje Anthropic ile bağlantılı değildir.
 
 
+## 0.14.0'da yeni
+
+- **Opus 5.6 ve Sonnet 5.6** (21 Aralık 2026'da çıktı): İkisi de tanınır; varsayılan effort'ları ve her effort seviyesindeki düşünme payları kendilerine göre hesaplanır.
+- **Tatil kampanyası hesaba katılır:** Ücretli planlarda kullanım 21 Aralık 22:00 ile 4 Ocak 03:00 arasında (Türkiye saati) limitten yarı düşer ([Anthropic](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)). Tahmin buna göre yapılır, kartta yazar ve olağan limitin yine doğru öğrenilir. Eski sürümlerin kampanya sırasında aldığı ölçümler bir kez düzeltilir, hiçbiri silinmez.
+- **Ultra planı:** Doğrulanmış Ultra hesabında 5 saatlik limit yoktur; hap, kart, rozet ve pencere haftalık limiti gösterir. Gerçek bir Ultra hesabında henüz denenmedi.
+- **Yeni görünüm:** Her nokta limitinin bir parçası; kartta 100, hapta 10 nokta. Mavi bu mesaj, sarı dikkat, kırmızı sığmaz.
+- **Düzeltmeler:** Geç gelen bir kullanım okuması artık daha yeni değeri ezmez. Kısa İtalyanca, İspanyolca, Portekizce, Fransızca ve Almanca mesajlar artık İngilizce sanılmaz.
+
 ## Ekran görüntüleri
+
+<img src="site/img/tr/kart.png" alt="Tahmin kartı: 5 saatlik limiti gösteren 100 nokta, bu mesajın payı, harcamanın dökümü ve ayrıntılar" width="360">
 
 <img src="site/img/tr/oneri.png" alt="Çeviri isteği için öneri bildirimi: Haiku 5.5 yeter, effort Düşük; tespit edilen iş, konu, effort önerisi, ipuçları ve dayanak bölümleri" width="520"> <img src="site/img/tr/effort.png" alt="Effort önerisi bildirimi: Maksimum yerine Orta yeter, kazanılan limit miktarıyla" width="520">
 
@@ -38,7 +48,7 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 - **Göndermeden önce tahmin:** Prompt, ekler (görsel, PDF, Word, Excel, metin), sohbet geçmişi, model, effort ve önbellek durumundan limit yüzdesini %80 aralıkla verir.
 - **Gerekçeli model önerisi:** Hangi modelin yeteceğini, neye baktığını (işaretler, öğrenen modelin güveni), dayanağını ve ne kadar kazandıracağını söyler. Emin değilse hafif model önermez. 👍/👎 ve "iş türü yanlış mı?" düzeltmesiyle sana göre ayarlanır.
 - **Konu alanı (yeni, 0.11):** Mesajın alanını ve alt başlığını tanır: Bilim (fizik, kimya, biyoloji, astronomi, yer bilimleri), Matematik, Mühendislik (elektrik-elektronik, makine, inşaat, kontrol), Yazılım, Veri ve yapay zekâ, Akademik yazım, Proje ve planlama, Edebiyat (şiir, kurgu, inceleme, senaryo), İş ve kariyer, Ekonomi ve finans, Hukuk, Sağlık, Ders ve sınav, Dil, Tarih-felsefe-toplum, Günlük yaşam. 173 kuralda 2.600'e yakın TR+EN terim ve kök; metin cihazdan çıkmaz.
-- **Effort önerisi (yeni, 0.11):** Modelin yanında effort'u da önerir (Düşük, Orta, Yüksek, Çok yüksek, Maksimum). Mevcut ayar fazlaysa ne kadar kazandıracağını, azsa neden yükseltmek gerektiğini söyler. İş türü, alan (sağlık/hukuk/para işlerinde en az Orta; yaratıcı yazıda en fazla Orta; ispatta en az Yüksek; Opus'ta zor kodlamada Çok yüksek), karmaşıklık ve senin 👍/👎'na göre. Sayfada effort okunamazsa modelin varsayılanı (Opus 5.6 ve Haiku 5.5'te Orta, diğerlerinde Yüksek) kullanılır.
+- **Effort önerisi (yeni, 0.11):** Modelin yanında effort'u da önerir (Düşük, Orta, Yüksek, Çok yüksek, Maksimum). Mevcut ayar fazlaysa ne kadar kazandıracağını, azsa neden yükseltmek gerektiğini söyler. İş türü, alan (sağlık/hukuk/para işlerinde en az Orta; yaratıcı yazıda en fazla Orta; ispatta en az Yüksek; Opus'ta zor kodlamada Çok yüksek), karmaşıklık ve senin 👍/👎'na göre. Sayfada effort okunamazsa modelin varsayılanı (Opus 5.6, Sonnet 5.6, Opus 5.5 ve Haiku 5.5'te Orta, diğerlerinde Yüksek) kullanılır.
 - **Taşınabilir hap (yeni, 0.11):** Hapı sürükleyip istediğin yere koyabilirsin (Alt + ok tuşlarıyla da); konum hatırlanır, kartta "Hapı eski yerine al" var. claude.ai'nin kendi menüsü (model/effort seçici) hapın üstüne açılınca hap kendiliğinden geri çekilir.
 - **Harcamanın dökümü (yeni):** Maliyetin ne kadarı cevaptan, düşünmeden, geçmişten, eklerden geliyor.
 - **Önbellek ve yoğun saat geri sayımı (yeni):** Geçmiş kaç dakika daha ücretsiz okunur, yoğun saat ne zaman biter.

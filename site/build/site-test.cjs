@@ -53,10 +53,10 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const lds = [...head.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     const app = lds.find((x) => x["@type"] === "SoftwareApplication"), faq = lds.find((x) => x["@type"] === "FAQPage");
     ok(`${T} JSON-LD SoftwareApplication (dile özel)`, app && app.inLanguage === (HTML_LANG[l] || l) && app.url === BASE + url(l) && app.description === SEO[l].desc && app.offers.price === "0");
-    ok(`${T} JSON-LD FAQPage, 13 soru`, faq && faq.mainEntity.length === 13 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
+    ok(`${T} JSON-LD FAQPage, 14 soru`, faq && faq.mainEntity.length === 14 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
     const body = raw.slice(raw.indexOf("<body>"));
     const h1 = (body.match(/<h1[^>]*>(.*?)<\/h1>/) || [])[1] || "";
-    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, sahne metinleri`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 15 && (body.match(/<h2 data-i="s\d+h">[^<]{3,}</g) || []).length === 10, h1.replace(/<[^>]+>/g, ""));
+    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, sahne metinleri`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 16 && (body.match(/<h2 data-i="s\d+h">[^<]{3,}</g) || []).length === 10, h1.replace(/<[^>]+>/g, ""));
     ok(`${T} boş kalan metin yok`, !/data-i="\w+">(<\/|undefined)/.test(body), (body.match(/data-i="\w+">(<\/|undefined)/g) || []).join());
     ok(`${T} başka dilin metni sızmamış`, l === "tr" ? !/Know before/.test(body) : !/Her nokta bir token|Aklına takılanlar/.test(body));
     ok(`${T} SSS yapısal verisi görünen SSS ile aynı`, faq && faq.mainEntity[0].name === ((body.match(/<summary data-i="q11">([^<]+)</) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
@@ -156,7 +156,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const p = await ctx.newPage();
     await p.goto(srv.base + "fr/");
     const t = await p.evaluate(() => ({ h1: document.querySelector("h1").innerText, col: getComputedStyle(document.querySelector("h1")).color, faq: document.querySelectorAll("#faq details").length, bg: getComputedStyle(document.getElementById("cevap")).backgroundColor, links: document.querySelectorAll("footer .langs a[hreflang]").length }));
-    ok("JS kapalı: Fransızca metin görünür, sahne renkleri, SSS ve 10 dil bağlantısı", /envoyer/.test(t.h1) && t.col === "rgb(13, 14, 22)" && t.bg === "rgb(255, 208, 47)" && t.faq === 13 && t.links === 10, JSON.stringify(t));
+    ok("JS kapalı: Fransızca metin görünür, sahne renkleri, SSS ve 10 dil bağlantısı", /envoyer/.test(t.h1) && t.col === "rgb(13, 14, 22)" && t.bg === "rgb(255, 208, 47)" && t.faq === 14 && t.links === 10, JSON.stringify(t));
     await ctx.close();
   }
   console.log(errs.length ? "HATA:\n" + errs.join("\n") : "konsol hatası yok");

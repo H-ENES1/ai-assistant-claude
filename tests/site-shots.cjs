@@ -16,8 +16,8 @@ const now = Date.now();
 const state = { usage5h: 19, usage7d: 17, completions: 0, lastPrompt: null };
 
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Claude</title>
-<style>body{font-family:sans-serif;margin:0;background:#faf9f5} main{max-width:760px;margin:0 auto;padding:20px 20px 220px}
-fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:720px;border:1px solid #ccc;border-radius:16px;background:#fff;padding:12px}
+<style>body{font-family:sans-serif;margin:0;background:#e4e9f7} main{max-width:760px;margin:0 auto;padding:20px 20px 220px}
+fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:720px;border:1px solid transparent;border-radius:16px;background:#e4e9f7;padding:12px}
 .ProseMirror{min-height:48px;outline:none} .bar{display:flex;gap:8px;margin-top:8px}</style></head><body>
 <main>
  <div data-testid="user-message">Merhaba, kuantum tünellemeyi anlatır mısın?</div>
