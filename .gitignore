@@ -9,3 +9,8 @@ package-lock.json
 site/build/video/out/
 promo/video/*.gif
 promo/
+
+# Beş site örneğinin üretilen çıktıları (python3 site/yeni/build.py)
+site/yeni/out/
+site/yeni/onizleme/
+site/yeni/core/view.gen.js

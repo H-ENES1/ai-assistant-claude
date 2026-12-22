@@ -305,3 +305,9 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - `basis_*` metinleri Anthropic'in 22.12.2026 model listesindeki tanımlardır (platform.claude.com/docs/en/models/overview); model değişince adı değiştirmekle yetinme, alıntıyı yeniden doğrula.
 - **Testler:** `tests/models56.test.mjs` (59, `npm test` içinde), `tests/models56.e2e.cjs` (16, `npm run e2e` içinde). `tests/ext-copy.cjs`: tarayıcı testleri ve ekran görüntüleri kampanya tarihleri çıkarılmış kopyada çalışır, sonuç güne bağlı değildir. Site motoru (`entry.js`) kampanyasız olağan değeri gösterir.
 - **Okuma yarışı düzeltildi** (`background.js saveUsage`): gönderimden önce başlayan bir kullanım okuması, cevap akışından gelen daha yeni yüzdeyi eskisiyle ezebiliyordu (e2e'de ara sıra kırmızı çıkan "akıştan kullanım birleştirildi" kontrolünün nedeni). Artık okuma başlangıç zamanı (`at`) taşınır.
+
+## Beş site örneği (22.12.2026, dal `bes-site`)
+- `site/yeni/`: sohbet, ekranlar, agirlik, fis, yakin. Ayrıntı `site/yeni/OKU.md`. Yayında değil; seçilen `python3 site/yeni/build.py <ad> --docs` ile docs/'a konur (main'e gidince yayına girer). Hava durumu konsepti (`hava` dalı) reddedildi, geri getirme.
+- Hap/kart/öneri eklentinin kendi kodudur: `content.js`'teki `viewModel`/`bannerVM` derlemede çıkarılır (`// ---------- Tiko (minik maskot) ----------` satırına kadar); o bölümde yeni bir dış bağımlılık kullanırsan `core/entry.js`'teki `S`/`L` nesnelerine ekle.
+- Örnek mesajların analizi derlemede hesaplanır (`core/onhesap.mjs`), sayfa ilk çizimde tamdır; motorun ifadeleri sonra ısınır.
+- Ölçüm (yerel, gzip, Lighthouse 12): mobil 86–94, masaüstü 91–99; erişilebilirlik, en iyi uygulamalar ve SEO 100. `site/yeni/test.cjs`: 1190/1190.

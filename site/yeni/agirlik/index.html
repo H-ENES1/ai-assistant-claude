@@ -1,0 +1,80 @@
+<!--SITE {"ad":"Token Tahmini: Ağırlık","font":"Flex","eksen":"font-weight:100 1000;font-stretch:25% 151%;","renk":"#ff6da8","k":["$","$$","s","t","pct","compute","mount","part","controls","presets","start","onScroll","el","RM","clamp","lerp","HIST","fits","MODELS","EFFORTS","headline","q","whenHot"]}-->
+<style>
+:root{--p:#ff6da8;--d:#3b0017;--l:#ffd3e3;--r:#ff3a1f}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--p)}body{margin:0;background:var(--p);color:var(--d);font:480 19px/1.5 "Flex",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}button,select,textarea,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--d);outline-offset:3px}h1,h2,p{margin:0}
+.w{padding-inline:clamp(16px,3.6vw,56px)}
+header{display:flex;align-items:center;gap:12px;padding-block:18px}header b{font-weight:900;font-stretch:120%;margin-right:auto}
+select{border:0;background:#ffffff66;padding:9px 10px;border-radius:0;cursor:pointer}
+.btn{display:inline-block;background:var(--d);color:var(--l);font-weight:700;padding:12px 22px;text-decoration:none}.btn:hover{background:#6d002c}
+/* Tartı: yazdığın metin, limitine yükü kadar kalın ve geniş */
+.hero{min-height:calc(100svh - 76px);display:flex;flex-direction:column;transition:background .3s,color .3s}
+.hero h1{font-weight:800;font-stretch:105%;font-size:clamp(24px,2.5vw,40px);line-height:1.1;letter-spacing:-.015em}
+.msg{flex:1;display:flex;align-items:flex-end;padding-top:70px;min-height:calc(48vh + 70px)}
+.msg textarea{font-size:clamp(36px,6.4vw,104px);font-weight:300;font-stretch:60%;height:48vh;display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;padding:.16em 0 .08em;margin-bottom:-.08em;line-height:.92;overflow-wrap:normal;letter-spacing:-.02em;transition:font-weight .45s cubic-bezier(.2,.9,.3,1),font-stretch .45s cubic-bezier(.2,.9,.3,1)}
+.sag{display:block;width:100%;height:clamp(60px,12vh,120px);margin-top:4px;overflow:visible}.sag path{transition:d .5s cubic-bezier(.2,1.5,.4,1)}
+.no .sag path{stroke:var(--r)}.no .msg textarea{color:var(--r)}.hero.no{background:var(--d);color:var(--l)}.no select{background:#ffffff1f}.no option{color:var(--d)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 60px;align-items:end;padding-bottom:34px}.ctl p{max-width:46ch}
+.set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.set button{border:0;background:var(--d);color:var(--l);padding:9px 14px;cursor:pointer;font-weight:650}.set label{display:flex;gap:10px;align-items:center;flex:1 1 240px;font-size:16px}.set input{flex:1;min-width:80px;accent-color:var(--d)}.no .set button,.no .btn{background:var(--l);color:var(--d)}.no .set input{accent-color:var(--p)}
+/* Ağırlık listeleri: kelimenin kendisi ölçek */
+.sec{padding-block:clamp(80px,14vh,170px)}.dk{background:var(--d);color:var(--p)}.lt{background:var(--l)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:clamp(36px,7vh,80px)}.head h2,.kart h2{font-weight:850;font-stretch:110%;font-size:clamp(34px,4.6vw,76px);line-height:.98;letter-spacing:-.025em;text-wrap:balance}.head p,.kart p{max-width:56ch;font-size:clamp(18px,1.5vw,22px)}
+.ln{display:flex;align-items:baseline;justify-content:space-between;gap:20px;width:100%;border:0;border-top:2px solid;background:none;text-align:left;padding:.04em 0 .1em;font-size:calc(clamp(48px,11.2vw,210px)*var(--z,1));line-height:.98;letter-spacing:-.03em;cursor:pointer;white-space:nowrap}
+.ln span{white-space:nowrap}.ln b{font-weight:600;font-stretch:100%;font-size:clamp(18px,2vw,34px);letter-spacing:0}.ln:hover{opacity:.75}.ln[aria-pressed=true] b::before{content:"● "}
+.say{font-size:calc(clamp(70px,19vw,360px)*var(--z,1));line-height:.86;letter-spacing:-.035em;display:grid;grid-template-columns:minmax(0,1fr)}.say div{min-width:0;border-top:2px solid;padding:.06em 0 .12em}.say small{display:block;font:600 clamp(17px,1.5vw,24px)/1.4 "Flex",system-ui,sans-serif;letter-spacing:0;margin:1.1em 0 0;position:relative}.say span{display:block;margin-left:-.04em;white-space:nowrap}
+.kart{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px clamp(30px,8vw,140px);align-items:center}.kart p{margin:22px 0}.card{width:min(100%,400px);background:#fff;border-radius:22px;justify-self:center}
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:40px 60px}.fs h3{margin:0 0 6px;font-weight:850;font-stretch:112%;font-size:24px;line-height:1.15}.fs p{max-width:46ch;font-size:18px}
+.sss{columns:2;column-gap:60px}.sss details{break-inside:avoid;border-top:2px solid var(--d)}.sss summary{cursor:pointer;font-weight:750;font-size:20px;padding:13px 0}.sss p,.sss li{font-size:17px;max-width:62ch;margin-bottom:16px}
+.end{padding-block:clamp(60px,12vh,140px) 40px}.end h2{font-weight:1000;font-stretch:151%;font-size:clamp(46px,11.4vw,210px);line-height:.86;letter-spacing:-.045em;margin-left:-.03em}.end .btn{font-size:clamp(22px,2.4vw,36px);padding:20px 34px;margin:44px 0 12px}
+footer{font-size:15px;max-width:860px;margin-top:70px}footer p{margin:8px 0}footer .ln,footer .diller{display:block;font-size:15px;letter-spacing:0;border:0;white-space:normal;line-height:1.8}footer a{margin-right:14px}
+@media(max-width:760px){header .btn{display:none}.ctl,.head,.kart{grid-template-columns:minmax(0,1fr)}.sss{columns:1}.ln{font-size:calc(14.5vw*var(--z,1))}.say{font-size:calc(21vw*var(--z,1))}.msg{padding-top:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<div class="hero" id="hero">
+ <header class="w"><b data-k="brand"></b><!--DILSEC--><a class="btn" href="%MAGAZA%" data-k="cta"></a></header>
+ <div class="w"><h1 data-k="h1"></h1></div>
+ <div class="msg w"><textarea id="msg" data-c="text" rows="1" spellcheck="false" data-kal="lab" data-kp="0"></textarea></div>
+ <svg class="sag" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q500 6 1000 6" fill="none" stroke="currentColor" stroke-width="6" vector-effect="non-scaling-stroke"/></svg>
+ <div class="ctl w"><p data-k="sub"></p><div class="set"><span id="pre" class="set"></span><select data-c="model" data-kal="cModel"></select><select data-c="effort" data-kal="cEffort"></select><select data-c="tier" data-kal="cPlan"></select><select data-c="hist" data-kal="cChat"></select><label><span data-k="usedL"></span><input type="range" min="0" max="100" data-c="used"></label></div></div>
+</div>
+<section class="sec dk w"><div class="head"><h2 data-k="m1"></h2><p data-k="m1p"></p></div><div id="mods"></div></section>
+<section class="sec lt w"><div class="head"><h2 data-k="m2"></h2><p data-k="m2p"></p></div><div id="effs"></div></section>
+<section class="sec w"><div class="head"><h2 data-k="m3"></h2><p data-k="m3p"></p></div><div class="say" id="say"></div></section>
+<section class="sec dk w"><div class="kart"><div><h2 data-k="kart"></h2><p data-k="kartp"></p><a class="btn" style="background:var(--p);color:var(--d)" href="%MAGAZA%" data-k="cta"></a></div><div class="card" id="card"></div></div></section>
+<section class="sec lt w"><div class="fs"><div><h3 data-k="f4h"></h3><p data-k="f4p"></p></div><div><h3 data-k="f5h"></h3><p data-k="f5p"></p></div><div><h3 data-k="f7h"></h3><p data-k="f7p"></p></div><div><h3 data-k="f8h"></h3><p data-k="f8p"></p></div><div><h3 data-k="f10h"></h3><p data-k="f10p"></p></div><div><h3 data-k="s9h"></h3><p data-k="a2"></p></div></div></section>
+<section class="sec w"><div class="sss"><!--SSS--><details><summary data-k="d1"></summary><!--ELLE--></details><details><summary data-k="d2"></summary><!--SINIR--></details></div></section>
+<section class="end lt w"><h2 data-k="son"></h2><a class="btn" href="%MAGAZA%" data-k="cta"></a><p data-k="free"></p><footer><!--DILLER--><!--ALT--></footer></section>
+<script>
+const NOW = Date.UTC(2026, 11, 19, 20), ta = $("#msg"), P = mount(ta), hero = $("#hero");
+// %0,01 → 0 (en ince), %30 → 1 (en kalın); logaritmik
+const wt = (p) => clamp((Math.log10(Math.max(0.01, p)) + 1.7) / 3.1);
+const heavy = (e, p, k = wt(p)) => { e.style.fontWeight = Math.round(lerp(100, 1000, k)); e.style.fontStretch = Math.round(lerp(25, 151, k)) + "%"; return k; };
+let r = null, kk = 0, live = 0, lq = 0;
+function size() { const n = Math.max(12, ta.value.length), w = innerWidth, h = innerHeight, lw = Math.max(1, ...ta.value.split(/\s+/).map((x) => x.length)); ta.style.fontSize = Math.min((ta.clientWidth * 0.98) / (lw * lerp(0.4, 0.84, kk)), clamp(Math.sqrt((w * h * 0.52) / n) * 1.08, w < 760 ? 30 : 40, w < 760 ? 92 : 250)) + "px"; fit(); }
+function fit() { ta.style.height = "0"; ta.style.height = ta.scrollHeight + "px"; }
+ta.addEventListener("transitionend", () => { fit(); P.draw(); }); addEventListener("resize", size);
+const C = controls(document, (o) => {
+  r = compute({ ...o, now: NOW }); const p = r.fc.pct.session.mid, k = kk = r.empty ? 0 : heavy(ta, p), no = !r.empty && fits(r) === "no";
+  hero.classList.toggle("no", no); live = performance.now() + 600; if (!lq) lq = requestAnimationFrame(follow); $(".sag path").setAttribute("d", `M0 6 Q500 ${6 + k * 185} 1000 6`); $(".sag path").style.d = `path("M0 6 Q500 ${6 + k * 185} 1000 6")`;
+  size(); P.set(compute(o)); lists(o);
+});
+function follow() { fit(); lq = performance.now() < live ? requestAnimationFrame(follow) : 0; if (!lq) P.draw(); } // harfler kalınlaşırken satır sayısı değişir: kutu birlikte uzar
+let lt = 0;
+function lists(o) { clearTimeout(lt); lt = setTimeout(() => {
+  const x = o.text.trim() || presets()[1].text, row = (box, list, key, on) => { const ps = list.map(([v]) => compute({ ...o, text: x, hist: null, [key]: v, now: NOW }).fc.pct.session.mid), lo = Math.log(Math.min(...ps)), hi = Math.log(Math.max(...ps)); // listede en hafifi en ince, en ağırı en kalın
+  box.replaceChildren(...list.map(([v, n], i) => { const p = ps[i], b = el("button", "ln"), sp = el("span", "", n); b.setAttribute("aria-pressed", v === on); heavy(sp, p, 0.04 + 0.96 * ((Math.log(p) - lo) / Math.max(1e-6, hi - lo))); b.append(sp, el("b", "", "≈ " + pct(p))); b.onclick = () => C.set({ [key]: v }); return b; })); shrink(box); };
+  q(() => row($("#mods"), MODELS.map((m) => [m, m]), "model", o.model)); q(() => row($("#effs"), EFFORTS.map(([k, n]) => [k, s(n)]), "effort", o.effort));
+  q(() => { $("#say").replaceChildren(...[["chNew", null], ["chLong", HIST.long]].map(([k, h]) => { const p = compute({ text: s("dv"), cls: { type: "explain", complexity: 0.15 }, model: "Opus 5.6", effort: "medium", hist: h, now: NOW }).fc.pct.session.mid, d = el("div"), sp = el("span", "", s("dv")); heavy(sp, p); d.append(sp, el("small", "", `${s(k)}: ≈ ${pct(p)}`)); return d; })); shrink($("#say")); });
+  const rr = r; if (!r.empty) q(() => part($("#card"), rr, "card", { css: ".sec+.sec{display:none!important}" }));
+}, 60); }
+// En uzun kelime satıra sığana kadar yazıyı küçült (diller arasında uzunluk değişir)
+function shrink(box) { box.style.setProperty("--z", 1); const f = Math.min(1, ...$$("span", box).map((e) => { const room = e.parentElement.clientWidth - (e.nextElementSibling?.tagName === "B" ? e.nextElementSibling.offsetWidth + 24 : 0); return room / Math.max(1, e.scrollWidth); })); if (f < 1) box.style.setProperty("--z", f * 0.98); }
+let own = false; ["input", "change", "pointerdown", "keydown"].forEach((n) => hero.addEventListener(n, () => { own = true; }));
+// Açılışta bir kez kendini gösterir: aynı cümle uzun sohbette ağırlaşır, sonra geri döner. Dokunursan durur.
+if (!RM) whenHot(() => [[900, { model: "Opus 5.6", hist: "long", used: 82 }], [3700, { model: "Opus 5.6", hist: "new", used: 38 }]].forEach(([ms, o]) => setTimeout(() => { if (!own && scrollY < 200) C.set(o); }, ms)));
+start(() => {
+  $("#pre").replaceChildren(...presets().map((p) => { const b = el("button", "", p.name); b.onclick = () => { own = true; C.set({ text: p.text }); }; return b; }));
+  if (!own) C.set({ text: presets()[0].text }); else C.set({});
+});
+document.fonts.ready.then(() => { if (r) { size(); lists(C.get()); } });
+</script>

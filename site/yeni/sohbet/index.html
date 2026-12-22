@@ -1,0 +1,97 @@
+<!--SITE {"ad":"Token Tahmini: Sohbet","font":"Wix","eksen":"font-weight:400 800;","renk":"#bdeed6","k":["$","$$","s","t","compute","mount","part","controls","presets","two","long","start","onScroll","el","RM","clamp","headline","HIST","q","whenHot"]}-->
+<style>
+:root{--bg:#bdeed6;--me:#0a3d2e;--ok:#fff;--ink:#07261d;--mut:#3d6656;--hot:#ff5a36;--sun:#ffe14d}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Wix",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+header{display:flex;align-items:center;gap:14px;padding:18px clamp(16px,4vw,56px)}
+header b{font-weight:800;font-size:19px;margin-right:auto}
+header select{border:0;background:#fff8;border-radius:99px;padding:9px 12px;font-size:15px;cursor:pointer}
+.btn{display:inline-block;background:var(--me);color:#fff;text-decoration:none;border-radius:99px;font-weight:700;padding:11px 20px;font-size:16px;transition:transform .15s}.btn:hover{transform:scale(1.04)}
+.btn.big{font-size:22px;padding:18px 32px;background:var(--hot);color:#2a0900}
+main{padding:0 clamp(12px,4vw,56px) 300px;max-width:1360px;margin:auto}
+.turn{padding-top:clamp(70px,13vh,150px)}.turn:first-child{padding-top:clamp(10px,4vh,50px)}
+/* Kullanıcı balonu: sağda, dev */
+.ask{margin:0 0 0 auto;width:fit-content;max-width:min(1060px,92%);background:var(--me);color:#fff;font-weight:700;letter-spacing:-.035em;line-height:1.02;text-wrap:balance;
+ font-size:clamp(38px,7.4vw,112px);padding:.34em .5em .42em;border-radius:.52em .52em .1em .52em;transform-origin:100% 100%;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+.turn:first-child .ask{font-size:clamp(42px,min(7.6vw,13.5vh),124px);max-width:min(1180px,96%)}
+.ask.w{transform:translateY(70px) scale(.25);opacity:0}
+.cost{display:flex;justify-content:flex-end;margin:12px 0 0;min-height:32px;transition:opacity .3s .25s}.ask.w+.cost{opacity:0}
+/* Cevap balonu: solda, okunur */
+.rep{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px;margin-top:26px;transition:opacity .35s .3s,transform .45s .3s cubic-bezier(.2,1,.4,1)}
+.ask.w~.rep{opacity:0;transform:translateY(26px)}
+.say{background:var(--ok);border-radius:28px 28px 28px 6px;padding:20px 24px;max-width:600px;font-size:clamp(18px,1.5vw,22px)}.say p{margin:0}.say p+*{margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:2px solid var(--me);background:none;border-radius:99px;padding:8px 16px;font-size:16px;font-weight:700;cursor:pointer}.chips button:hover{background:var(--me);color:#fff}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:18px}.set label{font-size:14px;color:var(--mut);display:grid;gap:4px}.set select{border:0;background:#e3f6ec;border-radius:12px;padding:10px;font-size:16px;font-weight:600;min-width:0;width:100%}.set .r{grid-column:1/-1}.set input{accent-color:var(--me);width:100%}
+.real{flex:1 1 344px;max-width:372px;border-radius:26px;background:#fff;box-shadow:0 26px 60px #0a3d2e33}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;flex:1 1 100%;max-width:1080px;min-width:0}.pair>div{min-width:0}
+.pair q{display:block;quotes:none;background:var(--me);color:#fff;border-radius:22px 22px 6px 22px;padding:14px 18px;margin:0 0 12px 40px;font-size:17px}
+.rep img{width:100%;height:auto;display:block}.shot{flex:1 1 100%;max-width:980px;aspect-ratio:2200/1390;overflow:hidden;border-radius:34px}
+.note{font-size:14px;color:var(--mut);margin:14px 0 0;max-width:560px}
+/* Sorular: dokununca sen sormuş olursun */
+.sss{display:grid;gap:10px;margin-top:28px}.sss summary{list-style:none;cursor:pointer;margin-left:auto;width:fit-content;max-width:88%;background:none;border:2px solid var(--me);border-radius:24px 24px 6px 24px;padding:12px 20px;font-weight:700;font-size:clamp(18px,1.7vw,24px);transition:background .2s,color .2s}.sss summary::-webkit-details-marker{display:none}
+.sss summary:hover,.sss [open] summary{background:var(--me);color:#fff}.sss p{background:#fff;border-radius:6px 26px 26px 26px;padding:18px 22px;max-width:680px;margin:12px 0 14px}
+.more{max-width:680px;margin-top:20px}.more summary{cursor:pointer;font-weight:700;padding:10px 0}.more code{background:#fff9;border-radius:6px;padding:1px 6px}
+footer{margin-top:120px;font-size:14px;color:var(--mut);max-width:760px}.ln a,.diller a{margin-right:14px;display:inline-block;padding:4px 0}
+/* Yazma kutusu: her zaman altta, üstünde eklentinin gerçek hapı */
+.dock{position:fixed;inset:auto 0 0;padding:90px 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#bdeed600,var(--bg) 52%);pointer-events:none;z-index:5}
+.box{pointer-events:auto;max-width:820px;margin:auto;background:#fff;border-radius:26px;box-shadow:0 14px 50px #0a3d2e2e;display:flex;align-items:flex-end;gap:8px;padding:10px 10px 10px 20px}
+.box textarea{flex:1;border:0;outline:0;resize:none;background:none;height:46px;max-height:120px;padding:10px 0;font-size:18px;line-height:26px;min-width:0}
+.box button{flex:none;border:0;background:var(--me);color:#fff;border-radius:18px;height:46px;padding:0 20px;font-weight:700;cursor:pointer}.box:focus-within{box-shadow:0 0 0 3px var(--me),0 14px 50px #0a3d2e2e}
+@media(max-height:760px) and (min-width:641px){.turn:first-child{padding-top:0}.turn:first-child .ask{font-size:clamp(42px,min(7vw,11.5vh),100px)}.turn:first-child .rep{margin-top:6px}.turn:first-child .say{padding:14px 20px;font-size:17px;max-width:760px}.dock{padding-top:56px}}
+@media(max-width:640px){header .btn{display:none}.ask{max-width:96%}.set{grid-template-columns:1fr 1fr}.dock{padding-top:80px}.real{flex-basis:100%}.pair q{margin-left:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<header><b data-k="brand"></b><!--DILSEC--><a class="btn" href="%MAGAZA%" data-k="cta"></a></header>
+<main>
+ <section class="turn"><h1 class="ask" data-k="k1"></h1><div class="cost"></div><div class="rep"><div class="say"><p data-k="r1"></p><a class="btn" href="%MAGAZA%" data-k="cta"></a><p class="note" data-k="free"></p></div></div></section>
+ <section class="turn" id="dene"><h2 class="ask" data-k="k2"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="r2"></p><div class="chips" id="pre"></div>
+  <div class="set"><label><span data-k="cModel"></span><select data-c="model"></select></label><label><span data-k="cEffort"></span><select data-c="effort"></select></label><label><span data-k="cPlan"></span><select data-c="tier"></select></label><label><span data-k="cChat"></span><select data-c="hist"></select></label><label class="r"><span data-k="usedL"></span><input type="range" min="0" max="100" data-c="used"></label></div>
+  <p class="note" data-k="motor"></p></div></div><div id="mine"></div></section>
+ <section class="turn"><h2 class="ask" data-k="k3"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="r3"></p></div><div class="real" id="nofit"></div></div></section>
+ <section class="turn"><h2 class="ask" data-k="k4"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="r4"></p></div><div class="pair"><div><q></q><div class="bn"></div></div><div><q></q><div class="bn"></div></div></div></div></section>
+ <section class="turn"><h2 class="ask" data-k="k5"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="r5"></p></div><div class="shot"><img data-shot="rapor" data-alt="alt5" loading="lazy" width="2200" height="1520"></div></div></section>
+ <section class="turn"><h2 class="ask" data-k="k6"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="a2"></p></div></div></section>
+ <section class="turn" id="sorular"><h2 class="ask" data-k="k7"></h2><div class="cost"></div><div class="sss"><!--SSS--></div></section>
+ <section class="turn"><h2 class="ask" data-k="k8"></h2><div class="cost"></div><div class="rep"><div class="say"><p data-k="free"></p><a class="btn big" href="%MAGAZA%" data-k="cta"></a></div></div>
+  <details class="more"><summary data-k="d1"></summary><!--ELLE--></details><details class="more"><summary data-k="d2"></summary><!--SINIR--></details></section>
+ <footer><!--DILLER--><!--ALT--></footer>
+</main>
+<div class="dock"><form class="box" id="box"><textarea data-c="text" rows="1" data-kph="yaz" data-kal="lab"></textarea><button data-k="gonder"></button></form></div>
+<script>
+const box = $("#box"), asks = $$(".ask"), P = mount(box);
+let mine = false, auto = "";
+const C = controls(document, (o, src) => { if (src === "text") mine = !!o.text; r = compute(o); P.set(r); if (src !== "auto") size(); else ta.scrollTop = ta.scrollHeight; });
+let r = null; const ta = C.el.text;
+function size() { ta.style.height = "46px"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; }
+const costOf = (x) => compute({ ...C.get(), text: x, now: Date.UTC(2026, 11, 19, 20) });
+start(() => {
+  asks.forEach((a) => q(() => part(a.nextElementSibling, costOf(a.textContent), "pill")));
+  q(() => part($("#nofit"), compute({ text: long(), model: "Opus 5.6", effort: "high", used: 82, hist: HIST.long, now: Date.UTC(2026, 11, 19, 20) }), "card", { css: ".warn.info,.warn.tip,.sec+.sec{display:none!important}" }));
+  two().forEach((x, i) => { $$(".pair q")[i].textContent = x; q(() => part($$(".bn")[i], compute({ text: x, model: i ? "Haiku 5.5" : "Opus 5.6", effort: "medium", now: Date.UTC(2026, 11, 19, 20) }), "banner", { css: ".banner.show{border-radius:24px!important}.body{display:block!important}" })); });
+  $("#pre").replaceChildren(...presets().map((p) => { const b = el("button", "", p.name); b.type = "button"; b.onclick = () => { C.set({ text: p.text }); mine = true; size(); }; return b; }));
+  if (!mine) C.set({ text: "" }, "auto");
+});
+// Gönder: mesaj balon olur, cevabı eklentinin kartıdır
+function send() {
+  const x = ta.value.trim(); if (!x) return ta.focus();
+  const w = el("div"), a = el("p", "ask w", x), c = el("div", "cost"), rep = el("div", "rep"), sy = el("div", "say"), card = el("div", "real");
+  a.style.fontSize = x.length > 160 ? "20px" : x.length > 60 ? "clamp(24px,3vw,40px)" : ""; if (x.length > 60) a.style.letterSpacing = "-.01em", a.style.lineHeight = "1.25";
+  w.style.paddingTop = "60px"; sy.append(el("p", "", s("sen"))); const h = headline(r); if (h) sy.append(el("p", "", h.title)); rep.append(sy, card); w.append(a, c, rep); $("#mine").append(w); part(card, r, "card");
+  C.set({ text: "" }); mine = false; size(); w.scrollIntoView({ block: "center", behavior: RM ? "auto" : "smooth" }); requestAnimationFrame(() => requestAnimationFrame(() => a.classList.remove("w")));
+}
+box.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+// Kaydırdıkça sıradaki soru kutuda yazılır, kutunun hizasına gelince balon olup sohbete çıkar
+if (!RM) {
+  asks.slice(1).forEach((a) => a.classList.add("w"));
+  let sicak = false; const sor = onScroll((y, vh) => {
+    const line = box.getBoundingClientRect().top - 90; let next = null, d = 0;
+    for (const a of asks) { const top = a.parentElement.getBoundingClientRect().top + parseFloat(getComputedStyle(a.parentElement).paddingTop); if (top < line) a.classList.remove("w"); else if (!next && a.classList.contains("w")) { next = a; d = top - line; } }
+    if (!sicak || mine || document.activeElement === ta) return;
+    const x = next ? next.textContent : "", k = clamp(1 - (d - 20) / (vh * 0.42)), v = x.slice(0, Math.round(x.length * k));
+    if (v !== auto) { auto = v; C.set({ text: v }, "auto"); }
+  }); whenHot(() => { sicak = true; sor(); });
+}
+</script>

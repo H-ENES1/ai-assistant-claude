@@ -1,0 +1,81 @@
+<!--SITE {"ad":"Token Tahmini: Yakın plan","font":"Geo","eksen":"font-weight:100 900;","renk":"#c9b8ff","k":["$","$$","s","t","compute","mount","part","controls","presets","long","start","onScroll","el","RM","clamp","lerp","ease","HIST","q"]}-->
+<style>
+:root{--ink:#130c26;--li:#c9b8ff;--or:#ff7f32;--ic:#dfe8f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--li)}body{margin:0;background:var(--ic);color:var(--ink);font:400 19px/1.55 "Geo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}button,select,textarea,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}h1,h2,h3,p{margin:0}
+h1,h2{font-weight:650;letter-spacing:-.045em;line-height:1;text-wrap:balance}h2{font-size:clamp(38px,5.6vw,94px)}
+.w{padding-inline:clamp(18px,4vw,64px)}
+header{position:absolute;z-index:5;inset:0 0 auto;display:flex;gap:12px;align-items:center;padding-block:20px}header b{font-weight:750;margin-right:auto}select{border:0;background:#ffffff70;border-radius:99px;padding:9px 13px;cursor:pointer}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:99px;padding:12px 22px;transition:transform .15s}.btn:hover{transform:scale(1.04)}
+.st{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden}
+/* 1: hap, makro çekim */
+#hap{height:330vh}#hap .st{background:radial-gradient(90% 80% at 62% 30%,#efe8ff,#c9b8ff 55%,#9c84ea)}
+.grp{position:absolute;left:50%;top:46%;width:760px;transform-origin:0 0;zoom:4;transform:perspective(400px) rotateX(44deg) rotateZ(-17deg) scale(1.1) translate(-607px,-18px)}.grp .pl{display:flex;justify-content:flex-end;padding:0 12px 8px 0;min-height:40px}
+.comp{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 30px 60px #3a1f8c3d;font-size:16px;line-height:1.45}.comp>*{opacity:var(--m,0)}.comp div{display:flex;gap:10px;margin-top:14px;font-size:13px;color:#6a6480;align-items:center}.comp i{font-style:normal;margin-left:auto;background:var(--ink);color:#fff;border-radius:99px;padding:6px 14px}
+#hap h1{position:absolute;left:clamp(18px,4vw,64px);bottom:clamp(26px,6vh,60px);font-size:clamp(44px,min(7.6vw,14.5vh),132px);max-width:9.5em;z-index:2}#hap .yer{opacity:0;position:absolute;left:clamp(18px,4vw,64px);bottom:clamp(26px,6vh,60px);z-index:2;right:clamp(18px,4vw,64px);max-width:760px;font-size:clamp(20px,2.1vw,34px);line-height:1.3;letter-spacing:-.02em}
+/* 2: kart, katman katman */
+#kart{height:620vh}#kart .st{background:linear-gradient(#ff9a55,var(--or));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
+.adim{position:relative;align-self:center;height:min(420px,56vh)}.adim>div{position:absolute;inset:0;display:grid;align-content:center;gap:18px;transition:opacity .35s,transform .45s;opacity:0;transform:translateY(24px);pointer-events:none}.adim>.on{opacity:1;transform:none}.adim p{font-size:clamp(18px,1.55vw,24px);max-width:34em}
+.uc3{height:100%;display:grid;place-items:center;--ex:0}
+.uc3>div{width:344px}
+/* 3: pencere, döner tabla */
+#pen{height:420vh}#pen .st{transition:background .5s;background:#a9bcff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}#pen[data-n="1"] .st{background:#ffe07a}#pen[data-n="2"] .st{background:#ff8d77}
+.tab{height:100%;display:grid;place-items:center;perspective:1500px}.tab div{position:relative;height:min(76vh,720px);aspect-ratio:.486}.tab img{height:100%;width:auto;border-radius:26px;display:block;box-shadow:0 40px 80px #13083a40}.tab img:not(.on){display:none}
+.renk{display:grid;gap:4px;margin-top:26px;font-size:clamp(22px,2.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.25}.renk span{font-weight:400;opacity:.78;transition:opacity .3s}.renk .on{opacity:1;font-weight:800}
+/* 4: rapor */
+#rap{padding-block:clamp(90px,16vh,190px);background:#e9ecf3;overflow:hidden}#rap .tx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:20px 60px;align-items:end}.masa{perspective:1700px;margin-top:70px}.masa div{border-radius:26px;overflow:hidden;aspect-ratio:2200/1450;box-shadow:0 60px 120px #13083a3d;max-width:1240px;margin:auto;transform-origin:50% 100%}.masa img{width:100%;height:auto;display:block}
+/* 5: dene */
+#dene{min-height:100svh;background:radial-gradient(90% 90% at 50% 100%,#fff,var(--ic));display:grid;align-content:center;justify-items:center;gap:20px;padding-block:120px;text-align:center}#dene>p{max-width:46em}
+.box{width:min(820px,100%);text-align:left;background:#fff;border-radius:26px;padding:20px 22px;margin-top:clamp(90px,16vh,170px);box-shadow:0 30px 70px #13083a26}.box textarea{width:100%;min-height:90px;border:0;outline:0;resize:vertical;background:none;font-size:20px}.box:focus-within{box-shadow:0 0 0 3px var(--ink),0 30px 70px #13083a26}
+.set{display:flex;flex-wrap:wrap;gap:8px}.set select{background:#eceaf5}.set label{display:flex;gap:10px;align-items:center;flex:1 1 260px;font-size:15px}.set input{flex:1;min-width:80px;accent-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{border:0;border-radius:99px;padding:10px 18px;background:#fff;cursor:pointer;font-weight:550;box-shadow:0 4px 14px #13083a14}.chips button:hover{background:var(--ink);color:#fff}.note{font-size:15px;opacity:.75}
+#sss{background:var(--li);padding-block:clamp(80px,14vh,160px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:40px 70px}#sss details{border-radius:20px;background:#ffffff66;margin-bottom:8px;padding:0 20px}#sss summary{cursor:pointer;font-weight:600;padding:15px 0}#sss p,#sss li{font-size:17px;margin-bottom:14px}
+#son{background:var(--ink);color:#fff;padding-block:clamp(90px,17vh,190px) 40px}#son h2{font-size:clamp(46px,8.6vw,150px);max-width:9em}#son .btn{background:var(--or);color:#2a0d00;font-size:clamp(20px,2vw,30px);padding:20px 34px;margin:44px 0 14px}footer{margin-top:90px;font-size:14.5px;opacity:.8;max-width:900px}footer p{margin:8px 0}.ln a,.diller a{margin-right:14px;display:inline-block;padding:3px 0}
+@media(max-width:820px){header .btn{display:none}#kart .st,#pen .st{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-top:26px}.adim{height:236px}.adim h2,#pen h2{font-size:32px}.adim>div{align-content:start;gap:10px;top:60px}.adim p{font-size:16px;line-height:1.45}.uc3{zoom:.8;--rz:-11deg}.tab div{height:min(56vh,480px)}.tab img{border-radius:18px}#pen .ustu{padding-top:40px}.renk{margin-top:12px;font-size:20px}.grp{width:360px;zoom:3;transform:perspective(533px) rotateX(44deg) rotateZ(-17deg) scale(.86) translate(-160px,-18px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}#hap{height:auto}#kart{height:620vh}}
+</style>
+<header class="w"><b data-k="brand"></b><!--DILSEC--><a class="btn" href="%MAGAZA%" data-k="cta"></a></header>
+<section id="hap"><div class="st"><div class="grp" id="grp"><div class="pl" id="pl"></div><div class="comp"><span data-kp="3"></span><div><span>Opus 5.6</span><span data-k="eHigh"></span><i data-k="gonder"></i></div></div></div><h1 data-k="h1"></h1><p class="yer" data-k="yer"></p></div></section>
+<section id="kart"><div class="st w"><div class="adim" id="adim"><div><h2 data-k="ac"></h2><p data-k="f1p"></p></div><div><h2 data-k="n2"></h2><p data-k="sh5"></p></div><div><h2 data-k="f3h"></h2><p data-k="f3p"></p></div><div><h2 data-k="n4"></h2><p data-k="n4p"></p></div><div><h2 data-k="f2h"></h2><p data-k="f2p"></p></div></div><div class="uc3" id="uc3"><div id="kc"></div></div></div></section>
+<section id="pen" data-n="0"><div class="st w"><div class="ustu"><h2 data-k="p0"></h2><div class="renk"><span data-k="p1"></span><span data-k="p2"></span><span data-k="p3"></span></div></div><div class="tab"><div id="tab"><img data-shot="pencere" data-alt="alt4" width="680" height="1400" class="on"><img data-shot="pencere-sari" data-alt="alt4" width="680" height="1400"><img data-shot="pencere-kirmizi" data-alt="alt4" width="680" height="1400"></div></div></div></section>
+<section id="rap" class="w"><div class="tx"><h2 data-k="f8h"></h2><p data-k="f8p"></p></div><div class="masa"><div id="masa"><img data-shot="rapor" data-alt="alt5" loading="lazy" width="2200" height="1520"></div></div></section>
+<section id="dene" class="w"><h2 data-k="dh"></h2><p data-k="dp"></p><div class="chips" id="pre"></div><div class="box" id="box"><textarea data-c="text" data-kph="yaz" data-kal="lab"></textarea><div class="set"><select data-c="model" data-kal="cModel"></select><select data-c="effort" data-kal="cEffort"></select><select data-c="tier" data-kal="cPlan"></select><select data-c="hist" data-kal="cChat"></select><label><span data-k="usedL"></span><input type="range" min="0" max="100" data-c="used"></label></div></div><p class="note" data-k="motor"></p></section>
+<section id="sss" class="w"><div><h2 data-k="c1h"></h2></div><div><!--SSS--><details><summary data-k="d1"></summary><!--ELLE--></details><details><summary data-k="d2"></summary><!--SINIR--></details></div></section>
+<section id="son" class="w"><h2 data-k="h1"></h2><a class="btn" href="%MAGAZA%" data-k="cta"></a><p data-k="free"></p><footer><!--DILLER--><!--ALT--></footer></section>
+<script>
+const NOW = Date.UTC(2026, 11, 19, 20), P = mount($("#box")), phone = () => innerWidth <= 820;
+const C = controls($("#dene"), (o) => P.set(compute(o)));
+// Kartın kendi parçaları katmanlara ayrılır; konumları kaydırmaya bağlı CSS değişkenlerinden gelir
+const CSS3 = `:host{perspective:1900px}.wrap{transform-style:preserve-3d}.card{overflow:visible!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important;transform-style:preserve-3d;transform:rotateX(calc(var(--ex)*48deg)) rotateY(calc(var(--ex)*-4deg)) rotateZ(calc(var(--ex)*var(--rz,-24deg)))!important}
+.ly{background:#fff;padding:14px 20px;transform:translateZ(calc(var(--ex)*var(--h)*1px));transition:background .3s,opacity .3s,box-shadow .3s;border-radius:calc(var(--ex)*18px)}.ly:first-child{padding-top:20px;border-radius:22px 22px calc(var(--ex)*18px) calc(var(--ex)*18px)}.ly:last-child{padding-bottom:20px;border-radius:calc(var(--ex)*18px) calc(var(--ex)*18px) 22px 22px}.ly>*{margin-top:0!important}.ly>*+*{margin-top:10px!important}.ly.off{opacity:.7}.ly.up{box-shadow:0 40px 60px #6b200055}.sec{border:0!important;padding:0!important}`;
+let lys = []; const kids0 = (c) => [...c.children];
+start(() => {
+  const big = { text: long(), model: "Opus 5.6", effort: "high", used: 82, hist: HIST.long, now: NOW }, r = compute(big);
+  part($("#pl"), r, "pill");
+  const sr = part($("#kc"), r, "card", { css: CSS3 }), c = $(".card", sr), is = (x, c) => x.classList.contains(c), wr = kids0(c);
+  const by = (f) => wr.filter(f), W = (v) => by((x) => is(x, "warn") && x.classList[1] === v), g = [by((x) => x.matches("h3,.big,.muted")), by((x) => x.matches(".fieldd,.leg")), by((x) => is(x, "bd")), [...W("crit"), ...W("warn")], [...W("tip").slice(-1), ...by((x) => is(x, "sec")).slice(0, 1)]];
+  lys = g.map((k) => { const d = el("div", "ly"); d.append(...k); return d; }); c.replaceChildren(...lys);
+  $("#pre").replaceChildren(...presets().map((p) => { const b = el("button", "", p.name); b.onclick = () => C.set({ text: p.text }); return b; }));
+  ask(); setTimeout(() => ask(), 300); q(() => C.set({ text: presets()[2].text }));
+});
+const prog = (e, vh) => { const b = e.getBoundingClientRect(); return clamp(-b.top / Math.max(1, b.height - vh)); };
+function ask() { if (go) go(); }
+var go = onScroll((y, vh) => {
+  // 1) kamera: haptan mesaj kutusuna
+  const k = RM ? 1 : prog($("#hap"), vh), m = ease(clamp((k - 0.05) / 0.72)), G = $("#grp"), z = phone() ? 3 : 4, pl = $("#pl").shadowRoot?.querySelector(".pill"), w = phone() ? 360 : 760;
+  if (pl) {
+    const pw = pl.offsetWidth || 260, H = G.offsetHeight / (G.currentCSSZoom ? 1 : 1), fx = lerp(w - 12 - pw * (phone() ? 0.72 : 0.54), w / 2, m), fy = lerp(18, (H || 160) * (phone() ? 0.9 : 0.72), m), sc = lerp(phone() ? 0.86 : 1.18 * Math.min(1, innerWidth / 1440, vh / 760), phone() ? 0.31 : Math.min(0.31, (innerWidth * 0.86) / (w * z)), m);
+    G.style.transform = `perspective(${1600 / z}px) rotateX(${lerp(44, 0, m)}deg) rotateZ(${lerp(-17, 0, m)}deg) scale(${sc}) translate(${-fx}px,${-fy}px)`;
+  }
+  $(".comp").style.setProperty("--m", clamp((m - 0.3) / 0.4)); $("#hap h1").style.opacity = 1 - clamp((k - 0.12) / 0.2); $("#hap h1").style.transform = `translateY(${-k * 260}px)`; $("#hap .yer").style.opacity = clamp((k - 0.62) / 0.16);
+  // 2) kart açılır, katman katman yükselir, sonunda toplanır
+  const kp = prog($("#kart"), vh), n = Math.min(4, Math.floor(kp * 5)), ex = RM ? 0 : ease(clamp((kp - 0.03) / 0.14)) * (1 - ease(clamp((kp - 0.92) / 0.08))); $("#uc3").style.setProperty("--ex", ex.toFixed(3));
+  $$("#adim>div").forEach((e, i) => e.classList.toggle("on", i === n)); lys.forEach((e, i) => { const on = i === n; e.style.setProperty("--h", (4 - i) * 46 + (on ? 60 : 0)); e.classList.toggle("up", on && ex > 0.2); e.classList.toggle("off", !on && ex > 0.2); });
+  // 3) pencere: her yarım dönüşte renk değişir
+  const p = prog($("#pen"), vh), v = p * 2.999, a = Math.floor(v), f = v - a, turn = ease(clamp((f - 0.72) / 0.28)), show = Math.min(2, a + (turn > 0.5 && a < 2 ? 1 : 0)); $("#pen").dataset.n = show;
+  $$("#tab img").forEach((e, i) => e.classList.toggle("on", i === show)); $$(".renk span").forEach((e, i) => e.classList.toggle("on", i === show)); const an = a < 2 ? (turn > 0.5 ? turn - 1 : turn) * 180 : 0; $("#tab").style.transform = RM ? "" : `rotateY(${an + Math.sin(p * 9) * 7}deg) rotateX(${2 + Math.cos(p * 7) * 3}deg)`;
+  // 4) rapor masadan kalkar
+  const b = $("#masa").parentElement.getBoundingClientRect(), u = RM ? 1 : ease(clamp((vh - b.top) / (vh * 0.85))); $("#masa").style.transform = `rotateX(${(1 - u) * 58}deg) scale(${0.84 + 0.16 * u})`;
+});
+document.fonts.ready.then(ask);
+</script>

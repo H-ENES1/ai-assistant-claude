@@ -1,0 +1,114 @@
+<!--SITE {"ad":"Token Tahmini: İki ekran","font":"Jost","eksen":"font-weight:100 900;","renk":"#ffd60a","k":["$","$$","s","t","pct","compute","mount","part","controls","presets","two","long","start","onScroll","el","RM","clamp","ease","HIST","fmt","q"]}-->
+<style>
+:root{--a:#c8cad1;--a2:#a4a7b1;--b:#ffd60a;--b2:#ff9f0a;--ink:#111216;--x:54%}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--b)}body{margin:0;background:var(--b);color:var(--ink);font:500 20px/1.45 "Jost",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}button,select,textarea,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.035em;line-height:.95;text-wrap:balance}
+header{position:absolute;inset:0 0 auto;z-index:6;display:flex;align-items:center;gap:12px;padding:18px clamp(16px,3.4vw,48px)}header b{font-weight:700;font-size:21px;margin-right:auto}
+select{border:0;background:#ffffffb0;border-radius:8px;padding:9px 10px;cursor:pointer;font-size:17px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px;transition:background .15s}.btn:hover{background:#3a3c46}
+/* Kapak: aynı pencere iki kez üst üste, çizgi ikisini ayırır */
+.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;touch-action:pan-y;user-select:none}
+.pane{position:absolute;inset:0;background:var(--a)}.pane.b{background:var(--b);clip-path:inset(0 0 0 var(--x))}
+.hero h1{position:absolute;z-index:3;left:clamp(16px,3.4vw,48px);top:clamp(84px,13vh,130px);font-size:clamp(54px,8.6vw,150px);max-width:min(7.2em,94vw);pointer-events:none}
+.win{position:absolute;left:50%;bottom:clamp(92px,13vh,130px);width:min(1120px,calc(100vw - 32px));transform:translateX(-50%)}
+.comp{background:#fff;border-radius:16px;padding:18px 20px;display:grid;gap:14px;box-shadow:0 20px 50px #0000001f}.comp p{margin:0;font-size:clamp(17px,1.5vw,21px);line-height:1.4}.comp div{display:flex;gap:8px;align-items:center;font-size:16px;color:#5d606b}.comp i{margin-left:auto;background:var(--ink);color:#fff;font-style:normal;border-radius:8px;padding:7px 16px}
+.over{position:absolute;right:10px;bottom:calc(100% + 10px);width:344px}.over:not(.ok){visibility:hidden}.over .pl{display:flex;justify-content:flex-end;margin-top:10px}.over .cd{border-radius:20px;background:#fff}
+.lb{position:absolute;bottom:clamp(20px,4vh,40px);font-weight:700;font-size:clamp(24px,3vw,46px);letter-spacing:-.03em;line-height:1}.a .lb{left:clamp(16px,3.4vw,48px)}.b .lb{right:clamp(16px,3.4vw,48px);text-align:right}
+.bar{position:absolute;z-index:4;inset:0;pointer-events:none;transform:translateX(var(--x))}.bar::before{content:"";position:absolute;inset:0 auto 0 -2px;width:4px;background:var(--ink)}
+.bar input{position:absolute;opacity:0;width:1px;height:1px}.grip{pointer-events:auto;position:absolute;top:58%;left:0;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:var(--ink);cursor:ew-resize;touch-action:none;display:grid;place-items:center}.grip svg{width:34px}.bar input:focus-visible~.grip{outline:4px solid #fff;outline-offset:2px}
+/* Aynı sekiz iş */
+.sim{height:560vh;position:relative}.pin{position:sticky;top:0;height:100svh;min-height:600px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.col{position:relative;overflow:hidden;background:var(--a);padding:clamp(120px,19vh,190px) clamp(14px,3.4vw,48px) 20px;transition:background .3s,color .3s}.col.r{background:var(--b)}
+.fill{position:absolute;inset:auto 0 0;height:100%;background:var(--a2);transform-origin:50% 100%;transform:scaleY(0)}.r .fill{background:var(--b2)}
+.col>*:not(.fill){position:relative}.col h3{font-size:clamp(20px,2.4vw,36px)}.big{font-weight:700;letter-spacing:-.06em;line-height:.8;font-size:clamp(76px,min(17vw,30vh),290px);position:absolute!important;left:clamp(8px,3vw,40px);bottom:clamp(22px,5vh,50px);font-variant-numeric:tabular-nums}
+.job{display:grid;grid-template-columns:3.2em 1fr auto minmax(3.6em,auto);align-items:baseline;gap:0 12px;padding:clamp(3px,.75vh,8px) 0;border-bottom:2px solid #11121622;font-size:clamp(14px,1.45vw,21px);opacity:0;transform:translateX(-14px);transition:opacity .25s,transform .25s}.job.on{opacity:1;transform:none}.job span{overflow-wrap:anywhere;hyphens:auto;min-width:0}.job b{font-weight:600;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.job small{font-size:.8em;opacity:.85}.job time{opacity:.85}
+.jobs{margin-top:14px;max-width:560px}.r .jobs,.r h3,.r .st{margin-left:clamp(0px,6vw,110px)}.st{margin:10px 0 0;font-weight:600;font-size:clamp(16px,1.7vw,25px)}
+.col.cut{background:#17181d;color:#fff}.cut .fill{background:#c9180d}.cut .job time,.cut .job small{opacity:1}.cut .job{border-color:#fff3}.cut .big{color:#fff}
+.clock{position:absolute;z-index:3;left:50%;top:clamp(84px,14vh,130px);width:clamp(104px,15vw,210px);transform:translate(-50%,0)}.clock text{font:700 15px "Jost",sans-serif;text-anchor:middle}
+.simh{padding:clamp(70px,12vh,130px) clamp(16px,3.4vw,48px) 60px;background:#fff;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:24px 60px;align-items:end}.simh h2,.dene h2,.sss h2{font-size:clamp(42px,6vw,100px)}.simh p{margin:0;max-width:62ch;font-size:18px}
+/* Dört durum */
+.row{display:grid;grid-template-columns:1fr 1fr;min-height:62vh}.row>div{min-width:0;padding:clamp(28px,5vw,80px) clamp(16px,3.4vw,48px);display:grid;grid-template-columns:minmax(0,1fr);align-content:center}.row>:first-child{background:var(--a);border-top:4px solid #fff}.row>:last-child{background:var(--b);border-top:4px solid #fff;justify-items:center}
+.row h3{font-size:clamp(28px,4.6vw,76px)}.row p{font-size:clamp(18px,1.9vw,28px);color:#4d505b;margin:16px 0 0}.ui{width:min(100%,520px)}.ui.card{width:min(100%,360px);background:#fff;border-radius:22px;box-shadow:0 20px 50px #00000026}.ui.pl{width:auto;zoom:1.7}.ui.sh{width:min(100%,620px);aspect-ratio:2200/1390;overflow:hidden;border-radius:18px}.ui img{width:100%;height:auto;display:block}
+.dene{padding:clamp(80px,14vh,150px) clamp(16px,3.4vw,48px);min-height:100svh;display:grid;align-content:center;gap:28px;justify-items:center;text-align:center}.dene h2{max-width:12em}
+.box{width:min(900px,100%);text-align:left;background:#fff;border-radius:18px;padding:20px;margin-top:clamp(120px,22vh,220px);box-shadow:0 24px 60px #0000001c}.box textarea{width:100%;border:0;outline:0;resize:vertical;min-height:84px;font-size:21px;line-height:1.4}.box:focus-within{outline:4px solid var(--ink)}
+.set{display:flex;flex-wrap:wrap;gap:8px}.set select{background:#eceef3}.set label{display:flex;align-items:center;gap:10px;font-size:16px;flex:1 1 260px}.set input{flex:1;accent-color:var(--ink);min-width:90px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{border:0;background:var(--ink);color:#fff;border-radius:8px;padding:9px 16px;cursor:pointer}.note{font-size:16px;max-width:60ch;margin:0}
+.sss{background:#fff;padding:clamp(70px,12vh,130px) clamp(16px,3.4vw,48px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:30px 60px}.sss details{border-bottom:3px solid var(--ink)}.sss summary{cursor:pointer;font-weight:600;font-size:22px;padding:14px 0}.sss p,.sss li{max-width:66ch;font-size:18px}.sss code{background:#eceef3;padding:1px 5px;border-radius:4px}
+.end{padding:clamp(80px,16vh,170px) clamp(16px,3.4vw,48px) 50px}.end a.dev{display:block;font-weight:700;letter-spacing:-.05em;line-height:.9;font-size:clamp(56px,12.5vw,230px);text-decoration:none}.end a.dev:hover{text-decoration:underline;text-decoration-thickness:.05em}.end>p{font-size:24px}
+footer{margin-top:80px;font-size:16px;max-width:900px}.ln a,.diller a{margin-right:14px;display:inline-block;padding:3px 0}
+@media(max-width:700px){header .btn{display:none}.row{min-height:0;grid-template-columns:1fr}.row>div{padding:44px 16px}.row>:last-child{padding:34px 16px;border-top:0}.ui.pl{zoom:1}.hero h1{font-size:13.5vw;max-width:94vw}.over{right:0;width:min(344px,100%)}.over .cd{zoom:.8}.r .jobs,.r h3,.r .st{margin-left:0}.job{grid-template-columns:1fr auto}.job time{grid-column:1/-1;font-size:12px}.job small{display:none}.col{padding-top:210px}.big{font-size:15vw;bottom:30px}.clock{width:104px;top:80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<header><b data-k="brand"></b><!--DILSEC--><a class="btn" href="%MAGAZA%" data-k="cta"></a></header>
+<section class="hero" id="hero">
+ <div class="pane a"><div class="win"><div class="comp"><p data-kp="3"></p><div><span>Opus 5.6</span><span data-k="eHigh"></span><i data-k="gonder"></i></div></div></div><div class="lb" data-k="lbA"></div></div>
+ <div class="pane b"><div class="win"><div class="over"><div class="cd"></div><div class="pl"></div></div><div class="comp"><p data-kp="3"></p><div><span>Opus 5.6</span><span data-k="eHigh"></span><i data-k="gonder"></i></div></div></div><div class="lb" data-k="lbB"></div></div>
+ <h1 data-k="h1"></h1>
+ <div class="bar"><input type="range" min="0" max="100" value="54" data-kal="alt"><div class="grip" aria-hidden="true"><svg viewBox="0 0 34 20" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8M24 2l8 8-8 8"/></svg></div></div>
+</section>
+<section class="simh"><h2 data-k="simH"></h2><p data-k="simP"></p></section>
+<section class="sim" id="sim"><div class="pin">
+ <div class="col l"><i class="fill"></i><h3 data-k="lbA"></h3><p class="st"></p><div class="jobs"></div><div class="big"></div></div>
+ <div class="col r"><i class="fill"></i><h3 data-k="lbB"></h3><p class="st"></p><div class="jobs"></div><div class="big"></div></div>
+ <svg class="clock" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#111216"/><g id="tick" stroke="#fff" stroke-width="3"></g><path id="hh" d="M60 60V34" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path id="mm" d="M60 60V17" stroke="#ffd60a" stroke-width="4" stroke-linecap="round"/></svg>
+</div></section>
+<section class="row"><div><h3 data-k="t1"></h3><p data-k="t1a"></p></div><div><div class="ui pl" id="u1"></div></div></section>
+<section class="row"><div><h3 data-k="t2"></h3><p data-k="t2a"></p></div><div><div class="ui" id="u2"></div></div></section>
+<section class="row"><div><h3 data-k="t3"></h3><p data-k="t3a"></p></div><div><div class="ui card" id="u3"></div></div></section>
+<section class="row"><div><h3 data-k="t4"></h3><p data-k="t4a"></p></div><div><div class="ui sh"><img data-shot="rapor" data-alt="alt5" loading="lazy" width="2200" height="1520"></div></div></section>
+<section class="dene" id="dene"><h2 data-k="dene"></h2><div class="chips" id="pre"></div>
+ <div class="box" id="box"><textarea data-c="text" data-kph="yaz" data-kal="lab"></textarea><div class="set"><select data-c="model" data-kal="cModel"></select><select data-c="effort" data-kal="cEffort"></select><select data-c="tier" data-kal="cPlan"></select><select data-c="hist" data-kal="cChat"></select><label><span data-k="usedL"></span><input type="range" min="0" max="100" data-c="used"></label></div></div>
+ <p class="note" data-k="motor"></p></section>
+<section class="sss"><div><h2 data-k="c1h"></h2></div><div><!--SSS--><details><summary data-k="d1"></summary><!--ELLE--></details><details><summary data-k="d2"></summary><!--SINIR--></details></div></section>
+<section class="end"><a class="dev" href="%MAGAZA%" data-k="cta"></a><p data-k="free"></p><footer><!--DILLER--><!--ALT--></footer></section>
+<script>
+const NOW = Date.UTC(2026, 11, 19, 20), hero = $("#hero"), rng = $(".bar input"), P = mount($("#box"));
+// Kapak çizgisi
+let x = 54; const setX = (v) => { x = clamp(v, 0, 100); hero.style.setProperty("--x", x + "%"); rng.value = Math.round(x); };
+rng.addEventListener("input", () => setX(+rng.value));
+let drag = false; const mv = (e) => { if (drag) { const r = hero.getBoundingClientRect(); setX(((e.clientX - r.left) / r.width) * 100); } };
+$(".grip").addEventListener("pointerdown", (e) => { drag = true; e.target.closest(".grip").setPointerCapture(e.pointerId); }); $(".grip").addEventListener("pointermove", mv); ["pointerup", "pointercancel"].forEach((n) => $(".grip").addEventListener(n, () => { drag = false; }));
+const phone = innerWidth < 700, home = phone ? 30 : 54; setX(home);
+if (!RM) { let t0 = 0; const go = (n) => { t0 ||= n; const k = (n - t0 - 500) / 1700; if (k < 1 && !drag) { if (k > 0) setX(home + Math.sin(k * Math.PI) * (phone ? 42 : 22)); requestAnimationFrame(go); } else if (!drag) setX(home); }; requestAnimationFrame(go); }
+// Aynı sekiz iş: solda hep Opus + Yüksek ve uzun sohbet, sağda eklentinin önerisi ve özetle açılmış yeni sohbet
+const J = [["14:05", "explain", "Explain how photosynthesis works with a simple example"], ["14:20", "code_fix", "I get an IndexError when I run this function, find the bug and fix it"], ["15:40", "writing", "Write a short blog post about my trip to the museum"], ["15:50", "short_qa", "Translate this sentence into Turkish: see you tomorrow at nine"], ["17:10", "summarize", "Summarize the attached report in ten bullet points", 15000], ["17:20", "explain", "Explain what a p-value means with an example"], ["18:35", "code_fix", "This loop never ends, find the bug and fix it"], ["18:45", "short_qa", "Translate this sentence into Turkish: thank you for your help"]];
+const min = (h) => +h.slice(0, 2) * 60 + +h.slice(3);
+function run(follow, out, done) {
+  let hist = follow ? 2500 : 190000, last = -900, u = 0, dead = false;
+  J.forEach(([at, key, text, att], n) => q(() => {
+    const o = { text, att, hist: { messages: 12, tokens: hist, minutes: min(at) - last }, now: NOW, used: 0, model: "Opus 5.6", effort: "high" }; let r = compute(o), m = o;
+    if (follow && r.adv) { m = { ...o, model: r.adv.kind.startsWith("save") ? r.adv.suggested : o.model, effort: r.adv.effort?.to || o.effort }; r = compute(m); }
+    const d = r.fc.pct.session.mid; let st = "ok"; if (dead) st = "no"; else if (u + d > 100) { st = "cut"; dead = true; }
+    out.push({ at: min(at), h: at, key, model: m.model, effort: m.effort, d, from: u, u: Math.min(100, u + (st === "no" ? 0 : d)), st }); if (st !== "no") u = Math.min(100, u + d);
+    last = min(at); hist += r.pt.mid + (att || 0) + r.fc.output.mid; if (n === J.length - 1) done();
+  }));
+}
+const cols = [$(".col.l"), $(".col.r")]; let data = [[], []];
+function drawSim() { [false, true].forEach((f, i) => { const out = []; run(f, out, () => { data[i] = out; list(cols[i], i); ask(); }); }); }
+function list(c, i) {
+  $(".jobs", c).replaceChildren(...data[i].map((j) => { const e = el("div", "job"), n = el("span", "", t("cap_" + j.key)), sm = el("small", "", `${j.model}, ${t("eff_" + j.effort)}`); e.append(el("time", "", j.h), n, sm, el("b", "", j.st === "ok" ? "+" + pct(j.d) : j.st === "cut" ? s("yari") : "")); return e; }));
+}
+$("#tick").innerHTML = Array.from({ length: 12 }, (_, i) => `<path d="M60 8v7" transform="rotate(${i * 30} 60 60)"/>`).join("");
+let ask = () => {};
+function frame(y, vh) {
+  const b = $("#sim").getBoundingClientRect(), k = clamp(-b.top / (b.height - vh)), now = 840 + ease(k * 1.04) * 300;
+  $("#hh").setAttribute("transform", `rotate(${(now / 720) * 360} 60 60)`); $("#mm").setAttribute("transform", `rotate(${(now / 60) * 360} 60 60)`);
+  cols.forEach((c, i) => {
+    let u = 0, done = 0, cut = false; const js = $$(".job", c);
+    data[i].forEach((j, n) => { const q = clamp((now - j.at) / 9), on = q > 0; js[n].classList.toggle("on", on && j.st !== "no"); if (on && j.st !== "no") { u = j.from + (j.u - j.from) * q; if (j.st === "ok" && q === 1) done++; if (j.st === "cut" && q === 1) cut = true; } });
+    $(".fill", c).style.transform = `scaleY(${u / 100})`; $(".big", c).textContent = pct(u); c.classList.toggle("cut", cut); $(".st", c).textContent = cut ? s("dol") + " " + s("bit", [done]) : s("bit", [done]);
+  });
+}
+const C = controls($("#dene"), (o) => P.set(compute(o)));
+start(() => {
+  const big = compute({ text: long(), model: "Opus 5.6", effort: "high", used: 82, hist: HIST.long, now: NOW });
+  q(() => { part($(".cd"), big, "card", { css: ".warn:not(.crit),.sec,.bd{display:none!important}@media(max-width:700px){.leg{display:none!important}}" }); part($(".pl"), big, "pill"); $(".over").classList.add("ok"); });
+  q(() => part($("#u1"), compute({ text: s("u").pt[4], model: "Opus 5.6", effort: "high", now: NOW }), "pill"));
+  q(() => part($("#u2"), compute({ text: two()[0], model: "Opus 5.6", effort: "medium", now: NOW }), "banner", { sec: 2, css: ".banner.show{border-radius:22px!important}.body{display:block!important}.cav{display:none}" }));
+  q(() => part($("#u3"), compute({ text: long(), model: "Sonnet 5.6", effort: "medium", used: 30, hist: HIST.long, now: NOW }), "card", { css: ".sec,.leg{display:none!important}" }));
+  $("#pre").replaceChildren(...presets().map((p) => { const b = el("button", "", p.name); b.onclick = () => C.set({ text: p.text }); return b; }));
+  q(() => C.set({ text: presets()[1].text })); drawSim();
+});
+ask = onScroll(frame);
+</script>
