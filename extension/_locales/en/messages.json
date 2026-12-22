@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "under $1"
   },
+  "upTo": {
+    "message": "at most $1"
+  },
   "warnNoFit": {
     "message": "This will likely not fit in your $1 ($2 left)."
   },
@@ -405,6 +408,7 @@
   "calFew": {
     "message": "$1 measurements so far; a few more and estimates sharpen."
   },
+  "calSmall": {"message": "$1 measurements. Most of your messages use less than 1% of the limit, so how often the range holds can't be told yet."},
   "calSome": {
     "message": "$1 measurements · $2% of actual values fell inside the forecast range."
   },

@@ -22,13 +22,24 @@ export function tierFromOrg(org) {
   return "claude_free";
 }
 
-export async function fetchOrg(fetchFn = fetch) {
+// Hesapta birden çok kuruluş olabilir (kişisel, okul, API). Sıra: sayfanın o an kullandığı (activeId) → daha önce
+// seçilmiş ücretli (keepId) → sohbeti olan ilk ücretli → daha önce seçilmiş ücretsiz → sohbeti olan ilk. Eskiden
+// yalnızca sonuncusu vardı: Pro kullanıcı, listede önce gelen ücretsiz kuruluş yüzünden "Ücretsiz" sayılabiliyordu.
+export function pickOrg(orgs, { activeId = null, keepId = null } = {}) {
+  const list = (Array.isArray(orgs) ? orgs : []).filter((o) => o?.uuid);
+  const byId = (id) => (id ? list.find((o) => o.uuid === id) : null);
+  const chat = list.filter((o) => Array.isArray(o.capabilities) && o.capabilities.includes("chat"));
+  const isPaid = (o) => { const t = o && tierFromOrg(o); return !!t && t !== "claude_free"; };
+  const keep = byId(keepId);
+  return byId(activeId) || (isPaid(keep) ? keep : null) || chat.find(isPaid) || keep || chat[0] || list[0] || null;
+}
+
+export async function fetchOrg(fetchFn = fetch, prefer = {}) {
   const res = await fetchFn(`${BASE}/organizations`, { credentials: "include" });
   if (!res.ok) throw new Error(`organizations ${res.status}`);
   const orgs = await res.json();
   if (!Array.isArray(orgs) || orgs.length === 0) throw new Error("no organizations");
-  const chatOrg = orgs.find((o) => Array.isArray(o?.capabilities) && o.capabilities.includes("chat"));
-  const org = chatOrg || orgs[0];
+  const org = pickOrg(orgs, prefer);
   if (!org?.uuid) throw new Error("organization without uuid");
   return { orgId: org.uuid, tier: tierFromOrg(org) };
 }
@@ -123,13 +134,16 @@ function finalize(u) {
 
 // Depodaki kullanım hâlâ gösterilebilir mi? Yanlış sayı göstermek en kötü durum olduğu için:
 //  - yenilenme zamanı geçmiş pencere atılır (gerçek değer artık bilinmiyor: sıfırlanmış olabilir),
-//  - son okuma denemesi başarısızsa ve veri USAGE_STALE_MS'den eskiyse hiçbir pencereye güvenilmez.
+//  - son okuma denemesi başarısızsa ve veri USAGE_STALE_MS'den eskiyse hiçbir pencereye güvenilmez,
+//  - /usage artık BOŞ dönüyorsa (freePlanNoUsage) /usage'dan gelmiş eski değer için de aynı kural geçerlidir
+//    (cevap akışından gelen değer hariç: ücretsiz planda tek kaynak odur).
 // Döner: gösterilebilir kullanım ya da null ("okunamadı"). meta = usageMeta { fetchedAt, error, errorAt }.
 export const USAGE_STALE_MS = 20 * 60000;
 export function liveUsage(usage, meta = null, now = Date.now()) {
   if (!usage || typeof usage !== "object") return null;
   const failed = !!(meta && meta.error && (meta.errorAt || 0) > (meta.fetchedAt || 0));
-  if (failed && now - (meta.fetchedAt || 0) > USAGE_STALE_MS) return null;
+  const emptied = !!(meta && meta.freePlanNoUsage && meta.source !== "stream" && (meta.checkedAt || 0) > (meta.fetchedAt || 0));
+  if ((failed || emptied) && now - (meta.fetchedAt || 0) > USAGE_STALE_MS) return null;
   const ok = (w) => (w && typeof w === "object" && Number.isFinite(w.pct) && w.pct >= 0 && w.pct <= MAX_PCT && !(w.resetsAt && w.resetsAt <= now) ? w : null);
   return finalize({ fiveHour: ok(usage.fiveHour), sevenDay: ok(usage.sevenDay), extras: (Array.isArray(usage.extras) ? usage.extras : []).map(ok).filter(Boolean) });
 }

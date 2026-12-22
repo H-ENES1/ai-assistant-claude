@@ -6,7 +6,7 @@
 //   - 5 saatlik limitin en az NEAR_PCT'si dolu (limit yaklaşırken her mesaj önemli),
 //   - kullanıcı kartı açmış (yazarken kapanıp kaybolmasın).
 // Bildirim kartı (model önerisi, ipuçları) bu ayardan etkilenmez; onları Görünüm ayarları yönetir.
-export const PILL_AUTO = { HEAVY_PCT: 5, NEAR_PCT: 80 };
+export const PILL_AUTO = { HEAVY_PCT: 3, NEAR_PCT: 80 };
 
 export function pillNeeded({ auto = false, open = false, empty = true, sessMid = 0, warnings = [], usedPct = null } = {}) {
   if (!auto || open) return true;

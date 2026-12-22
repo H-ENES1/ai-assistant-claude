@@ -224,7 +224,7 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   await clearEd();
   await page.evaluate(() => {
     const p = document.querySelector(".ProseMirror p");
-    p.textContent = "Aşağıdaki kod tabanının tamamını baştan sona incele, mimariyi yeniden tasarla ve her modül için ayrıntılı bir rapor yaz. ".repeat(900);
+    p.textContent = "Aşağıdaki kod tabanının tamamını baştan sona incele, mimariyi yeniden tasarla ve her modül için ayrıntılı bir rapor yaz. ".repeat(3000);
     const rg = document.createRange(); rg.selectNodeContents(p); rg.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(rg);
     p.dispatchEvent(new InputEvent("input", { bubbles: true }));
   });

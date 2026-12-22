@@ -33,7 +33,7 @@ const MIN_TIER = {
 
 // Bildirimde gösterilen tasarrufun anlamlı sayılması için alt sınırlar
 export const MIN_SAVING_FRAC = 0.3;      // bu mesajın maliyetinin en az %30'u
-export const MIN_SAVING_PCT = 0.02;      // ve 5 saatlik limitin en az %0,02'si
+export const MIN_SAVING_PCT = 0.004;     // ve 5 saatlik limitin en az %0,004'ü (0.15: plan önseli 4,7 kat büyüdü; Pro'da eskisi gibi ≈ 600 birim)
 
 const idx = (t) => TIERS.indexOf(t);
 

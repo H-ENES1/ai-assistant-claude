@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "$1 altı"
   },
+  "upTo": {
+    "message": "en çok $1"
+  },
   "warnNoFit": {
     "message": "Bu mesaj büyük ihtimalle $1 limitine sığmaz (kalan $2)."
   },
@@ -405,6 +408,7 @@
   "calFew": {
     "message": "Şimdiye kadar $1 ölçüm; birkaç tane daha olunca tahminler netleşir."
   },
+  "calSmall": {"message": "$1 ölçüm. Mesajların çoğu limitin %1'inden az harcadığı için aralığın ne sıklıkla tuttuğu henüz söylenemiyor."},
   "calSome": {
     "message": "$1 ölçüm · gerçek değerlerin %$2'si tahmin aralığında kaldı."
   },

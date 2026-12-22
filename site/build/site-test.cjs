@@ -98,7 +98,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     }
     await p.selectOption("#model", "Opus 5.6"); await p.selectOption("#effort", "max"); await p.click("#preset-4"); await p.fill("#used", "98"); await p.waitForTimeout(1500);
     d = await dots(); const w = await p.evaluate(() => ({ warn: !!document.querySelector("#adv .warn"), v: document.getElementById("usedV").textContent }));
-    ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 60, JSON.stringify({ ...w, ...d }));
+    ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 40, JSON.stringify({ ...w, ...d }));
     await go("modeller", 600); await p.click("#bub button >> nth=1"); const mo = await p.textContent("#modO"); ok(`${T} modeller: ikinci istekte öneri değişiyor`, mo === st.mod[1].t && st.mod[0].k === 0 && st.mod[1].k >= 1, mo);
     await go("deniz", 1500); const y1 = (await dots()).y, w1 = await p.textContent("#ccW"); await p.fill("#ccR", "7"); await p.waitForTimeout(1500); const y2 = (await dots()).y; ok(`${T} deniz: kullanıcı artınca su yükseliyor`, y2 < y1 - 15 && (await p.textContent("#ccW")) !== w1, `${y1} → ${y2}`);
     await go("gizlilik", 1500);

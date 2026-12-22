@@ -13,13 +13,14 @@
 //                  Çıktı tokenı her modelde girdinin 5 katı fiyatlıdır (Anthropic fiyat sayfası).
 //   önbellek     : son 60 dakikada kullanılmış bağlam önbellekten okunur ve limitten düşmez
 //                  (lugia19 gözlemi: CACHING_MULTIPLIER = 0, TOKEN_CACHING_DURATION = 1 saat).
-//   görünen_çıktı: log-normal. log(çıktı) = β_tip + 0.157·log(uzunluk_ipucu) + 1.047·karmaşıklık
-//                  + δ_Claude + ε. β ve σ, CASTILLO veri setinde (büyük açık modeller, 7 veri seti)
-//                  en küçük kareler ile bulundu; ayrılmış test verisinde %80 aralık %77 kapsadı.
-//   k_pencere    : plan başına "1 maliyet birimi = limitin yüzde kaçı". Önsel değerler kaba
-//                  tahmindir; adım 10'daki kalibrasyon her mesajın gerçek yüzde değişiminden öğrenir.
+//   görünen_çıktı: log-normal. Ortalama, istemin özelliklerinden doğrusal regresyonla (lib/length.js, LENGTH aşağıda);
+//                  2.759 gerçek Claude cevabıyla bulundu (tests/length/OKU.md). 0.14'e kadar kullanılan CASTILLO katsayıları
+//                  gerçek Claude cevaplarında "hep aynı uzunluk" demekten kötüydü (artık σ 0,93'e karşı 0,72).
+//   k_pencere    : plan başına "1 maliyet birimi = limitin yüzde kaçı". Önsel: yayımlanmış limit ölçümleri (PLAN_CAPS);
+//                  kalibrasyon her mesajın gerçek yüzde değişiminden öğrenir.
 
 import COMMUNITY from "./community-priors.js";
+import { lengthFeatures } from "./length.js";
 
 // eff: claude.ai'deki effort seçicisi (Anthropic destek makalesi 8664678 ve effort belgesi, 22 Aralık 2026).
 //   def = varsayılan seviye (Opus 5.6, Opus 5.5, Sonnet 5.6, Haiku 5.5: medium; diğerleri high), x = "extra high" (xhigh)
@@ -62,16 +63,24 @@ export const CACHE_TTL_MS = 60 * 60 * 1000;
 export const CACHE_READ_WEIGHT = 0;
 const OUTPUT_PRICE_RATIO = 5;
 
-// Plan başına önsel limit büyüklüğü (maliyet birimi; 1 birim = 1 token × $/MTok).
-// lugia19'un "kaba tahmin" değerleri: Max 5x oturum 15M, haftalık ≈ 10 oturum; Free oturum 375K.
-// Belirsizlik çok büyük (log-σ 0.8 ≈ ×2.2); kalibrasyon birkaç mesajda daraltır.
+// Plan başına önsel limit büyüklüğü (maliyet birimi; 1 birim = 1 token × $/MTok, önbellekten okuma sayılmaz).
+// Aralık 2026 ölçümlerinden hesaplandı (0.14'e kadarki değerler lugia19'un kendi deyişiyle "napkin math"ti ve 4–5 kat küçüktü):
+//   wokey.ai/claude-usage-limits (14–21 Aralık 2026; Pro 32, Team 9, Max 10, Ultra 13 hesap): haftalık API değeri Pro $213, Team Standard $208,
+//     Max $785, Ultra $2.045; 5 saatlik pencere $29 / $34 / $63 / $518. Bu ölçümün token karışımında (%92 önbellek okuma) 1 $ ≈ 0,68–0,75M birim.
+//   SemiAnalysis (Ekim 2026, modeldial.com üzerinden): Opus 5.5 ile ayda Pro 2,9 / Max 14 / Ultra 28,6 milyar token; yayımlanan karışımla
+//     (yeni girdi %0,4, önbelleğe yazma %2,6, çıktı %0,3) haftada Pro 120–138M, Max 580–665M, Ultra 1,2–1,4 milyar birim. İki kaynak uyuşuyor.
+//   5 saatlik limit: Mayıs 2026'daki iki katına çıkarma Claude Code için duyuruldu, claude.ai sohbetini kapsayıp kapsamadığı belli değil;
+//     ölçülen değerle yarısının geometrik ortası alındı, belirsizlik buna göre geniş tutuldu.
+//   Ücretsiz: ölçüm yok. "Pro, en az 5 kat Ücretsiz" (Anthropic) üst sınırı ile eski kaba değerin arası; belirsizlik çok büyük.
+// sd: log-σ. Kalibrasyon birkaç ölçümde kendi değerini öğrenir (calibrate.js); önsel yanlışsa ağırlığı kendiliğinden düşer.
 export const PLAN_CAPS = {
-  claude_free:    { session: 375_000,    weekly: 3_750_000 },
-  claude_pro:     { session: 3_000_000,  weekly: 30_000_000 },
-  claude_team:    { session: 3_750_000,  weekly: 37_500_000 },
-  claude_max_5x:  { session: 15_000_000, weekly: 150_000_000 },
+  claude_free:    { session: 1_200_000,   weekly: 12_000_000,    sd: { session: 0.9, weekly: 0.9 } },
+  claude_pro:     { session: 14_000_000,  weekly: 135_000_000,   sd: { session: 0.5, weekly: 0.4 } },
+  // Team: Standart ve Premium koltuk ayırt edilemiyor (ölçülen fark 4,7 kat); Standart'a yakın merkez, geniş belirsizlik
+  claude_team:    { session: 20_000_000,  weekly: 170_000_000,   sd: { session: 0.7, weekly: 0.65 } },
+  claude_max_5x:  { session: 32_000_000,  weekly: 600_000_000,   sd: { session: 0.5, weekly: 0.4 } },
   // Ultra (30 Ekim 2026'ya kadarki adı Max 20x): haftalık Pro'nun 10 katı (20 değil), doğrulanmış hesapta 5 saatlik limit yok.
-  claude_max_20x: { session: 60_000_000, weekly: 300_000_000 }
+  claude_max_20x: { session: 250_000_000, weekly: 1_350_000_000, sd: { session: 0.5, weekly: 0.4 } }
 };
 // Süreli kampanyalar: kullanım limitten bu katsayıyla düşer. Tahmin katsayıyla çarpılır, ölçüm katsayıya bölünür
 // (calibrate.js peakMul): kampanyada öğrenilen k, kampanya bitince de doğru kalır.
@@ -83,14 +92,15 @@ export const PROMOS = [
 export function promoAt(tier, now = Date.now()) {
   return PROMOS.find((p) => p.tiers.includes(tier) && now >= p.from && now < p.to) || null;
 }
-export const PRIOR_K_LOGSD = 0.8;
+export const PRIOR_K_LOGSD = 0.5; // plan tanınmıyorsa üstüne 0,4 eklenir
 
 // Yoğun saat: hafta içi 05:00–11:00 Pasifik saati (yaz/kış saati otomatik). Mart 2026'dan beri claude.ai'de
 // (web, masaüstü, mobil) 5 saatlik limit bu aralıkta daha hızlı doluyor; Free, Pro ve Max dahil. Mayıs 2026'daki
-// gevşetme yalnızca Claude Code içindir (claude.ai sohbetini kapsamaz). Anthropic çarpanı yayımlamadı:
-// 1,5 kaba önseldir, kalibrasyon yoğun saatteki ölçümlerden ayrıca öğrenir ("session_peak").
-// Kaynaklar: TechRadar 27.03.2026; pasqualepillitteri.it (06.05.2026 güncellemesi).
-export const PEAK = { multiplier: 1.5, logSd: 0.4, startHour: 5, endHour: 11, tz: "America/Los_Angeles",
+// gevşetme yalnızca Claude Code içindir (claude.ai sohbetini kapsamaz). Anthropic çarpanı yayımlamadı.
+// 1,42: usage.report'un Temmuz–Kasım 2026 arası aynı istekle yaptığı ölçümlerin saatlere göre oranı (1,40–1,42; dört ayda da
+// ≈ 1,4; claude-code-usage.com/blog/claude-peak-hours-policy). Claude Code ile ölçüldüğü için pay bırakıldı (log-σ 0,2);
+// kalibrasyon yoğun saatteki ölçümlerden ayrıca öğrenir ("session_peak").
+export const PEAK = { multiplier: 1.42, logSd: 0.2, startHour: 5, endHour: 11, tz: "America/Los_Angeles",
   tiers: ["claude_free", "claude_pro", "claude_team", "claude_max_5x", "claude_max_20x"] };
 function laParts(now) {
   const f = new Intl.DateTimeFormat("en-US", { timeZone: PEAK.tz, weekday: "short", hour: "numeric", hourCycle: "h23" });
@@ -144,6 +154,16 @@ export function effortStats(modelLabel, key) {
 }
 export const effortMean = (key, model = null) => effortStats(model, key).m;
 
+// Geçmiş, modelin bağlam penceresinde sistem talimatından kalan yerden büyük olamaz: claude.ai uzun sohbette eskiyi
+// özetler ya da dışarıda bırakır. Fazlası limitten düşmez. Sınırı aşan geçmişte özetlemeden sonra ne kaldığı bilinmiyorsa
+// (özet yeni yapılmış ya da pencere dolmak üzere olabilir) alt sınır düşük tutulur: aralık bu belirsizliği gösterir.
+// Döner: { tokens, capped }.
+export function capHistory(tokens, modelLabel, memoryOn = false) {
+  const room = Math.max(0, (resolveModel(modelLabel).info?.ctx || 200_000) - SYSTEM_TOKENS - (memoryOn ? MEMORY_TOKENS : 0));
+  if (!((tokens?.mid || 0) > room)) return { tokens, capped: false };
+  return { tokens: { ...tokens, low: Math.round(room * 0.06), mid: Math.round(room * 0.4), high: room }, capped: true };
+}
+
 // Kalibrasyon için: bir mesajın GERÇEKLEŞEN maliyeti (görünen çıktı ölçülür; düşünme ve
 // araç girdisi görünmez, beklenen değerleriyle eklenir; k bu farkı zamanla emer).
 export function realizedCost({ weight, newInput, history, cold, outTokens, effort, toolMedian = 0, model = null }) {
@@ -151,33 +171,42 @@ export function realizedCost({ weight, newInput, history, cold, outTokens, effor
     OUTPUT_PRICE_RATIO * outTokens * (1 + effortMean(effort, model)));
 }
 
-// CASTILLO'dan öğrenilen çıktı uzunluğu modeli (log token).
-const LEN = {
-  beta: {
-    code_fix: 5.706, code_write: 5.772, data_analysis: 5.338, explain: 5.624, file_create: 6.061,
-    math: 5.412, research: 5.327, rewrite: 4.361, short_qa: 5.310, summarize: 4.807,
-    translate: 4.722, writing: 5.779
-  },
-  sd: {
-    code_fix: 0.594, code_write: 0.431, data_analysis: 0.578, explain: 1.042, file_create: 0.573,
-    math: 0.854, research: 1.197, rewrite: 1.262, short_qa: 1.128, summarize: 1.122,
-    translate: 1.345, writing: 1.048
-  },
-  lengthHint: 0.157,
-  complexity: 1.047
+// Cevap uzunluğu modeli: log(token) = c + Σ b·özellik + tür. Veri: 1.021 gerçek kullanıcı sohbeti (WildBench v2, çok turlu) ve
+// 1.594 tek mesaj (AlpacaEval) için Claude 3.5 Sonnet / 3 Opus cevapları + bu depodaki 144 Claude 5.5 cevabı (tests/quality).
+// Katsayılar sırt (ridge) regresyonuyla, istem bazında 5 katlı çapraz doğrulamayla seçildi (tests/length/OKU.md).
+//   sd: türün çapraz doğrulanmış artık sapması. Sohbetin önceki cevapları biliniyorsa sapma ~%8 küçülür (sdPrev).
+//   c: kaynaklar arası fark büyük (WildBench 6,42; AlpacaEval 5,74; Claude 5.5 kısa istemler 6,35) → arası 6,17; kalan fark kişisel
+//   kalibrasyonla öğrenilir (CLAUDE_OUTPUT_PRIOR).
+export const LENGTH = {
+  c: 6.17,
+  b: { lp: -0.087, code: 0.091, terse: -0.37, q: 0.01, list: 0.085, short: -0.262, cx: 0.548, specL: 0.286, lh: 0.15, hasPrev: -0.191, prevL: 0.22, prevLast: 0.051 },
+  type: { explain: 0.059, writing: 0.021, data_analysis: 0.146, code_fix: -0.074, short_qa: -0.306, research: -0.03, math: -0.107, code_write: 0.182, file_create: 0.118, summarize: -0.009 },
+  sd: { explain: 0.66, writing: 0.82, data_analysis: 0.65, code_fix: 0.63, short_qa: 0.55, research: 0.74, math: 0.6, code_write: 0.69, file_create: 0.7, summarize: 0.62 },
+  sdPrev: 0.92
 };
-// Claude ile açık modeller arasındaki fark için önsel: cevaplar ~%30 daha uzun, ek belirsizlik.
-// Topluluk verisi varsa (en az 3 katkı) onun değeri kullanılır.
+// Kişiden kişiye (ve modelden modele) kayma. Topluluk verisi varsa (en az 3 katkı) onun değeri kullanılır.
 export const CLAUDE_OUTPUT_PRIOR = COMMUNITY.outBias && COMMUNITY.outBias.users >= 3
   ? { mean: COMMUNITY.outBias.mean, sd: COMMUNITY.outBias.sd }
-  : { mean: Math.log(1.3), sd: 0.35 };
+  : { mean: 0, sd: 0.3 };
 
-// CASTILLO'da iyi temsil edilmeyen tipler için uzman önselleri.
-const OVERRIDE = {
-  research:    { median: 1200, sd: 0.7, tool: { median: 25_000, sd: 0.8 } }, // web arama sonuçları girdiye eklenir
-  file_create: { median: 2500, sd: 0.7 },
-  data_analysis_with_file: { median: 900, sd: 0.8, tool: { median: 4_000, sd: 1.0 } }
+// claude.ai'de araç kullanan işler (yukarıdaki veri araçsızdır): uzman önselleri. p: aracın gerçekten kullanılma olasılığı.
+// 0.14'e kadar "araştırma" sayılan her mesaja 25K token arama sonucu ekleniyordu; "başlangıç için en iyi egzersizler neler?" gibi
+// arama gerektirmeyen sorular da bu türe düştüğü için tahmin 5–6 kat şişiyordu. Artık olasılıkla katılıyor.
+const TOOLS = {
+  research: { median: 25_000, sd: 0.8, p: { explicit: 0.85, high: 0.5, medium: 0.25, low: 0.1 } },
+  data_analysis_with_file: { median: 4_000, sd: 1.0, p: 0.6 }
 };
+// Araçla çalışan sohbet (kod çalıştırma, dosya okuma, arama): son turlarda araç kullanıldıysa bu turda da kullanılır diye beklenir.
+// p = araçlı turların payı (yarım sözde ölçümle yumuşatılır), miktar = son turlardaki araç girdisinin geometrik ortası.
+// Turdan tura oynaklık (σ 1,1) VARSAYIMDIR: elimizde çok turlu gerçek araç kaydı yok; kişisel ölçümle düzelir.
+const TOOL_TURN_MIN = 300;
+export function toolFromTurns(turns) {
+  const list = (Array.isArray(turns) ? turns : []).filter((x) => x && Number.isFinite(x.tool));
+  const used = list.filter((x) => x.tool >= TOOL_TURN_MIN);
+  if (!used.length) return null;
+  return { median: Math.exp(used.reduce((a, x) => a + Math.log(x.tool), 0) / used.length), sd: 1.1, p: (used.length + 0.25) / (list.length + 0.5) };
+}
+const FILE_CREATE = { median: 2500, sd: 0.7 };
 
 // Model adı: seçicideki etiket ("Opus 5.5") ya da API kimliği ("claude-opus-5-5", "claude-sonnet-5-5-20260929";
 // sondaki tarih sürüm sayılmaz). Aile tanınmazsa { key: null, info: null } döner: çağıran bunu "okunamadı"
@@ -233,33 +262,52 @@ const logRange = (r) => {
   return { mu: Math.log(md), sd: Math.max(0.01, (Math.log(hi) - Math.log(lo)) / (2 * 1.2816)) };
 };
 
-// Çıktı uzunluğu dağılımı (log uzayı): { mu, sd, tool? }
+// Özellikler verilmediyse (temsilci görevler, tanıtım sitesi) token sayısı ve sınıftan kurulur.
+function featuresOf(cls, ctx) {
+  return ctx.len || lengthFeatures("", cls, { promptTokens: ctx.promptTokens || { mid: 90 }, prev: ctx.prev || [] });
+}
+export function lengthMean(type, f) {
+  let mu = LENGTH.c + (LENGTH.type[type] ?? 0);
+  for (const [k, b] of Object.entries(LENGTH.b)) mu += b * (f[k] || 0);
+  return Math.max(Math.log(8), Math.min(Math.log(12000), mu));
+}
+
+// Çıktı uzunluğu dağılımı (log uzayı): { mu, sd, tool? }. ctx.len: lib/length.js özellikleri (metin değil, sayılar)
 export function outputPrior(cls, ctx = {}, calib = null) {
-  const type = cls.type;
+  const type = cls.type, f = featuresOf(cls, ctx);
   let mu, sd, tool = null;
   const contentTokens = ctx.promptTokens?.mid || 0;
   const docTokens = ctx.attachmentTokens?.mid || 0;
 
-  if ((type === "translate" || type === "rewrite") && contentTokens > 150) {
-    mu = Math.log(1.05 * contentTokens + 40); sd = 0.3;
-  } else if (type === "summarize" && docTokens + contentTokens > 1500) {
+  if (f.echo > 0 || type === "translate" || type === "rewrite") {
+    // Cevap, verilen metnin uzunluğunu izler (kısa cümlede 5–15 token; genel model burada 10 kat şaşar)
+    const own = f.echo > 0 ? f.echo : Math.max(4, contentTokens - 12);
+    // "Bunu Türkçeye çevir": çevrilecek metin mesajda değil, ekte ya da bir önceki cevaptadır
+    const given = own < 30 ? (docTokens > 40 ? Math.min(12_000, docTokens) : f.hasPrev ? Math.exp(f.prevLast + 6) : 0) : 0;
+    const wg = given > own ? (own <= 6 ? 1 : 0.5) : 0;
+    mu = wg * Math.log(1.08 * given + 20) + (1 - wg) * Math.log(1.08 * own + 20);
+    sd = wg === 1 ? 0.6 : wg > 0 ? 1.2 : own > 150 ? 0.3 : own < 40 ? 1 : 0.85;
+  } else if ((type === "summarize" || f.sum) && docTokens + contentTokens > 1500) {
     mu = Math.log(Math.min(1800, 150 + 0.03 * (docTokens + contentTokens))); sd = 0.6;
-  } else if (type === "research") {
-    const o = OVERRIDE.research; mu = Math.log(o.median); sd = o.sd; tool = o.tool;
   } else if (type === "file_create") {
-    const o = OVERRIDE.file_create; mu = Math.log(o.median); sd = o.sd;
-  } else if (type === "data_analysis" && docTokens > 0) {
-    const o = OVERRIDE.data_analysis_with_file; mu = Math.log(o.median); sd = o.sd; tool = o.tool;
+    // Araçsız cevap uzunluğu ile dosya üretimi arasında: tür ne kadar eminse dosyaya o kadar yakın
+    const wf = cls.confidence === "high" ? 0.9 : cls.confidence === "medium" ? 0.6 : 0.3, base = lengthMean(type, f);
+    mu = wf * Math.log(FILE_CREATE.median) + (1 - wf) * base; sd = Math.hypot(FILE_CREATE.sd, 0.8 * Math.sqrt(wf * (1 - wf)));
   } else {
-    mu = LEN.beta[type] ?? LEN.beta.explain;
-    sd = LEN.sd[type] ?? 1.0;
+    mu = lengthMean(type, f); sd = (LENGTH.sd[type] ?? 0.7) * (f.hasPrev ? LENGTH.sdPrev : 1);
+    if (type === "research") {
+      const p = TOOLS.research.p[f.search ? "explicit" : cls.confidence] ?? 0.1;
+      tool = { median: TOOLS.research.median, sd: TOOLS.research.sd, p }; mu += 0.5 * p;
+    } else if (type === "data_analysis" && docTokens > 0) tool = TOOLS.data_analysis_with_file;
   }
-  mu += LEN.lengthHint * Math.log(cls.lengthHint || 1) + LEN.complexity * (cls.complexity || 0);
 
-  // Claude farkı: kalibrasyon varsa onun sonsalı, yoksa önsel
+  const seen = toolFromTurns(ctx.turns);
+  if (seen && (!tool || seen.p * seen.median > (tool.p ?? 1) * tool.median)) tool = seen;
+
+  // Kişisel fark: kalibrasyon varsa onun sonsalı, yoksa önsel
   const adj = calib?.outputAdjust?.(type) || { mean: CLAUDE_OUTPUT_PRIOR.mean, sd: CLAUDE_OUTPUT_PRIOR.sd };
   mu += adj.mean;
-  sd = Math.sqrt(sd * sd + adj.sd * adj.sd) * (calib?.outputScale?.() || 1); // kişisel oynaklık (calibrate.js ivOut)
+  sd = Math.sqrt(sd * sd + adj.sd * adj.sd) * (calib?.outputScale?.() || 1); // kişisel oynaklık (calibrate.js outVar)
   return { mu, sd, tool };
 }
 
@@ -278,13 +326,13 @@ export function kPrior(tier, window) {
   if (c) return c;
   const caps = PLAN_CAPS[tier] || PLAN_CAPS.claude_pro;
   const cap = caps[window];
-  return { mu: Math.log(100 / cap), sd: PRIOR_K_LOGSD + (PLAN_CAPS[tier] ? 0 : 0.4) };
+  return { mu: Math.log(100 / cap), sd: PLAN_CAPS[tier] ? caps.sd?.[window] ?? PRIOR_K_LOGSD : PRIOR_K_LOGSD + 0.4 };
 }
 
 // Ana tahmin.
 // input: { promptTokens, attachmentTokens, history: {tokens, lastActivityAt, messages},
-//          model, effort, tier, cls, now, calib, memoryOn, promo: false (kampanyasız, olağan değer; tanıtım sitesi) }
-export function forecastMessage(input, { samples = 800 } = {}) {
+//          (history.replies: bu sohbetteki önceki cevapların token sayıları), len (lib/length.js özellikleri), model, effort, tier, cls, now, calib, memoryOn, promo: false (kampanyasız, olağan değer; tanıtım sitesi) }
+export function forecastMessage(input, { samples = 1200 } = {}) {
   const now = input.now ?? Date.now();
   const m = resolveModel(input.model);
   let effortKey = normalizeEffort(input.effort);
@@ -313,7 +361,7 @@ export function forecastMessage(input, { samples = 800 } = {}) {
   const contextBase = SYSTEM_TOKENS + (input.memoryOn ? MEMORY_TOKENS : 0);
   const promptAll = contextBase + prompt.mid + att.mid + histT.mid;
   const w = modelWeight(m.info, promptAll);
-  const out = outputPrior(cls, { promptTokens: prompt, attachmentTokens: att }, calib);
+  const out = outputPrior(cls, { promptTokens: prompt, attachmentTokens: att, len: input.len || null, prev: input.history?.replies || [], turns: input.history?.turns || [] }, calib);
   const pIn = logRange({ low: prompt.low + att.low, mid: prompt.mid + att.mid, high: prompt.high + att.high });
   const pHist = logRange(histT);
   const peak = PEAK.tiers.includes(tier) && isPeak(new Date(now));
@@ -324,7 +372,7 @@ export function forecastMessage(input, { samples = 800 } = {}) {
   const promo = input.promo === false ? null : promoAt(tier, now), promoMul = promo ? promo.mul : 1; // süreli kampanya (yoğun saat etkisi ise kS içinde)
 
   const seed = Math.round(prompt.mid * 7 + att.mid * 13 + histT.mid * 3 + (cls.type.length * 101)) || 1;
-  const N = normals(mulberry32(seed));
+  const rand = mulberry32(seed), N = normals(rand);
   const S = { out: [], cost: [], sess: [], week: [], think: [] };
   const B = { input: 0, history: 0, tool: 0, output: 0, thinking: 0 }; // harcama dökümü (ortalama pay)
   for (let i = 0; i < samples; i++) {
@@ -335,7 +383,7 @@ export function forecastMessage(input, { samples = 800 } = {}) {
     const hist = hasHistory ? Math.exp(pHist.mu + pHist.sd * N()) : 0;
     const cold = pCold >= 1 || (pCold > 0 && (i % 2 === 0));
     const histCost = hist * (cold ? 1 : CACHE_READ_WEIGHT);
-    const toolIn = out.tool ? Math.exp(Math.log(out.tool.median) + out.tool.sd * N()) : 0;
+    const toolIn = out.tool && rand() < (out.tool.p ?? 1) ? Math.exp(Math.log(out.tool.median) + out.tool.sd * N()) : 0;
     const cost = w * (newIn + histCost + toolIn + OUTPUT_PRICE_RATIO * (visible + think));
     const zk = N();
     S.out.push(visible); S.think.push(think); S.cost.push(cost);

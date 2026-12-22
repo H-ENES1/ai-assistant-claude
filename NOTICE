@@ -26,12 +26,12 @@ This project is not affiliated with Anthropic. "Claude" is a trademark of Anthro
 
 Üçüncü taraf bildirimleri / Third-party notices
 
-CASTILLO — "Characterizing Response Length Distributions of Large Language Models"
-  Perez-Ramirez, Kostic, Boman (2025). https://arxiv.org/abs/2505.16881
-  Veri: CC BY 4.0 · Kod: Apache 2.0. Eklentideki cevap uzunluğu önselleri (görev tipi
-  başına log-normal parametreler) bu çalışmanın yayımlanmış ölçümlerinden türetilmiştir.
-  Response-length priors (per task type log-normal parameters) are derived from the
-  published measurements of this work. https://github.com/DanielFPerez/castillo
+WildBench (Allen Institute for AI) — https://github.com/allenai/WildBench
+AlpacaEval (tatsu-lab) — https://github.com/tatsu-lab/alpaca_eval
+  Eklentideki cevap uzunluğu katsayıları, bu depolarda yayımlanan Claude cevaplarının uzunluğundan
+  bulunmuştur. Veri setlerinin metni dağıtılmaz. The answer-length coefficients were fitted on the
+  lengths of Claude answers published in these repositories. No dataset text is distributed.
+  0.14'e kadar / up to 0.14: CASTILLO, Perez-Ramirez, Kostic, Boman (2025), https://arxiv.org/abs/2505.16881
 
 lugia19/Claude-Usage-Extension (GPL-3.0)
   Hiçbir kodu kullanılmamıştır. claude.ai'nin iç API alanları ve gözlemleri hakkındaki

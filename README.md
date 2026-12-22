@@ -7,7 +7,7 @@
 A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team, Max and Ultra, with Opus 5.6 and Sonnet 5.6. Everything runs in your browser.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.14.0-1d4dff)
+![Version](https://img.shields.io/badge/version-0.15.0-1d4dff)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-555)
 ![Chromium 116+](https://img.shields.io/badge/Chromium-116%2B-555)
 ![UI languages](https://img.shields.io/badge/UI%20languages-10-2a7b57)
@@ -26,6 +26,18 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 </div>
 
 ---
+
+## What's new in 0.15.0
+
+This version is about one thing: a narrower range that is right more often.
+
+- **Limit sizes start from published measurements** instead of rough guesses. The old Pro value was 4–5 times too small, so the first forecasts were 4–5 times too high.
+- **New answer-length model**, fitted on 2,615 real Claude answers. It reads requested lengths ("500 words"), short translations and the length of earlier answers in the chat.
+- **No imaginary web search.** Every message that looked like research used to get 25,000 extra tokens, in the forecast and in learning.
+- **Long, tool-using answers are now measured.** Older versions gave up after 10 minutes, or rejected the result as an outlier, so your most expensive messages taught it nothing. If recent answers in a chat used tools, the forecast now expects tools again.
+- **The right plan.** Accounts with several organizations (personal and Team, for example) could be read as Free. The extension now uses the organization the page is using, and the window shows your plan.
+- **Summarised chats.** When claude.ai has replaced old messages with a summary, those messages no longer count.
+- Your earlier measurements are kept. The imaginary search cost is removed from them.
 
 ## What's new in 0.14.0
 
@@ -162,10 +174,11 @@ limit% = k_plan × cost        (k is learned separately for peak hours)
 ```
 
 - **Token counting:** separate coefficients for Turkish, English and code, plus per-language factors for other Latin scripts (1.22 tokens/char), Cyrillic (1.54) and CJK (0.73).
-- **Answer length:** log-normal, with per-task-type parameters derived from the [CASTILLO](https://arxiv.org/abs/2505.16881) dataset (12 task types).
+- **Answer length:** log-normal, with per-task-type parameters fitted on real Claude answers from [WildBench](https://github.com/allenai/WildBench) and [AlpacaEval](https://github.com/tatsu-lab/alpaca_eval) (method: `tests/length/OKU.md`). It uses the task type, the length and wording of your message, and the length of earlier answers.
+- **Plan limits:** the starting values come from published measurements (sources in `lib/forecast.js`); your own measurements replace them.
 - **Task type:** rules (12 types, Turkish + English) produce scores; a small learned model uses those scores and word/character features together (`lib/learn.js`, weights in `lib/learn-weights.js`, training in `tests/ml/train.mjs`).
-- **Uncertainty:** Monte Carlo (800 samples, reproducible).
-- **Calibration:** Gamma-Poisson for `k`, hierarchical normal for answer length, an outlier filter and a 45-day half-life.
+- **Uncertainty:** Monte Carlo (1,200 samples, reproducible).
+- **Calibration:** Gamma-Poisson for `k` over chains of messages, so rounding to whole percentages counts once per chain; hierarchical normal for answer length, an outlier filter and a 45-day half-life.
 - **Measurement:** claude.ai sends messages from a Web Worker, so the main path is the page structure (the last user message changed = sent; the answer stopped growing = done). Usage is read at send time and 4 s and 30 s after the answer.
 - **Cache:** a chat used within the last hour is read from the cache and does not count toward your limit. Switching model in a long chat makes the new model re-read the whole history, and the extension warns you.
 
@@ -175,22 +188,23 @@ limit% = k_plan × cost        (k is learned separately for peak hours)
 
 | | Result |
 |---|---|
-| Error on a block's total: first 3 messages → last 40 | **2.04× → 1.40×** (a copy that does not learn stays at ~2.1–2.2×) |
+| Error on a block's total: first 3 messages → last 40 | **2.01× → 1.32×** (a copy that does not learn stays at ~1.8×; perfect knowledge: 1.31×) |
 | 80% prediction interval covers the truth | **≈ 79%** of the time (target 80%) |
-| Single-message error: learning / perfect predictor floor | 1.74× / 1.71× |
-| Calibration simulation: 300 virtual plans up to 2× off the initial guess | median error **1.68×** at the first message → **1.13×** after 20 → **1.08×** after 100 |
+| Single-message error after 80+ messages: learning / perfect predictor floor | 1.56× / 1.49× |
+| Calibration simulation: 300 virtual plans up to 2× off the initial guess | median error in the limit size **1.68×** at the first message → **1.22×** after 20 → **1.09×** after 100 |
+| Old and new engine on the same 150 simulated Pro users, with real prompts and answer lengths (`tests/length/yaris.mjs`) | expensive messages after 25: range **4.1× → 2.6×** wide, truth inside it 72% → 84%; short questions: 12.8× → 7.3×, 70% → 79% |
 
 Reproduce with `npm run proof` and `npm run proof:classifier`.
 
-**What this does not prove:** the users are simulated, so real accounts may differ (the report's *Learning proof* section checks you against your own measurements). The spend of a single message cannot be known in advance, because answer length and hidden reasoning are random; the learning forecast falls to that randomness floor (about 1.7×) and cannot go lower. The goal is to hit the total and the interval.
+**What this does not prove:** the users are simulated, so real accounts may differ (the report's *Learning proof* section checks you against your own measurements). The spend of a single message cannot be known in advance, because answer length and hidden reasoning are random; the learning forecast falls to that randomness floor (about 1.5×) and cannot go lower. The goal is to hit the total and the interval.
 
 ### Task recognition accuracy (honest numbers)
 
 | | Rules only | Rules + learned model |
 |---|---|---|
 | Task type, test 2 (120 everyday messages, written without looking) | 64% | **88%** |
-| Task type, test 1 (120 messages; seen while the training data was being extended) | 61% | 90% |
-| Task type, **blind set 4** (350 messages, 250 Turkish + 100 English, written by sub-agents that never saw the code or the other tests; 12 Nov 2026) | 41% | **49%** |
+| Task type, test 1 (120 messages; seen while the training data was being extended) | 62% | 82% |
+| Task type, **blind set 4** (350 messages, 250 Turkish + 100 English, written by sub-agents that never saw the code or the other tests; 12 Nov 2026) | 41% | **46%** |
 | Dangerous mistakes (taking a hard task for an easy one), two tests | 16 | 4 |
 | Correct Haiku suggestions / wrong Haiku suggestions (two tests) | 32/80 · 0 | 66/80 · 1 |
 | Suggestion test set (60 prompts): suitable · lighter than needed | 100% · 0 | 100% · 0 |
@@ -203,7 +217,8 @@ The training and test messages were also written by the project, and accuracy on
 
 ## Audit and quality checks
 
-- **Prediction interval adapts to you** (`npm run stress`, 120 simulated users × 120 messages, 80% target): coverage for a normal user stays at 78% while the interval shrinks from 11.2× to 9.9× wide; for a regular user it shrinks from 11.4× to 5.2× (coverage 90% → 87%); for an erratic user coverage rises from 58% to 73%; when the plan limit halves it stays at 75% → 76%. Users are simulated, not measured on real accounts.
+- **Prediction interval adapts to you** (`npm run stress`, 80 simulated users × 120 messages, 80% target): for a normal user the interval covers the truth 81% of the time at 8.2× wide; for a regular user 90% at 4.4×; for an erratic user 72% at 17.6× (54% without the adjustment); when the plan limit halves, 75%. The width is mostly short questions, whose answer length varies and which cost very little. Users are simulated, not measured on real accounts.
+- **First real account** (22 Dec 2026, one Pro user, 16 measured messages): actual use 3%, the old forecasts added up to 10.7%, the new engine replayed on the same data gives 2.6%. Sixteen messages are too few to prove accuracy.
 - **Does the model suggestion hold up?** First measurement, 11 Nov 2026 (80 prompts × Haiku/Sonnet/Opus, blind model judge, `tests/quality/RAPOR.md`): among 58 prompts that can be answered on their own, Haiku was suggested 13 times and its answer scored 4 or higher in all 13. A suggestion lighter than needed happened 5 times (9%, range 4–19%). Whether effort suggestions hold up, and human judgement, are not measured.
 - **Blind set 5** (300 messages, 60% longer than 20 words, pasted e-mails, tables, code): new classifier weights lifted accuracy from 39% to 67% but doubled wrong Haiku suggestions (3 → 12), so by a rule written beforehand they were rolled back. Long messages remain the weak spot.
 - **Security audit** (12 Nov 2026): no path was found for message text, attachments or chat content to leave the device. Nothing is read before consent, the page hook sleeps until consent, anything coming from the page is validated, and if the model, plan or usage cannot be read the extension says "Unread" instead of showing a guessed number. Extension pages may only connect to `claude.ai`.
@@ -261,7 +276,7 @@ Contributions are welcome: bug reports, selector fixes when claude.ai changes, *
 Copyright © 2026 Hayrettin Enes Karalı. Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). You may read, run, modify and share it; if you distribute a modified version, you must release it under the same license with its source code and keep the copyright notices. **The names "Token Tahmini" and "Token Forecast" and the logo are not covered by the license** (AGPL section 7(e)); modified versions must use a different name. See [NOTICE](NOTICE).
 
 Sources and attributions:
-- **CASTILLO** (data CC BY 4.0, code Apache 2.0): Perez-Ramirez, Kostic, Boman. <https://arxiv.org/abs/2505.16881>
+- **WildBench** (Allen Institute for AI) and **AlpacaEval** (tatsu-lab): Claude answers used to fit the answer-length model. No dataset text is included, only the fitted coefficients. Up to 0.14 the model used **CASTILLO** (Perez-Ramirez, Kostic, Boman, <https://arxiv.org/abs/2505.16881>).
 - **lugia19/Claude-Usage-Extension** (GPL-3.0): only public observations about claude.ai internals were used as a source of ideas; no code was copied.
 - **Anthropic model-choice guide:** <https://platform.claude.com/docs/en/about-claude/models/choosing-a-model>
 - **Anthropic effort documentation:** <https://platform.claude.com/docs/en/build-with-claude/effort>

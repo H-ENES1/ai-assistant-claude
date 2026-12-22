@@ -10,6 +10,8 @@ import { isConsented } from "../lib/consent.js";
 import { buildContribution, contributionText } from "../lib/contrib.js";
 import { weeklyReport, burnRate } from "../lib/report.js";
 
+const PLAN_NAME = { claude_free: "Free", claude_pro: "Pro", claude_team: "Team", claude_max_5x: "Max 5x", claude_max_20x: "Ultra" };
+
 if (new URLSearchParams(location.search).get("view") === "tab") document.documentElement.classList.add("tab");
 const VIEW_KEYS = ["advisor", "effortAdvice", "tips", "explain"];
 const DEFAULTS = { language: "auto", thresholds: [50, 75, 90], notifications: true, panel: true, memory: "auto", advisor: true, effortAdvice: true, tips: true, explain: true, weeklyReport: true, tiko: true, pillAuto: false };
@@ -139,6 +141,11 @@ async function render() {
       }
       limits.append(row);
     }
+    // Okunan plan yazılır: yanlış hesap / kuruluş seçildiyse kullanıcı hemen görsün
+    if (PLAN_NAME[d.tier]) {
+      const p = document.createElement("p"); p.className = "small burn"; p.dataset.plan = d.tier; p.textContent = `${I.t("rowPlan")}: ${PLAN_NAME[d.tier]}`;
+      limits.append(p);
+    }
     const promo = promoAt(d.tier || d.lastContext?.tier);
     if (promo) {
       const p = document.createElement("p"); p.className = "small burn"; p.dataset.promo = promo.id;
@@ -185,8 +192,9 @@ async function render() {
   // Kalibrasyon
   const cs = calib.summary();
   $("calText").textContent = cs.measurements === 0 ? I.t("calNone")
-    : cs.measurements < 3 ? I.t("calFew", [String(cs.measurements)])
-    : I.t("calSome", [String(cs.measurements), cs.inRangePct === null ? "–" : String(cs.inRangePct)]);
+    : cs.measurements < 5 ? I.t("calFew", [String(cs.measurements)])
+    : cs.inRangePct === null ? I.t("calSmall", [String(cs.measurements)])
+    : I.t("calSome", [String(cs.measurements), String(cs.inRangePct)]);
 
   renderHealth(d);
 

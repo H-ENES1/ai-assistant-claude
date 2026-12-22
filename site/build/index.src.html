@@ -420,7 +420,7 @@ function run(text, model, effort, tier, history) {
   let cls = TF.classify(text), dom = TF.detectDomain(text, cls);
   if (lim) { cls = { ...cls, type: "explain", confidence: "low", complexity: Math.min(cls.complexity || 0, 0.15) }; dom = { domain: "general" }; }
   const pt = TF.estimateTokens(text), h = history || { messages: 0 };
-  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history: h, memoryOn: true });
+  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history: h, memoryOn: true, len: TF.lengthFeatures(text, cls, { promptTokens: pt }) });
   const a = lim ? null : TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: h.tokens?.mid || 0, cacheWarm: !!h.messages, attachmentTokens: 0, emptyPrompt: false });
   return { lim, cls, pt, fc, a };
 }

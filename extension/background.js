@@ -79,14 +79,31 @@ chrome.alarms.onAlarm.addListener((a) => {
 });
 
 // ---------- Kullanım ----------
-async function saveUsage(usage, source, startedAt = null) {
+// Kuruluş / plan değişikliğinin tek yolu. Kuruluş değiştiyse eski hesabın kullanımı ve planı yeni hesaba taşınmaz.
+// Kullanımı yazan her iş tek kuyruktan geçer (oku → değiştir → yaz arası başka bir yazma araya giremez).
+let usageQueue = Promise.resolve();
+const inUsageQueue = (fn) => { const p = usageQueue.then(fn); usageQueue = p.catch(() => {}); return p; };
+const adoptOrg = (orgId, tier) => inUsageQueue(() => adoptOrgNow(orgId, tier));
+const saveUsage = (usage, source, startedAt = null) => inUsageQueue(() => saveUsageNow(usage, source, startedAt));
+async function adoptOrgNow(orgId, tier) {
+  const { orgId: was, tier: wasTier } = await get(["orgId", "tier"]);
+  const moved = !!(was && orgId && was !== orgId);
+  const patch = {};
+  if (orgId && orgId !== was) patch.orgId = orgId;
+  if (moved || (tier && tier !== wasTier)) patch.tier = tier || null;
+  if (moved) Object.assign(patch, { usage: null, usageHist: [], usageMeta: null });
+  if (Object.keys(patch).length) await set(patch);
+  if (moved) await updateBadge(null);
+}
+
+async function saveUsageNow(usage, source, startedAt = null) {
   const { usage: prev, usageHist = [], usageMeta: was } = await get(["usage", "usageHist", "usageMeta"]);
   // Bu okuma başladıktan sonra cevap akışından daha yeni bir değer geldiyse, gecikmiş okuma onu eskisiyle ezmesin
   // (aynı pencerede kullanım yalnızca artar).
   if (startedAt && usage && was?.source === "stream" && was.fetchedAt >= startedAt) {
     for (const k of ["fiveHour", "sevenDay"]) {
       const o = prev?.[k], w = usage[k];
-      if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) usage = { ...usage, [k]: o };
+      if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) { usage = { ...usage, [k]: o }; source = "stream"; }
     }
   }
   // Harcama hızı için kısa geçmiş (yalnızca yüzdeler): son 3 gün, en fazla 800 nokta
@@ -118,10 +135,7 @@ async function refresh() {
       const { orgId } = await get("orgId");
       const startedAt = Date.now();
       const res = await readUsage({ orgId });
-      const patch = {};
-      if (res.orgId !== orgId) patch.orgId = res.orgId;
-      if (res.tier) patch.tier = res.tier;
-      if (Object.keys(patch).length) await set(patch);
+      await adoptOrg(res.orgId, res.tier);
       if (res.usage) await saveUsage(res.usage, "background", startedAt);
       else await set({ usageMeta: { ...((await get("usageMeta")).usageMeta || {}), freePlanNoUsage: true, checkedAt: Date.now() } });
       return { ok: true };
@@ -136,14 +150,15 @@ async function refresh() {
 }
 
 // Cevap akışından gelen değer: daha yenidir, 5 saatlik ve haftalık pencereyi günceller.
-async function mergeSse(messageLimit) {
+const mergeSse = (messageLimit) => inUsageQueue(() => mergeSseNow(messageLimit));
+async function mergeSseNow(messageLimit) {
   const fresh = normalizeSse(messageLimit);
   if (!fresh) return;
   const { usage: prev } = await get("usage");
   const merged = prev ? { ...prev, fiveHour: fresh.fiveHour || prev.fiveHour, sevenDay: fresh.sevenDay || prev.sevenDay } : fresh;
   const all = [merged.fiveHour, merged.sevenDay, ...(merged.extras || [])].filter(Boolean);
   merged.bottleneck = all.reduce((a, b) => (b.pct > a.pct ? b : a)).key;
-  await saveUsage(merged, "stream");
+  await saveUsageNow(merged, "stream");
 }
 
 // ---------- Uyarılar (adım 8) ----------
@@ -314,13 +329,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "ping": sendResponse({ ok: true }); return false;
     case "consent:open": openWelcome(); sendResponse({ ok: true }); return false;
     case "usage:refresh": reply(refresh()); return true;
+    case "org:set": reply(adoptOrg(msg.orgId, msg.tier).then(() => ({ ok: true }))); return true;
     case "usage:report": {
       const usage = normalizeUsage(msg.raw);
-      const tasks = [];
-      if (msg.orgId) tasks.push(set({ orgId: msg.orgId }));
-      if (msg.tier) tasks.push(set({ tier: msg.tier }));
-      if (usage) tasks.push(saveUsage(usage, "page", Number.isFinite(msg.at) ? msg.at : null));
-      reply(Promise.all(tasks).then(() => ({ ok: !!usage })));
+      reply(adoptOrg(msg.orgId, msg.tier).then(() => (usage ? saveUsage(usage, "page", Number.isFinite(msg.at) ? msg.at : null) : null)).then(() => ({ ok: !!usage })));
       return true;
     }
     case "usage:sse": reply(mergeSse(msg.messageLimit).then(() => ({ ok: true }))); return true;
@@ -356,7 +368,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         learnFixes[key] = (learnFixes[key] || 0) + 1;
         await set({ learnPersonal: personalStep(learnModel(), learnPersonal, feats, String(msg.label)), learnFixes });
         return { ok: true };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "surprise": reply(set({ lastSurprise: msg.surprise || null }).then(() => ({ ok: true }))); return true;
@@ -402,7 +414,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (eco) patch.eco = eco;
         await set(patch);
         return { ok: true, measurements: mig.state.stats?.n || 0 };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "calib:reset": reply(set({ calib: emptyState(), recPrefs: null, learnPersonal: null, learnFixes: {} }).then(() => ({ ok: true }))); return true;
@@ -416,7 +428,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           : applyFeedback(recPrefs, { type: a.type, kind: a.kind, tier: a.tier, curTier: a.curTier, good: !!msg.good });
         await set({ recPrefs: next });
         return { ok: true };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "notify:test": {

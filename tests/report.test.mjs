@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
 // Haftalık rapor, harcama hızı ve "beklenenden fazla" açıklaması için birim testleri.
+process.env.TZ = "Europe/Istanbul"; // beklenen saatler Türkiye saatidir; test her makinede aynı sonucu versin
 import { weeklyReport, burnRate, surprise, costReasons, trimSends, nextWeeklyAt, sendsCsv, SENDS_MAX, learningCurve } from "../extension/lib/report.js";
 import { forecastMessage } from "../extension/lib/forecast.js";
 let fail = 0;

@@ -621,7 +621,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await sw.evaluate((c) => chrome.storage.local.set({ calib: { ...c, version: 99 } }), calNow);
   await pop.evaluate(() => chrome.runtime.sendMessage({ type: "calib:observe", list: [{ at: Date.now(), tier: "claude_pro", window: "session", delta: 1, cost: 50000, predicted: { low: 0.5, mid: 1, high: 3 }, type: "explain", outTokens: 400, outMuNoAdj: 6, model: "opus 5.6" }] }));
   const cb = await storage(["calib", "calibBackup"]);
-  check("daha yeni sürümün kalibrasyonu silinmedi: yedeğe alındı", cb.calibBackup?.version === 99 && cb.calibBackup?.data?.stats?.n === calNow.stats.n && cb.calib?.version === 1 && cb.calib?.stats?.n === 1, JSON.stringify({ yedek: cb.calibBackup?.data?.stats, yeni: cb.calib?.stats }));
+  check("daha yeni sürümün kalibrasyonu silinmedi: yedeğe alındı", cb.calibBackup?.version === 99 && cb.calibBackup?.data?.stats?.n === calNow.stats.n && cb.calib?.version === 2 && cb.calib?.stats?.n === 1, JSON.stringify({ yedek: cb.calibBackup?.data?.stats, yeni: cb.calib?.stats }));
   await sw.evaluate((c) => chrome.storage.local.set({ calib: c }).then(() => chrome.storage.local.remove("calibBackup")), calNow);
   // 0.9.1 kodunun ürettiği durum yedek dosyası olarak içe aktarılabiliyor
   const fx091 = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "calib-0.9.1.json"), "utf8"));
