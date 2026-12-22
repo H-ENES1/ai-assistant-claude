@@ -1,7 +1,15 @@
 # Chrome Web Store — mağaza kaydı / store listing
 
-Yüklenecek paket: `token-tahmin-0.13.0.zip` (küçültülmüş; `npm run build` → `dist/`).
+Yüklenecek paket: `token-tahmin-0.14.0.zip` (küçültülmüş; `npm run build` → `dist/`).
 Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görüntüsü (1280×800), küçük tanıtım görseli (440×280) ve büyük tanıtım görseli (1400×560).
+
+### 0.14.0 güncellemesi: sırayla yapılacaklar (yaklaşık 10 dakika)
+
+1. Geliştirici paneli → Token Forecast for Claude → **Paket → Yeni paket yükle** → `token-tahmin-0.14.0.zip`.
+2. **Mağaza kaydı → English**: eski 5 ekran görüntüsünü ve iki tanıtım görselini sil, `en/` klasöründekileri yükle. Mağaza simgesi: `icon-128.png`.
+3. **Mağaza kaydı → Türkçe**: aynı işi `tr/` klasörüyle yap.
+4. Açıklama metinleri değişmedi. Gizlilik sekmesinde yeni izin ya da yeni veri türü yok; bir şey değiştirme.
+5. **İncelemeye gönder**.
 
 ---
 
@@ -10,8 +18,8 @@ Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görün
 **Name / Ad** (manifest'ten otomatik gelir): `Token Forecast for Claude` · TR: `Claude için Token Tahmini`
 
 **Summary / Özet** (manifest'ten otomatik gelir, ≤132 karakter):
-- EN: Estimates how much of your Claude usage limit a message will use before you send it, and suggests a cheaper model when one fits.
-- TR: Claude'a mesaj göndermeden önce limitinizden ne kadar harcayacağını tahmin eder, uygunsa daha ekonomik model önerir.
+- EN: See how much of your Claude limit a message will use before you send it, and get warned if it won't fit. Chat and time aware.
+- TR: Claude'a göndermeden önce mesajın limitinden ne kadar yiyeceğini gösterir, sığmayacaksa uyarır; sohbeti ve saati hesaba katar.
 
 **Category / Kategori:** Productivity → Tools (Verimlilik → Araçlar)
 
@@ -109,7 +117,7 @@ Token Tahmini bağımsız bir projedir, Anthropic ile bağlantılı değildir. "
 
 **Graphic assets / Görseller**
 - Store icon: `icon-128.png`
-- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-will-it-fit`, `-3-new-chat`, `-4-peak-hours`, `-5-popup-report` (`en/`; TR kaydı için `tr/`). Panelde eski görselleri silip bunları yükle. İlk dördü tanıtım videosunun duran kareleri (`node tools/store-images/frames.cjs`), beşincisi eklentinin gerçek ekranları; hepsi `node tools/store-images/render.cjs` ile üretilir (30.11.2026).
+- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-will-it-fit`, `-3-suggestion`, `-4-window`, `-5-report` (`en/`; TR kaydı için `tr/`). Panelde eski görselleri silip bunları yükle. Hepsi eklentinin gerçek ekranlarından (0.14.0).
 - Small promo tile (440×280, zorunlu): `en/promo-small-440x280.png`
 - Marquee promo tile (1400×560, isteğe bağlı): `en/promo-marquee-1400x560.png`
 

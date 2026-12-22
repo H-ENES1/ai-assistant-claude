@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 
-const EXT = path.resolve(__dirname, "../extension");
+const EXT = process.env.TF_EXT || path.resolve(__dirname, "../extension"); // TF_EXT: küçültülmüş mağaza paketini denemek için
 const OUT = path.resolve(__dirname, "shots/tiko");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";

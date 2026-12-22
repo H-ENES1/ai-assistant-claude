@@ -234,7 +234,6 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 ## Mağaza ve README: asıl iş öne alındı (30.11.2026 gece)
 - `store/descriptions/*.txt` (10 dil): başlık "Mesajın limitine sığar mı? Göndermeden önce bil.", giriş paragrafı yeni (tahmin → sığmazsa uyarı → geçmiş/ek/önbellek/yoğun saat → Free/Pro/Team/Max), "önce" bölümünün başına iki madde (sığmazsa uyarı, kalan limitle). Kaynak: `store/tx-store.py`.
 - Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
-- Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
 
 ## Firefox (30.11.2026, dal `firefox`)
@@ -293,4 +292,5 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Simge:** 3 × 3 nokta (mavi zemin). Rozet renkleri de aynı dilde.
 - Yeni metinler (10 dil): `dotUsed`, `dotMsg`, `dotFree`, `dotOver`, `dotKey`, `rpDots`; `rpHeatPeak` ve `rpOpenBtn` değişti. Boşta kart başlığı artık "5 saatlik oturum" (önceden "Bu mesaj harcayacak" yazıp o ana kadarki kullanımı gösteriyordu).
 - Testler: e2e 96, Tiko 53, su/enerji 33, `npm test` geçti. e2e'yi `LANGUAGE=tr` ile çalıştır; yoksa "auto" dil İngilizce okunur ve iki kontrol yanlışlıkla kırmızı olur. Gerçek claude.ai'de henüz denenmedi (sahte sayfada denendi).
-- Ekran görüntüleri: `tests/site-shots.cjs` (yeni: `kart.png`). Mağaza görselleri (`store/`) hâlâ eski tasarımı gösterir; yeniden üretilmeli.
+- Ekran görüntüleri: `tests/site-shots.cjs` (yeni: `kart.png`). Mağaza görselleri: `tests/ekran-saydam.cjs` (saydam zeminli gerçek ekranlar → `site/ekran/`) + `tools/webp.py` + `tools/store-images/render.cjs` → `store/`. Yükleme adımları `store/LISTING.md` başında.
+- Dil algılayıcı (`textLanguage`): İtalyanca, İspanyolca, Portekizce, Fransızca ve Almanca işlev sözcükleri genişletildi; kısa İtalyanca cümleler artık İngilizce sanılmıyor (`lang.test.mjs`, 17 yeni örnek).
