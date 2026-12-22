@@ -859,7 +859,7 @@
     "message": "Ne zaman yazıyorsun? (son 4 hafta, senin saatinle)"
   },
   "rpHeatPeak": {
-    "message": "Çerçeveli hücreler: yoğun saatler"
+    "message": "Sarı alan yoğun saatler. Daire büyüdükçe o saatte daha çok mesaj yazmışsın demektir."
   },
   "rpTop": {
     "message": "En pahalı mesajlar"
@@ -955,7 +955,7 @@
     "message": "Geri bildirim ya da öneri gönder"
   },
   "rpOpenBtn": {
-    "message": "Raporu aç →"
+    "message": "Raporu aç"
   },
   "rpWeekLinePct": {
     "message": "Son 7 gün: $1 mesaj · 5 saatlik limitlerden toplam $2 harcandı"
@@ -1649,5 +1649,23 @@
   },
   "welNeedSite": {
     "message": "claude.ai için site izni verilmedi. Eklenti claude.ai sayfasını göremezse tahmin yapamaz; yukarıdaki düğmeye tekrar basıp izin ver."
+  },
+  "dotUsed": {
+    "message": "$1 harcandı"
+  },
+  "dotMsg": {
+    "message": "$1 bu mesaj"
+  },
+  "dotFree": {
+    "message": "$1 kalıyor"
+  },
+  "dotKey": {
+    "message": "Her nokta, 5 saatlik limitinin %1'i."
+  },
+  "rpDots": {
+    "message": "Her nokta bir mesaj. Büyüdükçe daha çok limit harcamış demektir. En pahalı üçü sarı."
+  },
+  "dotOver": {
+    "message": "$1 sığmıyor"
   }
 }

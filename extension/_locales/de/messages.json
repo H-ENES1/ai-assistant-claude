@@ -859,7 +859,7 @@
     "message": "Wann schreibst du? (letzte 4 Wochen, deine Zeit)"
   },
   "rpHeatPeak": {
-    "message": "Umrandete Zellen: Stoßzeiten"
+    "message": "Der gelbe Bereich sind die Stoßzeiten. Je größer der Kreis, desto mehr Nachrichten hast du in dieser Stunde geschrieben."
   },
   "rpTop": {
     "message": "Teuerste Nachrichten"
@@ -955,7 +955,7 @@
     "message": "Feedback oder Vorschlag senden"
   },
   "rpOpenBtn": {
-    "message": "Bericht öffnen →"
+    "message": "Bericht öffnen"
   },
   "rpWeekLinePct": {
     "message": "Letzte 7 Tage: $1 Nachrichten · insgesamt $2 der 5-Stunden-Limits genutzt"
@@ -1649,5 +1649,23 @@
   },
   "welNeedSite": {
     "message": "Der Zugriff auf claude.ai wurde nicht erlaubt. Ohne ihn sieht die Erweiterung die Seite nicht; drücke die Schaltfläche oben erneut und erlaube ihn."
+  },
+  "dotUsed": {
+    "message": "$1 verbraucht"
+  },
+  "dotMsg": {
+    "message": "$1 diese Nachricht"
+  },
+  "dotFree": {
+    "message": "$1 übrig"
+  },
+  "dotKey": {
+    "message": "Jeder Punkt ist 1 % deines 5-Stunden-Limits."
+  },
+  "rpDots": {
+    "message": "Jeder Punkt ist eine Nachricht. Je größer, desto mehr Limit hat sie verbraucht. Die drei teuersten sind gelb."
+  },
+  "dotOver": {
+    "message": "$1 passt nicht"
   }
 }

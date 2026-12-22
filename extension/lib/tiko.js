@@ -212,9 +212,9 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 .fast .lt { animation-duration: .22s !important; }
 
 /* Baloncuk: tıklanamaz, sayfanın önüne geçmez */
-.bub { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; background: ${PAL.K}; color: #fff6ea;
-  font: 500 11.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 6px 9px; border-radius: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.2), 0 0 0 1px rgba(255,255,255,.14); }
-.bub::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: ${PAL.K}; transform: rotate(45deg); }
+.bub { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; background: #0d0e16; color: #fff;
+  font: 550 12.5px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 9px 14px; border-radius: 17px; opacity: 0; transition: opacity .15s; pointer-events: none; box-shadow: 0 6px 18px rgba(13,14,22,.2), 0 0 0 1px rgba(255,255,255,.16); }
+.bub::after { content: ""; position: absolute; left: 50%; bottom: -4px; width: 8px; height: 8px; margin-left: -4px; background: #0d0e16; transform: rotate(45deg); }
 .say .bub { opacity: 1; }
 .bl .bub { left: -6px; transform: none; } .bl .bub::after { left: 20px; }
 .br .bub { left: auto; right: -6px; transform: none; } .br .bub::after { left: auto; right: 12px; }

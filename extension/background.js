@@ -195,13 +195,14 @@ async function updateBadge(stored, meta = null) {
     if (!w) {
       const lost = !!stored?.fiveHour;
       await chrome.action.setBadgeText({ text: lost ? "?" : "" });
-      if (lost) await chrome.action.setBadgeBackgroundColor({ color: "#8a8880" });
+      if (lost) { await chrome.action.setBadgeBackgroundColor({ color: "#5a5f75" }); try { await chrome.action.setBadgeTextColor?.({ color: "#ffffff" }); } catch (_) {} }
       return;
     }
     const top = windowsOf(u).reduce((a, b) => (b.pct > a.pct ? b : a));
     await chrome.action.setBadgeText({ text: String(Math.min(99, Math.round(w.pct))) });
-    const color = top.pct >= 90 ? "#d0463b" : top.pct >= 75 ? "#d99a1b" : "#2e9e6a";
+    const color = top.pct >= 90 ? "#ff4b2b" : top.pct >= 75 ? "#ffd02f" : "#1d4dff";
     await chrome.action.setBadgeBackgroundColor({ color });
+    try { await chrome.action.setBadgeTextColor?.({ color: top.pct >= 75 ? "#0d0e16" : "#ffffff" }); } catch (_) {}
   } catch (_) {}
 }
 

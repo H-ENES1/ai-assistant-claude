@@ -4,17 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Token Forecast</title>
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
   <main>
+    <div class="side">
     <div class="top">
       <img src="../icons/icon48.png" alt="" width="40" height="40">
       <select id="lang" aria-label="Language"></select>
     </div>
+    <div class="logo" aria-hidden="true"><i class="dots"></i><i class="dots"></i><i class="dots"></i><i class="dots"></i></div>
     <h1 id="welTitle"></h1>
     <p id="welLead" class="lead"></p>
+    </div>
 
+    <div class="read">
     <section>
       <h2 id="welReadTitle"></h2>
       <ul>
@@ -31,13 +36,14 @@
       <h2 id="welNeverTitle"></h2>
       <p id="welNever"></p>
     </section>
-    <p><a id="welPolicy" target="_blank" rel="noopener noreferrer"></a></p>
+    <p class="pol"><a id="welPolicy" target="_blank" rel="noopener noreferrer"></a></p>
 
     <div class="actions" id="actions">
       <button id="accept" type="button" class="primary"></button>
       <button id="later" type="button"></button>
     </div>
-    <p id="result" class="result" hidden></p>
+    <p id="result" class="result" role="status" hidden></p>
+    </div>
   </main>
   <script type="module" src="welcome.js"></script>
 </body>

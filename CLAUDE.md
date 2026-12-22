@@ -277,3 +277,14 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 
 ## 0.13.2 (1.12.2026)
 - Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası.
+
+## 0.14.0 (22.12.2026) — Yeni tasarım dili ("her nokta limitin bir parçası")
+- **Dil:** nokta = limitin payı. Kart ve popup'ta 100 nokta (1 nokta = %1), hapta 10 nokta (1 nokta = %10), dökümde 20 nokta (%5), raporda 40 nokta (%2,5) ve haftada 1 nokta = 1 mesaj (alan = harcadığı limit). Renklerin işi sabit: mavi `#1d4dff` bilgi / bu mesaj, sarı `#ffd02f` dikkat, kırmızı `#ff4b2b` sığmaz, mürekkep `#0d0e16` harcanan. Yeni bir öğede bu anlamları bozma.
+- **Nokta çizimi:** tek öğe, CSS maskesi (`.dots`, `--n` sütun, `--u` dolu %, `--e` bu mesajla birlikte %). 100 ayrı öğe yok. Mesajın payı çok küçükse en az yarım nokta çizilir (`seg()` min), yazılı sayı gerçek değerdir. Limiti aşan kısım kırmızı ayrı satır (`bar.over`, `dotOver`).
+- **Sayfa içi (`lib/panel.js`):** yazı tipi sistemin (claude.ai CSP'si dış yazı tipini engelleyebilir). Hap iki temada da koyu, "sığmaz"da kırmızı. Kart yüksekliği ekranda kalan yere göre (`place()`; yer azsa aşağı açılır). Bildirimde `compare`: şu an / öneri nokta satırları (content.js `bannerVM`).
+- **Eklenti sayfaları:** ortak `popup/theme.css` (renkler, Unbounded + Onest, düğmeler, `.dots`), yazı tipleri `extension/fonts/` (SIL OFL). Popup üst bloğunun rengi en dolu genel limite göre: mavi, %75 sarı, %90 kırmızı. Onay kutuları anahtar görünümünde ama hâlâ `input[type=checkbox]`. `report.html` artık popup.css kullanmaz.
+- **Rapor:** `weeklyReport().days` (gün gün mesajlar), saat haritasında daire alanı ∝ mesaj sayısı, sarı zemin yoğun saat.
+- **Simge:** 3 × 3 nokta (mavi zemin). Rozet renkleri de aynı dilde.
+- Yeni metinler (10 dil): `dotUsed`, `dotMsg`, `dotFree`, `dotOver`, `dotKey`, `rpDots`; `rpHeatPeak` ve `rpOpenBtn` değişti. Boşta kart başlığı artık "5 saatlik oturum" (önceden "Bu mesaj harcayacak" yazıp o ana kadarki kullanımı gösteriyordu).
+- Testler: e2e 96, Tiko 53, su/enerji 33, `npm test` geçti. e2e'yi `LANGUAGE=tr` ile çalıştır; yoksa "auto" dil İngilizce okunur ve iki kontrol yanlışlıkla kırmızı olur. Gerçek claude.ai'de henüz denenmedi (sahte sayfada denendi).
+- Ekran görüntüleri: `tests/site-shots.cjs` (yeni: `kart.png`). Mağaza görselleri (`store/`) hâlâ eski tasarımı gösterir; yeniden üretilmeli.

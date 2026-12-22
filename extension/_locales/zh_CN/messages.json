@@ -859,7 +859,7 @@
     "message": "你什么时候发消息？（最近 4 周，本地时间）"
   },
   "rpHeatPeak": {
-    "message": "带框的格子：高峰时段"
+    "message": "黄色区域为高峰时段。圆越大，说明你在那个小时发送的消息越多。"
   },
   "rpTop": {
     "message": "最贵的消息"
@@ -955,7 +955,7 @@
     "message": "发送反馈或建议"
   },
   "rpOpenBtn": {
-    "message": "打开报告 →"
+    "message": "打开报告"
   },
   "rpWeekLinePct": {
     "message": "最近 7 天：$1 条消息 · 共用掉 5 小时额度的 $2"
@@ -1649,5 +1649,23 @@
   },
   "welNeedSite": {
     "message": "未授予 claude.ai 网站访问权限。没有它扩展无法看到页面；请再次点击上方按钮并允许。"
+  },
+  "dotUsed": {
+    "message": "已用 $1"
+  },
+  "dotMsg": {
+    "message": "本条消息 $1"
+  },
+  "dotFree": {
+    "message": "剩余 $1"
+  },
+  "dotKey": {
+    "message": "每个点是 5 小时额度的 1%。"
+  },
+  "rpDots": {
+    "message": "每个点代表一条消息。点越大，用掉的额度越多。消耗最多的三条为黄色。"
+  },
+  "dotOver": {
+    "message": "超出 $1"
   }
 }

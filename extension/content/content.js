@@ -26,7 +26,7 @@
       host.id = "token-forecast-consent";
       host.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483646";
       const root = host.attachShadow({ mode: "open" });
-      root.innerHTML = '<style>button{font:600 12.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#141413;background:#faf9f5;border:1px solid #d9d6cc;border-radius:999px;padding:8px 13px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.12)}button:hover{background:#fff}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d97757;margin-right:7px}</style><button type="button"><i></i></button>';
+      root.innerHTML = '<style>button{font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#0d0e16;border:0;border-radius:99px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(13,14,22,.2)}button:hover{background:#1d4dff}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7f9bff;margin-right:9px}</style><button type="button"><i></i></button>';
       const b = root.querySelector("button");
       b.append(I.t("consentChip"));
       b.addEventListener("click", () => { try { chrome.runtime.sendMessage({ type: "consent:open" }); } catch (_) {} });
@@ -345,10 +345,19 @@
       level: "crit", unread: true,
       head: t("pillUnread"), sub: r.unread.map((k) => t(k === "model" ? "rowModel" : "rowPlan")).join(" · "),
       title: t("extName"), cardTitle: t("cardTitle"), big: t("pillUnread"), bigSub: "",
-      bar: used !== null ? { used, est: 0 } : null,
+      bar: used !== null ? { used, est: 0, ...dotLegend(used, 0) } : null,
       warnings, rows: [], detail: [], foot: "", breakdown: null,
       closeLabel: t("close"), moreLabel: t("moreDetails"), dragTitle: t("pillDragTitle"), resetLabel: t("pillReset")
     };
+  }
+  // Kartın nokta alanının açıklaması: harcanan / bu mesaj / kalan (100 nokta = 5 saatlik limit)
+  function dotLegend(used, est) {
+    const { t, pct } = S.i18n;
+    const legend = [{ k: "u", text: t("dotUsed", [pct(used)]) }];
+    if (est > 0) legend.push({ k: "m", text: t("dotMsg", [pct(est)]) });
+    const over = est > 0 ? used + est - 100 : 0; // limitin dışında kalan kısım: ayrı, kırmızı satır
+    legend.push(over > 0 ? { k: "o", text: t("dotOver", [pct(over)]) } : { k: "f", text: t("dotFree", [pct(Math.max(0, 100 - used - est))]) });
+    return { legend, over, key: t("dotKey") };
   }
   function viewModel(r) {
     if (r.unread.length) return unreadVM(r);
@@ -453,10 +462,10 @@
       head: r.empty ? t("pillIdle") : `≈ ${pct(sess.mid)}`,
       sub: r.empty ? [used !== null ? t("pillUsed", [pct(used)]) : "", fs ? t("fableSharePill", [pct(fs.pct)]) : ""].filter(Boolean).join(" · ") : `(${range(sess)}) ${t("pillSub")}`,
       title: t("extName"),
-      cardTitle: t("cardTitle"),
+      cardTitle: r.empty ? t("sessionLimit") : t("cardTitle"),
       big: r.empty ? (used !== null ? pct(used) : "–") : `≈ ${pct(sess.mid)}`,
       bigSub: r.empty ? t("cardIdleSub") : t("cardSub", [range(sess)]),
-      bar: used !== null ? { used, est: r.empty ? 0 : sess.mid } : null,
+      bar: used !== null ? { used, est: r.empty ? 0 : sess.mid, ...dotLegend(used, r.empty ? 0 : sess.mid) } : null,
       warnings, rows: r.empty ? rows.slice(0, 1).concat(fableRow, rows.slice(3, 4)) : rows.slice(0, 1).concat(fableRow, rows.slice(1)), detail, foot,
       breakdown: r.empty ? null : {
         label: t("bdTitle"),
@@ -524,8 +533,16 @@
       { label: t("advBasis"), text: [t(a.typeBasisKey), t(a.basisKey), ...a.why.map((w) => t(`why_${w}`))].join(" ") + (ef ? " " + t("effBasis") : "") },
       { label: t("advWhen"), text: t(a.whenKey) }
     );
+    // Şu an / öneri karşılaştırması (nokta satırları). Yalnızca iki sayı da biliniyorsa.
+    let compare = null;
+    const nowPct = a.curPct;
+    if (target === "model" && a.kind !== "save_next" && nowPct > 0 && a.sugPct > 0) compare = [{ label: a.current, pct: nowPct, text: pct(nowPct) }, { label: a.suggested, pct: a.sugPct, text: pct(a.sugPct) }];
+    else if (target === "effort" && nowPct > 0) {
+      const to = ef.kind === "lower" ? nowPct - (ef.savedPct || 0) : nowPct + (ef.extraPct || 0);
+      if (to > 0 && to !== nowPct) compare = [{ label: effName(ef.from), pct: nowPct, text: pct(nowPct) }, { label: effName(ef.to), pct: to, text: pct(to) }];
+    }
     return {
-      key: advKey(a), tone, icon, title, detail, sections,
+      key: advKey(a), tone, icon, title, detail, sections, compare,
       caveat: t("advCaveat"), source: t("advSource"), whyLabel: t("advWhy"), hideLabel: t("advHide"), fbThanks: t("advFbThanks"),
       feedback: !target ? null : (S.fbDone === advKey(a) ? { done: true } : { q: t(target === "effort" ? "advFbQEff" : "advFbQ"), good: t("advFbGood"), bad: t("advFbBad") }),
       adv: { type: a.type, kind: a.kind, tier: a.tier, curTier: a.curTier, target, ekind: ef?.kind || null }

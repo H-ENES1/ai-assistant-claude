@@ -859,7 +859,7 @@
     "message": "¿Cuándo escribes? (últimas 4 semanas, tu hora)"
   },
   "rpHeatPeak": {
-    "message": "Casillas con borde: horas punta"
+    "message": "La zona amarilla son las horas punta. Cuanto más grande el círculo, más mensajes escribiste a esa hora."
   },
   "rpTop": {
     "message": "Mensajes más costosos"
@@ -955,7 +955,7 @@
     "message": "Enviar comentarios o una sugerencia"
   },
   "rpOpenBtn": {
-    "message": "Abrir informe →"
+    "message": "Abrir informe"
   },
   "rpWeekLinePct": {
     "message": "Últimos 7 días: $1 mensajes · $2 de los límites de 5 horas usados en total"
@@ -1649,5 +1649,23 @@
   },
   "welNeedSite": {
     "message": "No se concedió acceso al sitio claude.ai. Sin él, la extensión no ve la página; pulsa de nuevo el botón de arriba y permítelo."
+  },
+  "dotUsed": {
+    "message": "$1 usado"
+  },
+  "dotMsg": {
+    "message": "$1 este mensaje"
+  },
+  "dotFree": {
+    "message": "$1 libre"
+  },
+  "dotKey": {
+    "message": "Cada punto es el 1 % de tu límite de 5 horas."
+  },
+  "rpDots": {
+    "message": "Cada punto es un mensaje. Cuanto más grande, más límite gastó. Los tres más caros están en amarillo."
+  },
+  "dotOver": {
+    "message": "$1 no cabe"
   }
 }
