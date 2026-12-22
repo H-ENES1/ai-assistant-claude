@@ -141,7 +141,7 @@ function ink(tg) {
 
 // Şimşek: düz sarı, kısa. Saniyede en çok bir kez; hareket azaltmada sabit durur
 let bt = 1.2;
-function bolt() { const x0 = innerWidth * (.35 + .5 * Math.random()), y0 = innerHeight * .06, y1 = innerHeight * (.86 - .1 * Math.random()), n = 7, L = [], R = []; let x = x0; for (let i = 0; i <= n; i++) { const w = (1 - i / n) * 15 + 1.5; x += (Math.random() - .5) * innerWidth * .055 + (i % 2 ? 22 : -14); const y = mix(y0, y1, i / n) + (i % 2 ? 12 : 0); L.push([x - w, y]); R.unshift([x + w, y + 9]); } $("bolt").firstElementChild.setAttribute("points", [...L, ...R].map((p) => p.map((q) => q.toFixed(1)).join()).join(" ")); }
+function bolt() { const x0 = innerWidth * (.35 + .5 * Math.random()), y0 = innerHeight * .06, y1 = innerHeight * (.86 - .1 * Math.random()), n = 8, L = [], R = []; let x = x0; for (let i = 0; i <= n; i++) { const w = (1 - i / n) * 15 + 1.5; if (i) x += (i % 2 ? -1 : 1) * innerHeight * (.05 + .05 * Math.random()) + (i % 2 ? 0 : -innerHeight * .025); const y = mix(y0, y1, i / n) + (i % 2 ? 12 : 0); L.push([x - w, y]); R.unshift([x + w, y + 9]); } $("bolt").firstElementChild.setAttribute("points", [...L, ...R].map((p) => p.map((q) => q.toFixed(1)).join()).join(" ")); }
 function storm(dt) {
   const on = cur.rain > .85 && cur.dark > .8, b = $("bolt"); if (!on) { b.style.opacity = 0; bt = .5; return; } if (RM.matches) { if (!b.dataset.s) { bolt(); b.dataset.s = 1; } b.style.opacity = 1; return; }
   bt -= dt; if (bt < 0) { bolt(); b.style.opacity = 1; flash = .1; bt = 3.4 + Math.random() * 3.6; setTimeout(() => { b.style.opacity = 0; }, 230); }
