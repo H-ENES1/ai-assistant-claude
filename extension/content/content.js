@@ -134,9 +134,9 @@
     }
   }
   async function readUsageNow() {
-    const orgId = await ensureOrg();
+    const orgId = await ensureOrg(), at = Date.now();
     const raw = await L.usage.fetchRawUsage(orgId);
-    send({ type: "usage:report", raw, orgId, tier: S.tier });
+    send({ type: "usage:report", raw, orgId, tier: S.tier, at });
     return L.usage.normalizeUsage(raw);
   }
   async function periodicUsage() {
@@ -290,12 +290,15 @@
     const input = { promptTokens: pt, attachmentTokens: att, history: hist, model, effort, tier, cls, calib: S.calib, memoryOn };
     const fc = L.fc.forecastMessage(input);
     const fit = L.fc.fitCheck(fc, usage);
+    // Yalnızca haftalık limiti olan hesap (doğrulanmış Ultra): gösterilen yüzdeler haftalık limite göre. Ölçüm r.fc'yi kullanır.
+    const weeklyOnly = tier === "claude_max_20x" && !!S.usage && !S.usage.fiveHour && !!usage?.sevenDay;
+    const view = weeklyOnly ? { ...fc, pct: { session: fc.pct.weekly, weekly: fc.pct.weekly } } : fc;
     const rec = L.fc.recommendModel(fc, L.cls.recommendTier(cls), input);
     const ctxLevel = L.ctx.contextLevel({ low: fc.context.usedLow, high: fc.context.used }, fc.context.window);
     const empty = !prompt.text && !S.pending.length;
     let adv = null;
     try {
-      adv = L.adv.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed,
+      adv = L.adv.advise({ cls, dom, fc: view, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed,
         historyTokens: hist.tokens?.mid || 0, cacheWarm: fc.cache === "warm",
         attachmentTokens: att.mid || 0, prefs: S.recPrefs, analyzing, emptyPrompt: empty });
     } catch (e) { console.debug("[Token Forecast] öneri", e); }
@@ -316,7 +319,7 @@
       if (shown && (ef?.kind === "lower" || (ef?.kind === "with_switch" && modelAdv && L.eco.effortBelow(ef.to, d0.effort)))) d0.lower = true;
     }
     const draft = S.draft && modelSeen ? { ...S.draft } : null;
-    const r = { at: Date.now(), prompt, pt, att, analyzing, hist, cls, dom, input, fc, fit, rec, ctxLevel, adv, empty, langLimited: !!cls.langLimited, fableShare,
+    const r = { at: Date.now(), prompt, pt, att, analyzing, hist, cls, dom, input, fc, view, weeklyOnly, fit, rec, ctxLevel, adv, empty, langLimited: !!cls.langLimited, fableShare,
       unread, usage, usageLost, modelFrom: pageModel ? "page" : convModel ? "chat" : null, draft };
     S.last = r;
     if (!r.empty && !unread.length) S.lastFull = r;
@@ -338,31 +341,31 @@
   // Model ya da plan okunamadı: sayı yok, neyin okunamadığı yazar (yanlış sayı göstermektense)
   function unreadVM(r) {
     const { t } = S.i18n;
-    const used = r.usage?.fiveHour?.pct ?? null;
+    const used = (r.weeklyOnly ? r.usage?.sevenDay : r.usage?.fiveHour)?.pct ?? null;
     const warnings = r.unread.map((k) => ({ sev: "crit", text: t(k === "model" ? "unreadModel" : "unreadPlan") + " " + t("unreadHint") }));
     if (r.usageLost) warnings.push({ sev: "warn", text: t("usageUnread") });
     return {
       level: "crit", unread: true,
       head: t("pillUnread"), sub: r.unread.map((k) => t(k === "model" ? "rowModel" : "rowPlan")).join(" · "),
       title: t("extName"), cardTitle: t("cardTitle"), big: t("pillUnread"), bigSub: "",
-      bar: used !== null ? { used, est: 0, ...dotLegend(used, 0) } : null,
+      bar: used !== null ? { used, est: 0, ...dotLegend(used, 0, r.weeklyOnly) } : null,
       warnings, rows: [], detail: [], foot: "", breakdown: null,
       closeLabel: t("close"), moreLabel: t("moreDetails"), dragTitle: t("pillDragTitle"), resetLabel: t("pillReset")
     };
   }
   // Kartın nokta alanının açıklaması: harcanan / bu mesaj / kalan (100 nokta = 5 saatlik limit)
-  function dotLegend(used, est) {
+  function dotLegend(used, est, weekly = false) {
     const { t, pct } = S.i18n;
     const legend = [{ k: "u", text: t("dotUsed", [pct(used)]) }];
     if (est > 0) legend.push({ k: "m", text: t("dotMsg", [pct(est)]) });
     const over = est > 0 ? used + est - 100 : 0; // limitin dışında kalan kısım: ayrı, kırmızı satır
     legend.push(over > 0 ? { k: "o", text: t("dotOver", [pct(over)]) } : { k: "f", text: t("dotFree", [pct(Math.max(0, 100 - used - est))]) });
-    return { legend, over, key: t("dotKey") };
+    return { legend, over, key: t(weekly ? "dotKeyW" : "dotKey") };
   }
   function viewModel(r) {
     if (r.unread.length) return unreadVM(r);
     const { t, num, pct } = S.i18n;
-    const fc = r.fc;
+    const fc = r.view, W = r.weeklyOnly ? "W" : ""; // W: haftalık metinler (pillSubW …)
     const sess = fc.pct.session, week = fc.pct.weekly;
     const range = (p) => (p.high < 0.1 ? t("lessThan", [pct(0.1)]) : `${pct(p.low)}–${pct(p.high)}`);
     const warnings = [];
@@ -408,6 +411,8 @@
       const leftMs = pw.end - Date.now();
       warnings.push({ sev: "info", text: t("warnPeak", [hm(d0), hm(d1)]) + (leftMs > 0 ? " " + t("peakLeft", [L.i18n.duration(t, leftMs)]) : "") });
     }
+    // 4a) Süreli kampanya (tatil 2026: kullanım limitten yarı düşer): tahmine katıldığını söyle
+    if (tipsOn && fc.promo) warnings.push({ sev: "info", text: t("promoHalf", [new Date(fc.promo.to).toLocaleString(S.i18n.locale, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })]) });
     // 4b) Son mesaj beklenenden çok fazla harcadıysa nedenini açıkla (30 dk gösterilir)
     const sp = S.surprise;
     if (S.settings.explain !== false && sp && Date.now() - sp.at < 30 * 60000) {
@@ -424,19 +429,22 @@
     else if (a?.kind === "save") warnings.push({ sev: "tip", text: t("advSave", [a.suggested]) + " · " + t("advSaveDetail", [pct(a.curPct), a.suggested, pct(a.sugPct), String(Math.round(a.savingFrac * 100))]) });
     else if (a?.kind === "save_next") warnings.push({ sev: "info", text: t("advSaveNext", [a.suggested]) });
     else if (a?.kind === "upgrade") warnings.push({ sev: "info", text: t("advUpgrade", [a.current, a.suggested]) });
+    // Aynı ailenin daha yeni, daha pahalı olmayan sürümü (Opus 5.5 → Opus 5.6)
+    const nw = tipsOn && modelAdvOn && a?.kind === "ok" && !r.empty ? L.adv.newerModel(fc.model) : null;
+    if (nw) warnings.push({ sev: "info", text: t("advNewer", [nw.from, nw.to]) });
     const ef = a?.effort;
     if (ef?.kind === "lower") warnings.push({ sev: "tip", text: t("effLowerX", [t(`eff_${ef.to}`), ef.savedPct > 0 ? pct(ef.savedPct) : "–"]) + (ef.assumed ? " " + t("effAssumedNote", [t(`eff_${ef.from}`)]) : "") });
     else if (ef?.kind === "raise") warnings.push({ sev: "info", text: t("effRaiseX", [t(`eff_${ef.to}`)]) });
 
     const level = warnings.some((w) => w.sev === "crit") ? "crit" : warnings.some((w) => w.sev === "warn") ? "warn" : "ok";
-    const used = r.usage?.fiveHour?.pct ?? null;
+    const used = (r.weeklyOnly ? r.usage?.sevenDay : r.usage?.fiveHour)?.pct ?? null;
     const typeName = t(`type_${r.cls.type}`);
     const conf = t(fc.confidence === "high" ? "confidenceHigh" : fc.confidence === "medium" ? "confidenceMedium" : "confidenceLow");
     const tokRange = (x) => (Math.round(x.low) === Math.round(x.high) ? num(x.high) : `${num(x.low)}–${num(x.high)}`);
     const inTokens = { low: r.pt.low + r.att.low, high: r.pt.high + r.att.high };
 
     const rows = [
-      [t("rowWeekly"), range(week)],
+      r.weeklyOnly ? null : [t("rowWeekly"), range(week)],
       [t("rowType"), r.langLimited ? t("typeNA") : `${typeName} · ${conf}`],
       ...(r.langLimited ? [] : [[t("rowDomain"), domainLabel(r.dom)]]),
       [t("rowModel"), `${fc.model ? S.i18n.t("modelName", [cap(fc.model)]) : "?"}${r.modelFrom === "chat" ? " " + t("modelFromChat") : ""}${fc.modelApprox ? " " + t("modelApproxMark") : ""}${fc.effort !== "auto" ? " · " + t(`effort_${fc.effort}`) + (fc.effortAssumed ? " " + t("effDefaultMark") : "") : ""}`],
@@ -460,13 +468,13 @@
     return {
       level,
       head: r.empty ? t("pillIdle") : `≈ ${pct(sess.mid)}`,
-      sub: r.empty ? [used !== null ? t("pillUsed", [pct(used)]) : "", fs ? t("fableSharePill", [pct(fs.pct)]) : ""].filter(Boolean).join(" · ") : `(${range(sess)}) ${t("pillSub")}`,
+      sub: r.empty ? [used !== null ? (W ? `${t("weeklyLimit")}: ${pct(used)}` : t("pillUsed", [pct(used)])) : "", fs ? t("fableSharePill", [pct(fs.pct)]) : ""].filter(Boolean).join(" · ") : `(${range(sess)}) ${t("pillSub" + W)}`,
       title: t("extName"),
-      cardTitle: r.empty ? t("sessionLimit") : t("cardTitle"),
+      cardTitle: r.empty ? t(W ? "weeklyLimit" : "sessionLimit") : t("cardTitle"),
       big: r.empty ? (used !== null ? pct(used) : "–") : `≈ ${pct(sess.mid)}`,
-      bigSub: r.empty ? t("cardIdleSub") : t("cardSub", [range(sess)]),
-      bar: used !== null ? { used, est: r.empty ? 0 : sess.mid, ...dotLegend(used, r.empty ? 0 : sess.mid) } : null,
-      warnings, rows: r.empty ? rows.slice(0, 1).concat(fableRow, rows.slice(3, 4)) : rows.slice(0, 1).concat(fableRow, rows.slice(1)), detail, foot,
+      bigSub: r.empty ? t("cardIdleSub" + W) : t("cardSub" + W, [range(sess)]),
+      bar: used !== null ? { used, est: r.empty ? 0 : sess.mid, ...dotLegend(used, r.empty ? 0 : sess.mid, r.weeklyOnly) } : null,
+      warnings, rows: (r.empty ? rows.slice(0, 1).concat(fableRow, rows.slice(3, 4)) : rows.slice(0, 1).concat(fableRow, rows.slice(1))).filter(Boolean), detail, foot,
       breakdown: r.empty ? null : {
         label: t("bdTitle"),
         parts: ["output", "thinking", "input", "history", "tool"].map((k) => ({ key: k, share: fc.breakdown?.[k] || 0, label: t(`bd_${k}`), pctText: t("pct", [String(Math.round(100 * (fc.breakdown?.[k] || 0)))]) })).filter((p) => p.share >= 0.005)
@@ -592,10 +600,10 @@
         });
       }
       const used = S.usage?.fiveHour?.pct ?? null, week = S.usage?.sevenDay?.pct ?? null;
-      const sess = r && !r.empty ? r.fc.pct.session : null;
+      const sess = r && !r.empty ? r.view.pct.session : null;
       const heavy = !!sess && (sess.mid >= L.tikoState.TIKO.HEAVY_PCT || r.fit.windows.some((w) => w.status !== "ok"));
       const light = !!sess && S.settings.advisor !== false && r.adv?.kind === "save";
-      const status = sess ? `≈ ${pct(sess.mid)} ${t("pillSub")}` + (light ? ` · ${t("advSave", [r.adv.suggested])}` : "")
+      const status = sess ? `≈ ${pct(sess.mid)} ${t(r.weeklyOnly ? "pillSubW" : "pillSub")}` + (light ? ` · ${t("advSave", [r.adv.suggested])}` : "")
         : [used !== null ? t("pillUsed", [pct(used)]) : "", week !== null ? `${t("weeklyLimit")}: ${pct(week)}` : ""].filter(Boolean).join(" · ");
       const nofit = !!sess && r.fit.worst?.status === "no";
       tikoStatus = status; tikoLastR = r;
@@ -763,7 +771,7 @@
     const base = L.fc.outputPrior(r.cls, { promptTokens: r.pt, attachmentTokens: r.att }, zero);
     const snap = {
       at: d.at, conv, retry: d.retry, cls: r.cls, tier: S.tier || "claude_pro",
-      model: r.fc.model, weight: r.fc.weight, effort: r.fc.effort, peak: r.fc.peak,
+      model: r.fc.model, weight: r.fc.weight, effort: r.fc.effort, peak: r.fc.peak, promoMul: r.fc.promo?.mul || 1,
       newInput: r.pt.mid + r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
       cacheKnown: r.fc.cache !== "unknown", histPartial: !!r.hist.partial, toolMedian: base.tool ? base.tool.median : 0,
       predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
@@ -834,7 +842,7 @@
     if (snap.histPartial && snap.cold) { trace("done:skip", { reason: "history-partial" }); return; } // geçmiş eksik sayıldı ve soğuk okundu: maliyet düşük hesaplanır → öğrenme
 
     const outTokens = L.tokens.estimateTokens(d.text || "", opts()).mid;
-    const cost = L.fc.realizedCost({ weight: snap.weight, newInput: snap.newInput, history: snap.history, cold: snap.cold, outTokens, effort: snap.effort, toolMedian: snap.toolMedian });
+    const cost = L.fc.realizedCost({ weight: snap.weight, newInput: snap.newInput, history: snap.history, cold: snap.cold, outTokens, effort: snap.effort, toolMedian: snap.toolMedian, model: snap.model });
     const list = [];
     for (const [win, key] of [["session", "fiveHour"], ["weekly", "sevenDay"]]) {
       const a = snap.pre?.usage?.[key], b = post[key];
@@ -843,7 +851,7 @@
       if (Date.now() - snap.pre.at > 15 * 60000) { trace("done:window", { win, reason: "before-too-old" }); continue; }
       list.push({
         at: Date.now(), tier: snap.tier, window: win, delta: Math.round((b.pct - a.pct) * 100) / 100, cost,
-        peakMul: 1, peak: win === "session" && !!snap.peak,
+        peakMul: snap.promoMul, peak: win === "session" && !!snap.peak,
         predicted: snap.predicted[win], type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model
       });
     }

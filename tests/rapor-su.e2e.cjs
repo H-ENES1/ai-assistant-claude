@@ -10,7 +10,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 
-const EXT = process.env.TF_EXT || path.resolve(__dirname, "../extension"); // TF_EXT: küçültülmüş mağaza paketini denemek için
+const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya; TF_EXT ile küçültülmüş mağaza paketi denenir
 const OUT = path.resolve(__dirname, "shots/rapor-su");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
@@ -28,7 +28,7 @@ fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:72
 </main>
 <fieldset>
  <div class="ProseMirror" contenteditable="true" role="textbox"></div>
- <div class="bar"><button type="button" id="model">Opus 5.5</button><button type="button" id="effort">Orta</button><button type="button" id="send">Gönder</button></div>
+ <div class="bar"><button type="button" id="model">Opus 5.6</button><button type="button" id="effort">Orta</button><button type="button" id="send">Gönder</button></div>
 </fieldset>
 <script>
 document.getElementById('send').onclick = async () => {
@@ -45,7 +45,7 @@ document.getElementById('send').onclick = async () => {
 function sse(text, util5h, util7d) {
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}      \n\n`;
   const resets5 = Math.floor((now + 3 * 3600e3) / 1000), resets7 = Math.floor((now + 3 * 86400e3) / 1000);
-  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-5" } }) +
+  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-6" } }) +
     ev("content_block_start", { index: 0, content_block: { type: "text", text: "" } }) +
     text.match(/.{1,40}/gs).map((t) => ev("content_block_delta", { index: 0, delta: { type: "text_delta", text: t } })).join("") +
     ev("content_block_stop", { index: 0 }) +
@@ -60,13 +60,13 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
 // Haftanın sıradan gönderimleri (rapor en az 3 mesaj ister). eco alanı yok: "sayılmamış" eski kayıt gibi davranır.
 function baseSends() {
   const list = [];
-  for (let i = 0; i < 12; i++) list.push({ id: "b" + i, at: now - (i + 1) * 11 * H, conv: "c" + (i % 4), fam: i % 3 ? "opus" : "sonnet", model: i % 3 ? "opus 5.5" : "sonnet 5.5",
+  for (let i = 0; i < 12; i++) list.push({ id: "b" + i, at: now - (i + 1) * 11 * H, conv: "c" + (i % 4), fam: i % 3 ? "opus" : "sonnet", model: i % 3 ? "opus 5.6" : "sonnet 5.6",
     type: ["explain", "code_fix", "translate", "math"][i % 4], eff: "medium", peak: i % 2 === 0, cache: "warm", hist: 3000,
     pred: 1 + (i % 4), predLo: 0.4, predHi: 3 + (i % 4), predW: 0.1, adv: { k: "ok", t: "opus" }, save: 0, d: i % 2 ? 2 : null, outHi: 1200,
     dom: ["science", "software", "language", "math"][i % 4], sub: ["physics", "web", "translation", "pure"][i % 4], effRec: "medium", effSave: 0 });
   return list;
 }
-const eco = (i, u, k = "model") => ({ id: "e" + i + "_" + u, at: now - (i + 1) * 5 * H, conv: "e", fam: "sonnet", model: "sonnet 5.5", type: "explain", eff: "medium", peak: false, cache: "warm", hist: 2000,
+const eco = (i, u, k = "model") => ({ id: "e" + i + "_" + u, at: now - (i + 1) * 5 * H, conv: "e", fam: "sonnet", model: "sonnet 5.6", type: "explain", eff: "medium", peak: false, cache: "warm", hist: 2000,
   pred: 1, predLo: 0.4, predHi: 2, predW: 0.1, adv: { k: "ok", t: "sonnet" }, save: 0, d: 1, outHi: 1200, dom: "science", sub: "physics", effRec: "medium", effSave: 0, ecoU: u, ...(u ? { ecoK: k } : {}) });
 const total = (o) => ({ v: 1, since: now - 40 * D, n: 60, gainU: 0, gainN: 0, extraU: 0, extraN: 0, ...o });
 // Üç örnek durum (tests/eco.test.mjs aynı büyüklükleri dener)
@@ -92,7 +92,7 @@ const SCEN = {
     if (u.pathname === "/api/organizations") return json([{ uuid: "org1", capabilities: ["chat", "claude_pro"], rate_limit_tier: "default_claude_ai" }]);
     if (u.pathname === "/api/organizations/org1/usage") return json({ five_hour: { utilization: state.usage5h, resets_at: new Date(now + 3 * 3600e3).toISOString() }, seven_day: { utilization: state.usage7d, resets_at: new Date(now + 3 * 86400e3).toISOString() } });
     if (u.pathname.endsWith(`/chat_conversations/${CONV}`)) return json({
-      uuid: CONV, model: "claude-opus-5-5", current_leaf_message_uuid: "m1",
+      uuid: CONV, model: "claude-opus-5-6", current_leaf_message_uuid: "m1",
       chat_messages: [
         { uuid: "h1", parent_message_uuid: "00000000-0000-4000-8000-000000000000", sender: "human", content: [{ type: "text", text: "Merhaba, kuantum tünellemeyi anlatır mısın?" }], created_at: new Date(now - 10 * 60000).toISOString() },
         { uuid: "m1", parent_message_uuid: "h1", sender: "assistant", content: [{ type: "text", text: "Tabii! Kuantum tünelleme, bir parçacığın klasik olarak aşamayacağı bir enerji engelini geçebilmesidir. ".repeat(12) }], created_at: new Date(now - 9 * 60000).toISOString() }
@@ -274,12 +274,12 @@ const SCEN = {
   check("ayar değişmeden gönderim: fark 0 (sayılmış)", s2.ecoU === 0 && !("ecoK" in s2), JSON.stringify({ ecoU: s2.ecoU, ecoK: s2.ecoK }));
   // 3) Yazarken daha güçlü modele geçiş → negatif
   await typeMsg("Fotosentezi lise öğrencisine anlatır gibi açıklar mısın?");
-  await setBtn("model", "Opus 5.5");
+  await setBtn("model", "Opus 5.6");
   await page.waitForTimeout(1400);
   const s3 = await sendMsg();
   check("daha güçlü modele geçiş (Haiku → Opus): fark negatif", s3.ecoU < 0 && s3.ecoK === "model" && s3.fam === "opus", `ecoU ${s3.ecoU}`);
   // 4) Effort önerisi: Maksimum → Orta
-  await setBtn("model", "Sonnet 5.5"); await setBtn("effort", "Maksimum");
+  await setBtn("model", "Sonnet 5.6"); await setBtn("effort", "Maksimum");
   await page.waitForTimeout(1200);
   await typeMsg("Kuantum dolanıklık nedir, basitçe anlatır mısın?");
   const b4 = await banner();

@@ -604,13 +604,13 @@
     "message": "D'après vos retours, je ne pousse pas vers un modèle plus fort pour ce genre de tâche."
   },
   "basis_haiku": {
-    "message": "Anthropic présente Haiku 5.5 comme le modèle « à la latence et au prix les plus bas », pour les tâches simples à gros volume et les sous-agents."
+    "message": "Anthropic destine Haiku 5.5 aux « tâches à gros volume et sensibles à la latence », comme la classification et l'extraction."
   },
   "basis_sonnet": {
-    "message": "Selon Anthropic, Sonnet 5.5 offre « vitesse et performance pour le travail quotidien » : génération de code, analyse de données, création de contenu."
+    "message": "Anthropic décrit Sonnet 5.6 comme « la meilleure combinaison de vitesse et d'intelligence »."
   },
   "basis_opus": {
-    "message": "Anthropic recommande Opus 5.5 pour la programmation complexe et les tâches d'entreprise : grosses refontes, ingénierie système, agents de plusieurs heures."
+    "message": "Anthropic destine Opus 5.6 à « la programmation agentique de longue durée et au travail intellectuel »."
   },
   "basis_fable": {
     "message": "Fable 5.1 offre « les meilleures performances disponibles » : sessions d'agents de plusieurs heures, recherche approfondie en plusieurs étapes."
@@ -1588,7 +1588,7 @@
     "message": "Comment est-ce calculé ?"
   },
   "ecoFormulaTok": {
-    "message": "token = calcul évité ÷ $1 (équivalent en tokens de sortie Sonnet 5.5)"
+    "message": "token = calcul évité ÷ $1 (équivalent en tokens de sortie Sonnet 5.6)"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh (bas / moyen / haut)"
@@ -1667,5 +1667,23 @@
   },
   "dotOver": {
     "message": "$1 en trop"
+  },
+  "promoHalf": {
+    "message": "Offre des fêtes : jusqu'au $1, votre utilisation compte pour moitié dans vos limites (forfaits payants). L'estimation en tient compte."
+  },
+  "advNewer": {
+    "message": "Vous pouvez choisir $2 au lieu de $1 : plus récent, sans consommer plus de limite par token."
+  },
+  "pillSubW": {
+    "message": "de la limite hebdomadaire"
+  },
+  "cardSubW": {
+    "message": "de votre limite hebdomadaire · fourchette probable $1"
+  },
+  "cardIdleSubW": {
+    "message": "Part déjà utilisée de la limite hebdomadaire. Commencez à écrire pour voir une estimation."
+  },
+  "dotKeyW": {
+    "message": "Chaque point vaut 1 % de votre limite hebdomadaire."
   }
 }

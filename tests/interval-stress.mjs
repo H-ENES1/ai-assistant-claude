@@ -39,7 +39,7 @@ for (const [name, sc] of Object.entries(SC)) {
       const prompt = Math.max(8, Math.round(Math.exp(4.2 + 0.9 * gauss())));
       const cls = { type, complexity: Math.min(1, rnd() * 0.5), lengthHint: 1, confidence: "medium", signals: [] };
       const input = { promptTokens: { low: prompt * 0.8, mid: prompt, high: prompt * 1.25 }, attachmentTokens: { low: 0, mid: 0, high: 0 }, history: { messages: 0 },
-        model: "Sonnet 5.5", effort: "Orta", tier, cls, memoryOn: true, now: Date.UTC(2026, 9, 21, 20) };
+        model: "Sonnet 5.6", effort: "Orta", tier, cls, memoryOn: true, now: Date.UTC(2026, 9, 21, 20) };
       const cOn = makeCalib(st.on), cOff = { ...makeCalib(st.off), intervalScale: () => 1, outputScale: () => 1 };
       const fc = { on: forecastMessage({ ...input, calib: cOn }, { samples: 400 }), off: forecastMessage({ ...input, calib: cOff }, { samples: 400 }) };
       const base = outputPrior(cls, { promptTokens: input.promptTokens, attachmentTokens: input.attachmentTokens }, zero);
@@ -63,7 +63,7 @@ for (const [name, sc] of Object.entries(SC)) {
   rows.push({ name, covOn: R.on.cov / R.on.n, covOff: R.off.cov / R.off.n, wOn: med(R.on.w), wOff: med(R.off.w),
     earlyOn: R.on.early / R.on.en, earlyOff: R.off.early / R.off.en, info: R.info / R.all, scale: med(R.scale), oscale: med(R.oscale) });
 }
-console.log(`Yapay kullanıcı: ${USERS} × ${N} mesaj, Pro, Sonnet 5.5. Kapsama hedefi %80 (sıkı, yuvarlamasız). Genişlik = üst ÷ alt (ortanca).`);
+console.log(`Yapay kullanıcı: ${USERS} × ${N} mesaj, Pro, Sonnet 5.6. Kapsama hedefi %80 (sıkı, yuvarlamasız). Genişlik = üst ÷ alt (ortanca).`);
 console.log("senaryo  | kapsama 21–60: kapalı → açık | kapsama 61–120: kapalı → açık | genişlik 61–120: kapalı → açık | aralık çarpanı | cevap oynaklığı çarpanı | karar verilebilen ölçüm");
 for (const r of rows) console.log(`${r.name.padEnd(9)}| %${(100 * r.earlyOff).toFixed(0)} → %${(100 * r.earlyOn).toFixed(0)}`.padEnd(42) + `| %${(100 * r.covOff).toFixed(0)} → %${(100 * r.covOn).toFixed(0)}`.padEnd(32) + `| ${r.wOff.toFixed(1)}× → ${r.wOn.toFixed(1)}×`.padEnd(33) + `| ${r.scale.toFixed(2)}`.padEnd(17) + `| ${r.oscale.toFixed(2)}`.padEnd(26) + `| %${(100 * r.info).toFixed(0)}`);
 if (process.env.JSON) console.log(JSON.stringify(rows));

@@ -8,7 +8,7 @@ Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görün
 1. Geliştirici paneli → Token Forecast for Claude → **Paket → Yeni paket yükle** → `token-tahmin-0.14.0.zip`.
 2. **Mağaza kaydı → English**: eski 5 ekran görüntüsünü ve iki tanıtım görselini sil, `en/` klasöründekileri yükle. Mağaza simgesi: `icon-128.png`.
 3. **Mağaza kaydı → Türkçe**: aynı işi `tr/` klasörüyle yap.
-4. Açıklama metinleri değişmedi. Gizlilik sekmesinde yeni izin ya da yeni veri türü yok; bir şey değiştirme.
+4. Açıklama metinleri değişmedi. Yeni izin ya da yeni veri türü yok (Opus 5.6, Sonnet 5.6 ve tatil kampanyası hesabı aynı verilerle çalışır); Gizlilik sekmesinde bir şey değiştirme.
 5. **İncelemeye gönder**.
 
 ---

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Hayrettin Enes Karalı
 // Açılır pencere: limitler, kalan limitle yapılabilecekler (adım 7), kalibrasyon (adım 10), ayarlar.
 import { makeI18n, duration, clock, LANGS } from "../lib/i18n.js";
-import { capacity, resolveModel, RECOMMEND_LABEL } from "../lib/forecast.js";
+import { capacity, promoAt, resolveModel, RECOMMEND_LABEL } from "../lib/forecast.js";
 import { familyWindow, liveUsage, FAMILY_SHARE_WARN_PCT } from "../lib/usage.js";
 import { makeCalib, migrateCalib } from "../lib/calibrate.js";
 import { SUPPORT_URL, CONTRIB_URL, FEEDBACK_URL } from "../lib/config.js";
@@ -114,7 +114,7 @@ async function render() {
     $("top").dataset.level = levelClass(Math.max(usage.fiveHour?.pct || 0, usage.sevenDay?.pct || 0));
     const showB = (w) => w.key === usage.bottleneck && w.pct >= 50;
     for (const w of [usage.fiveHour, usage.sevenDay].filter(Boolean)) {
-      const row = limitRow(w, showB(w), null, w === usage.fiveHour);
+      const row = limitRow(w, showB(w), null, w === usage.fiveHour || (!d.usage.fiveHour && w === usage.sevenDay)); // Ultra: yalnızca haftalık → büyük blok o
       // Harcama hızı: yalnızca 5 saatlik pencere için
       if (w === usage.fiveHour) {
         const b = burnRate(d.usageHist || []);
@@ -139,6 +139,12 @@ async function render() {
       }
       limits.append(row);
     }
+    const promo = promoAt(d.tier || d.lastContext?.tier);
+    if (promo) {
+      const p = document.createElement("p"); p.className = "small burn"; p.dataset.promo = promo.id;
+      p.textContent = I.t("promoHalf", [new Date(promo.to).toLocaleString(I.locale, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })]);
+      limits.append(p);
+    }
     const extras = (usage.extras || []).filter((w) => w !== fw);
     if (extras.length) {
       const h = document.createElement("h2"); h.textContent = I.t("otherLimits"); limits.append(h);
@@ -153,7 +159,7 @@ async function render() {
   // Plan bilinmiyorsa bu liste hesaplanmaz (plan varsaymak sayıları katlarca saptırır); model adı alt başlıkta yazar
   if (usage && (d.tier || ctx.tier)) {
     const memoryOn = d.settings.memory !== false;
-    const rows = capacity(usage, { model: ctx.model || "Sonnet 5.5", effort: ctx.effort, tier: d.tier || ctx.tier, calib, memoryOn });
+    const rows = capacity(usage, { model: ctx.model || "Sonnet 5.6", effort: ctx.effort, tier: d.tier || ctx.tier, calib, memoryOn });
     const list = $("capList"); list.replaceChildren();
     for (const r of rows) {
       const li = document.createElement("li");
@@ -165,7 +171,7 @@ async function render() {
       if (r.count === 0) li.className = "zero";
       list.append(li);
     }
-    $("capSub").textContent = I.t("capSub", [ctx.model ? ctx.model : "Sonnet 5.5"]);
+    $("capSub").textContent = I.t("capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
     capSec.hidden = rows.length === 0;
   } else capSec.hidden = true;
 

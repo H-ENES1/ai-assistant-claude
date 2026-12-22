@@ -10,7 +10,7 @@ const path = require("path");
 const fs = require("fs");
 const zlib = require("zlib");
 
-const EXT = process.env.TF_EXT || path.resolve(__dirname, "../extension"); // TF_EXT: küçültülmüş mağaza paketini denemek için
+const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya; TF_EXT ile küçültülmüş mağaza paketi denenir
 const OUT = path.resolve(__dirname, "shots");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
@@ -32,7 +32,7 @@ fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:72
 </main>
 <fieldset>
  <div class="ProseMirror" contenteditable="true" role="textbox"></div>
- <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.5</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
+ <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.6</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
 </fieldset>
 <script>
 document.getElementById('send').onclick = async () => {
@@ -48,7 +48,7 @@ document.getElementById('send').onclick = async () => {
 function sse(text, util5h, util7d) {
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}      \n\n`;
   const resets5 = Math.floor((now + 3 * 3600e3) / 1000), resets7 = Math.floor((now + 3 * 86400e3) / 1000);
-  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-5" } }) +
+  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-6" } }) +
     ev("content_block_start", { index: 0, content_block: { type: "thinking" } }) +
     ev("content_block_stop", { index: 0 }) +
     ev("content_block_start", { index: 1, content_block: { type: "text", text: "" } }) +
@@ -90,7 +90,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
     if (u.pathname.endsWith(`/chat_conversations/${CONV}`) && state.convFail) return route.fulfill({ status: 500, contentType: "application/json", body: "{}" });
     if (u.pathname === "/api/organizations/org1/usage") return json({ five_hour: { utilization: state.usage5h, resets_at: new Date(now + 3 * 3600e3).toISOString() }, seven_day: { utilization: state.usage7d, resets_at: new Date(now + 3 * 86400e3).toISOString() }, seven_day_opus: null, seven_day_fable: { utilization: state.usageFable, resets_at: new Date(now + 5 * 86400e3).toISOString() } });
     if (u.pathname.endsWith(`/chat_conversations/${CONV}`)) return json({
-      uuid: CONV, model: "claude-opus-5-5", current_leaf_message_uuid: "m1",
+      uuid: CONV, model: "claude-opus-5-6", current_leaf_message_uuid: "m1",
       chat_messages: [
         { uuid: "h1", parent_message_uuid: "00000000-0000-4000-8000-000000000000", sender: "human", content: [{ type: "text", text: "Merhaba, kuantum tünellemeyi anlatır mısın?" }], created_at: new Date(now - 10 * 60000).toISOString() },
         { uuid: "m1", parent_message_uuid: "h1", sender: "assistant", content: [{ type: "text", text: "Tabii! Kuantum tünelleme, bir parçacığın klasik olarak aşamayacağı bir enerji engelini geçebilmesidir. ".repeat(12) }], created_at: new Date(now - 9 * 60000).toISOString() }
@@ -169,7 +169,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
     // içerik betiği izole dünyada; son hesap sonucu sayfaya yansımaz, panel metninden kontrol ediyoruz
     return document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".card").innerText;
   });
-  check("tip: açıklama, model: Opus 5.5, effort algılandı", /Açıklama/.test(last) && /Opus 5\.5/.test(last) && /orta effort/.test(last), last.split("\n").filter((l) => /Açıklama|Opus|effort/.test(l)).join(" | "));
+  check("tip: açıklama, model: Opus 5.6, effort algılandı", /Açıklama/.test(last) && /Opus 5\.6/.test(last) && /orta effort/.test(last), last.split("\n").filter((l) => /Açıklama|Opus|effort/.test(l)).join(" | "));
   check("geçmiş sohbet API'sinden okundu (2 mesaj, önbellek sıcak + geri sayım)", /2 mesaj/.test(last) && /sıcak · geçmiş \d+ dk/.test(last), (last.match(/Önbellek.*/) || [""])[0]);
 
   // 2) Paneli aç, ekran görüntüsü
@@ -208,7 +208,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   check("× ile gizlenince kayboluyor", !(await bn()).vis || !/show/.test((await bn()).cls));
 
   // 3c) Zor iş + hafif model → yükselt önerisi
-  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Opus 5.5").textContent = "Sonnet 5.5"; });
+  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Opus 5.6").textContent = "Sonnet 5.6"; });
   await ed.click(); await page.keyboard.press("Control+A"); await page.keyboard.press("Backspace");
   await page.keyboard.type("Hidrojen atomu için radyal dalga fonksiyonlarını adım adım türet ve Laguerre polinomlarıyla ilişkisini kanıtla");
   await page.waitForTimeout(900);
@@ -313,18 +313,18 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await sw.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, pillAuto: false } })));
   await page.waitForTimeout(900);
   check("ayar kapanınca hap geri geldi", await page.evaluate(() => getComputedStyle(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".wrap")).display !== "none"));
-  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Sonnet 5.5").textContent = "Opus 5.5"; });
+  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Sonnet 5.6").textContent = "Opus 5.6"; });
 
   // 3f) Fable payı: sahte /usage seven_day_fable %85 döndürür; yalnızca Fable seçiliyken görünür
   await page.waitForTimeout(800);
   const tOpus = await cardText();
   check("Opus seçiliyken Fable payı görünmez", !/Fable payı/.test(tOpus), (tOpus.match(/.*Fable.*/) || [""])[0]);
-  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Opus 5.5").textContent = "Fable 5.2"; });
+  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Opus 5.6").textContent = "Fable 5.2"; });
   await page.waitForFunction(() => /Fable payı/.test(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".card").innerText), null, { timeout: 5000 }).catch(() => {});
   const tFable = await cardText();
   check("Fable 5.2 seçili: kartta Fable payı %85", /Fable payı\s*%85/.test(tFable) && /Fable 5\.2/.test(tFable), (tFable.match(/.*Fable.*/g) || []).join(" | "));
-  check("Fable payı %80'i geçince Opus 5.5'e geç uyarısı", /Fable payın dolmak üzere \(%85\)\. Opus 5\.5'e geç/.test(tFable), (tFable.match(/.*dolmak.*/) || [""])[0]);
-  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Fable 5.2").textContent = "Opus 5.5"; });
+  check("Fable payı %80'i geçince Opus 5.6'e geç uyarısı", /Fable payın dolmak üzere \(%85\)\. Opus 5\.6'e geç/.test(tFable), (tFable.match(/.*dolmak.*/) || [""])[0]);
+  await page.evaluate(() => { [...document.querySelectorAll("fieldset button")].find((b) => b.textContent === "Fable 5.2").textContent = "Opus 5.6"; });
   await page.waitForTimeout(800);
 
   // 4) Görsel ekle
@@ -422,7 +422,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await sw.evaluate(() => chrome.storage.local.get("lastContext").then(({ lastContext }) => chrome.storage.local.set({ lastContext: { ...lastContext, model: "Fable 5.2", at: Date.now() } })));
   await pop.reload(); await pop.waitForTimeout(1000);
   const popFable = await pop.evaluate(() => document.body.innerText);
-  check("popup: Fable seçiliyken 'Fable payı' ve Opus 5.5 uyarısı", /Fable payı \(haftalık\)/.test(popFable) && /Opus 5\.5'e geç/.test(popFable) && !/Haftalık limit · Fable/.test(popFable), (popFable.match(/.*Fable.*/g) || []).join(" | "));
+  check("popup: Fable seçiliyken 'Fable payı' ve Opus 5.6 uyarısı", /Fable payı \(haftalık\)/.test(popFable) && /Opus 5\.6'e geç/.test(popFable) && !/Haftalık limit · Fable/.test(popFable), (popFable.match(/.*Fable.*/g) || []).join(" | "));
   await sw.evaluate((c) => chrome.storage.local.set({ lastContext: c }), ctxBefore);
   await pop.reload(); await pop.waitForTimeout(800);
   const tr = (await storage("trace")).trace || [];
@@ -470,12 +470,12 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   check("popup: haftalık özet satırı", /Son 7 gün: \d+ mesaj/.test(await pop.evaluate(() => document.body.innerText)));
   await sw.evaluate(() => chrome.storage.local.get("sends").then(({ sends = [] }) => {
     const now = Date.now(), H = 3600e3;
-    for (let i = 0; i < 14; i++) sends.push({ id: "x" + i, at: now - (i + 1) * 9 * H, conv: "c" + (i % 4), fam: i % 3 ? "opus" : "sonnet", model: i % 3 ? "opus 5.5" : "sonnet 5.5",
+    for (let i = 0; i < 14; i++) sends.push({ id: "x" + i, at: now - (i + 1) * 9 * H, conv: "c" + (i % 4), fam: i % 3 ? "opus" : "sonnet", model: i % 3 ? "opus 5.6" : "sonnet 5.6",
       type: ["explain", "code_fix", "translate", "math"][i % 4], eff: "medium", peak: i % 2 === 0, cache: i % 5 === 0 ? "cold" : "warm", hist: i % 5 === 0 ? 70000 : 3000,
       pred: 1 + (i % 4), predLo: 0.4, predHi: 3 + (i % 4), predW: 0.1, adv: i % 4 === 2 ? { k: "save", t: "haiku" } : { k: "ok", t: "opus" }, save: i % 4 === 2 ? 1.6 : 0, d: i % 2 ? 2 : null, outHi: 1200,
       dom: ["science", "software", "language", "math"][i % 4], sub: ["physics", "web", "translation", "pure"][i % 4], effRec: ["medium", "medium", "low", "high"][i % 4], effSave: i % 4 === 2 ? 0.4 : 0 });
     // Öğrenme kanıtı için eski ölçümler (28 günden eski: ısı haritasını ve haftalık sayıları etkilemez): hata zamanla azalıyor
-    for (let i = 0; i < 60; i++) sends.push({ id: "o" + i, at: now - (62 - i) * 24 * H * 0.5 - 29 * 24 * H, conv: "o", fam: "sonnet", model: "sonnet 5.5", type: "explain", eff: "medium", peak: false, cache: "warm", hist: 2000,
+    for (let i = 0; i < 60; i++) sends.push({ id: "o" + i, at: now - (62 - i) * 24 * H * 0.5 - 29 * 24 * H, conv: "o", fam: "sonnet", model: "sonnet 5.6", type: "explain", eff: "medium", peak: false, cache: "warm", hist: 2000,
       pred: 4, predLo: 2, predHi: 8, predW: 0.1, adv: { k: "ok", t: "sonnet" }, save: 0, d: Math.max(1, Math.round(4 * (i < 20 ? 2.4 : i < 40 ? 1.6 : 1.1))), outHi: 1200 });
     sends.sort((a, b) => a.at - b.at);
     return chrome.storage.local.set({ sends });
@@ -556,11 +556,11 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   // 11) Denetim: okunamayan değer yerine sayı gösterilmez
   // 11a) Model seçici okunamıyor ama sohbetin modeli API'den biliniyor → sayı kalır, kaynağı yazar
   const setModel = (pg, from, to) => pg.evaluate(([a, b]) => { [...document.querySelectorAll("fieldset button")].find((x) => x.textContent === a).textContent = b; }, [from, to]);
-  await setModel(page, "Opus 5.5", "Akıllı");
+  await setModel(page, "Opus 5.6", "Akıllı");
   await page.waitForFunction(() => /sohbetten okundu/.test(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".card").innerText), null, { timeout: 5000 }).catch(() => {});
   const tChat = await cardText();
-  check("model seçici okunamadı, sohbetin modeli kullanıldı ve işaretlendi", /Opus 5\.5 \(sohbetten okundu\)/.test(tChat) && (await head()).startsWith("≈"), (tChat.match(/Model.*/) || [""])[0]);
-  await setModel(page, "Akıllı", "Opus 5.5");
+  check("model seçici okunamadı, sohbetin modeli kullanıldı ve işaretlendi", /Opus 5\.6 \(sohbetten okundu\)/.test(tChat) && (await head()).startsWith("≈"), (tChat.match(/Model.*/) || [""])[0]);
+  await setModel(page, "Akıllı", "Opus 5.6");
   // 11b) Yeni sohbet + okunamayan model → "Okunamadı", sayı yok, gönderim kalibrasyona yazılmaz
   const pn = await ctx.newPage();
   await pn.goto("https://claude.ai/new");
@@ -571,7 +571,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await pn.keyboard.type("Kuantum dolanıklık nedir, basitçe açıklar mısın?");
   await pn.waitForFunction(() => document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".head").textContent.startsWith("≈"), null, { timeout: 5000 }).catch(() => {});
   const okHead = await head2();
-  await setModel(pn, "Opus 5.5", "Akıllı");
+  await setModel(pn, "Opus 5.6", "Akıllı");
   await pn.waitForFunction(() => !document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".head").textContent.startsWith("≈"), null, { timeout: 5000 }).catch(() => {});
   const unHead = await head2(), unCard = await card2();
   const unBanner = await pn.evaluate(() => /show/.test(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".banner").className));
@@ -619,7 +619,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   // 12) Denetim: kalibrasyon verisi sessizce silinmez
   const calNow = (await storage("calib")).calib;
   await sw.evaluate((c) => chrome.storage.local.set({ calib: { ...c, version: 99 } }), calNow);
-  await pop.evaluate(() => chrome.runtime.sendMessage({ type: "calib:observe", list: [{ at: Date.now(), tier: "claude_pro", window: "session", delta: 1, cost: 50000, predicted: { low: 0.5, mid: 1, high: 3 }, type: "explain", outTokens: 400, outMuNoAdj: 6, model: "opus 5.5" }] }));
+  await pop.evaluate(() => chrome.runtime.sendMessage({ type: "calib:observe", list: [{ at: Date.now(), tier: "claude_pro", window: "session", delta: 1, cost: 50000, predicted: { low: 0.5, mid: 1, high: 3 }, type: "explain", outTokens: 400, outMuNoAdj: 6, model: "opus 5.6" }] }));
   const cb = await storage(["calib", "calibBackup"]);
   check("daha yeni sürümün kalibrasyonu silinmedi: yedeğe alındı", cb.calibBackup?.version === 99 && cb.calibBackup?.data?.stats?.n === calNow.stats.n && cb.calib?.version === 1 && cb.calib?.stats?.n === 1, JSON.stringify({ yedek: cb.calibBackup?.data?.stats, yeni: cb.calib?.stats }));
   await sw.evaluate((c) => chrome.storage.local.set({ calib: c }).then(() => chrome.storage.local.remove("calibBackup")), calNow);

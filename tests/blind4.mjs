@@ -54,7 +54,7 @@ cases.forEach((c, i) => {
 
 // ---------- Ölçüm ----------
 const LIGHT = new Set(["short_qa", "translate", "rewrite", "summarize"]);
-const FAMILY_MODEL = { haiku: "haiku 5.5", sonnet: "sonnet 5.5", opus: "opus 5.5", fable: "fable 5.1" };
+const FAMILY_MODEL = { haiku: "haiku 5.5", sonnet: "sonnet 5.6", opus: "opus 5.6", fable: "fable 5.2" };
 const run = (q) => {
   const rules = classify(q, { useModel: false }), cls = classify(q);
   const dom = detectDomain(q, cls);

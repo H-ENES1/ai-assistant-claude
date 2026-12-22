@@ -39,12 +39,12 @@ const run = (q, model) => {
 };
 let fail = 0;
 const ok = (name, cond, info = "") => { console.log(`${cond ? "✓" : "✗"} ${name}${info ? " — " + info : ""}`); if (!cond) fail++; };
-for (const model of ["Opus 5.5", "Sonnet 5.5"]) {
+for (const model of ["Opus 5.6", "Sonnet 5.6"]) {
   const bad = TRAPS.map((q) => [q, run(q, model)]).filter(([, r]) => /^Haiku/.test(r.a.suggested || ""));
   ok(`${model}: ${TRAPS.length} tuzak cümlenin hiçbirinde Haiku önerilmiyor`, bad.length === 0, bad.map(([q]) => q.slice(0, 50)).join(" | "));
 }
 const notLight = TRAPS.filter((q) => ["translate", "summarize", "rewrite"].includes(classify(q).type));
 ok("tuzak cümleler çeviri/özet/düzeltme tipine düşmüyor", notLight.length === 0, notLight.map((q) => q.slice(0, 50)).join(" | "));
-for (const [q] of CONTROLS) ok("gerçek istek hâlâ Haiku alıyor: " + q.slice(0, 40), /^Haiku/.test(run(q, "Sonnet 5.5").a.suggested || ""));
+for (const [q] of CONTROLS) ok("gerçek istek hâlâ Haiku alıyor: " + q.slice(0, 40), /^Haiku/.test(run(q, "Sonnet 5.6").a.suggested || ""));
 console.log(fail ? `\n${fail} hata` : "\ntüm tuzak testleri geçti");
 process.exit(fail ? 1 : 0);

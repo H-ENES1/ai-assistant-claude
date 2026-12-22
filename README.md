@@ -64,7 +64,7 @@ From Low to Max: which effort level is enough for this task, and how much limit 
 
 ### It looks at the task, not the word
 
-<img src="site/img/en/tuzak.png" alt="Sonnet 5.5 suggested for a request to build a website that includes a translation system; Haiku is not suggested" width="560">
+<img src="site/img/en/tuzak.png" alt="Sonnet 5.6 suggested for a request to build a website that includes a translation system; Haiku is not suggested" width="560">
 
 "I need a website with a translation system" is a build job, not a translation. The extension tells the difference and does not suggest Haiku. The automated tests contain 15 trap sentences like this plus real translation requests.
 

@@ -8,7 +8,7 @@ const path = require("path");
 const fs = require("fs");
 const zlib = require("zlib");
 
-const EXT = path.resolve(__dirname, "../extension");
+const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya: görüntüler olağan sayıları gösterir
 const OUT = path.resolve(__dirname, "shots");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
@@ -25,7 +25,7 @@ fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:72
 </main>
 <fieldset>
  <div class="ProseMirror" contenteditable="true" role="textbox"></div>
- <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.5</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
+ <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.6</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
 </fieldset>
 <script>
 document.getElementById('send').onclick = async () => {
@@ -41,7 +41,7 @@ document.getElementById('send').onclick = async () => {
 function sse(text, util5h, util7d) {
   const ev = (type, data) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}      \n\n`;
   const resets5 = Math.floor((now + 3 * 3600e3) / 1000), resets7 = Math.floor((now + 3 * 86400e3) / 1000);
-  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-5" } }) +
+  return ev("message_start", { message: { uuid: "m2", model: "claude-opus-5-6" } }) +
     ev("content_block_start", { index: 0, content_block: { type: "thinking" } }) +
     ev("content_block_stop", { index: 0 }) +
     ev("content_block_start", { index: 1, content_block: { type: "text", text: "" } }) +
@@ -88,7 +88,7 @@ async function seed(sw, lang) {
     const type = types[Math.floor(rnd() * types.length)];
     const prompt = Math.max(10, Math.round(Math.exp(4.4 + 0.8 * gauss())));
     const cls = { type, complexity: 0.2, lengthHint: 1, confidence: "high", signals: [] };
-    const inp = { promptTokens: { low: prompt * .8, mid: prompt, high: prompt * 1.25 }, attachmentTokens: { low: 0, mid: 0, high: 0 }, history: { messages: 0 }, model: "Sonnet 5.5", effort: "Orta", tier, cls, memoryOn: true };
+    const inp = { promo: false, promptTokens: { low: prompt * .8, mid: prompt, high: prompt * 1.25 }, attachmentTokens: { low: 0, mid: 0, high: 0 }, history: { messages: 0 }, model: "Sonnet 5.6", effort: "Orta", tier, cls, memoryOn: true };
     const fc = forecastMessage({ ...inp, calib: makeCalib(st) }, { samples: 300 });
     const base = outputPrior(cls, { promptTokens: inp.promptTokens, attachmentTokens: inp.attachmentTokens }, zero);
     const out = Math.exp(base.mu + 0.5 + 0.6 * gauss());
@@ -98,12 +98,12 @@ async function seed(sw, lang) {
     const d = Math.floor(cum) - before; if (cum > 100) cum -= 80;
     st = observe(st, { at: Date.now() - (120 - i) * 3 * H, tier, window: "session", delta: d, cost, predicted: fc.pct.session, type, outTokens: out, outMuNoAdj: base.mu }).state;
     const at = Date.now() - (120 - i) * 3.5 * H;
-    sends.push({ id: "s" + i, at, conv: "c" + (i % 6), fam: i % 5 === 0 ? "opus" : i % 3 === 0 ? "haiku" : "sonnet", model: i % 5 === 0 ? "opus 5.5" : "sonnet 5.5", type, eff: i % 7 === 0 ? "max" : "medium",
+    sends.push({ id: "s" + i, at, conv: "c" + (i % 6), fam: i % 5 === 0 ? "opus" : i % 3 === 0 ? "haiku" : "sonnet", model: i % 5 === 0 ? "opus 5.6" : "sonnet 5.6", type, eff: i % 7 === 0 ? "max" : "medium",
       peak: new Date(at).getUTCHours() >= 12 && new Date(at).getUTCHours() < 18, cache: i % 9 === 0 ? "cold" : "warm", hist: i % 9 === 0 ? 60000 : 3000,
       pred: fc.pct.session.mid, predLo: fc.pct.session.low, predHi: fc.pct.session.high, predW: fc.pct.weekly.mid, adv: type === "translate" || type === "short_qa" ? { k: "save", t: "haiku" } : { k: "ok", t: "sonnet" },
       save: type === "translate" ? 0.4 : 0, d, outHi: 1500, dom: doms[type][0], sub: doms[type][1], effRec: i % 7 === 0 ? "medium" : "medium", effSave: i % 7 === 0 ? 0.35 : 0,
-      // su/enerji bölümü dolu görünsün: çevirilerde Opus 5.5 yerine önerilen Haiku 5.5'e geçilmiş gibi (fark aynı tahmin motorundan)
-      ...(type === "translate" ? { ecoU: Math.round(forecastMessage({ ...inp, model: "Opus 5.5" }, { samples: 200 }).cost.mid - forecastMessage({ ...inp, model: "Haiku 5.5" }, { samples: 200 }).cost.mid), ecoK: "model" } : {}) });
+      // su/enerji bölümü dolu görünsün: çevirilerde Opus 5.6 yerine önerilen Haiku 5.5'e geçilmiş gibi (fark aynı tahmin motorundan)
+      ...(type === "translate" ? { ecoU: Math.round(forecastMessage({ ...inp, model: "Opus 5.6" }, { samples: 200 }).cost.mid - forecastMessage({ ...inp, model: "Haiku 5.5" }, { samples: 200 }).cost.mid), ecoK: "model" } : {}) });
   }
   await sw.evaluate((o) => chrome.storage.local.set(o), { calib: st, sends });
   return st;
@@ -124,7 +124,7 @@ async function seed(sw, lang) {
     if (u.pathname === "/api/organizations") return json([{ uuid: "org1", capabilities: ["chat", "claude_pro"], rate_limit_tier: "default_claude_ai" }]);
     if (u.pathname === "/api/organizations/org1/usage") return json({ five_hour: { utilization: state.usage5h, resets_at: new Date(now + 3 * 3600e3).toISOString() }, seven_day: { utilization: state.usage7d, resets_at: new Date(now + 3 * 86400e3).toISOString() }, seven_day_opus: null });
     if (u.pathname.endsWith(`/chat_conversations/${CONV}`)) return json({
-      uuid: CONV, model: "claude-opus-5-5", current_leaf_message_uuid: "m1",
+      uuid: CONV, model: "claude-opus-5-6", current_leaf_message_uuid: "m1",
       chat_messages: [
         { uuid: "h1", parent_message_uuid: "00000000-0000-4000-8000-000000000000", sender: "human", content: [{ type: "text", text: "Merhaba, kuantum tünellemeyi anlatır mısın?" }], created_at: new Date(now - 10 * 60000).toISOString() },
         { uuid: "m1", parent_message_uuid: "h1", sender: "assistant", content: [{ type: "text", text: "Tabii! Kuantum tünelleme, bir parçacığın klasik olarak aşamayacağı bir enerji engelini geçebilmesidir. ".repeat(12) }], created_at: new Date(now - 9 * 60000).toISOString() }
@@ -159,7 +159,7 @@ async function seed(sw, lang) {
     await page.evaluate(({ user, eff, med, lang }) => {
       document.querySelector('[data-testid="user-message"]').textContent = user;
       const btns = [...document.querySelectorAll("fieldset button")];
-      btns[0].textContent = "Sonnet 5.5"; btns[1].textContent = eff; btns[2].textContent = lang === "tr" ? "Gönder" : "Send";
+      btns[0].textContent = "Sonnet 5.6"; btns[1].textContent = eff; btns[2].textContent = lang === "tr" ? "Gönder" : "Send";
     }, { user: tx.user, eff: tx.eff.max, med: tx.eff.med, lang });
     const ed = page.locator(".ProseMirror");
     const sh = (fn) => page.evaluate(fn);
@@ -183,7 +183,7 @@ async function seed(sw, lang) {
     await type(tx.trap); await click(".pill"); await page.waitForTimeout(600); await vis(".banner", false);
     await page.screenshot({ path: path.join(dir, "kart.png"), clip: await box([".card", ".pill"], 64), omitBackground: true });
     await sw.evaluate(() => chrome.storage.local.get("usage").then(({ usage }) => { usage.fiveHour.pct = 99; return chrome.storage.local.set({ usage }); }));
-    await click(".pill"); await page.evaluate(() => { const b = [...document.querySelectorAll("fieldset button")]; b[0].textContent = "Opus 5.5"; });
+    await click(".pill"); await page.evaluate(() => { const b = [...document.querySelectorAll("fieldset button")]; b[0].textContent = "Opus 5.6"; });
     await type(lang === "tr" ? "Hidrojen atomu için radyal dalga fonksiyonlarını adım adım türet ve Laguerre polinomlarıyla ilişkisini kanıtla." : "Derive the radial wave functions of the hydrogen atom step by step and prove their relation to the Laguerre polynomials.");
     await page.waitForTimeout(700); await click(".pill"); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(dir, "uyari.png"), clip: await box([".card", ".pill"], 64), omitBackground: true });

@@ -15,7 +15,7 @@
 // Önsel değerler forecast.js'den gelir. Durum chrome.storage.local'da "calib" anahtarında saklanır
 // ve yalnızca arka plan servisi tarafından yazılır (sekmeler arası çakışma olmasın diye).
 
-import { kPrior, peakPrior, communityK, CLAUDE_OUTPUT_PRIOR, PLAN_CAPS } from "./forecast.js";
+import { kPrior, peakPrior, communityK, CLAUDE_OUTPUT_PRIOR, PLAN_CAPS, PEAK, isPeak, promoAt } from "./forecast.js";
 
 // Şema geçmişi (şema değişirse CALIB_VERSION artır ve MIGRATIONS'a adım ekle; eski veriyi SİLME):
 //   1 — 0.9.x–0.12.x: { version, k: { plan: { session | weekly | session_peak: { a, b, n, at } } },
@@ -109,14 +109,38 @@ export function migrateCalib(raw) {
   if (!Array.isArray(cur.log) || log.length !== cur.log.length) repaired = true;
   const statsOk = isObj(cur.stats) && Number.isFinite(cur.stats.n) && Number.isFinite(cur.stats.inRange);
   if (!statsOk) repaired = true;
-  if (!migrated && !repaired) return { state: cur, status: "ok" };
+  if (!migrated && !repaired) { const fx = fixPromo(cur); return fx ? { state: fx, status: "repaired" } : { state: cur, status: "ok" }; }
   const state = {
     ...cur, version: CALIB_VERSION, k,
     out: { global: g || { w: 0, s: 0 }, types },
     log,
     stats: { n: Math.max(0, fin(cur.stats?.n)), inRange: Math.max(0, fin(cur.stats?.inRange)) }
   };
-  return { state, status: migrated ? "migrated" : "repaired" };
+  return { state: fixPromo(state) || state, status: migrated ? "migrated" : "repaired" };
+}
+
+// Kampanyayı bilmeyen sürümün (≤ 0.13.2) kampanya sırasında kaydettiği ölçümler olduğu gibi (yarım) işlenmişti. Günlükteki
+// her böyle ölçümün eksik payı eklenir: Δ gerçekte Δ / mul olmalıydı. Bir kez yapılır (günlük satırına pm yazılır). Haftalık
+// pencerenin günlüğü tutulmadığı için haftalık toplam, 5 saatliğin düzeltme oranıyla ölçeklenir. Değişiklik yoksa null.
+function fixPromo(st) {
+  const add = {};
+  for (const e of st.log || []) {
+    if (e.pm !== undefined || !e.accepted || !(e.delta >= 0) || !st.k?.[e.tier]) continue;
+    const p = promoAt(e.tier, e.at);
+    if (!p) continue;
+    const g = (add[e.tier] ||= { session: 0, session_peak: 0, ids: [] });
+    g[PEAK.tiers.includes(e.tier) && st.k[e.tier].session_peak && isPeak(new Date(e.at)) ? "session_peak" : "session"] += e.delta * (1 / p.mul - 1);
+    g.ids.push(e);
+  }
+  if (!Object.keys(add).length) return null;
+  const out = structuredClone(st), done = new Map(Object.values(add).flatMap((g) => g.ids).map((e) => [e, promoAt(e.tier, e.at).mul]));
+  for (const [tier, g] of Object.entries(add)) {
+    const w = out.k[tier]; let before = 0, plus = 0;
+    for (const win of ["session", "session_peak"]) if (w[win]) { before += w[win].a; plus += g[win]; w[win].a += g[win]; }
+    if (w.weekly && before > 0) w.weekly.a *= (before + plus) / before;
+  }
+  out.log = st.log.map((e) => (done.has(e) ? { ...e, pm: done.get(e) } : e));
+  return out;
 }
 
 // Arka planın tek yazma yolu: depodaki durumu taşır, gözlemleri işler. Depodaki veri okunamıyorsa
@@ -196,7 +220,7 @@ export function makeCalib(state) {
 }
 
 // Bir gözlemi işler. obs:
-// { at, tier, window: "session"|"weekly", delta, cost, peakMul, predicted: {low, mid, high},
+// { at, tier, window: "session"|"weekly", delta, cost, peakMul (süreli kampanya katsayısı, yoksa 1), predicted: {low, mid, high},
 //   type, outTokens, outMuNoAdj, conv, model }
 // Döner: { state, accepted, reason }
 export function observe(state, obs) {
@@ -261,7 +285,7 @@ export function observe(state, obs) {
   if (obs.window !== "weekly") {
     st.log.push({
       at: now, tier: obs.tier, model: obs.model, type: obs.type,
-      delta: obs.delta, pred: obs.predicted ? [round2(obs.predicted.low), round2(obs.predicted.mid), round2(obs.predicted.high)] : null,
+      delta: obs.delta, pm: obs.peakMul || 1, pred: obs.predicted ? [round2(obs.predicted.low), round2(obs.predicted.mid), round2(obs.predicted.high)] : null,
       cost: Math.round(obs.cost || 0), out: obs.outTokens || 0, accepted, reason
     });
     if (st.log.length > MAX_LOG) st.log.splice(0, st.log.length - MAX_LOG);

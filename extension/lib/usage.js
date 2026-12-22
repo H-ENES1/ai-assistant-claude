@@ -7,7 +7,8 @@
 const BASE = "https://claude.ai/api";
 
 // Plan tespiti (lugia19/Claude-Usage-Extension yöntemi): raven_type → Team; "claude_max" yeteneği
-// + rate_limit_tier içinde "5x" → Max 5x, değilse Max 20x; "claude_pro" → Pro; aksi halde Free.
+// + rate_limit_tier içinde "5x" → Max (eski adı Max 5x), değilse Ultra (eski adı Max 20x); "claude_pro" → Pro; aksi halde Free.
+// Ultra adı 30 Ekim 2026'da geldi; yeteneğin adı "claude_ultra" gibi değişirse de Ultra sayılır (Free sanılmasın).
 // Biçim tanınmıyorsa (capabilities dizi değil) null döner: plan "okunamadı" sayılır, ücretsiz varsayılmaz
 // (yanlış plan, tahmini 8 kata kadar saptırır).
 export function tierFromOrg(org) {
@@ -15,6 +16,7 @@ export function tierFromOrg(org) {
   if (!Array.isArray(org.capabilities)) return org.raven_type ? "claude_team" : null;
   const caps = org.capabilities;
   if (org.raven_type) return "claude_team";
+  if (caps.some((c) => /^claude_ultra/.test(String(c)))) return "claude_max_20x";
   if (caps.includes("claude_max")) return String(org.rate_limit_tier || "").includes("5x") ? "claude_max_5x" : "claude_max_20x";
   if (caps.includes("claude_pro")) return "claude_pro";
   return "claude_free";

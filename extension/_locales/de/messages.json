@@ -604,13 +604,13 @@
     "message": "Nach deinem Feedback dränge ich bei solchen Aufgaben nicht zu einem stärkeren Modell."
   },
   "basis_haiku": {
-    "message": "Anthropic positioniert Haiku 5.5 als Modell mit „der niedrigsten Latenz und dem niedrigsten Preis“, für einfache Aufgaben mit hohem Volumen und Sub-Agenten."
+    "message": "Anthropic führt Haiku 5.5 für „latenzkritische Aufgaben mit hohem Volumen“, etwa Klassifizierung und Extraktion."
   },
   "basis_sonnet": {
-    "message": "Laut Anthropic bietet Sonnet 5.5 „Tempo und Leistung für den Arbeitsalltag“: Codegenerierung, Datenanalyse, Inhaltserstellung."
+    "message": "Anthropic beschreibt Sonnet 5.6 als „die beste Kombination aus Tempo und Intelligenz“."
   },
   "basis_opus": {
-    "message": "Anthropic empfiehlt Opus 5.5 für komplexes Programmieren und Unternehmensaufgaben: große Refactorings, Systems Engineering, mehrstündige Agenten."
+    "message": "Anthropic führt Opus 5.6 für „lang laufendes agentisches Programmieren und Wissensarbeit“."
   },
   "basis_fable": {
     "message": "Fable 5.1 ist „die höchste verfügbare Leistung“: mehrstündige Agentensitzungen, mehrstufige Tiefenrecherche."
@@ -1667,5 +1667,23 @@
   },
   "dotOver": {
     "message": "$1 passt nicht"
+  },
+  "promoHalf": {
+    "message": "Feiertagsaktion: Bis $1 zählt deine Nutzung nur halb auf deine Limits (bezahlte Tarife). Die Schätzung berücksichtigt das."
+  },
+  "advNewer": {
+    "message": "Statt $1 kannst du $2 wählen: neuer, und pro Token wird nicht mehr von deinem Limit verbraucht."
+  },
+  "pillSubW": {
+    "message": "des Wochenlimits"
+  },
+  "cardSubW": {
+    "message": "deines Wochenlimits · wahrscheinlicher Bereich $1"
+  },
+  "cardIdleSubW": {
+    "message": "Bisher genutztes Wochenlimit. Fang an zu tippen, um eine Schätzung zu sehen."
+  },
+  "dotKeyW": {
+    "message": "Jeder Punkt ist 1 % deines Wochenlimits."
   }
 }

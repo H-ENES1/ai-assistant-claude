@@ -242,7 +242,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
       <label class="sr" for="prompt" data-i="lab"></label><textarea id="prompt" spellcheck="false"></textarea>
       <div class="chips" id="presets"></div>
       <div class="sel">
-        <label><span data-i="cModel"></span><select id="model"><option>Haiku 5.5</option><option selected>Sonnet 5.5</option><option>Opus 5.5</option><option>Fable 5.2</option></select></label>
+        <label><span data-i="cModel"></span><select id="model"><option>Haiku 5.5</option><option selected>Sonnet 5.6</option><option>Opus 5.6</option><option>Fable 5.2</option></select></label>
         <label><span data-i="cEffort"></span><select id="effort"><option value="low" data-i="eLow"></option><option value="medium" data-i="eMed"></option><option value="high" selected data-i="eHigh"></option><option value="xhigh" data-i="eXh"></option><option value="max" data-i="eMax"></option></select></label>
         <label><span data-i="cPlan"></span><select id="plan"><option value="claude_free" selected>Free</option><option value="claude_pro">Pro</option><option value="claude_max_5x">Max 5x</option><option value="claude_max_20x">Max 20x</option></select></label>
         <label><span data-i="cChat"></span><select id="chat"><option value="new" data-i="chNew"></option><option value="mid" data-i="chMid"></option><option value="long" data-i="chLong"></option></select></label>
@@ -391,7 +391,7 @@ const TIKO = ["......YY......", "......KK......", ...HEAD, ...BODY.map((q, i) =>
 const TIKO_SVG = `<svg viewBox="0 0 14 17" focusable="false">${TIKO.map((r, y) => [...r].map((c, x) => (c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`)).join("")).join("")}${PUP.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL.K}"/>`).join("")}</svg>`;
 
 // ---- Hikâyenin sayıları: eklentinin tahmin motoru (statik sayfada derlemede hesaplanıp #story'ye yazılır) ----
-const MODELS = [["Haiku 5.5", 0.5], ["Sonnet 5.5", 2], ["Opus 5.5", 4], ["Fable 5.2", 10]], EFF = ["low", "medium", "high", "xhigh", "max"];
+const MODELS = [["Haiku 5.5", 0.5], ["Sonnet 5.6", 2], ["Opus 5.6", 4], ["Fable 5.2", 10]], EFF = ["low", "medium", "high", "xhigh", "max"];
 let ST = null;
 function run(text, model, effort, tier, history) {
   const lim = ["other", "cyrillic", "cjk"].includes(TF.textLanguage(text)); // iş türü analizi yalnız Türkçe ve İngilizce
@@ -417,8 +417,8 @@ function advHead(a) {
 }
 const TWO = () => (lang === "tr" ? ["Bu paragrafı İngilizceye çevir: Yarın sabahki toplantıya katılamayacağım.", "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş"] : ["Translate this paragraph into Turkish: I can't make tomorrow morning's meeting.", "I need a website built with a translation system, it is a hard job"]);
 function buildStory() {
-  const text = U().pt[2], th = EFF.map((e) => run(text, "Sonnet 5.5", e, "claude_free")), P = th[2].fc.pct.session;
-  const mod = TWO().map((x, i) => { const r = run(x, i ? "Haiku 5.5" : "Opus 5.5", i ? "medium" : "high", "claude_free"); return { x, k: MODELS.findIndex((m) => m[0] === (r.a.suggested || r.a.current)), t: advHead(r.a).title }; });
+  const text = U().pt[2], th = EFF.map((e) => run(text, "Sonnet 5.6", e, "claude_free")), P = th[2].fc.pct.session;
+  const mod = TWO().map((x, i) => { const r = run(x, i ? "Haiku 5.5" : "Opus 5.6", i ? "medium" : "high", "claude_free"); return { x, k: MODELS.findIndex((m) => m[0] === (r.a.suggested || r.a.current)), t: advHead(r.a).title }; });
   return { m: Math.round(th[2].pt.mid), r: Math.round(th[2].fc.output.mid), th: th.map((q) => Math.round(q.fc.thinking.mid)), fit: [58, P.mid, P.high], mod };
 }
 

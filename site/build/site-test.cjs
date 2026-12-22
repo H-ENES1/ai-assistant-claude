@@ -87,7 +87,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
       await p.fill("#prompt", l === "tr" ? "Çeviri sistemi olan bir web sitesi yaptıracağım, bu zor bir iş" : "I need a website built with a translation system, it is a hard job"); await p.waitForTimeout(300);
       const ad = await p.textContent("#adv"); ok(`${T} demo: çeviri sitesi için Haiku önerilmiyor`, ad.length > 8 && !/^[^.]*Haiku/.test(ad), ad.slice(0, 90));
     }
-    await p.selectOption("#model", "Opus 5.5"); await p.selectOption("#effort", "max"); await p.click("#preset-4"); await p.fill("#used", "98"); await p.waitForTimeout(1500);
+    await p.selectOption("#model", "Opus 5.6"); await p.selectOption("#effort", "max"); await p.click("#preset-4"); await p.fill("#used", "98"); await p.waitForTimeout(1500);
     d = await dots(); const w = await p.evaluate(() => ({ warn: !!document.querySelector("#adv .warn"), v: document.getElementById("usedV").textContent }));
     ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 60, JSON.stringify({ ...w, ...d }));
     await go("modeller", 600); await p.click("#bub button >> nth=1"); const mo = await p.textContent("#modO"); ok(`${T} modeller: ikinci istekte öneri değişiyor`, mo === st.mod[1].t && st.mod[0].k === 0 && st.mod[1].k >= 1, mo);

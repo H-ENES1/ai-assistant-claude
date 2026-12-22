@@ -604,13 +604,13 @@
     "message": "あなたのフィードバックに基づき、この種の作業ではより強力なモデルを勧めません。"
   },
   "basis_haiku": {
-    "message": "Anthropic は Haiku 5.5 を「最も低遅延・低価格」のモデルと位置づけ、大量の単純作業やサブエージェント向けとしています。"
+    "message": "Anthropic は Haiku 5.5 を、分類や抽出などの「大量かつ低遅延が求められる作業」向けとしています。"
   },
   "basis_sonnet": {
-    "message": "Anthropic によると、Sonnet 5.5 は「日常業務のための速度と性能」を備え、コード生成・データ分析・コンテンツ作成に向きます。"
+    "message": "Anthropic は Sonnet 5.6 を「速度と知能の最良の組み合わせ」と説明しています。"
   },
   "basis_opus": {
-    "message": "Anthropic は、複雑なコーディングや企業向け作業（大規模なリファクタリング、システム設計、数時間にわたるエージェント）に Opus 5.5 を推奨しています。"
+    "message": "Anthropic は Opus 5.6 を「長時間のエージェント型コーディングと知識労働」向けとしています。"
   },
   "basis_fable": {
     "message": "Fable 5.1 は「利用可能な最高性能」で、数時間のエージェントセッションや多段階の深い調査に向きます。"
@@ -1588,7 +1588,7 @@
     "message": "計算方法"
   },
   "ecoFormulaTok": {
-    "message": "token = 回避した計算量 ÷ $1（Sonnet 5.5 の出力トークン換算）"
+    "message": "token = 回避した計算量 ÷ $1（Sonnet 5.6 の出力トークン換算）"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh（低 / 中 / 高）"
@@ -1667,5 +1667,23 @@
   },
   "dotOver": {
     "message": "$1 超過"
+  },
+  "promoHalf": {
+    "message": "ホリデー特典：$1 まで、使用量は上限に対して半分だけ数えられます（有料プラン）。見積もりに反映済みです。"
+  },
+  "advNewer": {
+    "message": "$1 の代わりに $2 を選べます。より新しく、トークンあたりの上限消費は増えません。"
+  },
+  "pillSubW": {
+    "message": "（週間上限）"
+  },
+  "cardSubW": {
+    "message": "週間上限に対して · 想定範囲 $1"
+  },
+  "cardIdleSubW": {
+    "message": "これまでに使った週間上限の割合です。入力を始めると見積もりが表示されます。"
+  },
+  "dotKeyW": {
+    "message": "1つの点が週間上限の1%です。"
   }
 }

@@ -604,13 +604,13 @@
     "message": "Based on your feedback I don't push a stronger model for tasks like this."
   },
   "basis_haiku": {
-    "message": "Anthropic positions Haiku 5.5 as \"the lowest latency and price\" model, for high-volume, simple tasks and sub-agent work."
+    "message": "Anthropic lists Haiku 5.5 for \"high-volume, latency-sensitive tasks\", such as classification and extraction."
   },
   "basis_sonnet": {
-    "message": "Per Anthropic, Sonnet 5.5 offers \"speed and capability for everyday workloads\": code generation, data analysis, content creation."
+    "message": "Anthropic describes Sonnet 5.6 as \"the best combination of speed and intelligence\"."
   },
   "basis_opus": {
-    "message": "Anthropic recommends Opus 5.5 for complex coding and enterprise work: large refactors, systems engineering, multi-hour agents."
+    "message": "Anthropic lists Opus 5.6 for \"long-running agentic coding and knowledge work\"."
   },
   "basis_fable": {
     "message": "Fable 5.1 is \"the highest available capability\": multi-hour agent sessions, multistep deep research."
@@ -1588,7 +1588,7 @@
     "message": "How is this calculated?"
   },
   "ecoFormulaTok": {
-    "message": "token = avoided compute ÷ $1 (Sonnet 5.5 output-token equivalent)"
+    "message": "token = avoided compute ÷ $1 (Sonnet 5.6 output-token equivalent)"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh (low / mid / high)"
@@ -1667,5 +1667,23 @@
   },
   "dotOver": {
     "message": "$1 won't fit"
+  },
+  "promoHalf": {
+    "message": "Holiday offer: until $1 your usage counts half toward your limits (paid plans). The estimate includes it."
+  },
+  "advNewer": {
+    "message": "You could pick $2 instead of $1: it is newer and doesn't use more of your limit per token."
+  },
+  "pillSubW": {
+    "message": "of weekly limit"
+  },
+  "cardSubW": {
+    "message": "of your weekly limit · likely range $1"
+  },
+  "cardIdleSubW": {
+    "message": "Weekly limit used so far. Start typing to see an estimate."
+  },
+  "dotKeyW": {
+    "message": "Each dot is 1% of your weekly limit."
   }
 }
