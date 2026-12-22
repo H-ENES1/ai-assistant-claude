@@ -1,0 +1,95 @@
+<!doctype html><meta charset="utf-8">
+<!-- Tanıtım videosu "nokta" (22.12.2026). window.render(t) tek kare çizer, durum tutmaz. ?v=yt|li&lang=tr|en&w=&h= -->
+<style>@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin.woff2);font-weight:200 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin-ext.woff2);font-weight:200 900;unicode-range:U+100-130,U+132-2AF,U+2248}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin.woff2);font-weight:100 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin-ext.woff2);font-weight:100 900;unicode-range:U+100-130,U+132-2AF,U+2248}body{margin:0;background:#fff;font-family:Unb,One}canvas{display:block}</style>
+<canvas id="c"></canvas><p style="font:700 9px Unb">ığşİĞŞ≈</p><p style="font:500 9px One">ığşİĞŞ≈</p>
+<script src="veri.js"></script><script src="../qr.js"></script>
+<script>
+const P = new URLSearchParams(location.search), V = P.get("v") || "yt", LG = P.get("lang") || "tr", W = +P.get("w") || 1920, H = +P.get("h") || 1080, D = VERI[LG], tall = H > W;
+const cv = document.getElementById("c"), g = cv.getContext("2d"); cv.width = W; cv.height = H;
+const INK = "#0d0e16", BLUE = "#1d4dff", YEL = "#ffd02f", RED = "#ff4b2b", PALE = "#d3d7e6", TAU = Math.PI * 2;
+const tr = LG === "tr", bdH = Math.round(D.main.bd.history * 100), pc = (n) => (tr ? "%" + n : n + "%");
+const T = tr ? {
+  h: ["Claude limitin cevabın ortasında bitebilir.", ""], hl: ["Claude'un limiti yine işin ortasında bitti.", "Bunu önceden bilmek mümkün."],
+  p: ["Göndermeden önce bil.", "Token Tahmini, mesajının 5 saatlik limitinden ne kadar yiyeceğini sen yazarken tahmin eder."],
+  c: ["Her nokta, limitinin %1'i.", "Siyah harcanan, mavi bu mesaj, kırmızı sığmayan. Bu mesaj sığmıyor ve bunu göndermeden görüyorsun."],
+  b: ["Asıl yük mesajın değil.", `Bu örnekte maliyetin ${pc(bdH)}'sı, yeniden okunan 40 mesajlık geçmiş.`],
+  f: ["Yeni sohbette aynı mesaj sığabilir.", "Eklenti eski sohbetin için hazır bir özet istemi verir, kaldığın yerden devam edersin."],
+  m: ["Yeten en hafif model.", "Aynı iş, dört model. Opus 5.6 ve Sonnet 5.6 dahil. Emin değilse hafif modeli önermez."],
+  r: ["Haftan nereye gitti?", "Haftalık raporda her nokta bir mesaj. Büyük nokta, çok harcayan mesaj."],
+  k: ["Yazdıkların tarayıcından çıkmaz.", "Bütün hesap cihazında yapılır. Kod açık, isteyen bakabilir."],
+  e: ["Token Tahmini", "Chrome Web Store'da ücretsiz."], el: ["Token Tahmini", "Ücretsiz ve açık kaynak. Bir fizik öğrencisinin projesi."],
+  lbl: ["Geçmiş", "Mesaj ve ek", "Araçlar", "Cevap", "Düşünme"], left: "Kalan %9", a: "Bu sohbette", n: "Yeni sohbette", zero: "cihazından çıkan mesaj", pill: "5 saatlik limitin", send: "Gönder", file: "deney-verileri.pdf",
+  note: "Örnek: Pro plan, 40 mesajlık sohbet, PDF eki. Sayılar eklentinin tahminidir.", note5: "Yeni sohbette, eksiz. Sayılar eklentinin tahminidir.", off: "Bağımsız proje, Anthropic ile bağlantısı yok."
+} : {
+  h: ["Your Claude limit can run out mid-answer.", ""], hl: ["Claude's limit ran out mid-task. Again.", "You can know that in advance."],
+  p: ["Know before you send.", "Token Forecast estimates how much of your 5-hour limit a message will use, while you type."],
+  c: ["Each dot is 1% of your limit.", "Black is used, blue is this message, red won't fit. This one doesn't fit, and you see it before sending."],
+  b: ["Your message isn't the heavy part.", `In this example, ${pc(bdH)} of the cost is the 40-message history being read again.`],
+  f: ["In a new chat, it may fit.", "The extension gives you a ready prompt to summarise the old chat, so you can pick up where you left off."],
+  m: ["The lightest model that's enough.", "One job, four models, including Opus 5.6 and Sonnet 5.6. When unsure, it won't suggest a lighter one."],
+  r: ["Where did your week go?", "In the weekly report each dot is a message. The bigger the dot, the more it used."],
+  k: ["What you type stays in your browser.", "Everything is computed on your device. The code is open for anyone to check."],
+  e: ["Token Forecast", "Free on the Chrome Web Store."], el: ["Token Forecast", "Free and open source. Built by a physics student."],
+  lbl: ["History", "Message, file", "Tools", "Answer", "Thinking"], left: "9% left", a: "In this chat", n: "In a new chat", zero: "messages leaving your device", pill: "of 5-hour limit", send: "Send", file: "experiment-data.pdf",
+  note: "Example: Pro plan, 40-message chat, PDF attached. Numbers are the extension's estimates.", note5: "New chat, no attachment. Numbers are the extension's estimates.", off: "Independent project, not affiliated with Anthropic."
+};
+const BAR = 2.4, ALL = { h: [2, "#ffffff"], p: [3, "#dfe6f8"], c: [3, "#ffffff"], b: [3, "#eef1fa"], f: [3, YEL], m: [3, "#ffffff"], r: [2, "#dfe6f8"], k: [2, INK], e: [3, BLUE] };
+const order = V === "li" ? ["h", "p", "c", "b", "f", "e"] : ["h", "p", "c", "b", "f", "m", "r", "k", "e"];
+let acc = 0; const SC = order.map((k) => { const s = { k, t0: acc, d: ALL[k][0] * BAR, bg: ALL[k][1] }; acc += s.d; return s; }); window.DUR = +acc.toFixed(3);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lp = (a, b, k) => a + (b - a) * k, io = (x) => ((x = cl(x)), x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 4);
+const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(lp(v, b[i], k))).join()})`; };
+const N = 103, S = tall ? { x: 540, y: 850, s: 880 } : { x: 1370, y: 540, s: 820 }, u = S.s / 100;
+const img = (s) => { const i = new Image(); i.src = s; return i; }, KART = img(`kart-${LG}.png`), RAP = img(`../../../ekran/${LG}/rapor.webp`);
+const [zw, zh] = D.z, kh = tall ? 900 : 960, ks = kh / zh, kx = S.x - (zw * ks) / 2, ky = S.y - kh / 2 + (tall ? 14 : 0), fd = D.fd;
+// Döküm: 100 nokta paylara bölünür
+const bd = D.main.bd, sh = [bd.history, bd.input, bd.tool, bd.output, bd.thinking]; const grp = []; sh.forEach((v, gi) => { const n = Math.round(v * 100); for (let j = 0; j < n; j++) grp.push([gi, j, n]); });
+const MR = [["Haiku 5.5", 3], ["Sonnet 5.6", 12], ["Opus 5.6", 24], ["Fable 5.2", 60]], mg = []; MR.forEach(([, n], r) => { for (let i = 0; i < n; i++) mg.push([r, i]); }); const mY = [-39, -21, -3, 15];
+const rnd = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
+const pillP = () => ({ x: S.x + S.s * 0.5 - 86 * u, y: S.y - 25 * u, w: 86 * u, h: 11 * u });
+// Yerleşimler: i. nokta için [x, y, r, renk, saydamlık]
+const LY = {
+  h(i, t) { const c = i % 10, r = (i / 10) | 0, st = 9.6 * u; if (i > 99) return [S.x, S.y, 0, RED, 0]; const f = out((t - 0.2) / 3) * 100, full = io((t - 3.1) / 0.3), on = cl(f - i), sk = full * Math.sin(t * 46) * Math.max(0, 1 - (t - 3.1) / 0.7) * 1.1 * u; return [S.x + (c - 4.5) * st + sk, S.y + (r - 4.5) * st, 3.9 * u * (0.86 + 0.14 * out(on)), full ? mix(INK, RED, full) : mix(PALE, INK, out(on)), 1]; },
+  p(i, t) { const p = pillP(), k = Math.min(9, (i / 10) | 0), st = 2.9 * u; return [p.x + 5.4 * u + (k % 5) * st, p.y + p.h / 2 + (((k / 5) | 0) - 0.5) * st, 1.12 * u, "#ffffff", 1]; },
+  c(i, t) { const c = i % 20, r = (i / 20) | 0, q = (fd[2] / 20) * ks; return [kx + fd[0] * ks + (c + 0.5) * q, ky + fd[1] * ks + (r + 0.5) * q, q * 0.43, i < 91 ? INK : i < 100 ? BLUE : RED, 1 - io((t - 0.75) / 0.4)]; },
+  b(i) { if (i >= grp.length) return [S.x, S.y, 0, BLUE, 0]; const [G, j] = grp[i], st = 5.1 * u; if (!G) return [S.x + ((j % 19) - 9) * st, S.y - 27 * u + ((j / 19) | 0) * st, 2.1 * u, INK, 1]; const x0 = S.x - 46 * u + (G - 1) * 24.5 * u; return [x0 + (j % 4) * st, S.y + 17 * u + ((j / 4) | 0) * st, 2.1 * u, [0, BLUE, "#8b93ad", RED, "#e0a800"][G], 1]; },
+  f(i) { const st = 7.4 * u, x0 = S.x - 41 * u; if (i >= 91) { const j = i - 91; return [x0 + j * st, S.y - 14 * u, 3.1 * u * Math.sqrt(cl(D.main.mid - j)), j < 9 ? BLUE : RED, 1]; } if (i < 3) return [x0 + i * st, S.y + 26 * u, (i < 2 ? 3.1 : 3.1 * Math.sqrt(D.fresh.mid - 2)) * u, BLUE, 1]; return [x0 + (rnd(i, 1) - 0.2) * S.s, S.y + (rnd(i, 2) - 0.5) * S.s, 0, INK, 0]; },
+  m(i) { if (i >= mg.length) return [S.x, S.y, 0, INK, 0]; const [r, j] = mg[i], st = 3.55 * u; return [S.x - 17 * u + (j % 15) * st * 1.2, S.y + mY[r] * u + ((j / 15) | 0) * st * 1.25, 1.75 * u, r === 1 ? BLUE : INK, 1]; },
+  r(i, t) { return [S.x + (rnd(i, 3) - 0.5) * S.s * 1.5, S.y + (rnd(i, 4) - 0.5) * S.s * 1.25 - t * 8 * (0.5 + rnd(i, 5)), (0.5 + rnd(i, 6) * 1.6) * u, i % 9 ? BLUE : YEL, 0.55]; },
+  k(i, t) { const a = (i / N) * TAU - Math.PI / 2 + t * 0.14; return [S.x + Math.cos(a) * 41 * u, S.y + Math.sin(a) * 41 * u, 1.05 * u + 0.35 * u * Math.sin(i * 0.55 - t * 4), i % 10 ? "#ffffff" : YEL, 1]; },
+  e(i) { const c = i % 3, r = ((i / 3) | 0) % 3, st = tall ? 36 : 40, x0 = tall ? 88 + 18 : 120 + 18, y0 = tall ? 104 : 250; return [x0 + c * st, y0 + r * st, st * 0.41, c === 2 && r === 2 ? YEL : "#ffffff", 1]; }
+};
+function rr(x, y, w, h, r, f, s, lw) { g.beginPath(); g.roundRect(x, y, w, h, r); if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = s; g.lineWidth = lw || 2; g.stroke(); } }
+function tx(s, x, y, z, w, f, c, al = "left", a = 1) { g.save(); g.globalAlpha *= a; g.font = `${w} ${z}px ${f}, sans-serif`; g.fillStyle = c; g.textAlign = al; g.textBaseline = "alphabetic"; g.fillText(s, x, y); g.restore(); }
+function wrap(s, w) { const o = []; let l = ""; for (const q of s.split(" ")) { const n = l ? l + " " + q : q; if (g.measureText(n).width > w && l) { o.push(l); l = q; } else l = n; } if (l) o.push(l); return o; }
+function block(s, x, y, w, z, lh, wt, f, c, t, d, delay) { if (!s) return y; g.font = `${wt} ${z}px ${f}, sans-serif`; if (f === "Unb") g.letterSpacing = -z * 0.03 + "px"; const L = wrap(s, w); L.forEach((l, i) => { const a = out((t - delay - i * 0.09) / 0.7), b = io((t - (d - 0.38)) / 0.34), yy = y + i * z * lh; g.save(); g.beginPath(); g.rect(x - 10, yy - z * 1.08, w + 60, z * 1.42); g.clip(); g.fillStyle = c; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(l, x, yy + (1 - a) * z * 1.4 - b * z * 1.5); g.restore(); }); g.letterSpacing = "0px"; return y + L.length * z * lh; }
+const show = (t, d, a) => out((t - a) / 0.5) * (1 - io((t - (d - 0.32)) / 0.3));
+// Noktaların altındaki arayüz
+const UI = {
+  p(t, d) { const a = show(t, d, 0.05), p = pillP(), n = Math.round(D.msg.length * cl((t - 0.7) / 2.5)), done = t > 3.35; g.save(); g.globalAlpha = a; const bx = S.x - S.s / 2, by = S.y - 11 * u, bh = 40 * u;
+    g.shadowColor = "#0d0e1626"; g.shadowBlur = 50; g.shadowOffsetY = 18; rr(bx, by, S.s, bh, 5 * u, "#fff"); g.shadowColor = "transparent"; const z = 4.1 * u; g.font = `500 ${z}px One, sans-serif`; const L = wrap(D.msg, S.s - 12 * u); let k = n, last = [bx + 6 * u, by + 9 * u]; L.forEach((l, i) => { const q = l.slice(0, Math.max(0, k)); if (k > 0 || !i) { tx(q, bx + 6 * u, by + (9 + i * 6) * u, z, 500, "One", INK); g.font = `500 ${z}px One, sans-serif`; last = [bx + 6 * u + g.measureText(q).width, by + (9 + i * 6) * u]; } k -= l.length + 1; });
+    if (n < D.msg.length || (t * 2) % 1 < 0.5) { g.fillStyle = BLUE; g.fillRect(last[0] + 3, last[1] - z * 0.82, 4, z); }
+    rr(bx + 6 * u, by + bh - 12 * u, 33 * u, 8 * u, 2.2 * u, "#eef1fa"); tx(T.file, bx + 9 * u, by + bh - 6.8 * u, 2.9 * u, 500, "One", INK); tx("Sonnet 5.6", bx + S.s - 24 * u, by + bh - 6.8 * u, 3 * u, 500, "One", "#5b6075", "right"); rr(bx + S.s - 21 * u, by + bh - 13 * u, 16 * u, 9 * u, 4.5 * u, INK); tx(T.send, bx + S.s - 13 * u, by + bh - 7.4 * u, 3 * u, 600, "One", "#fff", "center");
+    const rk = io((t - 3.35) / 0.35), pop = 1 + 0.05 * Math.sin(Math.PI * cl((t - 3.35) / 0.4)); g.translate(p.x + p.w / 2, p.y + p.h / 2); g.scale(pop, pop); g.translate(-p.x - p.w / 2, -p.y - p.h / 2); rr(p.x, p.y, p.w, p.h, p.h / 2, mix(INK, "#d3280c", rk));
+    const val = D.main.mid * out((t - 1) / 2.3), num = done ? D.main.txt : pc(val.toFixed(1).replace(".", tr ? "," : ".")); tx("≈ " + num, p.x + 20.5 * u, p.y + 7.35 * u, 4.6 * u, 700, "One", "#fff"); tx(`(${D.main.rng}) ${T.pill}`, p.x + p.w - 5 * u, p.y + 7.2 * u, 3.05 * u, 500, "One", "#ffffff", "right", 0.85 * cl((t - 3.2) / 0.3)); g.restore(); },
+  c(t, d) { const a = io((t - 0.6) / 0.5) * (1 - io((t - (d - 0.32)) / 0.3)); g.save(); g.globalAlpha = a; g.drawImage(KART, kx, ky, zw * ks, kh); g.restore(); },
+  b(t, d) { g.save(); g.globalAlpha = show(t, d, 0.8); const z = 3.7 * u; tx(T.lbl[0], S.x - 47.5 * u, S.y - 34 * u, 5 * u, 700, "One", INK); tx(pc(bdH), S.x + 48 * u, S.y - 34 * u, 7 * u, 700, "Unb", INK, "right"); for (let i = 1; i < 5; i++) { const x = S.x - 48 * u + (i - 1) * 24.5 * u; tx(T.lbl[i], x, S.y + 7 * u, 3.1 * u, 600, "One", "#4a4f63"); tx(pc(grp.filter((q) => q[0] === i).length), x, S.y + 12.4 * u, 4.4 * u, 700, "Unb", INK); } g.restore(); },
+  f(t, d) { g.save(); g.globalAlpha = show(t, d, 0.5); const st = 7.4 * u, x0 = S.x - 41 * u, bx = x0 - 5 * u, w = 9 * st + 2.6 * u; for (const [y, l, v, c] of [[-14, T.a, D.main.txt, RED], [26, T.n, D.fresh.txt, INK]]) { rr(bx, S.y + (y - 5.6) * u, w, 11.2 * u, 5.6 * u, "#ffffff", INK, 0.55 * u); tx(l, bx, S.y + (y - 10.2) * u, 4.4 * u, 600, "One", INK); tx("≈ " + v, S.x + 48 * u, S.y + (y - 10) * u, 7.4 * u, 700, "Unb", c === RED ? "#b51f05" : INK, "right"); } tx(T.left, bx, S.y - 3.2 * u, 3.4 * u, 600, "One", INK); g.restore(); },
+  m(t, d) { g.save(); g.globalAlpha = show(t, d, 0.6); MR.forEach(([n], r) => { tx(n, S.x - 48 * u, S.y + (mY[r] + 1.2) * u, 4.1 * u, 700, "One", r === 1 ? BLUE : INK); tx("≈ " + D.models[n].txt, S.x - 48 * u, S.y + (mY[r] + 6.6) * u, 3.4 * u, 500, "One", "#5b6075"); }); g.restore(); },
+  r(t, d) { const a = show(t, d, 0.25), w = S.s * (tall ? 1.08 : 1.12), sc = 1, sx = RAP.naturalWidth, hh = w * 0.5, sh = Math.min(RAP.naturalHeight, (sx * hh) / w); g.save(); g.globalAlpha = a; g.translate(0, (1 - out((t - 0.25) / 0.7)) * 90 - t * 4); g.beginPath(); g.roundRect(S.x - w / 2, S.y - hh / 2, w, hh, 30); g.clip(); g.fillStyle = "#fff"; g.fillRect(S.x - w / 2, S.y - hh / 2, w, hh); g.drawImage(RAP, 0, 0, sx, sh, S.x - w / 2, S.y - hh / 2, w, (sh * w) / sx); g.restore(); },
+  k(t, d) { g.save(); g.globalAlpha = show(t, d, 0.4); tx("0", S.x, S.y + 13 * u, 46 * u, 800, "Unb", "#fff", "center"); tx(T.zero, S.x, S.y + 24 * u, 4 * u, 500, "One", "#fff", "center", 0.85); g.restore(); },
+  e(t, d) { const a = out((t - 0.5) / 0.7), q = VQR, n = q.length, s = tall ? 520 : 560, y = S.y + (tall ? 70 : 0), c = (s - 70) / n; g.save(); g.globalAlpha = a; g.translate(S.x, y + (1 - a) * 80); g.rotate(0.012 * Math.sin(t * 1.3)); rr(-s / 2, -s / 2, s, s, 44, "#fff"); g.fillStyle = INK; q.forEach((l, r) => [...l].forEach((v, j) => { if (v === "1") g.fillRect(-s / 2 + 35 + j * c, -s / 2 + 35 + r * c, c + 0.6, c + 0.6); })); g.restore(); }
+};
+function render(t) {
+  t = Math.min(t, DUR - 1e-4); let n = SC.findIndex((s) => t < s.t0 + s.d); if (n < 0) n = SC.length - 1; const s = SC[n], pv = SC[n - 1], lt = t - s.t0; g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+  g.fillStyle = pv ? pv.bg : s.bg; g.fillRect(0, 0, W, H); const wp = pv ? io(lt / 0.75) : 1; if (wp >= 1) { g.fillStyle = s.bg; g.fillRect(0, 0, W, H); } else if (wp > 0) { g.fillStyle = s.bg; g.beginPath(); g.arc(S.x, S.y, Math.hypot(W, H) * wp, 0, TAU); g.fill(); }
+  if (s.k !== "r") UI[s.k]?.(lt, s.d);
+  for (let i = 0; i < N; i++) { const b = LY[s.k](i, lt); let [x, y, r, c, a] = b; if (pv) { const p = LY[pv.k](i, pv.d), k = io((lt - (i / N) * 0.28) / 0.72); if (k < 1) { const w = Math.sin(k * Math.PI) * 40 * (rnd(i, 9) - 0.5) * 3; x = lp(p[0], x, k) + w; y = lp(p[1], y, k) - Math.abs(w) * 0.6; r = lp(p[2], r, k); a = lp(p[4], a, k); c = p[3][0] === "#" && c[0] === "#" ? mix(p[3], c, k) : c; } } else { const k = out((lt - i * 0.004) / 0.5); r *= k; }
+    const br = s.k === "c" || s.k === "p" || s.k === "e" ? 0 : Math.sin(t * 1.7 + i * 0.7) * 0.18 * u; if (a <= 0.01 || r <= 0.1) continue; g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y + br, r, 0, TAU); g.fill(); }
+  g.globalAlpha = 1; if (s.k === "r") UI.r(lt, s.d); const dark = s.k === "k" || s.k === "e", col = dark ? "#fff" : INK, tt = V === "li" && T[s.k + "l"] ? T[s.k + "l"] : T[s.k], X = tall ? 88 : 120, tw = tall ? 910 : 780, z1 = tall ? 62 : 76, z2 = tall ? 34 : 36;
+  g.font = `700 ${z1}px Unb, sans-serif`; g.letterSpacing = -z1 * 0.03 + "px"; const n1 = wrap(tt[0], tw).length; g.letterSpacing = "0px"; g.font = `450 ${z2}px One, sans-serif`; const n2 = tt[1] ? wrap(tt[1], tw * 0.94).length : 0, th = n1 * z1 * 1.12 + (n2 ? 34 + n2 * z2 * 1.4 : 0);
+  let y = s.k === "e" ? (tall ? 300 : 470) : tall ? 130 : H / 2 - th / 2 + z1 * 0.8; const dd = n === SC.length - 1 ? 99 : s.d; y = block(tt[0], X, y, tw, z1, 1.12, 700, "Unb", col, lt, dd, 0.25); y = block(tt[1], X, y + (tall ? 4 : 14), tw * 0.94, z2, 1.4, 450, "One", dark ? "#fff" : "#343848", lt, dd, 0.55);
+  if (s.k === "e") { const a = out((lt - 1) / 0.6); if (tall) { tx("h-enes1.github.io/ai-assistant-claude", 540, 1245, 32, 600, "One", "#fff", "center", a); tx(T.off, 540, 1296, 22, 450, "One", "#fff", "center", a * 0.8); } else { tx("h-enes1.github.io/ai-assistant-claude", X, y + 40, 32, 600, "One", "#fff", "left", a); tx(T.off, X, H - 70, 24, 450, "One", "#fff", "left", a * 0.8); } }
+  const nt = s.k === "m" ? T.note5 : (tall ? "pbf" : "pcbf").includes(s.k) ? T.note : ""; if (nt) tx(nt, X, H - (tall ? 40 : 60), tall ? 21 : 22, 450, "One", INK, "left", 0.62 * show(lt, s.d, 0.7));
+}
+window.render = render; Promise.all([document.fonts.ready, KART.decode(), RAP.decode(), document.fonts.load("700 20px Unb", "ığş≈a"), document.fonts.load("500 20px One", "ığş≈a")]).then(() => { render(0); window.READY = true; });
+</script>

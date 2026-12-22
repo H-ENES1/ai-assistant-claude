@@ -8,10 +8,11 @@ Sayfada tek bir nokta bulutu var (`canvas#dots`, 5200 parçacık, WebGL; yoksa 2
 göre iki sahne arasında karışır. Kitaplık yok, hepsi `index.src.html` içinde.
 
 - **Sahneler** (`<section class="sc" data-k="…">`, düzenleri `LAY` nesnesinde): başlık → mesaj → cevap → düşünme → limit (canlı demo) → modeller →
-  öğrenme → ölçüm → deniz → tarayıcı penceresi → Tiko → (beyaz sayfa) → başlık. Yeni sahne: bir `section` + `LAY`'e bir işlev.
+  öğrenme → ölçüm → su küpü → tarayıcı penceresi → Tiko → (beyaz sayfa) → başlık. Yeni sahne: bir `section` + `LAY`'e bir işlev.
 - **Sayılar gerçek.** Mesaj, cevap ve düşünme sahnelerinde nokta sayısı = token sayısı (Sonnet 5.5, Free; motor derlemede çalışır, `#story`'ye yazılır).
   Limit sahnesinde 1000 nokta = 5 saatlik limit. Modellerde alan = göreli maliyet. Öğrenmede huninin genişliği `sim.json`'daki medyan hata.
-  Ölçümde 58 top = 58 istem (`tests/quality/RAPOR.md`). Denizde seviye logaritmiktir, sayı `lib/eco.js`'ten gelir.
+  Ölçümde 58 top = 58 istem (`tests/quality/RAPOR.md`). Su sahnesinde küpün hacmi `calc()`'ın orta
+  tahminine eşittir (katsayılar `lib/eco.js`), yanındaki insan (1,7 m) ve bina (30 m) aynı ölçektedir; nokta aralığı sabit olduğu için su arttıkça nokta da artar.
   Başlıktaki kırmızı noktalar, bir sonraki sahnede mesajın tokenları olan aynı parçacıklardır.
 - **Geçiş:** yeni sahnenin rengi, noktaların toplandığı yerden büyüyen bir daire olarak açılır (`#wipe`).
 - Az hareket tercihinde noktalar kıpırdamaz. JS yoksa metinler ve sahne renkleri yine görünür.
