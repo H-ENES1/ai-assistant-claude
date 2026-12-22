@@ -7,8 +7,9 @@ import numpy as np
 
 SR, BEAT = 44100, 0.6
 BAR, S16 = 4 * BEAT, BEAT / 4
-# Ölçü başına düzen: 0 yalnız melodi, 1 + bas ve shaker, 2 + davul, 3 dolu. "b" (ağır yük) ve "k" (gizlilik) sahneleri sakin.
-FORM = {'yt': [0, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 3, 3, 3, 3, 3, 2, 2, 0, 1, 3, 3], 'li': [0, 0, 1, 1, 1, 2, 2, 2, 1, 1, 1, 3, 3, 3, 3, 3]}
+# Sahne başına ölçüler: 0 yalnız melodi, 1 + bas ve shaker, 2 + davul, 3 dolu. Sıra nokta.html'deki "order" ile aynı.
+_F = {'h': [0, 0], 'z': [1, 1, 1], 'n': [2, 2, 2], 'p': [1, 1, 2], 'f': [3, 3, 3], 'm': [3, 3, 3], 'r': [2, 2, 2], 'w': [1, 1, 3, 3], 'k': [0, 1], 'e': [3, 3]}
+FORM = {'yt': sum((_F[k] for k in 'hznpfmrwke'), []), 'li': sum((_F[k] for k in 'hznprwe'), [])}
 rng = np.random.default_rng(22)
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 T = lambda d: np.arange(int(d * SR)) / SR

@@ -92,6 +92,7 @@ function applyText() {
   if (STATIC) return;
   if (!PAGE_LANG) document.title = T().brand;
   $$("[data-i]").forEach((el) => { el.innerHTML = T()[el.dataset.i] ?? ""; });
+  { const U0 = T().u, c = $$(".ntf li"), put = (k, a, b) => { c[k].children[0].textContent = a; c[k].children[1].textContent = b; }; put(0, u(U0.nT, [U0.nS, "75"]), U0.nB); put(1, u(U0.nT, [U0.nS, "90"]), U0.nH); put(2, u(U0.nR, [U0.nS]), U0.nC); }
   $$("[data-alt-i]").forEach((el) => { el.alt = T()[el.dataset.altI]; });
   $$("[data-img]").forEach((el) => { const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`); if (el.tagName === "A") el.href = f; else el.src = f; });
   $$("[data-tiko]").forEach((el) => { el.innerHTML = TIKO_SVG; });
@@ -106,7 +107,7 @@ function applyText() {
   $("lrnC").textContent = u(T().s6c, [f2(0), f2(100)]);
   $("modFig").innerHTML = MODELS.map(([n, w]) => `<span class="lb">${n}<small>${nf().format(w / 2)}×</small></span>`).join("");
   $("rail").innerHTML = $$(".sc").map((s) => { const h = s.querySelector("h1, h2, .endh"); return `<a href="#${s.id}"><i></i><span>${esc(h.textContent)}</span></a>`; }).join("");
-  counts(1, 1, 1); effort3(); compute(); calc(); pickModel(0);
+  counts(1, 1, 1); effort3(); compute(); calc(); pace(); pickModel(0);
 }
 function counts(a, b, c) {
   const set = (el, n) => { const s = u(T().tok, [num(n)]); if (el.textContent !== s) el.textContent = s; };
@@ -152,6 +153,13 @@ for (const id of ["model", "effort", "plan", "chat"]) $(id).addEventListener("ch
 $("used").addEventListener("input", () => { arm(); paint(); });
 $("eff3").addEventListener("input", () => { effort3(); counts(1, 1, 1); relay("thk"); });
 
+// ---- "Bu hızla ne zaman dolar?": eklentideki burnRate ile aynı hesap (son 60 dakikanın eğimi, doğrusal uzatma) ----
+const PC = { start: 14.5, now: 17 + 1 / 6, used: 52 }; // örnek oturum: 14.30–19.30, şu an 17.10, %52 dolu
+const hm = (h) => new Intl.DateTimeFormat(LOCALE[lang], { hour: "2-digit", minute: "2-digit" }).format(new Date(2026, 0, 5, Math.floor(h), Math.round((h % 1) * 60)));
+const paceEta = () => PC.now + (100 - PC.used) / +$("rate").value;
+function pace() { const r = $("rate"), e = paceEta(); $("rateV").textContent = pct(+r.value); rangeAt(r); $("etaT").textContent = e < PC.start + 5 ? u(U().bE, [hm(e), hm(PC.start + 5)]) : U().bS; relay("eta"); }
+$("rate").addEventListener("input", pace);
+
 // ---- Su: N kişi × haftada 100 mesaj × 52 hafta × 400 token, ≈ %40 daha az işlem (katsayılar lib/eco.js) ----
 const TMAX = (1e7 * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH.mid * TF.WUE_L_PER_KWH.mid) / 1e9;
 function calc() {
@@ -162,6 +170,7 @@ function calc() {
   $("ccW").innerHTML = u(U().ccW, [sig(L.mid / 1000, 3)]);
   const pools = L.mid / 1000 / 2500;
   $("ccWx").textContent = u(U().ccWx, [sig(L.low / 1000), sig(L.high / 1000), big(L.mid / 730)]) + (pools >= 1 ? " " + u(U().ccPool, [sig(pools)]) : "");
+  { const one = (5200 * 400 * 0.4 * TF.E_TOKEN_MWH.mid * TF.WUE_L_PER_KWH.mid) / 1e6; $("ccMe").textContent = u(U().ccMe, [sig(one), nf().format(Math.round(one / 0.5))]); }
   TON = L.mid / 1000; relay("sea");
 }
 $("ccR").addEventListener("input", calc);
@@ -224,7 +233,33 @@ let TON = 454;
 const LAY = {
   hero: (L, f, pin) => textDots(L, $("h1"), pin, INK),
   end: (L, f, pin) => textDots(L, $("endh"), pin, WHITE),
-  // İlk üç sahne aynı sohbet sayfası: mesaj balonu, cevap satırları, arada görünmeyen düşünme. Her nokta bir token.
+  // 60 sütun = 5 saat (5'er dakika), 40 satır = limitin %100'ü. Kırmızı sütunlar: limit dolu, yenilenmeyi bekliyorsun
+  eta(L, f, pin, sec) {
+    const CO = 60, RO = 40, g = Math.min(f.w / CO, (f.h - 66) / RO), x0 = f.cx - (CO * g) / 2, yb = f.cy + (RO * g) / 2, rate = +$("rate").value, nowC = (PC.now - PC.start) * 12, e = paceEta(), eC = (e - PC.start) * 12, off = hex("#282b3e");
+    const lev = (c) => (c <= nowC - 12 ? ((PC.used - rate) * c) / (nowC - 12) : PC.used + (rate * (c - nowC)) / 12), tw = []; let i = 0;
+    for (let c = 0; c < CO; c++) { const v = lev(c + 0.5), full = c + 0.5 >= eC; for (let r = 0; r < RO; r++) { const on = full || (r + 0.5) * 2.5 <= v, fut = c >= nowC; if (on && fut) tw.push(i); L.put(i++, x0 + (c + 0.5) * g, yb - (r + 0.5) * g, g * (on ? 0.84 : 0.5), !on ? off : full ? RED : fut ? YEL : WHITE); } }
+    L.rest(i, f.cx, f.cy, f.w * 0.3); L.move = (tm) => { for (const k of tw) L.S[k] = g * (0.76 + 0.13 * Math.sin(tm * 3 - L.bx[k] * 0.045)); };
+    const lab = $$(".ol", sec), put = (k, c, y, tx) => { lab[k].style.left = clamp(x0 + c * g - f.x, 24, f.w - 24) + "px"; lab[k].style.top = y - f.y + "px"; lab[k].textContent = tx; };
+    put(0, 0, yb + 8, hm(PC.start)); put(1, nowC, yb + 8, U().now + " " + hm(PC.now)); put(2, CO, yb + 8, hm(PC.start + 5)); put(3, eC, yb - RO * g - 32, eC < CO ? hm(e) : "");
+  },
+  ntf(L, f) {
+    const z = Math.min(f.w, f.h) * 0.98, q = 3, cv = document.createElement("canvas"), M = 100 * q; cv.width = cv.height = M; const c = cv.getContext("2d", { willReadFrequently: true }); c.scale(q, q);
+    c.fillStyle = c.strokeStyle = "#f00"; c.beginPath(); c.arc(50, 82, 8.5, 0, TAU); c.fill(); // tokmak
+    c.fillStyle = "#0f0"; c.beginPath(); c.arc(50, 13, 5, 0, TAU); c.fill(); c.beginPath(); c.moveTo(20, 76); c.bezierCurveTo(30, 66, 27, 52, 29, 42); c.bezierCurveTo(31, 25, 40, 17, 50, 17); c.bezierCurveTo(60, 17, 69, 25, 71, 42); c.bezierCurveTo(73, 52, 70, 66, 80, 76); c.closePath(); c.fill();
+    c.strokeStyle = "#00f"; c.lineWidth = 4; c.lineCap = "round"; for (const [r, d] of [[36, 0.42], [46, 0.5]]) for (const o of [0, Math.PI]) { c.beginPath(); c.arc(50, 40, r, o - d - (o ? -0.25 : 0.25), o + d - (o ? -0.25 : 0.25)); c.stroke(); }
+    const D = c.getImageData(0, 0, M, M).data, st = 1.32, part = new Uint8Array(N); let i = 0;
+    for (let y = st / 2, k = 0; y < 100; y += st * 0.866, k++) for (let x = k % 2 ? st : st / 2; x < 100 && i < N; x += st) { const o = (Math.round(y * q) * M + Math.round(x * q)) * 4; if (D[o + 3] < 128) continue; part[i] = D[o] > 128 ? 1 : D[o + 1] > 128 ? 2 : 3; L.put(i, f.cx + ((x - 50) / 100) * z, f.cy + ((y - 50) / 100) * z, (z / 100) * st * 0.86, part[i] === 1 ? RED : INK); i++; }
+    L.rest(i, f.cx, f.cy, z * 0.2); const py = f.cy - 0.37 * z, s0 = (z / 100) * st * 0.86;
+    L.move = (tm) => { const t = tm % 2.6, e = Math.exp(-1.5 * t), a = 0.2 * e * Math.sin(10 * t), b = -0.34 * e * Math.sin(10 * t - 0.5); for (let j = 0; j < L.n; j++) { if (part[j] === 3) { L.S[j] = s0 * (0.35 + 0.65 * e); continue; } const w = part[j] === 1 ? a + b * 0.5 : a, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - f.cx, y = L.by[j] - py; L.X[j] = f.cx + x * cs - y * sn; L.Y[j] = py + x * sn + y * cs; } };
+  },
+  // Örnek hafta: her top bir mesaj, alanı harcamasıyla orantılı; en pahalı üçü kırmızı
+  wk(L, f, pin, sec) {
+    const W7 = [[4, 2, 3, 2, 6, 2], [2, 5, 2, 2, 3, 2, 2], [2, 3, 13, 2, 2, 4], [5, 2, 2, 3, 6, 2, 3, 2], [2, 11, 2, 5, 2, 3, 2], [2, 3, 2, 14, 2, 2], [4, 2, 2, 6, 2, 2, 3]], all = W7.flat(), top = [...all].sort((a, b) => b - a)[2], sum = all.reduce((a, b) => a + b, 0), K = (N * 0.5) / sum, cw = f.w / 7, gp = 5, own = [], cen = [], lab = $$(".ol", sec);
+    const c = Math.min((cw * 0.97) / (2 * Math.sqrt(Math.max(...all) * K)), ...W7.map((d) => (f.h - 40 - gp * d.length) / d.reduce((a, x) => a + 2 * Math.sqrt(x * K), 0))), hi = Math.max(...W7.map((d) => d.reduce((a, x) => a + 2 * c * Math.sqrt(x * K) + gp, 0))), base = f.cy + (hi + 30) / 2 - 30; let i = 0;
+    W7.forEach((d, k) => { let y = base; const x = f.x + cw * (k + 0.5); for (const v of d) { const n = Math.round(v * K), r = c * Math.sqrt(n); y -= r; disc(L, i, Math.min(n, N - i), x, y, c, c * 1.42, v >= top ? RED : INK); for (let j = 0; j < n; j++) own[i + j] = cen.length; cen.push([x, y]); i += n; y -= r + gp; } lab[k].style.left = x - f.x + "px"; lab[k].style.top = base - f.y + 8 + "px"; lab[k].textContent = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "short" }).format(new Date(2026, 0, 5 + k)); });
+    i = Math.min(i, N); L.rest(i, f.cx, f.cy); L.move = (tm) => { for (let j = 0; j < i; j++) { const o = cen[own[j]], w = tm * 0.25 * (own[j] % 2 ? 1 : -1), cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - o[0], y = L.by[j] - o[1]; L.X[j] = o[0] + x * cs - y * sn; L.Y[j] = o[1] + x * sn + y * cs; } };
+  },
+  // Üç sahne aynı sohbet sayfası: mesaj balonu, cevap satırları, arada görünmeyen düşünme. Her nokta bir token.
   msg(L, f, pin, sec) {
     const g = Math.min(f.w / 17, f.h / 9, 44), e = wordRows(L, 0, ST.m, 0, 0, 13, 1, RED), x0 = f.cx - 6.5 * g, y0 = f.cy - (e * g * 1.5) / 2;
     for (let i = 0; i < ST.m; i++) L.put(i, x0 + L.bx[i] * g, y0 + L.by[i] * g * 1.5, g * 0.8, RED);
@@ -261,13 +296,6 @@ const LAY = {
     L.rest(n, f.cx, cy, f.w * 0.3); L.tele = true;
     L.move = (tm) => { for (let i = m; i < n; i++) { const p = (R1[i] + tm * (0.022 + R3[i] * 0.02)) % 1; L.X[i] = x0 + p * w; L.Y[i] = cy + (R2[i] * 2 - 1) * amp * Math.log(simAt(p * 100)); L.S[i] = s * Math.min(1, p * 14, (1 - p) * 14); } };
     L.move(0);
-  },
-  msr(L, f) {
-    let cols = 8, g = 0; for (let k = 5; k <= 12; k++) { const c = Math.min(f.w / k, f.h / Math.ceil(58 / k)); if (c > g) { g = c; cols = k; } }
-    const per = 60, rows = Math.ceil(58 / cols), x0 = f.cx - (cols * g) / 2 + g / 2, y0 = f.cy - (rows * g) / 2 + g / 2, c = (g * 0.4) / Math.sqrt(per), own = [], K = [WHITE, hex("#6f7aa3"), RED, hex("#343a55")];
-    for (let b = 0; b < 58; b++) { const cx = x0 + (b % cols) * g, cy = y0 + Math.floor(b / cols) * g; own.push([cx, cy]); disc(L, b * per, per, cx, cy, c, c * 1.5, K[b < 19 ? 0 : b < 52 ? 1 : b < 57 ? 2 : 3]); }
-    L.rest(58 * per, f.cx, f.cy, f.w * 0.3);
-    L.move = (tm) => { for (let i = 0; i < 58 * per; i++) { const b = (i / per) | 0, o = own[b], w = tm * 0.5 + b, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[i] - o[0], y = L.by[i] - o[1], h = Math.sin(tm * 1.1 + b * 0.7) * g * 0.05; L.X[i] = o[0] + x * cs - y * sn; L.Y[i] = o[1] + h + x * sn + y * cs; } };
   },
   sea(L, f, pin, sec) {
     const DX = 0.34, DY = 0.2, big = Math.cbrt(TMAX), bw = 13, gap = 4, all = bw + gap * 2 + big * (1 + DX), m = Math.min((f.h - 34) / (big * (1 + DY)), f.w / all), gy = f.y + f.h - 30, x0 = f.cx - (all * m) / 2, lab = $$(".ol", sec), dim = hex("#9db4ff"), soft = hex("#7f9bff");
@@ -324,6 +352,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     at(bP, "p", 3); at(bC, "c", 4); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
   const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
+  const iThk = SC.findIndex((x) => x.k === "thk");
   let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false;
 
   const build = (s) => { root.classList.add("meas"); const L = s.L; L.move = null; L.tele = false; L.wall = null; const pr = s.pin.getBoundingClientRect(), r = (s.fig || s.pin).getBoundingClientRect(), f = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; f.cx = f.x + f.w / 2; f.cy = f.y + f.h / 2; s.c = { x: f.cx, y: s.fig ? f.cy : H * 0.42 }; LAY[s.k](L, f, s.pin, s.el); root.classList.remove("meas"); };
@@ -355,7 +384,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     SC.forEach((s, i) => { const v = i === q.b ? (q.a === q.b ? 1 : q.p) : i === q.a ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", i === q.a && q.a !== q.b ? -0.4 : 1); } });
     const now = q.p > 0.5 ? q.b : q.a; if (now !== cur) { cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
     const of = (k) => { const i = SC.findIndex((s) => s.k === k); return i < q.a || i === q.a && q.a !== q.b ? 1 : i === q.b ? (q.a === q.b ? 1 : ease(clamp(q.p * 1.15 - 0.15, 0, 1))) : i < q.b ? 1 : 0; };
-    if (!calm.matches && q.b <= 4) counts(of("msg"), of("rep"), of("thk"));
+    if (!calm.matches && q.b <= iThk + 1) counts(of("msg"), of("rep"), of("thk"));
   }
   function step(now) {
     raf = 0; if (document.hidden) return;

@@ -7,11 +7,12 @@
 Sayfada tek bir nokta bulutu var (`canvas#dots`, 5200 parçacık, WebGL; yoksa 2D). Her parçacık yay ve sönümle hedefine gider; hedef, kaydırmaya
 göre iki sahne arasında karışır. Kitaplık yok, hepsi `index.src.html` içinde.
 
-- **Sahneler** (`<section class="sc" data-k="…">`, düzenleri `LAY` nesnesinde): başlık → mesaj → cevap → düşünme → limit (canlı demo) → modeller →
-  öğrenme → ölçüm → su küpü → tarayıcı penceresi → Tiko → (beyaz sayfa) → başlık. Yeni sahne: bir `section` + `LAY`'e bir işlev.
+- **Sahneler** (`<section class="sc" data-k="…">`, düzenleri `LAY` nesnesinde): başlık → ne zaman dolar → bildirimler → limit (canlı demo) → modeller →
+  haftalık rapor → su küpü → mesaj → cevap → düşünme → öğrenme → tarayıcı penceresi → Tiko → (beyaz sayfa) → başlık. Sıra bilinçli: önce kullanıcıya faydası,
+  sonra nasıl çalıştığı. "Ne zaman dolar" sahnesinin hesabı `extension/lib/report.js` burnRate ile aynıdır (test denetler). Yeni sahne: bir `section` + `LAY`'e bir işlev.
 - **Sayılar gerçek.** Mesaj, cevap ve düşünme sahnelerinde nokta sayısı = token sayısı (Sonnet 5.5, Free; motor derlemede çalışır, `#story`'ye yazılır).
   Limit sahnesinde 1000 nokta = 5 saatlik limit. Modellerde alan = göreli maliyet. Öğrenmede huninin genişliği `sim.json`'daki medyan hata.
-  Ölçümde 58 top = 58 istem (`tests/quality/RAPOR.md`). Su sahnesinde küpün hacmi `calc()`'ın orta
+  58 istemlik ölçüm (`tests/quality/RAPOR.md`) "Bilinen sınırlar"ın üstünde metin olarak durur. Su sahnesinde küpün hacmi `calc()`'ın orta
   tahminine eşittir (katsayılar `lib/eco.js`), yanındaki insan (1,7 m) ve bina (30 m) aynı ölçektedir; nokta aralığı sabit olduğu için su arttıkça nokta da artar.
   Başlıktaki kırmızı noktalar, bir sonraki sahnede mesajın tokenları olan aynı parçacıklardır.
 - **Geçiş:** yeni sahnenin rengi, noktaların toplandığı yerden büyüyen bir daire olarak açılır (`#wipe`).
