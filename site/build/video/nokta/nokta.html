@@ -15,10 +15,16 @@ const T = tr ? {
   b: ["Asıl yük mesajın değil.", `Bu örnekte maliyetin ${pc(bdH)}'sı, yeniden okunan 40 mesajlık geçmiş.`],
   f: ["Yeni sohbette aynı mesaj sığabilir.", "Eklenti eski sohbetin için hazır bir özet istemi verir, kaldığın yerden devam edersin."],
   m: ["Yeten en hafif model.", "Aynı iş, dört model. Opus 5.6 ve Sonnet 5.6 dahil. Emin değilse hafif modeli önermez."],
-  r: ["Haftan nereye gitti?", "Haftalık raporda her nokta bir mesaj. Büyük nokta, çok harcayan mesaj."],
+  z: ["Limitin ne zaman dolacak?", "Son bir saatteki hızına bakar. Böyle giderse yenilenmeden önce dolar mı, saat kaçta dolar, söyler."],
+  n: ["Dolmadan haberin olur.", "%50, %75 ve %90'da bildirim gelir. Eşikleri sen seçersin."],
+  r: ["Haftan nereye gitti?", "Pazartesi sabahı haftalık raporun hazır: ne kadar harcadın, en çok hangi saatlerde, nasıl azaltırsın."],
+  w: ["Daha az işlem, daha az su.", "Aynı iş için daha hafif bir ayar yetiyorsa, veri merkezinde de daha az elektrik ve su harcanır."],
+  zK: ["kullanılan", "böyle giderse", "dolu, beklersin"], zn: "şimdi 17:10", zt: ["14:30", "18:40", "19:30"],
+  nK: [["5 saatlik oturum %75 doldu", "Büyük işleri göndermeden önce tahmine bakarak planla."], ["5 saatlik oturum %90 doldu", "Neredeyse bitti: önce önemli işini tamamla."], ["5 saatlik oturum yenilendi", "Kaldığın yerden devam edebilirsin."]],
+  wK: [["1 kişi, 1 yıl", "≈ 4,5 litre", "yaklaşık 9 küçük şişe"], ["1 milyon kişi, 1 yıl", "≈ 4.540 ton", "17 m'lik su küpü, yanında 1,7 m insan"]], notew: "Kaba tahmin: haftada 100 mesaj ve ≈ %40 daha az işlem varsayar. Anthropic bu rakamları yayımlamıyor.", notez: "Örnek oturum: şu an %52 dolu, son bir saatte %32 harcanmış.", noter: "Rapordaki veriler örnektir.",
   k: ["Yazdıkların tarayıcından çıkmaz.", "Bütün hesap cihazında yapılır. Kod açık, isteyen bakabilir."],
   e: ["Token Tahmini", "Chrome Web Store'da ücretsiz."], el: ["Token Tahmini", "Ücretsiz ve açık kaynak. Bir fizik öğrencisinin projesi."],
-  lbl: ["Geçmiş", "Mesaj ve ek", "Araçlar", "Cevap", "Düşünme"], left: "Kalan %9", a: "Bu sohbette", n: "Yeni sohbette", zero: "cihazından çıkan mesaj", pill: "5 saatlik limitin", send: "Gönder", file: "deney-verileri.pdf",
+  lbl: ["Geçmiş", "Mesaj ve ek", "Araçlar", "Cevap", "Düşünme"], left: "Kalan %9", a: "Bu sohbette", nn: "Yeni sohbette", zero: "cihazından çıkan mesaj", pill: "5 saatlik limitin", send: "Gönder", file: "deney-verileri.pdf",
   note: "Örnek: Pro plan, 40 mesajlık sohbet, PDF eki. Sayılar eklentinin tahminidir.", note5: "Yeni sohbette, eksiz. Sayılar eklentinin tahminidir.", off: "Bağımsız proje, Anthropic ile bağlantısı yok."
 } : {
   h: ["Your Claude limit can run out mid-answer.", ""], hl: ["Claude's limit ran out mid-task. Again.", "You can know that in advance."],
@@ -27,14 +33,20 @@ const T = tr ? {
   b: ["Your message isn't the heavy part.", `In this example, ${pc(bdH)} of the cost is the 40-message history being read again.`],
   f: ["In a new chat, it may fit.", "The extension gives you a ready prompt to summarise the old chat, so you can pick up where you left off."],
   m: ["The lightest model that's enough.", "One job, four models, including Opus 5.6 and Sonnet 5.6. When unsure, it won't suggest a lighter one."],
-  r: ["Where did your week go?", "In the weekly report each dot is a message. The bigger the dot, the more it used."],
+  z: ["When will your limit run out?", "It looks at your last hour. At this pace, will it fill before the reset, and at what time?"],
+  n: ["You'll know before it's full.", "You get a notification at 50%, 75% and 90%. You choose the thresholds."],
+  r: ["Where did your week go?", "Your weekly report is ready on Monday morning: how much you used, at which hours, and how to use less."],
+  w: ["Less compute, less water.", "When a lighter setting is enough for the job, the data center uses less electricity and water too."],
+  zK: ["used", "at this pace", "full, you wait"], zn: "now 5:10 PM", zt: ["2:30 PM", "6:40 PM", "7:30 PM"],
+  nK: [["5-hour session at 75%", "Plan bigger tasks with the forecast before sending."], ["5-hour session at 90%", "Almost out: finish what's important first."], ["5-hour session has reset", "You can continue where you left off."]],
+  wK: [["1 person, 1 year", "≈ 4.5 liters", "about 9 small bottles"], ["1 million people, 1 year", "≈ 4,540 tons", "a 17 m cube of water beside a 1.7 m person"]], notew: "Rough estimate: assumes 100 messages a week and ≈ 40% less compute. Anthropic doesn't publish these figures.", notez: "Example session: 52% used now, 32% of it in the last hour.", noter: "The report shows example data.",
   k: ["What you type stays in your browser.", "Everything is computed on your device. The code is open for anyone to check."],
   e: ["Token Forecast", "Free on the Chrome Web Store."], el: ["Token Forecast", "Free and open source. Built by a physics student."],
-  lbl: ["History", "Message, file", "Tools", "Answer", "Thinking"], left: "9% left", a: "In this chat", n: "In a new chat", zero: "messages leaving your device", pill: "of 5-hour limit", send: "Send", file: "experiment-data.pdf",
+  lbl: ["History", "Message, file", "Tools", "Answer", "Thinking"], left: "9% left", a: "In this chat", nn: "In a new chat", zero: "messages leaving your device", pill: "of 5-hour limit", send: "Send", file: "experiment-data.pdf",
   note: "Example: Pro plan, 40-message chat, PDF attached. Numbers are the extension's estimates.", note5: "New chat, no attachment. Numbers are the extension's estimates.", off: "Independent project, not affiliated with Anthropic."
 };
-const BAR = 2.4, ALL = { h: [2, "#ffffff"], p: [3, "#dfe6f8"], c: [3, "#ffffff"], b: [3, "#eef1fa"], f: [3, YEL], m: [3, "#ffffff"], r: [2, "#dfe6f8"], k: [2, INK], e: [3, BLUE] };
-const order = V === "li" ? ["h", "p", "c", "b", "f", "e"] : ["h", "p", "c", "b", "f", "m", "r", "k", "e"];
+const BAR = 2.4, ALL = { z: [3, INK], n: [3, YEL], w: [4, BLUE], h: [2, "#ffffff"], p: [3, "#dfe6f8"], c: [3, "#ffffff"], b: [3, "#eef1fa"], f: [3, "#eef1fa"], m: [3, "#ffffff"], r: [3, "#dfe6f8"], k: [2, INK], e: [3, BLUE] };
+const order = V === "li" ? ["h", "z", "n", "p", "r", "w", "e"] : ["h", "z", "n", "p", "f", "m", "r", "w", "k", "e"];
 let acc = 0; const SC = order.map((k) => { const s = { k, t0: acc, d: ALL[k][0] * BAR, bg: ALL[k][1] }; acc += s.d; return s; }); window.DUR = +acc.toFixed(3);
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lp = (a, b, k) => a + (b - a) * k, io = (x) => ((x = cl(x)), x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 4);
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, k) => { a = hex(a); b = hex(b); return `rgb(${a.map((v, i) => Math.round(lp(v, b[i], k))).join()})`; };
@@ -44,6 +56,7 @@ const [zw, zh] = D.z, kh = tall ? 900 : 960, ks = kh / zh, kx = S.x - (zw * ks) 
 // Döküm: 100 nokta paylara bölünür
 const bd = D.main.bd, sh = [bd.history, bd.input, bd.tool, bd.output, bd.thinking]; const grp = []; sh.forEach((v, gi) => { const n = Math.round(v * 100); for (let j = 0; j < n; j++) grp.push([gi, j, n]); });
 const MR = [["Haiku 5.5", 3], ["Sonnet 5.6", 12], ["Opus 5.6", 24], ["Fable 5.2", 60]], mg = []; MR.forEach(([, n], r) => { for (let i = 0; i < n; i++) mg.push([r, i]); }); const mY = [-39, -21, -3, 15];
+const WHI = "#ffffff";
 const rnd = (i, s) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 const pillP = () => ({ x: S.x + S.s * 0.5 - 86 * u, y: S.y - 25 * u, w: 86 * u, h: 11 * u });
 // Yerleşimler: i. nokta için [x, y, r, renk, saydamlık]
@@ -55,6 +68,9 @@ const LY = {
   f(i) { const st = 7.4 * u, x0 = S.x - 41 * u; if (i >= 91) { const j = i - 91; return [x0 + j * st, S.y - 14 * u, 3.1 * u * Math.sqrt(cl(D.main.mid - j)), j < 9 ? BLUE : RED, 1]; } if (i < 3) return [x0 + i * st, S.y + 26 * u, (i < 2 ? 3.1 : 3.1 * Math.sqrt(D.fresh.mid - 2)) * u, BLUE, 1]; return [x0 + (rnd(i, 1) - 0.2) * S.s, S.y + (rnd(i, 2) - 0.5) * S.s, 0, INK, 0]; },
   m(i) { if (i >= mg.length) return [S.x, S.y, 0, INK, 0]; const [r, j] = mg[i], st = 3.55 * u; return [S.x - 17 * u + (j % 15) * st * 1.2, S.y + mY[r] * u + ((j / 15) | 0) * st * 1.25, 1.75 * u, r === 1 ? BLUE : INK, 1]; },
   r(i, t) { return [S.x + (rnd(i, 3) - 0.5) * S.s * 1.5, S.y + (rnd(i, 4) - 0.5) * S.s * 1.25 - t * 8 * (0.5 + rnd(i, 5)), (0.5 + rnd(i, 6) * 1.6) * u, i % 9 ? BLUE : YEL, 0.55]; },
+  z(i, t) { return [S.x - 47 * u + (i / (N - 1)) * 94 * u, S.y + 36 * u, 0, WHI, 0]; },
+  n(i, t) { return [S.x - 40 * u + rnd(i, 7) * 80 * u, S.y - 46 * u + rnd(i, 8) * 92 * u, (0.6 + rnd(i, 6) * 1.5) * u, i % 5 ? INK : RED, tall ? 0.13 : 0.16]; },
+  w(i, t) { const c = i % 23, st = 4.1 * u; return [S.x - 45 * u + c * st, S.y + 46 * u + ((i / 23) | 0) * 2 * u, i < 23 ? 0.5 * u : 0, WHI, 0.7]; },
   k(i, t) { const a = (i / N) * TAU - Math.PI / 2 + t * 0.14; return [S.x + Math.cos(a) * 41 * u, S.y + Math.sin(a) * 41 * u, 1.05 * u + 0.35 * u * Math.sin(i * 0.55 - t * 4), i % 10 ? "#ffffff" : YEL, 1]; },
   e(i) { const c = i % 3, r = ((i / 3) | 0) % 3, st = tall ? 36 : 40, x0 = tall ? 88 + 18 : 120 + 18, y0 = tall ? 104 : 250; return [x0 + c * st, y0 + r * st, st * 0.41, c === 2 && r === 2 ? YEL : "#ffffff", 1]; }
 };
@@ -63,8 +79,23 @@ function tx(s, x, y, z, w, f, c, al = "left", a = 1) { g.save(); g.globalAlpha *
 function wrap(s, w) { const o = []; let l = ""; for (const q of s.split(" ")) { const n = l ? l + " " + q : q; if (g.measureText(n).width > w && l) { o.push(l); l = q; } else l = n; } if (l) o.push(l); return o; }
 function block(s, x, y, w, z, lh, wt, f, c, t, d, delay) { if (!s) return y; g.font = `${wt} ${z}px ${f}, sans-serif`; if (f === "Unb") g.letterSpacing = -z * 0.03 + "px"; const L = wrap(s, w); L.forEach((l, i) => { const a = out((t - delay - i * 0.09) / 0.7), b = io((t - (d - 0.38)) / 0.34), yy = y + i * z * lh; g.save(); g.beginPath(); g.rect(x - 10, yy - z * 1.08, w + 60, z * 1.42); g.clip(); g.fillStyle = c; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillText(l, x, yy + (1 - a) * z * 1.4 - b * z * 1.5); g.restore(); }); g.letterSpacing = "0px"; return y + L.length * z * lh; }
 const show = (t, d, a) => out((t - a) / 0.5) * (1 - io((t - (d - 0.32)) / 0.3));
+const circ = (x, y, r, c, a = 1) => { if (r <= 0.1) return; g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 // Noktaların altındaki arayüz
 const UI = {
+  z(t, d) { // sitedeki grafiğin aynısı: 60 sütun = 5 saat, 40 satır = %100
+    const al = show(t, d, 0.1), q = (94 * u) / 60, x0 = S.x - 47 * u, yb = S.y + (tall ? 33 : 34) * u, now = lp(0, 32, io((t - 0.3) / 1.9)), fut = lp(32, 60, io((t - 2.5) / 1.5)), lev = (c) => (c <= 20 ? c : 20 + (32 * (c - 20)) / 12); g.save();
+    for (let c = 0; c < 60; c++) for (let r = 0; r < 40; r++) { const past = c < now && c < 32, f = c >= 32 && c < fut, full = f && c >= 50, on = full || ((past || f) && (r + 0.5) * 2.5 <= lev(c + 0.5)); circ(x0 + (c + 0.5) * q, yb - (r + 0.5) * q, q * (on ? 0.42 + (f ? 0.05 * Math.sin(t * 5 - c * 0.4) : 0) : 0.2), !on ? "#2f3347" : full ? RED : f ? YEL : WHI, al); }
+    g.globalAlpha = al; const z = 3.3 * u, ty = yb + 5.4 * u; tx(T.zt[0], x0, ty, z, 600, "One", WHI); tx(T.zt[2], x0 + 94 * u, ty, z, 600, "One", WHI, "right"); tx(T.zn, x0 + 32 * q, ty, z, 700, "One", WHI, "center", cl((t - 2) / 0.3));
+    const p = out((t - 3.7) / 0.45); tx(T.zt[1], tr ? x0 + 50 * q : x0 + 46.6 * q, yb - 40 * q - 2.6 * u, 6.4 * u * (0.6 + 0.4 * p), 700, "Unb", "#ff7a61", "center", cl(p * 1.5));
+    const cs = [WHI, YEL, RED]; let lx = x0; T.zK.forEach((s, k) => { const o = cl((t - [0.8, 2.7, 3.7][k]) / 0.4) * al, y = yb + 11.6 * u; circ(lx + u, y - 1.05 * u, u, cs[k], o); g.globalAlpha = o; tx(s, lx + 3 * u, y, 3.1 * u, 500, "One", WHI); g.font = `500 ${3.1 * u}px One, sans-serif`; lx += g.measureText(s).width + 8 * u; }); g.restore(); },
+  n(t, d) { const w = 88 * u, h = 21 * u, x = S.x - w / 2, o = 1 - io((t - (d - 0.32)) / 0.3); T.nK.forEach(([a, b], k) => { const p = out((t - 0.5 - k * 1.2) / 0.55); if (p <= 0) return; const y = S.y - 36 * u + k * 25.5 * u + (1 - p) * 70, sh = Math.exp(-(t - 0.5 - k * 1.2) * 5) * Math.sin((t - k * 1.2) * 38) * 0.6 * u; g.save(); g.globalAlpha = p * o; g.shadowColor = "#0d0e1630"; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(x + sh, y, w, h, 5 * u, "#fff"); g.shadowColor = "transparent"; rr(x + 5 * u + sh, y + 5 * u, 11 * u, 11 * u, 2.8 * u, BLUE); for (let i = 0; i < 9; i++) { g.fillStyle = i === 8 ? YEL : WHI; g.beginPath(); g.arc(x + sh + (7.7 + (i % 3) * 2.8) * u, y + (7.7 + ((i / 3) | 0) * 2.8) * u, 1.1 * u, 0, TAU); g.fill(); } tx(a, x + sh + 20 * u, y + 8.6 * u, 4.1 * u, 700, "One", INK); g.font = `450 ${3.1 * u}px One, sans-serif`; wrap(b, 65 * u).forEach((l, i) => tx(l, x + sh + 20 * u, y + (13 + i * 3.9) * u, 3.1 * u, 450, "One", "#343848")); g.restore(); }); },
+  w(t, d) { const cut = 4.2, a = show(t, cut + 0.3, 0.35), b = out((t - cut) / 0.6) * (1 - io((t - (d - 0.32)) / 0.3)), by = S.y + 44 * u;
+    const head = (k, al) => { g.save(); g.globalAlpha = al; tx(T.wK[k][0], S.x - 45 * u, S.y - 40 * u, 4.4 * u, 600, "One", WHI); tx(T.wK[k][1], S.x - 45.4 * u, S.y - 28.5 * u, 9.4 * u, 700, "Unb", WHI); tx(T.wK[k][2], S.x - 45 * u, S.y - 21.5 * u, 3.6 * u, 500, "One", WHI, "left", 0.88); g.restore(); };
+    if (a > 0) { head(0, a); for (let k = 0; k < 9; k++) { const fill = io((t - 0.6 - k * 0.2) / 0.5), x = S.x - 45 * u + k * 10.15 * u, w = 8, q = u * 1.12; for (let r = 0; r < 24; r++) { const hw = r < 17 ? 3.5 : r < 20 ? 3.5 - (r - 16) * 0.75 : 1.2; for (let c = 0; c < 7; c++) { if (Math.abs(c - 3) > hw - 0.1) continue; const cap = r > 21; circ(x + (c + 0.5) * q, by - (r + 0.5) * q * 1.5, q * 0.43, cap ? YEL : WHI, a * (cap || r / 20 < fill ? 1 : 0.22)); } } } }
+    if (b > 0) { head(1, b); const m = 3.05 * u, side = 16.6 * m * lp(0.25, 1, out((t - cut) / 1.5)), q = 1.1 * u, n = Math.max(2, Math.round(side / q)), dd = side / n, X = S.x - 20 * u, dx = 0.34, dy = 0.2, nx = Math.round((side * dx) / dd), ny = Math.round((side * dy) / dd), wv = (x) => (Math.sin(x * 0.03 + t * 3) + 0.5 * Math.sin(x * 0.07 - t * 4)) * 0.45 * u;
+      for (let y = 0; y < n; y++) { const e = cl((y / n - 0.55) / 0.45); for (let x = 0; x < n; x++) circ(X + (x + 0.5) * dd, by - (y + 0.5) * dd + e * wv(X + x * dd), dd * 0.45, "#dbe4ff", b); for (let x = 0; x < nx; x++) circ(X + side + ((x + 0.5) / nx) * side * dx, by - (y + 0.5) * dd - ((x + 0.5) / nx) * side * dy + e * wv(X + side + x * dd), dd * 0.45, "#a9bdff", b); }
+      for (let y = 0; y < ny; y++) for (let x = 0; x < n; x++) { const e = (y + 0.5) / ny, xx = X + (x + 0.5) * dd + e * side * dx; circ(xx, by - side - e * side * dy + wv(xx), dd * 0.46, WHI, b); }
+      const ph = 1.7 * m, px = X - 6 * u; circ(px, by - ph * 0.87, ph * 0.15, YEL, b); g.globalAlpha = b; rr(px - ph * 0.13, by - ph * 0.7, ph * 0.26, ph * 0.7, ph * 0.12, YEL); g.globalAlpha = 1; } },
   p(t, d) { const a = show(t, d, 0.05), p = pillP(), n = Math.round(D.msg.length * cl((t - 0.7) / 2.5)), done = t > 3.35; g.save(); g.globalAlpha = a; const bx = S.x - S.s / 2, by = S.y - 11 * u, bh = 40 * u;
     g.shadowColor = "#0d0e1626"; g.shadowBlur = 50; g.shadowOffsetY = 18; rr(bx, by, S.s, bh, 5 * u, "#fff"); g.shadowColor = "transparent"; const z = 4.1 * u; g.font = `500 ${z}px One, sans-serif`; const L = wrap(D.msg, S.s - 12 * u); let k = n, last = [bx + 6 * u, by + 9 * u]; L.forEach((l, i) => { const q = l.slice(0, Math.max(0, k)); if (k > 0 || !i) { tx(q, bx + 6 * u, by + (9 + i * 6) * u, z, 500, "One", INK); g.font = `500 ${z}px One, sans-serif`; last = [bx + 6 * u + g.measureText(q).width, by + (9 + i * 6) * u]; } k -= l.length + 1; });
     if (n < D.msg.length || (t * 2) % 1 < 0.5) { g.fillStyle = BLUE; g.fillRect(last[0] + 3, last[1] - z * 0.82, 4, z); }
@@ -73,7 +104,7 @@ const UI = {
     const val = D.main.mid * out((t - 1) / 2.3), num = done ? D.main.txt : pc(val.toFixed(1).replace(".", tr ? "," : ".")); tx("≈ " + num, p.x + 20.5 * u, p.y + 7.35 * u, 4.6 * u, 700, "One", "#fff"); tx(`(${D.main.rng}) ${T.pill}`, p.x + p.w - 5 * u, p.y + 7.2 * u, 3.05 * u, 500, "One", "#ffffff", "right", 0.85 * cl((t - 3.2) / 0.3)); g.restore(); },
   c(t, d) { const a = io((t - 0.6) / 0.5) * (1 - io((t - (d - 0.32)) / 0.3)); g.save(); g.globalAlpha = a; g.drawImage(KART, kx, ky, zw * ks, kh); g.restore(); },
   b(t, d) { g.save(); g.globalAlpha = show(t, d, 0.8); const z = 3.7 * u; tx(T.lbl[0], S.x - 47.5 * u, S.y - 34 * u, 5 * u, 700, "One", INK); tx(pc(bdH), S.x + 48 * u, S.y - 34 * u, 7 * u, 700, "Unb", INK, "right"); for (let i = 1; i < 5; i++) { const x = S.x - 48 * u + (i - 1) * 24.5 * u; tx(T.lbl[i], x, S.y + 7 * u, 3.1 * u, 600, "One", "#4a4f63"); tx(pc(grp.filter((q) => q[0] === i).length), x, S.y + 12.4 * u, 4.4 * u, 700, "Unb", INK); } g.restore(); },
-  f(t, d) { g.save(); g.globalAlpha = show(t, d, 0.5); const st = 7.4 * u, x0 = S.x - 41 * u, bx = x0 - 5 * u, w = 9 * st + 2.6 * u; for (const [y, l, v, c] of [[-14, T.a, D.main.txt, RED], [26, T.n, D.fresh.txt, INK]]) { rr(bx, S.y + (y - 5.6) * u, w, 11.2 * u, 5.6 * u, "#ffffff", INK, 0.55 * u); tx(l, bx, S.y + (y - 10.2) * u, 4.4 * u, 600, "One", INK); tx("≈ " + v, S.x + 48 * u, S.y + (y - 10) * u, 7.4 * u, 700, "Unb", c === RED ? "#b51f05" : INK, "right"); } tx(T.left, bx, S.y - 3.2 * u, 3.4 * u, 600, "One", INK); g.restore(); },
+  f(t, d) { g.save(); g.globalAlpha = show(t, d, 0.5); const st = 7.4 * u, x0 = S.x - 41 * u, bx = x0 - 5 * u, w = 9 * st + 2.6 * u; for (const [y, l, v, c] of [[-14, T.a, D.main.txt, RED], [26, T.nn, D.fresh.txt, INK]]) { rr(bx, S.y + (y - 5.6) * u, w, 11.2 * u, 5.6 * u, "#ffffff", INK, 0.55 * u); tx(l, bx, S.y + (y - 10.2) * u, 4.4 * u, 600, "One", INK); tx("≈ " + v, S.x + 48 * u, S.y + (y - 10) * u, 7.4 * u, 700, "Unb", c === RED ? "#b51f05" : INK, "right"); } tx(T.left, bx, S.y - 3.2 * u, 3.4 * u, 600, "One", INK); g.restore(); },
   m(t, d) { g.save(); g.globalAlpha = show(t, d, 0.6); MR.forEach(([n], r) => { tx(n, S.x - 48 * u, S.y + (mY[r] + 1.2) * u, 4.1 * u, 700, "One", r === 1 ? BLUE : INK); tx("≈ " + D.models[n].txt, S.x - 48 * u, S.y + (mY[r] + 6.6) * u, 3.4 * u, 500, "One", "#5b6075"); }); g.restore(); },
   r(t, d) { const a = show(t, d, 0.25), w = S.s * (tall ? 1.08 : 1.12), sc = 1, sx = RAP.naturalWidth, hh = w * 0.5, sh = Math.min(RAP.naturalHeight, (sx * hh) / w); g.save(); g.globalAlpha = a; g.translate(0, (1 - out((t - 0.25) / 0.7)) * 90 - t * 4); g.beginPath(); g.roundRect(S.x - w / 2, S.y - hh / 2, w, hh, 30); g.clip(); g.fillStyle = "#fff"; g.fillRect(S.x - w / 2, S.y - hh / 2, w, hh); g.drawImage(RAP, 0, 0, sx, sh, S.x - w / 2, S.y - hh / 2, w, (sh * w) / sx); g.restore(); },
   k(t, d) { g.save(); g.globalAlpha = show(t, d, 0.4); tx("0", S.x, S.y + 13 * u, 46 * u, 800, "Unb", "#fff", "center"); tx(T.zero, S.x, S.y + 24 * u, 4 * u, 500, "One", "#fff", "center", 0.85); g.restore(); },
@@ -82,14 +113,14 @@ const UI = {
 function render(t) {
   t = Math.min(t, DUR - 1e-4); let n = SC.findIndex((s) => t < s.t0 + s.d); if (n < 0) n = SC.length - 1; const s = SC[n], pv = SC[n - 1], lt = t - s.t0; g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = pv ? pv.bg : s.bg; g.fillRect(0, 0, W, H); const wp = pv ? io(lt / 0.75) : 1; if (wp >= 1) { g.fillStyle = s.bg; g.fillRect(0, 0, W, H); } else if (wp > 0) { g.fillStyle = s.bg; g.beginPath(); g.arc(S.x, S.y, Math.hypot(W, H) * wp, 0, TAU); g.fill(); }
-  if (s.k !== "r") UI[s.k]?.(lt, s.d);
+  if (s.k !== "r" && s.k !== "n") UI[s.k]?.(lt, s.d);
   for (let i = 0; i < N; i++) { const b = LY[s.k](i, lt); let [x, y, r, c, a] = b; if (pv) { const p = LY[pv.k](i, pv.d), k = io((lt - (i / N) * 0.28) / 0.72); if (k < 1) { const w = Math.sin(k * Math.PI) * 40 * (rnd(i, 9) - 0.5) * 3; x = lp(p[0], x, k) + w; y = lp(p[1], y, k) - Math.abs(w) * 0.6; r = lp(p[2], r, k); a = lp(p[4], a, k); c = p[3][0] === "#" && c[0] === "#" ? mix(p[3], c, k) : c; } } else { const k = out((lt - i * 0.004) / 0.5); r *= k; }
     const br = s.k === "c" || s.k === "p" || s.k === "e" ? 0 : Math.sin(t * 1.7 + i * 0.7) * 0.18 * u; if (a <= 0.01 || r <= 0.1) continue; g.globalAlpha = a; g.fillStyle = c; g.beginPath(); g.arc(x, y + br, r, 0, TAU); g.fill(); }
-  g.globalAlpha = 1; if (s.k === "r") UI.r(lt, s.d); const dark = s.k === "k" || s.k === "e", col = dark ? "#fff" : INK, tt = V === "li" && T[s.k + "l"] ? T[s.k + "l"] : T[s.k], X = tall ? 88 : 120, tw = tall ? 910 : 780, z1 = tall ? 62 : 76, z2 = tall ? 34 : 36;
+  g.globalAlpha = 1; if (s.k === "r" || s.k === "n") UI[s.k](lt, s.d); const dark = "kezw".includes(s.k), col = dark ? "#fff" : INK, tt = V === "li" && T[s.k + "l"] ? T[s.k + "l"] : T[s.k], X = tall ? 88 : 120, tw = tall ? 910 : 780, z1 = tall ? 62 : 76, z2 = tall ? 34 : 36;
   g.font = `700 ${z1}px Unb, sans-serif`; g.letterSpacing = -z1 * 0.03 + "px"; const n1 = wrap(tt[0], tw).length; g.letterSpacing = "0px"; g.font = `450 ${z2}px One, sans-serif`; const n2 = tt[1] ? wrap(tt[1], tw * 0.94).length : 0, th = n1 * z1 * 1.12 + (n2 ? 34 + n2 * z2 * 1.4 : 0);
   let y = s.k === "e" ? (tall ? 300 : 470) : tall ? 130 : H / 2 - th / 2 + z1 * 0.8; const dd = n === SC.length - 1 ? 99 : s.d; y = block(tt[0], X, y, tw, z1, 1.12, 700, "Unb", col, lt, dd, 0.25); y = block(tt[1], X, y + (tall ? 4 : 14), tw * 0.94, z2, 1.4, 450, "One", dark ? "#fff" : "#343848", lt, dd, 0.55);
   if (s.k === "e") { const a = out((lt - 1) / 0.6); if (tall) { tx("h-enes1.github.io/ai-assistant-claude", 540, 1245, 32, 600, "One", "#fff", "center", a); tx(T.off, 540, 1296, 22, 450, "One", "#fff", "center", a * 0.8); } else { tx("h-enes1.github.io/ai-assistant-claude", X, y + 40, 32, 600, "One", "#fff", "left", a); tx(T.off, X, H - 70, 24, 450, "One", "#fff", "left", a * 0.8); } }
-  const nt = s.k === "m" ? T.note5 : (tall ? "pbf" : "pcbf").includes(s.k) ? T.note : ""; if (nt) tx(nt, X, H - (tall ? 40 : 60), tall ? 21 : 22, 450, "One", INK, "left", 0.62 * show(lt, s.d, 0.7));
+  const nt = s.k === "m" ? T.note5 : s.k === "z" ? T.notez : s.k === "w" ? T.notew : s.k === "r" ? T.noter : (tall ? "pbf" : "pcbf").includes(s.k) ? T.note : ""; if (nt) tx(nt, X, H - (tall ? 40 : 60), tall ? 19.5 : 22, 450, "One", dark ? "#fff" : INK, "left", 0.62 * show(lt, s.d, 0.7));
 }
 window.render = render; Promise.all([document.fonts.ready, KART.decode(), RAP.decode(), document.fonts.load("700 20px Unb", "ığş≈a"), document.fonts.load("500 20px One", "ığş≈a")]).then(() => { render(0); window.READY = true; });
 </script>

@@ -56,7 +56,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     ok(`${T} JSON-LD FAQPage, 14 soru`, faq && faq.mainEntity.length === 14 && faq.mainEntity.every((q) => q.name.length > 2 && q.acceptedAnswer.text.length > 5));
     const body = raw.slice(raw.indexOf("<body>"));
     const h1 = (body.match(/<h1[^>]*>(.*?)<\/h1>/) || [])[1] || "";
-    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, sahne metinleri`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 16 && (body.match(/<h2 data-i="s\d+h">[^<]{3,}</g) || []).length === 10, h1.replace(/<[^>]+>/g, ""));
+    ok(`${T} metin HTML'de hazır (JS'siz): h1, SSS, sahne metinleri`, h1.length > 5 && (l === "tr" || !/Göndermeden/.test(h1)) && (body.match(/<details>/g) || []).length === 17 && (body.match(/<h2 data-i="(?:s\d+|eta|ntf|wk)h">[^<]{3,}</g) || []).length === 12, h1.replace(/<[^>]+>/g, ""));
     ok(`${T} boş kalan metin yok`, !/data-i="\w+">(<\/|undefined)/.test(body), (body.match(/data-i="\w+">(<\/|undefined)/g) || []).join());
     ok(`${T} başka dilin metni sızmamış`, l === "tr" ? !/Know before/.test(body) : !/Her nokta bir token|Aklına takılanlar/.test(body));
     ok(`${T} SSS yapısal verisi görünen SSS ile aynı`, faq && faq.mainEntity[0].name === ((body.match(/<summary data-i="q11">([^<]+)</) || [])[1] || "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"'));
@@ -77,6 +77,15 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const on = await p.evaluate(() => document.documentElement.classList.contains("dotsOn"));
     await p.waitForTimeout(1200); let d = await dots(); const h1b = await p.locator("#h1").boundingBox();
     ok(`${T} başlık noktalarla yazılıyor, içinde mesajın tokenı kadar kırmızı nokta`, on && d.n > 1200 && Math.abs(d.y - (h1b.y + h1b.height / 2)) < 40 && Math.abs(d.r - st.m) <= 2, JSON.stringify(d));
+    // "Bu hızla ne zaman dolar?": sayfadaki saat, eklentinin kendi burnRate hesabıyla aynı olmalı (17.10'da %52, yenilenme 19.30)
+    await go("dolum", 1500); d = await dots(); const { burnRate } = await import("../../extension/lib/report.js"), D0 = (h, m) => new Date(2026, 0, 5, h, m).getTime();
+    for (const rate of [32, 40, 12]) {
+      await p.fill("#rate", String(rate)); await p.waitForTimeout(700); const b = burnRate([{ at: D0(16, 10), p5: 52 - rate, r5: D0(19, 30) }, { at: D0(17, 10), p5: 52, r5: D0(19, 30) }], D0(17, 10));
+      const e = new Date(Math.round(b.eta / 6e4) * 6e4), txt = await p.textContent("#etaT"), mm = String(e.getMinutes()).padStart(2, "0"), hot = await p.textContent("#dolum .ol.hot");
+      ok(`${T} dolma saati eklentiyle aynı (saatte %${rate})`, b.beforeReset ? txt.includes(":" + mm) && hot.includes(":" + mm) : hot === "" && !/\d:\d/.test(txt), `${txt} | ${b.beforeReset ? e.getHours() + ":" + mm : "dolmaz"}`);
+    }
+    await go("bildirim", 300); ok(`${T} bildirim kartları dolu`, (await p.locator(".ntf li").allTextContents()).every((x) => x.length > 12 && !/undefined|\$\d/.test(x)));
+    await go("hafta", 1300); d = await dots(); ok(`${T} haftalık sahne: noktalar ve kırmızı toplar`, d.n > 2000 && d.r > 200 && !/undefined/.test(await p.textContent("main")), `${d.n}, ${d.r} kırmızı`);
     await go("mesaj", 1600); d = await dots(); ok(`${T} mesaj sahnesi: nokta sayısı = token sayısı`, d.n === st.m && d.r === st.m, `${d.n} / ${st.m}`);
     await go("cevap", 1600); d = await dots(); ok(`${T} cevap sahnesi: nokta sayısı = mesaj + cevap`, d.n === st.m + st.r, `${d.n} / ${st.m + st.r}`);
     await go("dusunme", 1200); await p.focus("#eff3"); await p.keyboard.press("End"); await p.waitForTimeout(1300);
