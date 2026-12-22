@@ -1,12 +1,13 @@
 <!doctype html>
-<html class="tab report">
+<html class="report">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="report.css">
 </head>
 <body>
+  <div class="hero"><div class="in">
   <header class="rp-head">
     <div>
       <h1 id="title"></h1>
@@ -20,8 +21,14 @@
 
   <p id="empty" class="rp-empty" hidden></p>
 
-  <main id="main" hidden>
+  <div id="heroMain" hidden>
+    <div id="wdots" class="wdots" role="img"></div>
+    <p id="wdNote" class="muted small"></p>
     <section class="tiles" id="tiles"></section>
+  </div>
+  </div></div>
+
+  <main id="main" hidden><div class="in">
 
     <section class="rp-sec eco" id="ecoSec" aria-labelledby="ecoTitle">
       <h2><span id="ecoTitle"></span> <span id="ecoTag" class="eco-tag"></span></h2>
@@ -92,7 +99,7 @@
     </div>
 
     <p id="privacy" class="muted small rp-foot"></p>
-  </main>
+  </div></main>
   <script type="module" src="report.js"></script>
 </body>
 </html>

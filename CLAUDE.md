@@ -42,7 +42,7 @@ npm run test   # birim + öğrenme + rapor + katkı + model önerisi (72 prompt:
 node tests/ml/train.mjs   # sınıflandırıcıyı eğit ve karşılaştır; ağırlık YAZMAZ. Yazmak için --write (test2'de doğruluk düşmemeli,
                           # tehlikeli hata artmamalı) VE yazılan ağırlık yeni bir kör setle ölçülmeden yayımlanmaz (aşağıda kör set 5 notu)
 npm run blind5            # kör set 5 ölçümü; sonuca bakarak ayar yapılırsa set 5 yanar
-npm run e2e    # Playwright, sahte claude.ai: e2e.cjs (93 kontrol) + tiko.e2e.cjs (48) + rapor-su.e2e.cjs (33).
+npm run e2e    # Playwright, sahte claude.ai: e2e.cjs (96 kontrol) + tiko.e2e.cjs (53) + rapor-su.e2e.cjs (33) + models56.e2e.cjs (16).
                # PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS=1 şart (0.12.2'den beri e2e.cjs kendisi ayarlar);
                # yoksa arka plan servisinin istekleri sahte sunucuya gitmez ve 4-5 kontrol yanlışlıkla kırmızı olur.
                # Tiko uykusu 2 dk bekleyiş ister, varsayılan koşuda atlanır: cd tests && TIKO_SLEEP=1 node tiko.e2e.cjs (50 kontrol).
@@ -234,7 +234,6 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 ## Mağaza ve README: asıl iş öne alındı (30.11.2026 gece)
 - `store/descriptions/*.txt` (10 dil): başlık "Mesajın limitine sığar mı? Göndermeden önce bil.", giriş paragrafı yeni (tahmin → sığmazsa uyarı → geçmiş/ek/önbellek/yoğun saat → Free/Pro/Team/Max), "önce" bölümünün başına iki madde (sığmazsa uyarı, kalan limitle). Kaynak: `store/tx-store.py`.
 - Eklentinin kısa açıklaması `extDescription` (10 dil, ≤ 132 karakter) aynı mesaja geçti → mağaza paketi yeniden üretildi (`dist/token-tahmin-0.13.0.zip`, sürüm numarası aynı).
-- Mağaza görselleri: ilk dördü yeni videonun duran kareleri (`tools/store-images/frames.cjs`, `anim6.html?still=1`): tahmin, sığar mı, yeni sohbet, yoğun saat; beşincisi gerçek popup + rapor. Büyük tanıtım görselinin alt metni de yeni mesaja geçti.
 - README (EN/TR) giriş paragrafı aynı sırayla yeniden yazıldı; video süresi 56 sn.
 
 ## Firefox (30.11.2026, dal `firefox`)
@@ -277,3 +276,33 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 
 ## 0.13.2 (1.12.2026)
 - Birleşen dallar: aralik-uyarlamali, tiko-etkilesim (PR #12). Kullanıcıya görünen: kişiye göre ayarlanan tahmin aralığı; Tiko'nun "dur", kutlama, sevilme, imleci izleme, hızlı yazı heyecanı ve tıklama sırası.
+
+## Site yeniden tasarımı (22.12.2026)
+- Sıfırdan yazıldı: her nokta bir token. Tek nokta bulutu kaydırdıkça 12 sahneye dönüşür; sayılar gerçek motordan. Ayrıntı `site/build/OKU.md`. Yukarıdaki eski site notları (Yön A, kahraman sahnesi, hikâye, gezen Tiko, Doğa hesaplayıcısı yerleşimi) artık geçerli değil.
+- Metinler tek dosyada: `site/build/text.json` (10 dil; yeni metinler makine çevirisi). `l10n/`, `learn.json`, `tx-fit.*`, `tools/i18n/mk.py` ve site TSV'leri kaldırıldı.
+- Siteden çıkan bölümler: karşılaştırma tablosu, formül, 16 konu alanı, effort tablosu, öğrenme kanıtı grafiği, topluluk, yol haritası. Ölçümler README'de duruyor.
+- Bilinen sorun (eklenti): `lib/tokens.js` `textLanguage()` bazı İtalyanca cümleleri İngilizce sanıyor, o zaman öneri çıkıyor.
+
+## 0.14.0 (22.12.2026) — Yeni tasarım dili ("her nokta limitin bir parçası")
+- **Dil:** nokta = limitin payı. Kart ve popup'ta 100 nokta (1 nokta = %1), hapta 10 nokta (1 nokta = %10), dökümde 20 nokta (%5), raporda 40 nokta (%2,5) ve haftada 1 nokta = 1 mesaj (alan = harcadığı limit). Renklerin işi sabit: mavi `#1d4dff` bilgi / bu mesaj, sarı `#ffd02f` dikkat, kırmızı `#ff4b2b` sığmaz, mürekkep `#0d0e16` harcanan. Yeni bir öğede bu anlamları bozma.
+- **Nokta çizimi:** tek öğe, CSS maskesi (`.dots`, `--n` sütun, `--u` dolu %, `--e` bu mesajla birlikte %). 100 ayrı öğe yok. Mesajın payı çok küçükse en az yarım nokta çizilir (`seg()` min), yazılı sayı gerçek değerdir. Limiti aşan kısım kırmızı ayrı satır (`bar.over`, `dotOver`).
+- **Sayfa içi (`lib/panel.js`):** yazı tipi sistemin (claude.ai CSP'si dış yazı tipini engelleyebilir). Hap iki temada da koyu, "sığmaz"da kırmızı. Kart yüksekliği ekranda kalan yere göre (`place()`; yer azsa aşağı açılır). Bildirimde `compare`: şu an / öneri nokta satırları (content.js `bannerVM`).
+- **Eklenti sayfaları:** ortak `popup/theme.css` (renkler, Unbounded + Onest, düğmeler, `.dots`), yazı tipleri `extension/fonts/` (SIL OFL). Popup üst bloğunun rengi en dolu genel limite göre: mavi, %75 sarı, %90 kırmızı. Onay kutuları anahtar görünümünde ama hâlâ `input[type=checkbox]`. `report.html` artık popup.css kullanmaz.
+- **Rapor:** `weeklyReport().days` (gün gün mesajlar), saat haritasında daire alanı ∝ mesaj sayısı, sarı zemin yoğun saat.
+- **Simge:** 3 × 3 nokta (mavi zemin). Rozet renkleri de aynı dilde.
+- Yeni metinler (10 dil): `dotUsed`, `dotMsg`, `dotFree`, `dotOver`, `dotKey`, `rpDots`; `rpHeatPeak` ve `rpOpenBtn` değişti. Boşta kart başlığı artık "5 saatlik oturum" (önceden "Bu mesaj harcayacak" yazıp o ana kadarki kullanımı gösteriyordu).
+- Testler: e2e 96, Tiko 53, su/enerji 33, `npm test` geçti. e2e'yi `LANGUAGE=tr` ile çalıştır; yoksa "auto" dil İngilizce okunur ve iki kontrol yanlışlıkla kırmızı olur. Gerçek claude.ai'de henüz denenmedi (sahte sayfada denendi).
+- Ekran görüntüleri: `tests/site-shots.cjs` (yeni: `kart.png`). Mağaza görselleri: `tests/ekran-saydam.cjs` (saydam zeminli gerçek ekranlar → `site/ekran/`) + `tools/webp.py` + `tools/store-images/render.cjs` → `store/`. Yükleme adımları `store/LISTING.md` başında.
+- Dil algılayıcı (`textLanguage`): İtalyanca, İspanyolca, Portekizce, Fransızca ve Almanca işlev sözcükleri genişletildi; kısa İtalyanca cümleler artık İngilizce sanılmıyor (`lang.test.mjs`, 17 yeni örnek).
+
+## 0.14.0 eki (22.12.2026) — Opus 5.6, Sonnet 5.6, tatil kampanyası, Ultra
+- **Modeller** (21.12.2026'da çıktı): `claude-opus-5-6` ve `claude-sonnet-5-6`, 1M bağlam, token fiyatı 5.5 ile aynı ($4/$20, $2/$10) → ağırlık 4 ve 2. İkisinde de varsayılan effort Orta (Sonnet 5.5'te Yüksek'ti), beş seviyenin hepsi var, düşünme kapatılamaz. `FAMILY_DEFAULT` tek kaynak: advisor.js de oradan okur.
+- **Düşünme oranı artık modele özel** (`MODELS[].think`, `effortStats(model, seviye)`): Artificial Analysis'in görev başına çıktı tokenı ölçümü ile eski genel önselin geometrik ortalaması. **Varsayım:** ölçüm çok adımlı ajan görevlerinden, sohbet mesajından değil. `realizedCost`, `compareEffort`, `forecastMessage` aynı fonksiyonu kullanır.
+- **Süreli kampanya** (`forecast.js PROMOS`, `promoAt`): 21 Aralık 11:00 PT – 3 Ocak 16:00 PT arasında ücretli planlarda kullanım iki limitten de yarı düşer (destek makalesi 19096155). Tahmin `× 0,5`; gözlem `peakMul: 0,5` ile işlenir, yani k olağan değerinde kalır. Gönderim anındaki katsayı anlık görüntüde saklanır. Kampanyayı bilmeyen sürümün 21 Aralık'tan beri yazdığı ölçümler `calibrate.js fixPromo` ile bir kez düzeltilir (günlük satırına `pm` yazılır; hiçbir ölçüm silinmez, `CALIB_VERSION` değişmedi). Yeni kampanya: `PROMOS`'a satır ekle, `promoHalf` metni "yarı" der, katsayı 0,5 değilse metni de değiştir.
+- Bilinmeyen: 21 Aralık 10:00 PT'den sonra AÇILAN hesap kampanya dışı ama hesap yaşı okunmuyor (okumak yeni veri türü = onay metni). Böyle bir hesapta ilk tahminler yarı kalır, ölçtükçe düzelir. Kampanya erken bitirilirse `to` değerini düzeltip sürüm çıkar.
+- **Ultra** (eski adı Max 20x): haftalık önsel 600M → 300M (Pro'nun 10 katı). Doğrulanmış Ultra'da 5 saatlik pencere yok: `weeklyOnly` durumunda hap, kart, rozet ve popup haftalık limite göre yazar (`pillSubW`, `cardSubW`, `cardIdleSubW`, `dotKeyW`). Ultra hesabının /usage ve /organizations cevabı **görülmedi**; `tierFromOrg` `claude_ultra*` yeteneğini de tanır.
+- **Yeni sürüm ipucu** `advisor.js newerModel` + `advNewer`: Opus 5.5 seçiliyken "Opus 5.6 seçebilirsin". Daha pahalı sürüme asla götürmez.
+- `basis_*` metinleri Anthropic'in 22.12.2026 model listesindeki tanımlardır (platform.claude.com/docs/en/models/overview); model değişince adı değiştirmekle yetinme, alıntıyı yeniden doğrula.
+- **Testler:** `tests/models56.test.mjs` (59, `npm test` içinde), `tests/models56.e2e.cjs` (16, `npm run e2e` içinde). `tests/ext-copy.cjs`: tarayıcı testleri ve ekran görüntüleri kampanya tarihleri çıkarılmış kopyada çalışır, sonuç güne bağlı değildir. Site motoru (`entry.js`) kampanyasız olağan değeri gösterir.
+- **Site kararı (22.12.2026):** kullanıcı "Nokta" sitesini seçti (PR #18). SSS 14 soru (`q14`: 5.6 desteği). Demodaki plan listesinde Ultra yok, çünkü doğrulanmış Ultra'da 5 saatlik limit yok ve sayfa 5 saatlik limiti anlatıyor. Diğer örnekler yayında değil: `bes-site`, `hava`.
+- **Okuma yarışı düzeltildi** (`background.js saveUsage`): gönderimden önce başlayan bir kullanım okuması, cevap akışından gelen daha yeni yüzdeyi eskisiyle ezebiliyordu (e2e'de ara sıra kırmızı çıkan "akıştan kullanım birleştirildi" kontrolünün nedeni). Artık okuma başlangıç zamanı (`at`) taşınır.

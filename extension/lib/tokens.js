@@ -83,7 +83,12 @@ const OTHER_WORDS = new Set((
   "le la les des est une un et pour dans avec je tu vous pas que qui sur ce cette sont nous " +
   "el los las y es una para con por del se mi como pero muy " +
   "il lo gli che per è non sono della nel più anche " +
-  "o os as uma não do da dos em um são mais também"
+  "o os as uma não do da dos em um são mais também " +
+  "hallo kannst können könntest sind wird diese dieser dieses einen einem einer oder aber wenn warum zum zur im ob mich mir dir wo wer habe hast kann soll " +
+  "bonjour salut peux pouvez pourriez du en au aux mais où comment pourquoi quel quelle cet ces mon ma mes votre vos leur si suis être fait faire " +
+  "hola puedes puede podrías qué este esta esto estos estas cómo también porque cuál cuáles al lo su sus sobre entre hay ser hacer mis tu " +
+  "ciao puoi potresti questa questo questi queste di che con cosa dei delle dello alla alle allo nella nelle nel mi ti si ho hai perché quale quali e sul sulla " +
+  "olá oi pode você vocês isso esse essa porque por qual quais na nas ao à às meu minha seu sua sobre estou foi"
 ).split(" "));
 // Metin diğer bir Latin dilinde mi? (İngilizce işlev sözcüklerinden belirgin biçimde daha çok eşleşme)
 function isOtherLatin(text) {

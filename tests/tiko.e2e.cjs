@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 
-const EXT = path.resolve(__dirname, "../extension");
+const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya; TF_EXT ile küçültülmüş mağaza paketi denenir
 const OUT = path.resolve(__dirname, "shots/tiko");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
@@ -35,7 +35,7 @@ fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:72
 </main>
 <fieldset>
  <div class="ProseMirror" contenteditable="true" role="textbox"><p><br></p></div>
- <div class="bar"><button type="button">+</button><button type="button">Opus 5.5</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
+ <div class="bar"><button type="button">+</button><button type="button">Opus 5.6</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
 </fieldset>
 <script>
 // Gönder: mesaj sayfaya eklenir, yarım saniye sonra cevap yazılmaya başlar (data-is-streaming="true").
@@ -72,7 +72,7 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
     if (u.pathname === "/api/organizations") return json([{ uuid: "org1", capabilities: ["chat", "claude_pro"], rate_limit_tier: "default_claude_ai" }]);
     if (u.pathname === "/api/organizations/org1/usage") return json({ five_hour: { utilization: state.usage5h, resets_at: new Date(now + 3 * 3600e3).toISOString() }, seven_day: { utilization: state.usage7d, resets_at: new Date(now + 3 * 86400e3).toISOString() } });
     if (u.pathname.endsWith(`/chat_conversations/${CONV}`)) return json({
-      uuid: CONV, model: "claude-opus-5-5", current_leaf_message_uuid: "m1",
+      uuid: CONV, model: "claude-opus-5-6", current_leaf_message_uuid: "m1",
       chat_messages: [
         { uuid: "h1", parent_message_uuid: "00000000-0000-4000-8000-000000000000", sender: "human", content: [{ type: "text", text: "Merhaba, kuantum tünellemeyi anlatır mısın?" }], created_at: new Date(now - 10 * 60000).toISOString() },
         { uuid: "m1", parent_message_uuid: "h1", sender: "assistant", content: [{ type: "text", text: "Tabii! Kuantum tünelleme, bir parçacığın klasik olarak aşamayacağı bir enerji engelini geçebilmesidir. " }], created_at: new Date(now - 9 * 60000).toISOString() }

@@ -9,12 +9,13 @@
 //    Matematik ispatı, zor kodlama, proje planlama, belge analizi ve çok adımlı teknik işlerde effort artırılır.
 //  - Anthropic effort belgesi: effort "katı bir bütçe değil, davranış sinyalidir"; düşük seviyede basit
 //    sorularda düşünme hiç olmayabilir; effort tüm çıktı tokenlarını (metin, araç, düşünme) etkiler.
-//    Varsayılan: Opus 5.5 ve Haiku 5.5'te medium, diğerlerinde high. Sohbet için Sonnet 5.5'te medium/low.
+//    Varsayılan: Opus 5.6, Opus 5.5, Sonnet 5.6 ve Haiku 5.5'te medium, diğerlerinde high. Sonnet 5.6'da düşük seviye daha az
+//    token harcar ama işini daha az denetler; Orta yetmezse Maks.'tan önce Yüksek ve Çok yüksek denenir (22 Aralık 2026).
 //  - Bu projenin kuralları: iş türü + konu alanı (lib/domain.js) + karmaşıklık + kişisel geri bildirim.
 //
 // İlke (advisor.js ile aynı): riskli alanlarda (sağlık, hukuk, para) effort düşük önerilmez.
 
-import { MODELS, resolveModel, EFFORT_RATIO } from "./forecast.js";
+import { MODELS, resolveModel, effortMean } from "./forecast.js";
 import { PROFILE } from "./domain.js";
 
 export const LEVELS = ["low", "medium", "high", "xhigh", "max"];
@@ -94,7 +95,7 @@ export function compareEffort(rec, current, { assumed = false, breakdown = null 
   const cur = current === "off" ? "low" : LEVELS.includes(current) ? current : rec.def;
   const ci = idx(cur), ri = idx(rec.level);
   const out = { from: cur, to: rec.level, assumed: assumed || !LEVELS.includes(current), why: rec.why, def: rec.def };
-  const rCur = EFFORT_RATIO[cur] ?? 0.7, rRec = EFFORT_RATIO[rec.level] ?? 0.7;
+  const rCur = effortMean(cur, rec.model), rRec = effortMean(rec.level, rec.model);
   const think = breakdown?.thinking ?? null, outp = breakdown?.output ?? null;
   if (ri < ci) {
     // Daha düşük effort: gizli düşünme payı oranla azalır

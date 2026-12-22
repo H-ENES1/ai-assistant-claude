@@ -7,7 +7,7 @@ body:
     id: plan
     attributes:
       label: "Planın / Your plan"
-      options: ["Free", "Pro", "Max 5x", "Max 20x", "Team / Enterprise", "Bilmiyorum / Not sure"]
+      options: ["Free", "Pro", "Max", "Ultra", "Team / Enterprise", "Bilmiyorum / Not sure"]
     validations: { required: true }
   - type: dropdown
     id: siklik

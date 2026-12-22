@@ -15,11 +15,10 @@ const OUT = process.argv[2] || os.tmpdir();
     p.on("pageerror", (e) => errs.push(name + ": " + e)); p.on("console", (m) => m.type() === "error" && errs.push(name + ": " + m.text()));
     await p.goto(srv.base + url);
     await p.waitForTimeout(1500);
-    await p.screenshot({ path: path.join(OUT, `s-${name}.png`), fullPage: name !== "desk-light" });
-    if (name === "desk-light") {
-      await p.click("#preset-2"); await p.waitForTimeout(300);
-      await p.click("#whyBtn"); await p.waitForTimeout(200);
-      await p.screenshot({ path: path.join(OUT, "s-desk-light-why.png") });
+    // her sahne, noktalar yerine oturunca
+    for (const id of await p.evaluate(() => [...document.querySelectorAll(".sc")].map((x) => x.id))) {
+      await p.evaluate((id) => scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY + 4, behavior: "instant" }), id);
+      await p.waitForTimeout(1500); await p.screenshot({ path: path.join(OUT, `s-${name}-${id}.png`) });
     }
     if (await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)) errs.push(name + ": yatay taşma");
     await ctx.close();

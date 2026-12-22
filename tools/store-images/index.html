@@ -3,76 +3,32 @@
 <head>
 <meta charset="utf-8">
 <title>Mağaza görselleri</title>
-<!-- tools/store-images/render.cjs bu sayfayı ?lang=…&n=… ile açıp ekran görüntüsü alır (store/<dil>/). Görünüm: site Yön A. -->
+<!-- render.cjs bu sayfayı ?lang=…&n=… ile açıp görüntü alır (store/<dil>/). Ekranlar gerçek eklentiden: site/ekran (tests/ekran-saydam.cjs). -->
 <style>
-@font-face { font-family: "SG"; font-weight: 500; src: url(../../site/build/video/fonts/space-grotesk-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
-@font-face { font-family: "SG"; font-weight: 500; src: url(../../site/build/video/fonts/space-grotesk-latin-ext-500-normal.woff2); unicode-range: U+0100-024F; }
-@font-face { font-family: "SG"; font-weight: 700; src: url(../../site/build/video/fonts/space-grotesk-latin-700-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F, U+2190-21FF; }
-@font-face { font-family: "SG"; font-weight: 700; src: url(../../site/build/video/fonts/space-grotesk-latin-ext-700-normal.woff2); unicode-range: U+0100-024F; }
-@font-face { font-family: "PM"; font-weight: 500; src: url(../../site/build/video/fonts/ibm-plex-mono-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+2000-206F; }
-@font-face { font-family: "PM"; font-weight: 500; src: url(../../site/build/video/fonts/ibm-plex-mono-latin-ext-500-normal.woff2); unicode-range: U+0100-024F; }
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body { font-family: "SG", Arial, sans-serif; color: #15202e; background-color: #f6f7f2; background-image: linear-gradient(#dfe4ea 1px, transparent 1px), linear-gradient(90deg, #dfe4ea 1px, transparent 1px); background-size: 32px 32px; overflow: hidden; }
-#bar { position: absolute; left: 0; top: 0; width: 100%; height: 8px; background: repeating-linear-gradient(90deg, #f28c28 0 calc(10% - 3px), #f6f7f2 calc(10% - 3px) 10%); }
-.ey { font-family: "PM", monospace; font-size: 20px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #1d3a8a; }
-.ey b { color: #4a5666; font-weight: 500; }
-h1 { margin: 14px 0 0; font-size: 64px; font-weight: 700; letter-spacing: -.04em; line-height: .98; }
-h1 em { font-style: normal; color: #b4560a; }
-p { margin: 22px 0 0; font-size: 23px; line-height: 1.45; color: #3a4757; }
-.card { background: #fff; border: 3px solid #15202e; border-radius: 18px; box-shadow: 9px 9px 0 #15202e; overflow: hidden; }
-.card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
-.tag { font-family: "PM", monospace; font-size: 14px; color: #4a5666; }
+@font-face { font-family: "U"; font-weight: 200 900; src: url(../../extension/fonts/unbounded-latin.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "U"; font-weight: 200 900; src: url(../../extension/fonts/unbounded-latin-ext.woff2); unicode-range: U+0100-0130, U+0132-024F; }
+@font-face { font-family: "O"; font-weight: 100 900; src: url(../../extension/fonts/onest-latin.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "O"; font-weight: 100 900; src: url(../../extension/fonts/onest-latin-ext.woff2); unicode-range: U+0100-0130, U+0132-024F; }
+* { box-sizing: border-box; margin: 0; } html, body { height: 100%; } body { font: 500 26px/1.4 "O"; overflow: hidden; background: var(--b); color: var(--f); }
+h1 { font: 700 66px/1.06 "U"; letter-spacing: -.055em; text-wrap: balance; } p { margin-top: 24px; max-width: 17em; }
+.t { position: absolute; left: 72px; top: 50%; transform: translateY(-50%); width: 560px; } .i { position: absolute; display: block; }
+.d { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; } .d i { aspect-ratio: 1; border-radius: 50%; background: #fff; } .d i.f { opacity: .28; } .d i.m { background: #ffd02f; }
+.w { border-radius: 26px; box-shadow: 0 24px 70px rgba(13,14,22,.35); }
 </style>
 </head>
-<body>
-<div id="root"></div>
-<script>
-const Q = new URLSearchParams(location.search), L = Q.get("lang") === "en" ? "en" : "tr", N = Q.get("n");
-document.documentElement.lang = L;
-const TX = {
-  tr: {
-    s1: ["01 / tahmin", "Göndermeden<br>önce <em>bil.</em>", "Mesaj kutusunun yanında 5 saatlik limit tahmini, gerekçeli model ve effort önerisi."],
-    s2: ["02 / tiko", "Tiko yanında<br><em>oturur.</em>", "Yazarken imleci izler, cevap gelirken üstüne oturur. Hiçbir metni okumaz; istersen kapatırsın."],
-    s3: ["03 / doğa", "Kurtardığın<br><em>su ve enerji.</em>", "Haftalık raporda, kabul ettiğin daha hafif önerilerin karşılığı. Tahmindir, kaynakları raporda."],
-    s4: ["04 / emin değilse", "Kelimeye değil,<br><em>işe bakar.</em>", "“Çeviri sistemi olan bir site” bir yapım işidir. Emin değilse hafif model önermez."],
-    s5: ["05 / rapor", "Limitlerin<br><em>tek bakışta.</em>", "5 saatlik ve haftalık limit, haftalık rapor. Her şey cihazında hesaplanır; mesajın dışarı çıkmaz."],
-    temsili: "temsilî arayüz", brand: "Token Tahmini", h: "Göndermeden<br>önce <em>bil.</em>", sub: "claude.ai için limit tahmini: sığmayacaksa önceden uyarır, sohbeti ve saati hesaba katar. Ücretsiz, açık kaynak.",
-  },
-  en: {
-    s1: ["01 / forecast", "Know before<br>you <em>send.</em>", "Next to the message box: a 5-hour limit forecast plus a reasoned model and effort suggestion."],
-    s2: ["02 / tiko", "Tiko keeps<br>you <em>company.</em>", "Follows your cursor as you type and sits on the reply while it streams. Reads no text; switch it off anytime."],
-    s3: ["03 / nature", "Water and energy<br><em>you saved.</em>", "Your weekly report shows what the lighter suggestions you accepted are worth. Estimates, with sources."],
-    s4: ["04 / when unsure", "Reads the job,<br><em>not the words.</em>", "“A website with a translation system” is a build job. When unsure, it never suggests a light model."],
-    s5: ["05 / report", "Your limits<br><em>at a glance.</em>", "5-hour and weekly limits plus a weekly report, all computed on your device. Your messages never leave it."],
-    temsili: "illustrative interface", brand: "Token Forecast", h: "Know before<br>you <em>send.</em>", sub: "A limit forecast for claude.ai: warns you before it won't fit, counts chat history and peak hours. Free and open source.",
-  },
-}[L];
-const IMG = (f) => `../../site/img/${L}/${f}.png`, OWN = (f) => `${f}-${L}.png`;
-const TIKO = (px) => `<img src="tiko.svg" width="${px}" height="${Math.round(px * 17 / 14)}" style="image-rendering:pixelated" alt="">`;
-const text = (k) => `<div class="ey">${k[0].replace(/^(\d+ \/)/, "<b>$1</b>")}</div><h1>${k[1]}</h1><p>${k[2]}</p>`;
-const slide = (k, img, extra = "") => `<div id="bar"></div>
-  <div style="position:absolute;left:72px;top:120px;width:430px">${text(TX[k])}</div>
-  ${img}${extra}`;
-const R = document.getElementById("root");
-const FRAME = (k) => `<img src="frame-${k}-${L}.png" style="position:absolute;inset:0;width:100%;height:100%" alt="">`;
-const html = {
-  f1: () => FRAME("tahmin"), f2: () => FRAME("sigar"), f3: () => FRAME("yeni"), f4: () => FRAME("saat"),
-  s1: () => slide("s1", `<div class="card" style="position:absolute;left:560px;top:110px;width:648px;height:610px"><img src="${IMG("oneri")}" alt=""></div>`),
-  s2: () => slide("s2", `<div class="card" style="position:absolute;left:540px;top:150px;width:672px;height:384px"><img src="${OWN("tiko")}" alt=""></div><div class="tag" style="position:absolute;left:540px;top:560px">${TX.temsili}</div>`),
-  s3: () => slide("s3", `<div class="card" style="position:absolute;left:520px;top:160px;width:700px;height:386px"><img src="../../tests/shots/rapor-su/${L === "tr" ? "2-orta" : "8-orta-en"}.png" style="object-fit:contain;background:#fff" alt=""></div>`),
-  s4: () => slide("s4", `<div class="card" style="position:absolute;left:560px;top:110px;width:648px;height:610px"><img src="${IMG("tuzak")}" alt=""></div>`),
-  s5: () => slide("s5", `<div class="card" style="position:absolute;left:540px;top:96px;width:290px;height:620px"><img src="${IMG("popup")}" alt=""></div><div class="card" style="position:absolute;left:862px;top:96px;width:350px;height:620px"><img src="${OWN("rapor-top")}" alt=""></div>`),
-  marquee: () => `<div id="bar"></div><div style="position:absolute;left:80px;top:96px;width:620px">
-      <div style="display:flex;align-items:center;gap:14px"><svg width="40" height="40" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#15202e" stroke-width="2"/><path d="M13 13 L19.5 7.5" stroke="#f28c28" stroke-width="2.6" stroke-linecap="round"/><circle cx="13" cy="13" r="2" fill="#15202e"/></svg><span style="font-size:30px;font-weight:700">${TX.brand}</span></div>
-      <h1 style="font-size:84px;margin-top:28px">${TX.h}</h1><p style="font-size:24px">${TX.sub}</p></div>
-    <div class="card" style="position:absolute;left:740px;top:80px;width:600px;height:343px"><img src="${OWN("tiko")}" alt=""></div>`,
-  small: () => `<div id="bar" style="height:6px"></div><div style="position:absolute;left:28px;top:40px;width:270px">
-      <div style="font-size:22px;font-weight:700">${TX.brand}</div><h1 style="font-size:38px;margin-top:14px">${TX.h}</h1></div>
-    <div style="position:absolute;left:318px;top:96px">${TIKO(96)}</div>`,
-}[N];
-R.innerHTML = html();
-window.READY = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
-</script>
-</body>
-</html>
+<body><script>
+const Q = new URLSearchParams(location.search), L = Q.get("lang") === "en" ? "en" : "tr", N = Q.get("n"); document.documentElement.lang = L;
+const X = { tr: { s1: ["Göndermeden önce bil.", "Yazdığın mesaj 5 saatlik limitinin ne kadarını yiyecek, kartta gör."], s2: ["Sığmayacaksa baştan söyler.", "Uzun iş yarıda kesilmesin. Limitin ne zaman yenileneceğini de yazar."], s3: ["Yeten en hafif modeli önerir.", "Neye baktığını ve ne kadar kazandıracağını gösterir. Emin değilse hafif model önermez."], s4: ["Limitin tek bakışta.", "Mavi rahat, sarı dikkat, kırmızı dolmak üzere."], s5: ["Haftan, nokta nokta.", "Her nokta bir mesaj. Hepsi tarayıcında hesaplanır, mesajın dışarı çıkmaz."], h: "Göndermeden önce bil.", p: "claude.ai için limit tahmini. Ücretsiz ve açık kaynak.", b: "Token Tahmini" },
+ en: { s1: ["Know before you send.", "See how much of your 5-hour limit a message will take, right in the card."], s2: ["Warns you when it won't fit.", "No more long work cut off halfway. It also tells you when your limit resets."], s3: ["Suggests the lightest model that's enough.", "Shows what it looked at and what you save. When unsure, it won't suggest a lighter one."], s4: ["Your limit at a glance.", "Blue is comfortable, yellow is careful, red is nearly full."], s5: ["Your week, dot by dot.", "Each dot is a message. It is all computed in your browser and never leaves it."], h: "Know before you send.", p: "A limit forecast for claude.ai. Free and open source.", b: "Token Forecast" } }[L];
+const E = (f) => `../../site/ekran/${L}/${f}.webp`, T = (k, w = 560) => `<div class="t" style="width:${w}px"><h1>${X[k][0]}</h1><p>${X[k][1]}</p></div>`;
+const D = (n) => `<div class="d">${[...Array(n)].map((_, i) => `<i class="${i < n * .55 ? "" : i < n * .66 ? "m" : "f"}"></i>`).join("")}</div>`;
+const P = { s1: ["#1d4dff", "#fff", T("s1") + `<img class="i" src="${E("kart")}" style="left:727px;top:-52px;height:904px">`],
+ s2: ["#0d0e16", "#fff", T("s2") + `<img class="i" src="${E("uyari")}" style="left:727px;top:-52px;height:904px">`],
+ s3: ["#dfe6f8", "#0d0e16", T("s3", 520) + `<img class="i" src="${E("oneri")}" style="left:562px;top:-12px;height:823px">`],
+ s4: ["#ffffff", "#0d0e16", T("s4", 390) + ["pencere", "pencere-sari", "pencere-kirmizi"].map((f, i) => `<img class="i w" src="${E(f)}" style="left:${500 + i * 262}px;top:${70 + i * 34}px;width:300px;z-index:${3 - i}">`).join("")],
+ s5: ["#ffd02f", "#0d0e16", `<div class="t" style="top:52px;transform:none;width:1136px;display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:end"><h1>${X.s5[0]}</h1><p style="font-size:23px">${X.s5[1]}</p></div><img class="i w" src="${E("rapor")}" style="left:72px;top:246px;width:1136px">`],
+ marquee: ["#1d4dff", "#fff", `<div class="t" style="left:84px;width:660px"><h1 style="font-size:76px">${X.h}</h1><p style="font-size:27px">${X.p}</p></div><img class="i" src="${E("kart")}" style="left:894px;top:-57px;height:755px">`],
+ small: ["#1d4dff", "#fff", `<div class="t" style="left:28px;width:236px"><h1 style="font-size:31px">${X.h}</h1></div><div style="position:absolute;left:276px;top:66px;width:140px">${D(100).replace(/gap:6px/, "")}</div><style>.d{gap:3px!important}</style>`] }[N];
+document.body.style.cssText = `--b:${P[0]};--f:${P[1]}`; document.body.insertAdjacentHTML("beforeend", P[2]);
+window.READY = Promise.all([document.fonts.load("700 60px U", "ğş"), document.fonts.load("500 20px O", "ğş"), document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+</script></body></html>

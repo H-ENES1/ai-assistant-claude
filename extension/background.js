@@ -79,8 +79,16 @@ chrome.alarms.onAlarm.addListener((a) => {
 });
 
 // ---------- Kullanım ----------
-async function saveUsage(usage, source) {
-  const { usage: prev, usageHist = [] } = await get(["usage", "usageHist"]);
+async function saveUsage(usage, source, startedAt = null) {
+  const { usage: prev, usageHist = [], usageMeta: was } = await get(["usage", "usageHist", "usageMeta"]);
+  // Bu okuma başladıktan sonra cevap akışından daha yeni bir değer geldiyse, gecikmiş okuma onu eskisiyle ezmesin
+  // (aynı pencerede kullanım yalnızca artar).
+  if (startedAt && usage && was?.source === "stream" && was.fetchedAt >= startedAt) {
+    for (const k of ["fiveHour", "sevenDay"]) {
+      const o = prev?.[k], w = usage[k];
+      if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) usage = { ...usage, [k]: o };
+    }
+  }
   // Harcama hızı için kısa geçmiş (yalnızca yüzdeler): son 3 gün, en fazla 800 nokta
   const now = Date.now(), lastH = usageHist[usageHist.length - 1];
   const p5 = usage?.fiveHour?.pct ?? null;
@@ -108,12 +116,13 @@ async function refresh() {
     try {
       if (!(await hasConsent())) return { ok: false, error: "consent" };
       const { orgId } = await get("orgId");
+      const startedAt = Date.now();
       const res = await readUsage({ orgId });
       const patch = {};
       if (res.orgId !== orgId) patch.orgId = res.orgId;
       if (res.tier) patch.tier = res.tier;
       if (Object.keys(patch).length) await set(patch);
-      if (res.usage) await saveUsage(res.usage, "background");
+      if (res.usage) await saveUsage(res.usage, "background", startedAt);
       else await set({ usageMeta: { ...((await get("usageMeta")).usageMeta || {}), freePlanNoUsage: true, checkedAt: Date.now() } });
       return { ok: true };
     } catch (e) {
@@ -191,17 +200,19 @@ function notify(id, title, message) {
 async function updateBadge(stored, meta = null) {
   try {
     const u = liveUsage(stored, meta);
-    const w = u?.fiveHour;
+    // Doğrulanmış Ultra hesabında 5 saatlik pencere hiç yok: rozet haftalık limiti gösterir
+    const w = u?.fiveHour || (stored && !stored.fiveHour ? u?.sevenDay : null);
     if (!w) {
       const lost = !!stored?.fiveHour;
       await chrome.action.setBadgeText({ text: lost ? "?" : "" });
-      if (lost) await chrome.action.setBadgeBackgroundColor({ color: "#8a8880" });
+      if (lost) { await chrome.action.setBadgeBackgroundColor({ color: "#5a5f75" }); try { await chrome.action.setBadgeTextColor?.({ color: "#ffffff" }); } catch (_) {} }
       return;
     }
     const top = windowsOf(u).reduce((a, b) => (b.pct > a.pct ? b : a));
     await chrome.action.setBadgeText({ text: String(Math.min(99, Math.round(w.pct))) });
-    const color = top.pct >= 90 ? "#d0463b" : top.pct >= 75 ? "#d99a1b" : "#2e9e6a";
+    const color = top.pct >= 90 ? "#ff4b2b" : top.pct >= 75 ? "#ffd02f" : "#1d4dff";
     await chrome.action.setBadgeBackgroundColor({ color });
+    try { await chrome.action.setBadgeTextColor?.({ color: top.pct >= 75 ? "#0d0e16" : "#ffffff" }); } catch (_) {}
   } catch (_) {}
 }
 
@@ -308,7 +319,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const tasks = [];
       if (msg.orgId) tasks.push(set({ orgId: msg.orgId }));
       if (msg.tier) tasks.push(set({ tier: msg.tier }));
-      if (usage) tasks.push(saveUsage(usage, "page"));
+      if (usage) tasks.push(saveUsage(usage, "page", Number.isFinite(msg.at) ? msg.at : null));
       reply(Promise.all(tasks).then(() => ({ ok: !!usage })));
       return true;
     }

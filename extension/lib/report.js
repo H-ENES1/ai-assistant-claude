@@ -190,6 +190,13 @@ export function weeklyReport(sends, now = Date.now()) {
   tips.sort((a, b) => b.weight - a.weight);
   if (!tips.length && n >= 5) tips.push({ key: "tip_good", params: [], weight: 0 });
 
+  // Gün gün mesajlar (rapordaki nokta grafiği): yerel takvim günleri, en eskiden bugüne; boş ilk yarım gün atılır
+  const topSet = new Set(top.map((x) => x.at));
+  const days = [];
+  for (let i = 7; i >= 0; i--) { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push({ at: d.getTime(), msgs: [] }); }
+  for (const x of wk) { const day = days.filter((g) => g.at <= x.at).at(-1); if (day) day.msgs.push({ at: x.at, spent: spentOf(x), top: topSet.has(x.at) }); }
+  if (!days[0].msgs.length) days.shift();
+
   const change = (a, b) => (b > 0 ? (a - b) / b : null);
   return {
     from: now - 7 * DAY, to: now,
@@ -210,7 +217,7 @@ export function weeklyReport(sends, now = Date.now()) {
       okShare: advised.length ? okList.length / advised.length : null },
     accuracy: { measured: measured.length, inRange, share: measured.length ? inRange / measured.length : null },
     learning: learningCurve(all),
-    top, heat, heatMax, heatDays: 28, peakHours,
+    top, days, heat, heatMax, heatDays: 28, peakHours,
     tips: tips.slice(0, 4),
     enough: n >= 3
   };

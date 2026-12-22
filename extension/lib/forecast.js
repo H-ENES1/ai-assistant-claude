@@ -21,8 +21,10 @@
 
 import COMMUNITY from "./community-priors.js";
 
-// eff: claude.ai'deki effort seçicisi (Anthropic destek makalesi ve effort belgesi, Ekim 2026).
-//   def = varsayılan seviye (Opus 5.5 ve Haiku 5.5: medium; diğerleri high), x = "extra high" (xhigh) var mı.
+// eff: claude.ai'deki effort seçicisi (Anthropic destek makalesi 8664678 ve effort belgesi, 22 Aralık 2026).
+//   def = varsayılan seviye (Opus 5.6, Opus 5.5, Sonnet 5.6, Haiku 5.5: medium; diğerleri high), x = "extra high" (xhigh)
+//   ÖNERİLİR mi. (Belgeye göre Sonnet 5.5, Sonnet 5 ve Haiku 5.5 de API'de xhigh destekler; eski modellerde önermiyoruz.)
+//   think = bu modele özel düşünme oranları (aşağıda EFFORT); yoksa genel oran.
 //   Seçicisi olmayan modellerde eff yok.
 export const MODELS = {
   // Fable 5.2: ağırlık 5.1 ile aynı varsayıldı (abonelik limitindeki ağırlığı yayımlanmadı; API fiyatı $8/$40), kalibrasyon düzeltir.
@@ -30,21 +32,25 @@ export const MODELS = {
   "fable 5.2":  { id: "claude-fable-5-2",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "medium", x: true } },
   "fable 5.1":  { id: "claude-fable-5-1",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "high", x: true } },
   "fable 5":    { id: "claude-fable-5",    family: "fable",  weight: 10,  ctx: 500_000,   eff: { def: "high", x: true } },
+  // 5.6 ailesi (21 Aralık 2026): token fiyatı 5.5 ile aynı (Opus $4/$20, Sonnet $2/$10), 1M bağlam, düşünme hep açık.
+  "opus 5.6":   { id: "claude-opus-5-6",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.4, high: 1.4, xhigh: 2.3, max: 5.3 } },
   "opus 5.5":   { id: "claude-opus-5-5",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true } },
   "opus 5":     { id: "claude-opus-5",     family: "opus",   weight: 5,   ctx: 1_000_000, eff: { def: "high", x: true } },
   "opus 4.8":   { id: "claude-opus-4-8",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true } },
   "opus 4.7":   { id: "claude-opus-4-7",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true } },
   "opus 4.6":   { id: "claude-opus-4-6",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: false } },
   "opus 4.5":   { id: "claude-opus-4-5",   family: "opus",   weight: 5,   ctx: 200_000 },
-  "sonnet 5.5": { id: "claude-sonnet-5-5", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false } },
+  "sonnet 5.6": { id: "claude-sonnet-5-6", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.3, high: 1.8, xhigh: 3.1, max: 5.8 } },
+  "sonnet 5.5": { id: "claude-sonnet-5-5", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false }, think: { high: 1.9, max: 6.8 } },
   "sonnet 5":   { id: "claude-sonnet-5",   family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false } },
   "sonnet 4.6": { id: "claude-sonnet-4-6", family: "sonnet", weight: 3,   ctx: 500_000,   eff: { def: "high", x: false } },
   "sonnet 4.5": { id: "claude-sonnet-4-5", family: "sonnet", weight: 3,   ctx: 200_000 },
   "haiku 5.5":  { id: "claude-haiku-5-5",  family: "haiku",  weight: 0.1, longWeight: 0.5, longAbove: 100_000, ctx: 1_000_000, eff: { def: "medium", x: false } },
   "haiku 4.5":  { id: "claude-haiku-4-5",  family: "haiku",  weight: 1,   ctx: 200_000 }
 };
-const FAMILY_DEFAULT = { fable: "fable 5.2", opus: "opus 5.5", sonnet: "sonnet 5.5", haiku: "haiku 5.5" };
-export const RECOMMEND_LABEL = { haiku: "Haiku 5.5", sonnet: "Sonnet 5.5", opus: "Opus 5.5", fable: "Fable 5.2" };
+// Ailenin en yeni modeli: öneriler bunu adlandırır, tanınmayan sürüm buna benzetilir (approx).
+export const FAMILY_DEFAULT = { fable: "fable 5.2", opus: "opus 5.6", sonnet: "sonnet 5.6", haiku: "haiku 5.5" };
+export const RECOMMEND_LABEL = { haiku: "Haiku 5.5", sonnet: "Sonnet 5.6", opus: "Opus 5.6", fable: "Fable 5.2" };
 const TIER_ORDER = ["haiku", "sonnet", "opus", "fable"];
 
 // claude.ai'nin her sohbette taşıdığı sabit sistem talimatı + araç tanımları (lugia19 ölçümü,
@@ -64,8 +70,19 @@ export const PLAN_CAPS = {
   claude_pro:     { session: 3_000_000,  weekly: 30_000_000 },
   claude_team:    { session: 3_750_000,  weekly: 37_500_000 },
   claude_max_5x:  { session: 15_000_000, weekly: 150_000_000 },
-  claude_max_20x: { session: 60_000_000, weekly: 600_000_000 }
+  // Ultra (30 Ekim 2026'ya kadarki adı Max 20x): haftalık Pro'nun 10 katı (20 değil), doğrulanmış hesapta 5 saatlik limit yok.
+  claude_max_20x: { session: 60_000_000, weekly: 300_000_000 }
 };
+// Süreli kampanyalar: kullanım limitten bu katsayıyla düşer. Tahmin katsayıyla çarpılır, ölçüm katsayıya bölünür
+// (calibrate.js peakMul): kampanyada öğrenilen k, kampanya bitince de doğru kalır.
+//   Tatil 2026: 21 Aralık 11:00 PT – 3 Ocak 16:00 PT, Pro/Max/Ultra/Team (Ücretsiz hariç), 5 saatlik ve haftalık limit yarı
+//   sayılır (support.claude.com/en/articles/19096155). 21 Aralık 10:00 PT'den sonra AÇILAN hesaplar kapsam dışı; hesap yaşı okunmuyor.
+export const PROMOS = [
+  { id: "holiday2026", from: Date.UTC(2026, 11, 21, 19), to: Date.UTC(2027, 0, 4, 0), mul: 0.5, tiers: ["claude_pro", "claude_team", "claude_max_5x", "claude_max_20x"] }
+];
+export function promoAt(tier, now = Date.now()) {
+  return PROMOS.find((p) => p.tiers.includes(tier) && now >= p.from && now < p.to) || null;
+}
 export const PRIOR_K_LOGSD = 0.8;
 
 // Yoğun saat: hafta içi 05:00–11:00 Pasifik saati (yaz/kış saati otomatik). Mart 2026'dan beri claude.ai'de
@@ -115,13 +132,23 @@ export function defaultEffort(modelLabel) {
   return resolveModel(modelLabel).info?.eff?.def || null;
 }
 
-export const effortMean = (key) => (EFFORT[key] || EFFORT.auto).m;
+// Bir modelin bir effort seviyesindeki düşünme oranı (düşünme / görünen cevap): { m, sd }.
+// 5.6 ve Sonnet 5.5 için modele özel: Artificial Analysis'in görev başına çıktı tokenı ölçümü (Intelligence Index v5.1,
+// 21–22 Aralık 2026) → Sonnet 5.6: 24,6K / 32,1K / 56,7K / 100K / 221K; Opus 5.6: 30,9K / 34,4K / 44,8K / 68,2K / 199K;
+// Sonnet 5.5: – / 38,9K / 73,1K / – / 347K (Düşük / Orta / Yüksek / Çok yüksek / Maks.). Bu görevler çok adımlı ajan işleridir;
+// sohbet mesajında fark daha küçük olabilir. Bu yüzden Orta sabit tutulup (1 + m) değeri eski genel önselle ölçüm arasında
+// geometrik ortalamayla alındı (log uzayında yarı ağırlık) ve Maks.'ın belirsizliği artırıldı.
+export function effortStats(modelLabel, key) {
+  const base = EFFORT[key] || EFFORT.auto, th = resolveModel(modelLabel).info?.think?.[key];
+  return Number.isFinite(th) ? { m: th, sd: key === "max" ? 0.9 : base.sd } : base;
+}
+export const effortMean = (key, model = null) => effortStats(model, key).m;
 
 // Kalibrasyon için: bir mesajın GERÇEKLEŞEN maliyeti (görünen çıktı ölçülür; düşünme ve
 // araç girdisi görünmez, beklenen değerleriyle eklenir; k bu farkı zamanla emer).
-export function realizedCost({ weight, newInput, history, cold, outTokens, effort, toolMedian = 0 }) {
+export function realizedCost({ weight, newInput, history, cold, outTokens, effort, toolMedian = 0, model = null }) {
   return weight * (newInput + (cold ? history : history * CACHE_READ_WEIGHT) + toolMedian +
-    OUTPUT_PRICE_RATIO * outTokens * (1 + effortMean(effort)));
+    OUTPUT_PRICE_RATIO * outTokens * (1 + effortMean(effort, model)));
 }
 
 // CASTILLO'dan öğrenilen çıktı uzunluğu modeli (log token).
@@ -256,14 +283,14 @@ export function kPrior(tier, window) {
 
 // Ana tahmin.
 // input: { promptTokens, attachmentTokens, history: {tokens, lastActivityAt, messages},
-//          model, effort, tier, cls, now, calib, memoryOn }
+//          model, effort, tier, cls, now, calib, memoryOn, promo: false (kampanyasız, olağan değer; tanıtım sitesi) }
 export function forecastMessage(input, { samples = 800 } = {}) {
   const now = input.now ?? Date.now();
   const m = resolveModel(input.model);
   let effortKey = normalizeEffort(input.effort);
   let effortAssumed = false;
   if (effortKey === "auto" && m.info?.eff?.def) { effortKey = m.info.eff.def; effortAssumed = true; }
-  const eff = EFFORT[effortKey] || EFFORT.auto;
+  const eff = effortStats(m.key, effortKey);
   const tier = input.tier || "claude_pro";
   const cls = input.cls;
   const calib = input.calib || null;
@@ -294,7 +321,7 @@ export function forecastMessage(input, { samples = 800 } = {}) {
   const kS = (peak ? calib?.kPosterior?.(tier, "session_peak") : calib?.kPosterior?.(tier, "session")) ||
     (peak ? peakPrior(kPrior(tier, "session")) : kPrior(tier, "session"));
   const kW = calib?.kPosterior?.(tier, "weekly") || kPrior(tier, "weekly");
-  const peakMul = 1; // yoğun saat etkisi kS içinde
+  const promo = input.promo === false ? null : promoAt(tier, now), promoMul = promo ? promo.mul : 1; // süreli kampanya (yoğun saat etkisi ise kS içinde)
 
   const seed = Math.round(prompt.mid * 7 + att.mid * 13 + histT.mid * 3 + (cls.type.length * 101)) || 1;
   const N = normals(mulberry32(seed));
@@ -313,8 +340,8 @@ export function forecastMessage(input, { samples = 800 } = {}) {
     const zk = N();
     S.out.push(visible); S.think.push(think); S.cost.push(cost);
     B.input += newIn; B.history += histCost; B.tool += toolIn; B.output += OUTPUT_PRICE_RATIO * visible; B.thinking += OUTPUT_PRICE_RATIO * think;
-    S.sess.push(cost * Math.exp(kS.mu + kS.sd * zk) * peakMul);
-    S.week.push(cost * Math.exp(kW.mu + kW.sd * zk)); // aynı z: iki pencere birlikte yanılır
+    S.sess.push(cost * Math.exp(kS.mu + kS.sd * zk) * promoMul);
+    S.week.push(cost * Math.exp(kW.mu + kW.sd * zk) * promoMul); // aynı z: iki pencere birlikte yanılır
   }
   const q = (arr) => { const s = [...arr].sort((a, b) => a - b); return { low: quantile(s, 0.1), mid: quantile(s, 0.5), high: quantile(s, 0.9), p80: quantile(s, 0.8) }; };
 
@@ -329,7 +356,7 @@ export function forecastMessage(input, { samples = 800 } = {}) {
   const confidence = spreadRatio < 3 ? "high" : spreadRatio < 8 ? "medium" : "low";
 
   return {
-    model: m.key, modelApprox: !!m.approx, weight: w, effort: effortKey, effortAssumed, tier, peak,
+    model: m.key, modelApprox: !!m.approx, weight: w, effort: effortKey, effortAssumed, tier, peak, promo: promo ? { id: promo.id, mul: promo.mul, to: promo.to } : null,
     cache, minutesSince,
     output: q(S.out), thinking: q(S.think), cost: q(S.cost),
     pct: { session: sess, weekly: week },

@@ -4,7 +4,7 @@
     python site/build/build.py  # Python 3 + Pillow
 
 Girdiler (site/build/): index.src.html, entry.js (demo motoru, extension/lib'den esbuild ile), msgs.json,
-sim.json, learn.json, l10n/<dil>.json (tools/i18n/mk.py üretir), seo.json (dil başına başlık/açıklama), static/.
+sim.json, text.json (sayfanın bütün metinleri, 10 dil), seo.json (dil başına başlık/açıklama), fonts/, static/.
 
 Çıktılar:
   site/index.html        claude.ai artifact sürümü (tek parça, dil JS ile değişir)
@@ -24,9 +24,9 @@ LANGS = ['tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'ja', 'zh']
 HTML_LANG = {'pt': 'pt-BR', 'zh': 'zh-CN'}
 BASE = 'https://h-enes1.github.io/ai-assistant-claude/'
 STORE = 'https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige'
-SHOTS = ('oneri', 'effort', 'tuzak', 'popup', 'rapor')
-SIZES = {'popup': '300px', 'rapor': '(max-width: 920px) calc(100vw - 54px), 880px'}
-SIZES_DEF = '(max-width: 860px) calc(100vw - 54px), 512px'
+SHOTS = ('kart', 'oneri', 'effort', 'popup', 'rapor')
+SIZES = {'popup': '340px', 'rapor': '(max-width: 960px) 92vw, 920px'}
+SIZES_DEF = '(max-width: 800px) 92vw, 746px'
 
 
 def rd(p):
@@ -54,6 +54,19 @@ engine = subprocess.run(ESB_CMD + [os.path.join(HERE, 'entry.js'),
                          '--bundle', '--format=iife', '--global-name=TF', '--minify', '--log-level=warning'],
                         check=True, capture_output=True, encoding='utf8').stdout.strip()
 src = rd(os.path.join(HERE, 'index.src.html'))
+# Yazı tipleri: Unbounded ve Onest (SIL OFL 1.1, fonts/OFL.txt) siteyle birlikte sunulur; üçüncü taraf bir sunucuya istek gitmez.
+FONT_DIR = os.path.join(HERE, 'fonts')
+UR = {'latin': 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212',
+      'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2190-2193,U+2248',
+      'cyrillic': 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116'}
+
+
+def fonts_css(url):
+    return '\n'.join(f'@font-face {{ font-family: "{fam}"; font-weight: 100 900; font-display: swap; src: url({url(f"{fl}-{sub}.woff2")}) format("woff2"); unicode-range: {UR[sub]}; }}'
+                     for fam, fl in (('Unbounded', 'unbounded'), ('Onest', 'onest')) for sub in UR)
+
+
+FONTS_INLINE = fonts_css(lambda f: 'data:font/woff2;base64,' + base64.b64encode(open(os.path.join(FONT_DIR, f), 'rb').read()).decode())
 MSGS = json.loads(rd(os.path.join(HERE, 'msgs.json')))
 # Sahne ve hikâyede kullanılan su/enerji metinleri doğrudan eklentiden (10 dil); msgs.json'da olmayan anahtarlar eklenir.
 EXT_DIR = {'pt': 'pt_BR', 'zh': 'zh_CN'}
@@ -63,14 +76,12 @@ for _l in LANGS:
     for _k in EXT_KEYS:
         MSGS[_l][_k] = _m[_k]['message']
 SIM = rd(os.path.join(HERE, 'sim.json')).strip()
-LEARN = rd(os.path.join(HERE, 'learn.json')).strip()
-SX = {os.path.basename(f)[:-5]: json.loads(rd(os.path.join(HERE, 'l10n', f)))
-      for f in sorted(os.listdir(os.path.join(HERE, 'l10n'))) if f.endswith('.json')}
+TEXT = json.loads(rd(os.path.join(HERE, 'text.json')).replace('__VER__', json.loads(rd(os.path.join(REPO, 'extension', 'manifest.json')))['version']))
 SEO = json.loads(rd(os.path.join(HERE, 'seo.json')))
 
 # ---- 1. artifact sürümü (site/index.html): her şey tek parçada, dil JS ile ----
-out = (src.replace('/*ENGINE*/', engine).replace('/*MSGS*/', js_json(MSGS)).replace('/*SIM*/', SIM)
-       .replace('/*LEARN*/', LEARN).replace('/*SITEL10N*/', js_json(SX))
+out = (src.replace('/*FONTS*/', FONTS_INLINE).replace('/*ENGINE*/', engine).replace('/*MSGS*/', js_json(MSGS)).replace('/*SIM*/', SIM)
+       .replace('/*TEXT*/', js_json(TEXT))
        .replace('<!--LANGHINT-->\n', '').replace('<!--LANGLINKS-->\n', ''))
 wr(B + 'index.html', out)
 head_end = out.index('</style>') + len('</style>')
@@ -97,12 +108,13 @@ print('standalone', round(len(standalone) / 1e6, 2), 'MB')
 # Eski çıktıyı temizle (yalnızca bu betiğin ürettikleri)
 for l in LANGS[1:]:
     shutil.rmtree(os.path.join(DOCS, l), ignore_errors=True)
-for d in ('img', 'video'):
+for d in ('img', 'video', 'fonts'):
     shutil.rmtree(os.path.join(DOCS, d), ignore_errors=True)
 for f in os.listdir(DOCS) if os.path.isdir(DOCS) else []:
     if re.fullmatch(r'app\.js|index\.html|sitemap\.xml', f):
         os.remove(os.path.join(DOCS, f))
 os.makedirs(DOCS, exist_ok=True)
+shutil.copytree(FONT_DIR, os.path.join(DOCS, 'fonts'))
 
 # 3a. görseller: WebP, 1x ve 2x; video kapağı WebP
 DIMS = {}
@@ -127,7 +139,7 @@ body_src = src[src.index('</style>') + len('</style>'):i0]
 head_src = src[:src.index('</style>') + len('</style>')]
 head_src = re.sub(r'<title>.*?</title>\n|<meta name="claude:viewport-fit-sides"[^>]*>\n|<meta name="description"[^>]*>\n', '', head_src)
 main = src[i0 + len(s_open):i1]
-for k, v in (('/*MSGS*/', 'TFD.msg'), ('/*SITEL10N*/', 'TFD.sx'), ('/*SIM*/', SIM), ('/*LEARN*/', LEARN), ('/*ASSETS*/null', 'null')):
+for k, v in (('/*MSGS*/', 'TFD.msg'), ('/*TEXT*/', 'TFD.tx'), ('/*SIM*/', SIM), ('/*ASSETS*/null', 'null')):
     assert k in main, k
     main = main.replace(k, v)
 app = ('/*! Token Tahmini / Token Forecast — site betiği. SPDX-License-Identifier: AGPL-3.0-or-later. '
@@ -177,9 +189,10 @@ def head_for(l):
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{esc(S["ogTitle"])}">\n'
             f'<meta name="twitter:description" content="{esc(S["desc"])}">\n<meta name="twitter:image" content="{og_img}">\n'
             '<meta name="author" content="Hayrettin Enes Karalı">\n'
-            '<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#262624" media="(prefers-color-scheme: dark)">\n'
+            '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: dark)">\n'
             f'{ICON}\n<script type="application/ld+json">{js_json(app_ld)}</script>\n<!--FAQLD-->\n'
-            + head_src + '\n</head>\n')
+            + ''.join(f'<link rel="preload" href="{"" if l == "tr" else "../"}fonts/{f}-latin.woff2" as="font" type="font/woff2" crossorigin>\n' for f in ('unbounded', 'onest'))
+            + head_src.replace('/*FONTS*/', fonts_css(lambda f: ('' if l == 'tr' else '../') + 'fonts/' + f)) + '\n</head>\n')
 
 
 HINT_JS = ('(function(){var P=%s,H=%s;var el=document.getElementById("langHint"),s=null,w=null;'
@@ -192,13 +205,11 @@ HINT_JS = ('(function(){var P=%s,H=%s;var el=document.getElementById("langHint")
            'x.addEventListener("click",function(){el.hidden=true;try{localStorage.setItem("tf-hint-off","1");}catch(e){}});})();')
 
 
-# Sayfa sonu: dil seçici app.js'i beklemeden çalışır. Yazı tipleri ve app.js, tarayıcı ilk içerikli boyamayı bildirdikten
-# sonra yüklenir (metin önce sistem yazı tipiyle görünür; telefonda ilk boyamayı geciktirmezler). Olay gelmezse 4 sn sonra.
-# F: yazı tipi CSS adresleri, 3e adımı doldurur.
+# Sayfa sonu: dil seçici app.js'i beklemeden çalışır. app.js, tarayıcı ilk içerikli boyamayı bildirdikten sonra yüklenir
+# (ilk boyamayı geciktirmez). Olay gelmezse 4 sn sonra.
 LOADER_JS = ('(function(){var P=window.TF_PAGE,s=document.getElementById("langSel");'
              's.addEventListener("change",function(){try{localStorage.setItem("tf-lang",s.value);}catch(e){}if(s.value!==P.lang&&P.urls[s.value])location.href=P.urls[s.value];});'
-             'var F="__TF_FONTS__",done=0;function go(){if(done++)return;'
-             '(F.links||[]).forEach(function(u){var l=document.createElement("link");l.rel="stylesheet";l.href=u;document.head.appendChild(l);});'
+             'var done=0;function go(){if(done++)return;'
              'var j=document.createElement("script");j.src=%s;document.body.appendChild(j);}'
              'function later(){setTimeout(go,0);}'
              'try{var po=new PerformanceObserver(function(l){if(l.getEntriesByName("first-contentful-paint").length){po.disconnect();later();}});po.observe({type:"paint",buffered:true});}'
@@ -225,15 +236,12 @@ def body_for(l):
         return (f'<a class="zoom" data-img="{n}" href="{root}img/{cl}/{n}.webp"{m.group(2)}><img data-img="{n}"{m.group(3)}'
                 f'src="{root}img/{cl}/{n}.webp" srcset="{root}img/{cl}/{n}-1x.webp {w}w, {root}img/{cl}/{n}.webp {W}w" sizes="{SIZES.get(n, SIZES_DEF)}"'
                 f'{m.group(4)}width="{w}" height="{h}" loading="lazy" decoding="async">')
-    b, k = re.subn(r'<a class="zoom" data-img="(\w+)" href="img/tr/\w+\.png"([^>]*)><img data-img="\w+"( [^>]*?)src="img/tr/\w+\.png"( alt="[^"]*" )width="\d+" height="\d+" loading="lazy">', shot, b)
+    b, k = re.subn(r'<a class="zoom[^"]*" data-img="(\w+)" href="img/tr/\w+\.png"([^>]*)><img data-img="\w+"( [^>]*?)src="img/tr/\w+\.png"( alt="[^"]*" )width="\d+" height="\d+" loading="lazy">', shot, b)
     assert k == len(SHOTS), k
     b = b.replace('poster="video/kapak-tr.jpg"', f'poster="{root}video/kapak-{cl}.webp"')
     data = {'lang': l, 'root': root, 'ext': 'webp', 'urls': {x: rel(l, x) for x in LANGS},
             'msg': {l: MSGS[l], 'en': MSGS['en']} if l != 'en' else {'en': MSGS['en']}}
-    if l in SX:
-        data['sx'] = {l: SX[l]}
-    else:
-        data['sx'] = {}
+    data['tx'] = {l: TEXT[l]}
     return ('<body>\n' + b.lstrip('\n') + f'<script id="tfPage">window.TF_PAGE={js_json(data)};</script>\n'
             f'<script>{LOADER_JS % js_json(root + "app.js?v=" + APPV)}</script>\n</body>\n</html>\n')
 
@@ -256,35 +264,4 @@ wr(os.path.join(DOCS, 'sitemap.xml'), sm)
 # 3d. metni HTML'e yaz (JS'siz okunur), SSS yapısal verisi, paylaşım görselleri
 subprocess.run([node, os.path.join(HERE, 'prerender.cjs'), DOCS], check=True)
 
-# 3e. yazı tipleri. Ölçüm (Lighthouse, telefon): tüm aileler Google'dan 406 KB idi (tr) ve ilk boyamayı geciktiriyordu.
-#     Şimdi Google Fonts'tan yalnızca sayfada geçen harfler istenir (text= alt kümesi, tr: 148 KB): Space Grotesk (başlık yazısı)
-#     başlık/rakam harfleriyle, Inter ve IBM Plex Mono sayfanın (ve sayfa verisinin) tüm harfleriyle. Japonca/Çince gibi
-#     bu yazı tiplerinde olmayan harfler zaten sistem yazı tipine düşer, listeye girmez. Yükleme sayfa sonundaki
-#     betikle, ilk içerikli boyamadan sonra (LOADER_JS).
-from urllib.parse import quote
-FONT_RE = re.compile(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*" media="print" onload="this\.media=\'all\'">\n<noscript><link rel="stylesheet" href="https://fonts\.googleapis\.com/css2\?[^"]*"></noscript>\n')
-in_font = lambda c: 32 <= ord(c) < 0x530 or 0x2000 <= ord(c) < 0x2300
-ASCII = ''.join(chr(c) for c in range(32, 127))
-GF = 'https://fonts.googleapis.com/css2?'
-
-
-def font_urls(page):
-    body = page[page.index('<body>'):]
-    disp = ' '.join(m[1] for m in re.findall(r'<(h1|h2|h3)\b[^>]*>(.*?)</\1>', body, re.S))
-    disp += ' '.join(re.findall(r'<(?:div|b) class="(?:v|v good|v water|big|mono)"[^>]*>(.*?)</(?:div|b)>', body, re.S))
-    disp = html.unescape(re.sub(r'<[^>]+>', ' ', disp)) + 'Token TahminiForecast 0123456789%.,:;<>≈×→–-+()/ '
-    allc = html.unescape(re.sub(r'<[^>]+>', ' ', page)) + ASCII
-    cs = lambda t: quote(''.join(sorted({c for c in t if in_font(c)})), safe='')
-    return [GF + f'family=Space+Grotesk:wght@500;600;700&display=swap&text={cs(disp)}',
-            GF + f'family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap&text={cs(allc)}']
-
-
-for l in LANGS:
-    f = os.path.join(DOCS, 'index.html') if l == 'tr' else os.path.join(DOCS, l, 'index.html')
-    page = rd(f)
-    urls = font_urls(page)
-    page, k = FONT_RE.subn(lambda m: '<noscript>' + ''.join(f'<link rel="stylesheet" href="{u}">' for u in urls) + '</noscript>\n', page)
-    assert k == 1 and page.count('"__TF_FONTS__"') == 1, (l, k)
-    page = page.replace('"__TF_FONTS__"', js_json({'links': urls}))
-    wr(f, page)
 print('pages ok', {l: os.path.getsize(os.path.join(DOCS, 'index.html') if l == 'tr' else os.path.join(DOCS, l, 'index.html')) for l in LANGS}, 'app.js', os.path.getsize(f'{DOCS}/app.js'))

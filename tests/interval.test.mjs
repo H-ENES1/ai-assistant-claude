@@ -50,7 +50,7 @@ check("bozuk alan çarpanı bozmaz", broken.intervalScale() === 1 && broken.outp
 
 // Tahmin motoru çarpanı uygular
 const input = { promptTokens: { low: 80, mid: 100, high: 125 }, attachmentTokens: { low: 0, mid: 0, high: 0 }, history: { messages: 0 },
-  model: "Sonnet 5.5", effort: "Orta", tier: "claude_pro", cls: { type: "explain", complexity: 0.2, lengthHint: 1, confidence: "medium", signals: [] }, now: Date.UTC(2026, 9, 21, 20) };
+  model: "Sonnet 5.6", effort: "Orta", tier: "claude_pro", cls: { type: "explain", complexity: 0.2, lengthHint: 1, confidence: "medium", signals: [] }, now: Date.UTC(2026, 9, 21, 20) };
 const a = forecastMessage({ ...input, calib: makeCalib(emptyState()) }, { samples: 2000 });
 const b = forecastMessage({ ...input, calib: makeCalib(sq) }, { samples: 2000 });
 check("düzenli kullanıcıda aralık daralır", b.pct.session.high / b.pct.session.low < 0.8 * (a.pct.session.high / a.pct.session.low));

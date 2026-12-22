@@ -604,13 +604,13 @@
     "message": "根据你的反馈，这类任务我不会催你换更强的模型。"
   },
   "basis_haiku": {
-    "message": "Anthropic 将 Haiku 5.5 定位为“延迟最低、价格最低”的模型，适合大批量的简单任务和子代理。"
+    "message": "Anthropic 将 Haiku 5.5 用于“大批量、对延迟敏感的任务”，如分类和信息提取。"
   },
   "basis_sonnet": {
-    "message": "据 Anthropic 介绍，Sonnet 5.5 提供“适合日常工作的速度与性能”：代码生成、数据分析、内容创作。"
+    "message": "Anthropic 将 Sonnet 5.6 描述为“速度与智能的最佳组合”。"
   },
   "basis_opus": {
-    "message": "Anthropic 推荐将 Opus 5.5 用于复杂编程和企业级任务：大型重构、系统工程、持续数小时的代理。"
+    "message": "Anthropic 将 Opus 5.6 用于“长时间运行的代理编程和知识工作”。"
   },
   "basis_fable": {
     "message": "Fable 5.1 是“当前可用的最强性能”：持续数小时的代理会话、多步骤的深度调研。"
@@ -859,7 +859,7 @@
     "message": "你什么时候发消息？（最近 4 周，本地时间）"
   },
   "rpHeatPeak": {
-    "message": "带框的格子：高峰时段"
+    "message": "黄色区域为高峰时段。圆越大，说明你在那个小时发送的消息越多。"
   },
   "rpTop": {
     "message": "最贵的消息"
@@ -955,7 +955,7 @@
     "message": "发送反馈或建议"
   },
   "rpOpenBtn": {
-    "message": "打开报告 →"
+    "message": "打开报告"
   },
   "rpWeekLinePct": {
     "message": "最近 7 天：$1 条消息 · 共用掉 5 小时额度的 $2"
@@ -1588,7 +1588,7 @@
     "message": "这是怎么算的？"
   },
   "ecoFormulaTok": {
-    "message": "token = 避免的计算量 ÷ $1（折合 Sonnet 5.5 输出 token）"
+    "message": "token = 避免的计算量 ÷ $1（折合 Sonnet 5.6 输出 token）"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh（低 / 中 / 高）"
@@ -1649,5 +1649,41 @@
   },
   "welNeedSite": {
     "message": "未授予 claude.ai 网站访问权限。没有它扩展无法看到页面；请再次点击上方按钮并允许。"
+  },
+  "dotUsed": {
+    "message": "已用 $1"
+  },
+  "dotMsg": {
+    "message": "本条消息 $1"
+  },
+  "dotFree": {
+    "message": "剩余 $1"
+  },
+  "dotKey": {
+    "message": "每个点是 5 小时额度的 1%。"
+  },
+  "rpDots": {
+    "message": "每个点代表一条消息。点越大，用掉的额度越多。消耗最多的三条为黄色。"
+  },
+  "dotOver": {
+    "message": "超出 $1"
+  },
+  "promoHalf": {
+    "message": "假日优惠：在 $1 之前，用量只按一半计入额度（付费套餐）。估算已包含此优惠。"
+  },
+  "advNewer": {
+    "message": "可以用 $2 代替 $1：更新，且每个 token 消耗的额度不会更多。"
+  },
+  "pillSubW": {
+    "message": "（每周额度）"
+  },
+  "cardSubW": {
+    "message": "你的每周额度 · 可能范围 $1"
+  },
+  "cardIdleSubW": {
+    "message": "每周额度已用的比例。开始输入即可看到估算。"
+  },
+  "dotKeyW": {
+    "message": "每个点是每周额度的 1%。"
   }
 }

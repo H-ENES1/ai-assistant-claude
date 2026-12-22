@@ -15,7 +15,7 @@ const path = require("path");
 const fs = require("fs");
 const os = require("os");
 
-const EXT = path.resolve(__dirname, "../extension");
+const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya: görüntüler olağan sayıları gösterir
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
 const now = Date.now();
 const SIZES = process.argv.slice(2).map(Number).filter((n) => n > 0);
@@ -38,7 +38,7 @@ fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:72
 <main><div class="thread">${msgs.join("\n")}</div></main>
 <fieldset>
  <div class="ProseMirror" contenteditable="true" role="textbox"></div>
- <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.5</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
+ <div class="bar"><input type="file" id="file" multiple><button type="button">Opus 5.6</button><button type="button">Orta</button><button type="button" id="send">Gönder</button></div>
 </fieldset></body></html>`;
 }
 function convJson(n) {
@@ -49,7 +49,7 @@ function convJson(n) {
     chat_messages.push({ uuid, parent_message_uuid: parent, sender: user ? "human" : "assistant", content: [{ type: "text", text: user ? `Soru ${i}: ${PARA.slice(0, 120)}` : PARA.repeat(4) }], created_at: new Date(now - (n - i) * 60000).toISOString() });
     parent = uuid;
   }
-  return { uuid: CONV, model: "claude-opus-5-5", current_leaf_message_uuid: parent, chat_messages };
+  return { uuid: CONV, model: "claude-opus-5-6", current_leaf_message_uuid: parent, chat_messages };
 }
 
 async function run(n, mode) {

@@ -3,21 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
+  <div class="top" id="top" data-level="none">
   <header>
     <h1 id="title"></h1>
     <button id="refresh" type="button" class="icon">↻</button>
   </header>
 
-  <main>
     <section id="consentBox" class="consent" hidden>
       <p id="consentText" class="small"></p>
       <div class="buttons"><button id="consentBtn" type="button" class="primary"></button></div>
     </section>
     <section id="limits" aria-live="polite"></section>
+  </div>
 
+  <main>
     <section id="capacity" hidden>
       <h2 id="capTitle"></h2>
       <p id="capSub" class="muted small"></p>
@@ -35,6 +38,7 @@
       <p id="calText" class="small"></p>
     </section>
 
+    <div class="folds">
     <details id="health">
       <summary id="healthTitle"></summary>
       <ul id="healthList" class="health"></ul>
@@ -91,6 +95,7 @@
       <p id="privacy" class="muted small"></p>
       <p id="supportRow" class="small" hidden><a id="support" target="_blank" rel="noopener noreferrer"></a></p>
     </details>
+    </div>
   </main>
   <footer id="meta" class="muted small"></footer>
   <script type="module" src="popup.js"></script>

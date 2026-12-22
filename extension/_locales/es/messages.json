@@ -604,13 +604,13 @@
     "message": "Según tus comentarios, no te empujo hacia un modelo más potente para este tipo de tareas."
   },
   "basis_haiku": {
-    "message": "Anthropic presenta Haiku 5.5 como el modelo de «menor latencia y menor precio», para tareas simples de alto volumen y subagentes."
+    "message": "Anthropic destina Haiku 5.5 a «tareas de alto volumen y sensibles a la latencia», como clasificación y extracción."
   },
   "basis_sonnet": {
-    "message": "Según Anthropic, Sonnet 5.5 ofrece «velocidad y rendimiento para el trabajo diario»: generación de código, análisis de datos, creación de contenido."
+    "message": "Anthropic describe Sonnet 5.6 como «la mejor combinación de velocidad e inteligencia»."
   },
   "basis_opus": {
-    "message": "Anthropic recomienda Opus 5.5 para programación compleja y tareas empresariales: grandes refactorizaciones, ingeniería de sistemas, agentes de varias horas."
+    "message": "Anthropic destina Opus 5.6 a «programación con agentes de larga duración y trabajo de conocimiento»."
   },
   "basis_fable": {
     "message": "Fable 5.1 es «el mayor rendimiento disponible»: sesiones de agentes de varias horas, investigación profunda en varios pasos."
@@ -859,7 +859,7 @@
     "message": "¿Cuándo escribes? (últimas 4 semanas, tu hora)"
   },
   "rpHeatPeak": {
-    "message": "Casillas con borde: horas punta"
+    "message": "La zona amarilla son las horas punta. Cuanto más grande el círculo, más mensajes escribiste a esa hora."
   },
   "rpTop": {
     "message": "Mensajes más costosos"
@@ -955,7 +955,7 @@
     "message": "Enviar comentarios o una sugerencia"
   },
   "rpOpenBtn": {
-    "message": "Abrir informe →"
+    "message": "Abrir informe"
   },
   "rpWeekLinePct": {
     "message": "Últimos 7 días: $1 mensajes · $2 de los límites de 5 horas usados en total"
@@ -1588,7 +1588,7 @@
     "message": "¿Cómo se calcula?"
   },
   "ecoFormulaTok": {
-    "message": "token = cómputo evitado ÷ $1 (equivalente en tokens de salida de Sonnet 5.5)"
+    "message": "token = cómputo evitado ÷ $1 (equivalente en tokens de salida de Sonnet 5.6)"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh (bajo / medio / alto)"
@@ -1649,5 +1649,41 @@
   },
   "welNeedSite": {
     "message": "No se concedió acceso al sitio claude.ai. Sin él, la extensión no ve la página; pulsa de nuevo el botón de arriba y permítelo."
+  },
+  "dotUsed": {
+    "message": "$1 usado"
+  },
+  "dotMsg": {
+    "message": "$1 este mensaje"
+  },
+  "dotFree": {
+    "message": "$1 libre"
+  },
+  "dotKey": {
+    "message": "Cada punto es el 1 % de tu límite de 5 horas."
+  },
+  "rpDots": {
+    "message": "Cada punto es un mensaje. Cuanto más grande, más límite gastó. Los tres más caros están en amarillo."
+  },
+  "dotOver": {
+    "message": "$1 no cabe"
+  },
+  "promoHalf": {
+    "message": "Oferta navideña: hasta el $1 tu uso cuenta la mitad en tus límites (planes de pago). La estimación ya lo incluye."
+  },
+  "advNewer": {
+    "message": "Puedes elegir $2 en lugar de $1: es más nuevo y no gasta más límite por token."
+  },
+  "pillSubW": {
+    "message": "del límite semanal"
+  },
+  "cardSubW": {
+    "message": "de tu límite semanal · rango probable $1"
+  },
+  "cardIdleSubW": {
+    "message": "Parte ya usada del límite semanal. Empieza a escribir para ver una estimación."
+  },
+  "dotKeyW": {
+    "message": "Cada punto es el 1 % de tu límite semanal."
   }
 }

@@ -604,13 +604,13 @@
     "message": "Geri bildirimine göre bu tür işlerde daha güçlü modele gerek görmüyorum."
   },
   "basis_haiku": {
-    "message": "Anthropic, Haiku 5.5'i \"en düşük gecikme ve fiyat\" modeli olarak; yüksek hacimli, basit işler ve alt görevler için konumlandırıyor."
+    "message": "Anthropic, Haiku 5.5'i \"yüksek hacimli, gecikmeye duyarlı işler\" için listeliyor: sınıflandırma, bilgi çıkarma gibi."
   },
   "basis_sonnet": {
-    "message": "Anthropic'e göre Sonnet 5.5 \"günlük işler için hız ve yetenek\" sunar: kod üretme, veri analizi, içerik yazma."
+    "message": "Anthropic, Sonnet 5.6'yı \"hız ve zekânın en iyi birleşimi\" olarak tanımlıyor."
   },
   "basis_opus": {
-    "message": "Anthropic, Opus 5.5'i karmaşık kodlama ve kurumsal işler için öneriyor: büyük refactor, sistem mühendisliği, saatler süren ajan işleri."
+    "message": "Anthropic, Opus 5.6'yı \"uzun süren ajan kodlama ve bilgi işi\" için listeliyor."
   },
   "basis_fable": {
     "message": "Fable 5.1 \"en yüksek yetenek\" modeli: saatler süren ajan işleri, çok adımlı derin araştırma."
@@ -859,7 +859,7 @@
     "message": "Ne zaman yazıyorsun? (son 4 hafta, senin saatinle)"
   },
   "rpHeatPeak": {
-    "message": "Çerçeveli hücreler: yoğun saatler"
+    "message": "Sarı alan yoğun saatler. Daire büyüdükçe o saatte daha çok mesaj yazmışsın demektir."
   },
   "rpTop": {
     "message": "En pahalı mesajlar"
@@ -955,7 +955,7 @@
     "message": "Geri bildirim ya da öneri gönder"
   },
   "rpOpenBtn": {
-    "message": "Raporu aç →"
+    "message": "Raporu aç"
   },
   "rpWeekLinePct": {
     "message": "Son 7 gün: $1 mesaj · 5 saatlik limitlerden toplam $2 harcandı"
@@ -1588,7 +1588,7 @@
     "message": "Nasıl hesaplandı?"
   },
   "ecoFormulaTok": {
-    "message": "token = kaçınılan işlem ÷ $1 (Sonnet 5.5 çıktı tokenı eşdeğeri)"
+    "message": "token = kaçınılan işlem ÷ $1 (Sonnet 5.6 çıktı tokenı eşdeğeri)"
   },
   "ecoFormulaE": {
     "message": "e_token = $1 / $2 / $3 mWh (düşük / orta / yüksek)"
@@ -1649,5 +1649,41 @@
   },
   "welNeedSite": {
     "message": "claude.ai için site izni verilmedi. Eklenti claude.ai sayfasını göremezse tahmin yapamaz; yukarıdaki düğmeye tekrar basıp izin ver."
+  },
+  "dotUsed": {
+    "message": "$1 harcandı"
+  },
+  "dotMsg": {
+    "message": "$1 bu mesaj"
+  },
+  "dotFree": {
+    "message": "$1 kalıyor"
+  },
+  "dotKey": {
+    "message": "Her nokta, 5 saatlik limitinin %1'i."
+  },
+  "rpDots": {
+    "message": "Her nokta bir mesaj. Büyüdükçe daha çok limit harcamış demektir. En pahalı üçü sarı."
+  },
+  "dotOver": {
+    "message": "$1 sığmıyor"
+  },
+  "promoHalf": {
+    "message": "Tatil kampanyası: $1 tarihine kadar kullanımın limitten yarı düşer (ücretli planlar). Tahmin buna göre."
+  },
+  "advNewer": {
+    "message": "$1 yerine $2 seçebilirsin: daha yeni ve token başına limit harcaması daha yüksek değil."
+  },
+  "pillSubW": {
+    "message": "haftalık limitin"
+  },
+  "cardSubW": {
+    "message": "haftalık limitinin · olası aralık $1"
+  },
+  "cardIdleSubW": {
+    "message": "Haftalık limitin şu ana kadarki kullanımı. Tahmin için yazmaya başla."
+  },
+  "dotKeyW": {
+    "message": "Her nokta, haftalık limitinin %1'i."
   }
 }

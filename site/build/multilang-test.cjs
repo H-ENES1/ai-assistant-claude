@@ -28,17 +28,15 @@ const MSG = { tr: "Merhaba, bu cümleyi İngilizceye çevirir misin?", en: "Hell
       if (label === "masaüstü") {
         h1s[lang] = r.h1; titles[lang] = r.title;
         await p.fill("#prompt", MSG[lang]); await p.waitForTimeout(500);
-        const d = await p.evaluate(() => ({ banner: document.getElementById("banner").innerText, tok: document.getElementById("fTok").textContent }));
-        ok(`[${lang}] demo çalışıyor (token var)`, /\d/.test(d.tok), d.tok);
+        const d = await p.evaluate(() => ({ banner: document.getElementById("adv").innerText, tok: document.getElementById("big").textContent }));
+        ok(`[${lang}] demo çalışıyor (yüzde var)`, /\d/.test(d.tok), d.tok);
         if (!["tr", "en"].includes(lang)) ok(`[${lang}] analiz dışı: öneri yok`, !/Haiku|Sonnet|Opus/.test(d.banner), d.banner.replace(/\n/g, " | ").slice(0, 100));
-        const faqs = await p.evaluate(() => [...document.querySelectorAll(".faq details")].map((x) => x.textContent.length));
-        ok(`[${lang}] SSS 13 soru, cevaplar dolu`, faqs.length === 13 && faqs.every((n) => n > 12), faqs.join(","));
-        ok(`[${lang}] ham anahtar görünmüyor`, !(await p.evaluate(() => /\b(d|ui|x|s)\.[a-z]\w+\b/.test(document.body.innerText))));
-        const alts = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => i.alt));
-        ok(`[${lang}] görsel alt metinleri farklı ve dolu`, new Set(alts).size === 5 && alts.every((a) => a.length > 15));
-        const bt = await p.evaluate(() => document.getElementById("botToggle").textContent);
-        ok(`[${lang}] Tiko düğmesi dile göre`, bt.length > 3, bt);
+        const faqs = await p.evaluate(() => [...document.querySelectorAll("#faq details")].map((x) => x.textContent.length));
+        ok(`[${lang}] SSS 14 soru, cevaplar dolu`, faqs.length === 14 && faqs.every((n) => n > 12), faqs.join(","));
+        ok(`[${lang}] ham anahtar ya da $1 görünmüyor`, !(await p.evaluate(() => /\b(d|ui|x|s)\.[a-z]\w+\b|\$\d|undefined/.test(document.querySelector("main").innerText))));
       }
+      const pins = await p.evaluate(() => [...document.querySelectorAll(".sc")].filter((s) => [...s.querySelectorAll("h1 span, h2, p, button, .big")].some((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest(".chips") && (r.right > innerWidth + 1 || r.left < -6); })).map((s) => s.id));
+      ok(`[${lang}/${label}] sahnelerde metin ekrana sığıyor`, !pins.length, pins.join());
       await ctx.close();
     }
   }
@@ -55,7 +53,7 @@ const MSG = { tr: "Merhaba, bu cümleyi İngilizceye çevirir misin?", en: "Hell
   const h = await p.evaluate(() => ({ lang: document.documentElement.lang, hint: !document.getElementById("langHint").hidden, txt: document.getElementById("langHint").innerText }));
   ok("seçim hatırlanır: / Türkçe kalır, üstte Rusça öneri", h.lang === "tr" && h.hint && /русском/.test(h.txt), h.txt.replace(/\n/g, " "));
   await p.goto(srv.base + "ru/"); await p.waitForTimeout(900);
-  const vsrc = await p.evaluate(() => document.getElementById("vid").getAttribute("src") + "|" + document.getElementById("vidBox").querySelector("figcaption").textContent.slice(-40));
+  const vsrc = await p.evaluate(() => document.getElementById("vid").getAttribute("src") + "|" + document.getElementById("vidC").textContent.slice(-40));
   ok("ru: İngilizce video ve notu", /video\/tanitim-en\.mp4/.test(vsrc), vsrc);
   await ctx.close();
   console.log(errs.length ? "HATA:\n" + errs.join("\n") : "konsol hatası yok");

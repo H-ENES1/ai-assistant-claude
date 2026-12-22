@@ -7,8 +7,8 @@
 // Dayanak (kullanıcıya da gösterilir):
 //  1) Anthropic'in model seçme rehberi (platform.claude.com/docs/en/about-claude/models/choosing-a-model):
 //     Haiku 5.5  → "en düşük gecikme ve fiyat": gerçek zamanlı, yüksek hacimli, alt görevler
-//     Sonnet 5.5 → "günlük işler için hız ve yetenek": kod üretme, veri analizi, içerik yazma
-//     Opus 5.5   → "karmaşık ajan kodlama ve kurumsal işler": büyük refactor, sistem mühendisliği
+//     Sonnet 5.6 → "hız ve zekânın en iyi dengesi": hata düzeltme, kod üretme, veri analizi, içerik yazma
+//     Opus 5.6   → "uzun süren ajan kodlama ve bilgi işi": büyük refactor, sistem mühendisliği
 //     Fable 5.2  → "en yüksek yetenek": saatler süren ajan işleri, çok adımlı derin araştırma
 //  2) Bu projenin 50 örnekli öneri test seti (tests/rec-cases.json): her örnek için "yeterli" modeller.
 //  3) Kullanıcının kendi 👍/👎 geri bildirimi (yerelde tutulur, tip başına alt/üst sınırı kaydırır).
@@ -16,12 +16,11 @@
 // İlke: hafif model önermek, pahalı model önermekten daha kötü bir hatadır (kötü cevap = tekrar
 // sorma = daha çok harcama). Haiku yalnızca açıkça basit ve sınıflandırıcının emin olduğu işlerde önerilir.
 
-import { MODELS, RECOMMEND_LABEL, resolveModel, modelWeight } from "./forecast.js";
+import { MODELS, RECOMMEND_LABEL, FAMILY_DEFAULT as FAMILY_MODEL, resolveModel, modelWeight } from "./forecast.js";
 import { PROFILE } from "./domain.js";
 import { recommendEffort, compareEffort } from "./effort.js";
 
 export const TIERS = ["haiku", "sonnet", "opus", "fable"];
-const FAMILY_MODEL = { haiku: "haiku 5.5", sonnet: "sonnet 5.5", opus: "opus 5.5", fable: "fable 5.2" };
 
 // Haiku'nun yetebileceği tipler ve kuralları
 const HAIKU_TYPES = new Set(["translate", "rewrite", "summarize", "short_qa"]);
@@ -155,6 +154,15 @@ function adviseModel(inp) {
   }
   const netFrac = 1 - costSwitch / costStay;
   return { ...out, kind: "save", savingFrac: netFrac, savedPct: sessMid * netFrac, sugPct: costSwitch * unitPct, switchExtraTokens: switchExtra };
+}
+
+// Aynı ailenin daha yeni ve daha pahalı olmayan sürümü var mı? ("Opus 5.5" → "Opus 5.6"; ağırlık artıyorsa önerilmez)
+export function newerModel(modelLabel) {
+  const cur = resolveModel(modelLabel);
+  if (!cur.info || cur.approx) return null;
+  const key = FAMILY_MODEL[cur.info.family], next = MODELS[key];
+  if (!next || key === cur.key || next.weight > cur.info.weight) return null;
+  return { from: cap(cur.key), to: RECOMMEND_LABEL[cur.info.family], cheaper: next.weight < cur.info.weight };
 }
 
 // Ana fonksiyon: model önerisi + effort önerisi.

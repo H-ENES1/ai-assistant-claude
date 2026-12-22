@@ -5,12 +5,12 @@
 //
 // Hesap (hepsi TAHMİN; Anthropic, Claude için enerji ve su rakamı yayımlamıyor):
 //
-//   token = kaçınılan işlem ÷ 10          (Sonnet 5.5 çıktı tokenı eşdeğeri)
+//   token = kaçınılan işlem ÷ 10          (Sonnet 5.6 çıktı tokenı eşdeğeri)
 //   E     = token × e_token               (enerji)
 //   W     = E × WUE                       (su: veri merkezi soğutması + elektrik üretimi)
 //
 // "Kaçınılan işlem" eklentinin kendi maliyet birimidir (forecast.js: ağırlık × [girdi + 5 × çıktı]).
-// 1 Sonnet 5.5 çıktı tokenı = 2 × 5 = 10 birim. Model başına enerjinin limit ağırlığıyla (API fiyatı)
+// 1 Sonnet 5.6 çıktı tokenı = 2 × 5 = 10 birim. Model başına enerjinin limit ağırlığıyla (API fiyatı)
 // orantılı olduğu VARSAYILIR; sitedeki "Doğa" bölümü de aynı varsayımı kullanır.
 //
 // Katsayıların kaynağı:
@@ -28,7 +28,7 @@
 
 import { MODELS } from "./forecast.js";
 
-export const UNITS_PER_TOKEN = MODELS["sonnet 5.5"].weight * 5;
+export const UNITS_PER_TOKEN = MODELS["sonnet 5.6"].weight * 5;
 export const E_TOKEN_MWH = { low: 0.6, mid: 1.3, high: 3.0 };
 export const WUE_L_PER_KWH = { low: 3.6, mid: 4.2, high: 5.3 };
 

@@ -4,10 +4,10 @@
 
 **Know what a message will cost *before* you send it.**
 
-A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team and Max. Everything runs in your browser.
+A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team, Max and Ultra, with Opus 5.6 and Sonnet 5.6. Everything runs in your browser.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.13.2-d97757)
+![Version](https://img.shields.io/badge/version-0.14.0-1d4dff)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-555)
 ![Chromium 116+](https://img.shields.io/badge/Chromium-116%2B-555)
 ![UI languages](https://img.shields.io/badge/UI%20languages-10-2a7b57)
@@ -26,6 +26,14 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 </div>
 
 ---
+
+## What's new in 0.14.0
+
+- **Opus 5.6 and Sonnet 5.6** (released 21 Dec 2026). Both are recognised, with their own default effort and their own thinking estimate per effort level.
+- **Holiday promotion handled.** On paid plans, usage counts half toward your limits from 21 Dec 2026, 19:00 UTC to 4 Jan 2027, 00:00 UTC ([Anthropic](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)). The forecast includes this, says so on the card, and still learns your normal limit. Measurements that older versions took during the promotion are corrected once; none are deleted.
+- **Ultra plan.** Verified Ultra accounts have no 5-hour limit, so the pill, card, badge and window show the weekly limit instead. Not yet tested on a real Ultra account.
+- **New look.** Every dot is a part of your limit: 100 dots on the card, 10 on the pill. Blue is this message, yellow means careful, red means it won't fit.
+- **Fixes.** A late usage read can no longer overwrite a newer value. Short Italian, Spanish, Portuguese, French and German messages are no longer taken for English.
 
 ## Why this exists
 
@@ -50,6 +58,12 @@ Token Forecast brings that into the chat and goes one step further: it tells you
 
 ## Screenshots
 
+### The card: what this message will use
+
+<img src="site/img/en/kart.png" alt="Forecast card with a field of 100 dots for the 5-hour limit, this message's share, cost breakdown and details" width="360">
+
+Each dot is 1% of your 5-hour limit. Dark dots are already used, blue is this message, pale dots are left.
+
 ### A forecast and a reasoned suggestion above the message box
 
 <img src="site/img/en/oneri.png" alt="Suggestion notice for a translation request: Haiku 5.5 is enough, effort Low, with sections for detected task, topic, effort suggestion, signals and basis" width="560">
@@ -64,7 +78,7 @@ From Low to Max: which effort level is enough for this task, and how much limit 
 
 ### It looks at the task, not the word
 
-<img src="site/img/en/tuzak.png" alt="Sonnet 5.5 suggested for a request to build a website that includes a translation system; Haiku is not suggested" width="560">
+<img src="site/img/en/tuzak.png" alt="Sonnet 5.6 suggested for a request to build a website that includes a translation system; Haiku is not suggested" width="560">
 
 "I need a website with a translation system" is a build job, not a translation. The extension tells the difference and does not suggest Haiku. The automated tests contain 15 trap sentences like this plus real translation requests.
 
