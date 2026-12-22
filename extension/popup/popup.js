@@ -66,18 +66,24 @@ function labelFor(key) {
   return `${base} · ${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
-function limitRow(w, isBottleneck, label = null) {
+// Bir limit: ad, yüzde ve nokta alanı (100 nokta; her nokta limitin %1'i). main: 5 × 20 büyük, diğerleri 2 × 50 ince
+function limitRow(w, isBottleneck, label = null, main = false) {
   const el = document.createElement("div");
-  el.className = "limit" + (isBottleneck ? " bottleneck" : "");
+  el.className = `limit ${main ? "main" : "minor"}` + (isBottleneck ? " bottleneck" : "");
   const head = document.createElement("div"); head.className = "limit-head";
   const name = document.createElement("span"); name.textContent = label || labelFor(w.key);
   const pct = document.createElement("strong"); pct.textContent = I.pct(w.pct);
   head.append(name, pct);
-  const bar = document.createElement("div"); bar.className = "bar";
-  bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-valuenow", String(Math.round(w.pct))); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
-  const fill = document.createElement("div"); fill.className = `fill ${levelClass(w.pct)}`; fill.style.width = `${Math.min(100, w.pct)}%`;
-  bar.append(fill);
-  el.append(head, bar);
+  const fd = document.createElement("div"); fd.className = "fd";
+  fd.setAttribute("role", "progressbar"); fd.setAttribute("aria-label", name.textContent); fd.setAttribute("aria-valuenow", String(Math.round(w.pct))); fd.setAttribute("aria-valuemin", "0"); fd.setAttribute("aria-valuemax", "100");
+  const rows = main ? 5 : 2, span = 100 / rows;
+  for (let i = 0; i < rows; i++) {
+    const row = document.createElement("i"); row.className = "dots";
+    row.style.setProperty("--u", Math.max(0, Math.min(100, ((w.pct - i * span) / span) * 100)).toFixed(2));
+    fd.append(row);
+  }
+  if (main) fd.title = I.t("dotKey");
+  el.append(head, fd);
   if (w.resetsAt) {
     const p = document.createElement("p"); p.className = "muted small";
     p.textContent = I.t("resetsIn", [duration(I.t, w.resetsAt - Date.now()), clock(w.resetsAt, I.locale)]);
@@ -102,10 +108,13 @@ async function render() {
     p.textContent = d.usage ? I.t("usageUnread") : usageMeta?.freePlanNoUsage ? I.t("freePlanWait") : usageMeta?.error ? I.t("fetchError") : I.t("noData");
     if (d.usage) p.dataset.usageUnread = "";
     limits.append(p);
+    $("top").dataset.level = "none";
   } else {
+    // Bloğun rengi en dolu genel limite göre
+    $("top").dataset.level = levelClass(Math.max(usage.fiveHour?.pct || 0, usage.sevenDay?.pct || 0));
     const showB = (w) => w.key === usage.bottleneck && w.pct >= 50;
     for (const w of [usage.fiveHour, usage.sevenDay].filter(Boolean)) {
-      const row = limitRow(w, showB(w));
+      const row = limitRow(w, showB(w), null, w === usage.fiveHour);
       // Harcama hızı: yalnızca 5 saatlik pencere için
       if (w === usage.fiveHour) {
         const b = burnRate(d.usageHist || []);
@@ -151,8 +160,8 @@ async function render() {
       const n = document.createElement("strong");
       n.textContent = r.count >= 500 ? "500+" : I.num(r.count);
       const s = document.createElement("span");
-      s.textContent = " " + I.t(`cap_${r.key}`);
-      li.append(n, s);
+      s.textContent = I.t(`cap_${r.key}`);
+      li.append(n, " ", s);
       if (r.count === 0) li.className = "zero";
       list.append(li);
     }

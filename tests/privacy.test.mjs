@@ -13,7 +13,7 @@ const t = (name, cond, info = "") => { console.log(`${cond ? "✓" : "✗"} ${na
 const EXT = fileURLToPath(new URL("../extension/", import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = path.join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const rel = (p) => path.relative(EXT, p).replace(/\\/g, "/");
-const files = walk(EXT).filter((p) => !/\.(png|md)$/i.test(p));
+const files = walk(EXT).filter((p) => !/\.(png|md|woff2|txt)$/i.test(p));
 const src = Object.fromEntries(files.map((p) => [rel(p), readFileSync(p, "utf8")]));
 const js = Object.keys(src).filter((f) => f.endsWith(".js"));
 const html = Object.keys(src).filter((f) => f.endsWith(".html"));
@@ -94,7 +94,7 @@ t("tiko.js: innerHTML yalnızca CSS ve SVG sabitlerini kullanır", /root\.innerH
 const panel = src["lib/panel.js"];
 const tplExprs = [...panel.slice(panel.indexOf("function updateBanner")).matchAll(/\$\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g)].map((m) => m[1].trim());
 const SAFE_EXPR = [/^esc\(/, /^bannerOpen( \? " open" : "")?$/, /^next\.tone$/, /^w\.sev$/, /^vm\.level$/ /* classList, HTML değil */, /^i$/, /^ICON\[w\.sev\] \|\| "i"$/, /^\(p\.share \* 100\)\.toFixed\(1\)$/, /^Math\.(min|max)\(/,
-  /^(bar|bd)\(vm\.\w+\)$/, /^rows\(vm\.\w+\)$/, /\.map\(.*\)\.join\(""\)$/s, /^next\.sections\.map\(sec\)\.join\(""\)$/, /\? `[\s\S]*` : ""$/, /^x\.fix \? fix\(x\.fix\) : ""$/, /^next\.feedback\?\.done \?/];
+  /^(bar|bd)\(vm\.\w+\)$/, /^rows\(vm\.\w+\)$/, /\.map\(.*\)\.join\(""\)$/s, /^next\.sections\.map\(sec\)\.join\(""\)$/, /\? `[\s\S]*` : ""$/, /^x\.fix \? fix\(x\.fix\) : ""$/, /^next\.compare \? cmp\(next\.compare\) : ""$/, /^x\.[ue]\.toFixed\(2\)$/, /^vm\.unread \? " txt" : ""$/, /^next\.feedback\?\.done \?/];
 const unsafe = tplExprs.filter((e) => !SAFE_EXPR.some((re) => re.test(e)));
 t(`panel.js: şablonlardaki ${tplExprs.length} ifadenin hepsi kaçışlı ya da sabit`, tplExprs.length > 20 && unsafe.length === 0, unsafe.slice(0, 4).join(" || "));
 

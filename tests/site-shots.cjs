@@ -62,7 +62,7 @@ function pngOf(w, h) { // tek renkli, sıkıştırılmış PNG
 
 
 // Site için ekran görüntüleri (TR + EN): eklentiyi gerçek haliyle sahte claude.ai sayfasında çalıştırır.
-// Çıktı: ../site/img/{tr,en}/{oneri,effort,tuzak,popup,rapor}.png
+// Çıktı: ../site/img/{tr,en}/{oneri,effort,tuzak,kart,popup,rapor}.png
 const LANGS = (process.env.LANGS || "tr,en").split(",");
 const SITE = path.resolve(__dirname, "../site/img");
 const T = {
@@ -167,7 +167,7 @@ async function seed(sw, lang) {
       const root = document.querySelector("[data-token-forecast]").shadowRoot;
       const rs = [root.querySelector(".banner"), root.querySelector(".pill")].filter(Boolean).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
       const x = Math.min(...rs.map((r) => r.left)), y = Math.min(...rs.map((r) => r.top)), x2 = Math.max(...rs.map((r) => r.right)), y2 = Math.max(...rs.map((r) => r.bottom));
-      return { x: Math.max(0, x - 12), y: Math.max(0, y - 12), width: x2 - x + 24, height: y2 - y + 24 };
+      return { x: Math.max(0, x - 16), y: Math.max(0, y - 16), width: x2 - x + 32, height: y2 - y + 32 };
     });
     const type = async (text) => { await ed.click(); await page.keyboard.press("Control+A"); await page.keyboard.press("Backspace"); await page.keyboard.type(text); await page.waitForTimeout(1100); };
     const click = (sel) => page.evaluate((s) => document.querySelector("[data-token-forecast]").shadowRoot.querySelector(s)?.click(), sel);
@@ -184,6 +184,14 @@ async function seed(sw, lang) {
     await page.evaluate((m) => { const b = [...document.querySelectorAll("fieldset button")]; b[1].textContent = m; }, tx.eff.med);
     await type(tx.trap); await click('.banner button[data-act="why"]'); await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(dir, "tuzak.png"), clip: await clipOf() });
+    // 3b) Kart: tahminin ayrıntısı (100 nokta = 5 saatlik limit). Uzun bir iş, kart içeriği tam boy görünsün diye pencere yüksek
+    await click('.banner button[data-act="why"]'); await page.setViewportSize({ width: 1280, height: 1000 });
+    await page.evaluate(() => { const m = document.querySelector("main"); m.style.paddingBottom = "0"; });
+    await click(".pill"); await page.waitForTimeout(600);
+    await page.evaluate(() => { document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".banner").style.visibility = "hidden"; const t = document.querySelector("[data-token-forecast-tiko]"); if (t) t.style.visibility = "hidden"; });
+    await page.screenshot({ path: path.join(dir, "kart.png"), clip: await page.evaluate(() => { const r = document.querySelector("[data-token-forecast]").shadowRoot; const c = r.querySelector(".card").getBoundingClientRect(), p = r.querySelector(".pill").getBoundingClientRect();
+      const x = Math.min(c.left, p.left) - 18, y = c.top - 18; return { x, y: Math.max(0, y), width: Math.max(c.right, p.right) + 18 - x, height: p.bottom + 14 - Math.max(0, y) }; }) });
+    await click(".pill"); await page.setViewportSize({ width: 1280, height: 860 });
     // 4) Popup
     const pop = await ctx.newPage();
     await pop.setViewportSize({ width: 340, height: 720 });

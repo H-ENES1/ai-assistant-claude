@@ -26,11 +26,11 @@ async function render() {
   $("csv").disabled = !sends.length;
 
   if (!r.enough) {
-    $("empty").hidden = false; $("main").hidden = true;
+    $("empty").hidden = false; $("main").hidden = true; $("heroMain").hidden = true;
     $("empty").textContent = t("rpNoData");
     return;
   }
-  $("empty").hidden = true; $("main").hidden = false;
+  $("empty").hidden = true; $("main").hidden = false; $("heroMain").hidden = false;
   const pctN = (x) => t("pct", [String(Math.round(x * 100))]);
   const one = (x) => (Math.round(x * 10) / 10).toLocaleString(I.locale);
 
@@ -43,6 +43,27 @@ async function render() {
   else tile(t("rpSpent"), I.pct(r.spent), t("rpSpentSmall"));
   tile(t("rpPeak"), pctN(r.peak.share), t("rpPeakSub", [pctN(r.peak.nShare)]), r.peak.share >= 0.25);
   tile(t("rpSave"), r.advice.savePot > 0 ? I.pct(r.advice.savePot) : "–", r.advice.save ? t("rpSaveSub", [String(r.advice.save)]) : t("rpSaveNone"), r.advice.savePot >= 2);
+
+  // Haftanın noktaları: her nokta bir mesaj, alanı harcadığı limitle orantılı; listedeki en pahalı üçü sarı
+  const wd = $("wdots"); wd.replaceChildren();
+  const maxC = Math.max(1e-9, ...r.days.flatMap((x) => x.msgs.map((m) => m.spent)));
+  // En kalabalık gün sütuna sığacak en büyük ölçek (alan ∝ harcama; çok küçükler görünsün diye en az sml piksel)
+  const colW = Math.max(34, (wd.clientWidth || 900) / r.days.length - 18), colH = 150, sml = 5;
+  const size = (m, k) => Math.max(sml, Math.round(k * Math.sqrt(m.spent / maxC)));
+  let big = Math.min(72, colW);
+  while (big > 8 && r.days.some((x) => x.msgs.reduce((s, m) => s + (size(m, big) + 3) ** 2, 0) > 0.62 * colW * colH)) big -= 2;
+  for (const x of r.days) {
+    const col = el("div", "wday"), st = el("div", "st");
+    for (const m of [...x.msgs].sort((a, b) => b.spent - a.spent)) {
+      const dot = el("i", m.top ? "hi" : ""), px = size(m, big);
+      dot.style.width = dot.style.height = `${px}px`;
+      dot.title = `${new Date(m.at).toLocaleTimeString(I.locale, { hour: "2-digit", minute: "2-digit" })} · ${I.pct(m.spent)}`;
+      st.append(dot);
+    }
+    col.append(st, el("div", "nm", new Date(x.at).toLocaleDateString(I.locale, { weekday: "short", day: "numeric" })));
+    wd.append(col);
+  }
+  wd.setAttribute("aria-label", t("rpDots")); $("wdNote").textContent = t("rpDots");
 
   // Bu hafta kurtarılan su ve enerji (tahmin) + kurulumdan beri toplam
   renderEco({ $, I, sends, eco, now });
@@ -65,10 +86,9 @@ async function render() {
   // Çubuklar
   const bars = (box, rows, name) => {
     box.replaceChildren();
-    const max = Math.max(1e-9, ...rows.map((x) => x.share));
     for (const x of rows) {
       const row = el("div", "brow");
-      const tr = el("div", "track"); const i = el("i"); i.style.width = `${(100 * x.share) / max}%`; tr.append(i);
+      const tr = el("i", "track dots"); tr.style.setProperty("--u", (100 * x.share).toFixed(1));
       row.append(el("span", "name", name(x)), tr, el("span", "v", pctN(x.share)));
       row.title = `${name(x)}: ${x.n} · ${pctN(x.share)}`;
       box.append(row);
@@ -107,8 +127,11 @@ async function render() {
     heat.append(el("span", "dl", days[d] || ""));
     for (let h = 0; h < 24; h++) {
       const v = r.heat[d][h];
-      const c = el("span", "c" + (d < 5 && inPeak(h) ? " pk" : ""));
-      if (v > 0) c.style.background = `color-mix(in srgb, var(--accent) ${Math.round(18 + 82 * (v / Math.max(1, r.heatMax)))}%, var(--track))`;
+      const pk = d < 5 && inPeak(h);
+      const c = el("span", "c" + (v > 0 ? " on" : "") + (pk ? " pk" : ""));
+      // Yoğun saat alanının köşeleri yuvarlak
+      if (pk && (d === 0 || d === 4)) { const l = h === 0 || !inPeak(h - 1), rr = h === 23 || !inPeak(h + 1); if (l) c.classList.add(d ? "p2" : "p0"); if (rr) c.classList.add(d ? "p3" : "p1"); }
+      if (v > 0) c.style.setProperty("--s", (0.92 * Math.sqrt(v / Math.max(1, r.heatMax))).toFixed(3));
       c.title = `${days[d]} ${String(h).padStart(2, "0")}:00 · ${v}`;
       heat.append(c);
     }
@@ -131,10 +154,10 @@ async function render() {
     const bars = ln.curve.slice(-24);
     for (const [i, x] of bars.entries()) {
       const b = el("div", "lb");
-      const h = Math.round(100 * (Math.log(x.factor) / Math.log(maxF)));
+      const h = Math.round(78 * (Math.log(x.factor) / Math.log(maxF)));
       const bar = el("i"); bar.style.height = Math.max(4, h) + "%";
       b.title = t("rpLearnBar", [String(x.from), String(x.to), fx(x.factor)]);
-      b.append(bar, el("span", "", fx(x.factor)));
+      b.append(el("span", "", fx(x.factor)), bar);
       lc.append(b);
     }
     lc.setAttribute("aria-label", t("rpLearn"));
@@ -147,7 +170,7 @@ async function render() {
   for (const x of r.top) {
     const li = el("li");
     const when = new Date(x.at).toLocaleString(I.locale, { weekday: "short", hour: "2-digit", minute: "2-digit" });
-    li.append(el("strong", "", I.pct(x.spent)), document.createTextNode(" "),
+    li.append(el("strong", "", I.pct(x.spent)), 
       el("span", "meta", `${x.measured ? t("rpMeasured") : t("rpEstimated")} · ${when} · ${FAM[x.fam] || "?"}${x.eff && x.eff !== "auto" ? " (" + t(`eff_${x.eff}`) + ")" : ""} · ${t(`type_${x.type}`)}${x.dom && x.dom !== "general" ? " · " + t(`dom_${x.dom}`) : ""}`));
     if (x.reasons.length) { const w = el("div", "why"); for (const k of x.reasons) w.append(el("span", "", t(`cr_${k}`))); li.append(w); }
     top.append(li);

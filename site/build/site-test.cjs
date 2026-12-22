@@ -99,7 +99,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     // sekmeler, görseller, video
     await go("ekran", 400);
     const im = await p.evaluate(() => [...document.querySelectorAll("img[data-img]")].map((i) => ({ src: i.getAttribute("src"), set: i.getAttribute("srcset"), w: +i.getAttribute("width"), alt: i.alt, lazy: i.loading })));
-    ok(`${T} görseller: WebP, srcset, lazy, alt, dile göre`, im.length === 4 && im.every((x) => x.src.includes(`img/${cl}/`) && /\.webp$/.test(x.src) && /-1x\.webp \d+w, .+\.webp \d+w/.test(x.set) && x.w > 100 && x.alt.length > 15 && x.lazy === "lazy"), im.map((x) => x.src).join());
+    ok(`${T} görseller: WebP, srcset, lazy, alt, dile göre`, im.length === 5 && im.every((x) => x.src.includes(`img/${cl}/`) && /\.webp$/.test(x.src) && /-1x\.webp \d+w, .+\.webp \d+w/.test(x.set) && x.w > 100 && x.alt.length > 15 && x.lazy === "lazy"), im.map((x) => x.src).join());
     const vid = await p.evaluate(() => { const v = document.getElementById("vid"); return [v.getAttribute("src"), v.getAttribute("poster"), v.getAttribute("preload")].join(); });
     ok(`${T} video: dile göre, WebP kapak, preload=none`, new RegExp(`video/tanitim-${cl}\\.mp4,.*video/kapak-${cl}\\.webp,none$`).test(vid), vid);
     for (const k of [4, 1, 2, 3]) { await p.click(`[data-tabs=shot] button >> nth=${k}`); await p.waitForTimeout(550); }

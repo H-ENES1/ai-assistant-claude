@@ -575,7 +575,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await pn.waitForFunction(() => !document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".head").textContent.startsWith("≈"), null, { timeout: 5000 }).catch(() => {});
   const unHead = await head2(), unCard = await card2();
   const unBanner = await pn.evaluate(() => /show/.test(document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".banner").className));
-  check("model okunamadı → 'Okunamadı', sayı ve öneri yok (Sonnet varsayılmadı)", okHead.startsWith("≈") && unHead === "Okunamadı" && /Seçili model okunamadı/.test(unCard) && !/≈|Sonnet|%\d/.test(unCard.replace(/5 sa.*/g, "")) && !unBanner, `${okHead} → ${unHead} | ${unCard.replace(/\n/g, " | ").slice(0, 160)}`);
+  check("model okunamadı → 'Okunamadı', sayı ve öneri yok (Sonnet varsayılmadı)", okHead.startsWith("≈") && unHead === "Okunamadı" && /Seçili model okunamadı/.test(unCard) && !/≈|Sonnet|%\d/.test(unCard.replace(/5 sa.*/g, "").replace(/%[\d,]+ (harcandı|kalıyor)/g, "")) && !unBanner, `${okHead} → ${unHead} | ${unCard.replace(/\n/g, " | ").slice(0, 160)}`);
   await pn.evaluate(() => document.querySelector("[data-token-forecast]").shadowRoot.querySelector(".pill").click());
   await pn.waitForTimeout(300);
   await pn.screenshot({ path: path.join(OUT, "9-okunamadi.png") });

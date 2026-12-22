@@ -859,7 +859,7 @@
     "message": "When do you write? (last 4 weeks, your time)"
   },
   "rpHeatPeak": {
-    "message": "Outlined cells: peak hours"
+    "message": "The yellow area is peak hours. The bigger the circle, the more messages you wrote in that hour."
   },
   "rpTop": {
     "message": "Most expensive messages"
@@ -955,7 +955,7 @@
     "message": "Send feedback or a suggestion"
   },
   "rpOpenBtn": {
-    "message": "Open report →"
+    "message": "Open report"
   },
   "rpWeekLinePct": {
     "message": "Last 7 days: $1 messages · $2 of 5-hour limits used in total"
@@ -1649,5 +1649,23 @@
   },
   "welNeedSite": {
     "message": "Site access to claude.ai was not granted. Without it the extension can't see the claude.ai page; press the button above again and allow it."
+  },
+  "dotUsed": {
+    "message": "$1 used"
+  },
+  "dotMsg": {
+    "message": "$1 this message"
+  },
+  "dotFree": {
+    "message": "$1 left"
+  },
+  "dotKey": {
+    "message": "Each dot is 1% of your 5-hour limit."
+  },
+  "rpDots": {
+    "message": "Each dot is one message. The bigger it is, the more of your limit it used. The three most expensive are yellow."
+  },
+  "dotOver": {
+    "message": "$1 won't fit"
   }
 }

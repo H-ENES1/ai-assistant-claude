@@ -132,9 +132,11 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 .win { position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 26px; }
 .win p { height: 50px; border-bottom: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem; }
 #tiko .pin { padding-inline-end: var(--pad); }
+/* Tiko yerinde kalır, beyaz sayfa üstüne kayar (başlık üst menünün altına girmesin) */
+#tiko { min-height: 252vh; min-height: 252lvh; }
 
 /* Perde: dizi biter, beyaz sayfa üstüne kayar */
-.sheet { position: relative; z-index: 2; background: #fff; color: var(--ink); --fg: #0d0e16; --bg: #fff; border-radius: 48px; padding: clamp(72px, 9vw, 140px) var(--pad); display: grid; gap: clamp(90px, 11vw, 170px); }
+.sheet { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100lvh; background: #fff; color: var(--ink); --fg: #0d0e16; --bg: #fff; border-radius: 48px; padding: clamp(72px, 9vw, 140px) var(--pad); display: grid; gap: clamp(90px, 11vw, 170px); }
 .sheet > div { scroll-margin-top: 104px; max-width: 1360px; width: 100%; margin-inline: auto; }
 .hd { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px 5vw; align-items: end; }
 .hd p { font-size: 1.16rem; max-width: 34em; }
@@ -143,9 +145,9 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 .stage { border-radius: 34px; overflow: hidden; background: #e4e9f7; aspect-ratio: 16/9; max-width: 1240px; margin-inline: auto; view-transition-name: stage; position: relative; }
 .stage figure { height: 100%; }
 .stage video { width: 100%; height: 100%; object-fit: contain; display: block; background: #0d0e16; }
-.stage .zoom { display: grid; place-items: center; height: 100%; padding: 34px; cursor: zoom-in; }
-.stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 14px; object-fit: contain; }
-.stage .top0 { overflow: auto; } .stage .top0 .zoom { height: auto; } .stage .top0 img { max-height: none; width: min(920px, 100%); }
+.stage .zoom { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; height: 100%; padding: 34px; cursor: zoom-in; }
+.stage img { display: block; max-width: min(100%, var(--w, 754px)); max-height: 100%; width: auto; height: auto; border-radius: 14px; object-fit: contain; }
+.stage .top0 { overflow: auto; } .stage .top0 .zoom { height: auto; grid-template-rows: auto; } .stage .top0 img { max-width: 100%; max-height: none; width: min(var(--w, 920px), 100%); }
 .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 30px; margin-top: 14px; font-size: 1rem; }
 .cap p { max-width: 62em; } .cap a { font-weight: 600; white-space: nowrap; }
 @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
@@ -183,7 +185,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
 
 @media (max-width: 900px) {
   body { font-size: 17px; }
-  .sc { min-height: 138vh; min-height: 138lvh; }
+  .sc { min-height: 138vh; min-height: 138lvh; } #tiko { min-height: 238vh; min-height: 238lvh; }
   .pin { padding: 74px var(--pad) 26px; gap: 14px; }
   .side, .side.flip { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
   .side .fig { height: auto; min-height: 34vh; } .side.flip .fig { order: 0; }
@@ -285,15 +287,16 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   <div class="sheet" id="sheet">
     <div id="ekran">
       <div class="hd"><h2 data-i="a1h"></h2><p data-i="a1p"></p></div>
-      <div class="tabs" role="tablist" data-tabs="shot"><button class="chip" role="tab" data-i="tOneri"></button><button class="chip" role="tab" data-i="tEffort"></button><button class="chip" role="tab" data-i="tPopup"></button><button class="chip" role="tab" data-i="tRapor"></button><button class="chip" role="tab" data-i="tVid"></button></div>
-      <div class="stage" id="stage">
-        <figure data-p="shot"><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="746" height="491" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="746" height="491" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="720" loading="lazy"></a></figure>
-        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="1833" loading="lazy"></a></figure>
+      <div class="tabs" role="tablist" data-tabs="shot"><button class="chip" role="tab" data-i="tKart"></button><button class="chip" role="tab" data-i="tOneri"></button><button class="chip" role="tab" data-i="tEffort"></button><button class="chip" role="tab" data-i="tPopup"></button><button class="chip" role="tab" data-i="tRapor"></button><button class="chip" role="tab" data-i="tVid"></button></div>
+      <div class="stage tall" id="stage">
+        <figure style="--w:380px" data-p="shot"><a class="zoom" data-img="kart" href="img/tr/kart.png" target="_blank" rel="noopener"><img data-img="kart" data-alt-i="alt3" src="img/tr/kart.png" alt="" width="380" height="694" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="754" height="517" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="754" height="517" loading="lazy"></a></figure>
+        <figure class="top0" style="--w:340px" data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="1176" loading="lazy"></a></figure>
+        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="3151" loading="lazy"></a></figure>
         <figure id="vidBox" data-p="shot" hidden><video id="vid" controls playsinline preload="none" poster="video/kapak-tr.jpg"></video></figure>
       </div>
-      <div class="cap"><p data-p="cap" data-i="sh1"></p><p data-p="cap" data-i="sh4" hidden></p><p data-p="cap" data-i="sh2" hidden></p><p data-p="cap" data-i="sh3" hidden></p><p data-p="cap" id="vidC" data-i="vidC" hidden></p><a id="ytA" href="#" target="_blank" rel="noopener noreferrer" data-i="yt"></a></div>
+      <div class="cap"><p data-p="cap" data-i="sh5"></p><p data-p="cap" data-i="sh1" hidden></p><p data-p="cap" data-i="sh4" hidden></p><p data-p="cap" data-i="sh2" hidden></p><p data-p="cap" data-i="sh3" hidden></p><p data-p="cap" id="vidC" data-i="vidC" hidden></p><a id="ytA" href="#" target="_blank" rel="noopener noreferrer" data-i="yt"></a></div>
     </div>
 
     <div id="ozellikler">
@@ -721,7 +724,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
 // ---- Sekmeler, büyütme ----
 $$("[data-tabs]").forEach((bar) => {
   const k = bar.dataset.tabs, bs = $$("button", bar), sets = k === "shot" ? [$$('[data-p="shot"]'), $$('[data-p="cap"]')] : [$$('[data-p="feat"]')];
-  const show = (i) => { bs.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); sets.forEach((s) => s.forEach((p, j) => { p.hidden = i !== j; })); if (k === "shot") { $("stage").classList.toggle("tall", i === 2 || i === 3); if (i !== 4) $("vid").pause(); } };
+  const show = (i) => { bs.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); sets.forEach((s) => s.forEach((p, j) => { p.hidden = i !== j; })); if (k === "shot") { const n = sets[0][i].querySelector("img")?.dataset.img; $("stage").classList.toggle("tall", n === "kart" || n === "popup" || n === "rapor"); if (n) $("vid").pause(); } };
   const go = (i) => { if (document.startViewTransition && !calm.matches) document.startViewTransition(() => show(i)); else show(i); };
   bs.forEach((b, i) => { b.addEventListener("click", () => go(i)); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const j = (i + d + bs.length) % bs.length; bs[j].focus(); go(j); }); });
   show(0);

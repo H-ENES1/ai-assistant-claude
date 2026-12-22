@@ -188,7 +188,10 @@
    "vidEn": "",
    "close": "Kapat ✕"
   },
-  "ft4": "Sürüm __VER__"
+  "ft4": "Sürüm __VER__",
+  "tKart": "Kart",
+  "sh5": "Haptaki kart: 100 nokta 5 saatlik limitin tamamı. Dolu noktalar harcanan, mavi nokta yazdığın mesaj, soluklar kalan.",
+  "alt3": "Tahmin kartı: 100 noktalı limit alanı, bu mesajın payı, harcamanın dökümü ve ayrıntılar"
  },
  "en": {
   "brand": "Token Forecast",
@@ -379,7 +382,10 @@
    "vidEn": "The video is in English.",
    "close": "Close ✕"
   },
-  "ft4": "Version __VER__"
+  "ft4": "Version __VER__",
+  "tKart": "Card",
+  "sh5": "The card behind the pill: 100 dots are your whole 5-hour limit. Filled dots are used, the blue one is the message you are typing, the pale ones are left.",
+  "alt3": "Forecast card: a 100-dot view of the limit, this message's share, where the cost comes from, and details"
  },
  "de": {
   "brand": "Token Forecast",
@@ -570,7 +576,10 @@
    "vidEn": "Das Video ist auf Englisch.",
    "close": "Schließen ✕"
   },
-  "ft4": "Version __VER__"
+  "ft4": "Version __VER__",
+  "tKart": "Karte",
+  "sh5": "Die Karte hinter der Pille: 100 Punkte sind dein ganzes 5-Stunden-Limit. Volle Punkte sind verbraucht, der blaue ist deine Nachricht, die blassen sind übrig.",
+  "alt3": "Prognosekarte: Limit als 100 Punkte, Anteil dieser Nachricht, Aufschlüsselung der Kosten und Details"
  },
  "fr": {
   "brand": "Token Forecast",
@@ -761,7 +770,10 @@
    "vidEn": "La vidéo est en anglais.",
    "close": "Fermer ✕"
   },
-  "ft4": "Version __VER__"
+  "ft4": "Version __VER__",
+  "tKart": "Carte",
+  "sh5": "La carte derrière la pastille : 100 points représentent toute votre limite de 5 heures. Pleins : utilisés. Bleu : votre message. Pâles : ce qui reste.",
+  "alt3": "Carte de prévision : la limite en 100 points, la part de ce message, le détail du coût et les informations"
  },
  "es": {
   "brand": "Token Forecast",
@@ -952,7 +964,10 @@
    "vidEn": "El vídeo está en inglés.",
    "close": "Cerrar ✕"
   },
-  "ft4": "Versión __VER__"
+  "ft4": "Versión __VER__",
+  "tKart": "Tarjeta",
+  "sh5": "La tarjeta de la píldora: 100 puntos son todo tu límite de 5 horas. Los llenos están gastados, el azul es tu mensaje, los pálidos quedan libres.",
+  "alt3": "Tarjeta de previsión: el límite en 100 puntos, la parte de este mensaje, el desglose del gasto y los detalles"
  },
  "it": {
   "brand": "Token Forecast",
@@ -1143,7 +1158,10 @@
    "vidEn": "Il video è in inglese.",
    "close": "Chiudi ✕"
   },
-  "ft4": "Versione __VER__"
+  "ft4": "Versione __VER__",
+  "tKart": "Scheda",
+  "sh5": "La scheda dietro la pillola: 100 punti sono tutto il tuo limite di 5 ore. Quelli pieni sono usati, quello blu è il tuo messaggio, quelli chiari restano.",
+  "alt3": "Scheda di previsione: il limite in 100 punti, la quota di questo messaggio, il dettaglio dei costi e le informazioni"
  },
  "pt": {
   "brand": "Token Forecast",
@@ -1334,7 +1352,10 @@
    "vidEn": "O vídeo está em inglês.",
    "close": "Fechar ✕"
   },
-  "ft4": "Versão __VER__"
+  "ft4": "Versão __VER__",
+  "tKart": "Cartão",
+  "sh5": "O cartão por trás da pílula: 100 pontos são todo o seu limite de 5 horas. Os cheios já foram usados, o azul é a sua mensagem, os claros sobram.",
+  "alt3": "Cartão de previsão: o limite em 100 pontos, a parte desta mensagem, o detalhamento do custo e os detalhes"
  },
  "ru": {
   "brand": "Token Forecast",
@@ -1525,7 +1546,10 @@
    "vidEn": "Видео на английском.",
    "close": "Закрыть ✕"
   },
-  "ft4": "Версия __VER__"
+  "ft4": "Версия __VER__",
+  "tKart": "Карточка",
+  "sh5": "Карточка за плашкой: 100 точек — весь ваш 5-часовой лимит. Закрашенные потрачены, синяя — ваше сообщение, бледные остались.",
+  "alt3": "Карточка прогноза: лимит в виде 100 точек, доля этого сообщения, разбивка расхода и подробности"
  },
  "ja": {
   "brand": "Token Forecast",
@@ -1716,7 +1740,10 @@
    "vidEn": "動画は英語です。",
    "close": "閉じる ✕"
   },
-  "ft4": "バージョン __VER__"
+  "ft4": "バージョン __VER__",
+  "tKart": "カード",
+  "sh5": "ピルを開くと出るカード：100個の点が5時間上限の全体です。塗られた点は使用済み、青い点は入力中のメッセージ、薄い点は残りです。",
+  "alt3": "予測カード：100個の点で表した上限、このメッセージの割合、コストの内訳と詳細"
  },
  "zh": {
   "brand": "Token Forecast",
@@ -1907,6 +1934,9 @@
    "vidEn": "视频为英文。",
    "close": "关闭 ✕"
   },
-  "ft4": "版本 __VER__"
+  "ft4": "版本 __VER__",
+  "tKart": "卡片",
+  "sh5": "点开胶囊后的卡片：100 个点就是你的全部 5 小时额度。实心点已用，蓝点是正在输入的消息，浅色点是剩余。",
+  "alt3": "预测卡片：用 100 个点表示的额度、本条消息的占比、消耗构成和详细信息"
  }
 }

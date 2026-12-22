@@ -386,7 +386,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
 // ---- Sekmeler, büyütme ----
 $$("[data-tabs]").forEach((bar) => {
   const k = bar.dataset.tabs, bs = $$("button", bar), sets = k === "shot" ? [$$('[data-p="shot"]'), $$('[data-p="cap"]')] : [$$('[data-p="feat"]')];
-  const show = (i) => { bs.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); sets.forEach((s) => s.forEach((p, j) => { p.hidden = i !== j; })); if (k === "shot") { $("stage").classList.toggle("tall", i === 2 || i === 3); if (i !== 4) $("vid").pause(); } };
+  const show = (i) => { bs.forEach((b, j) => { b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1; }); sets.forEach((s) => s.forEach((p, j) => { p.hidden = i !== j; })); if (k === "shot") { const n = sets[0][i].querySelector("img")?.dataset.img; $("stage").classList.toggle("tall", n === "kart" || n === "popup" || n === "rapor"); if (n) $("vid").pause(); } };
   const go = (i) => { if (document.startViewTransition && !calm.matches) document.startViewTransition(() => show(i)); else show(i); };
   bs.forEach((b, i) => { b.addEventListener("click", () => go(i)); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const j = (i + d + bs.length) % bs.length; bs[j].focus(); go(j); }); });
   show(0);

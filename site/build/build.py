@@ -24,7 +24,7 @@ LANGS = ['tr', 'en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'ja', 'zh']
 HTML_LANG = {'pt': 'pt-BR', 'zh': 'zh-CN'}
 BASE = 'https://h-enes1.github.io/ai-assistant-claude/'
 STORE = 'https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige'
-SHOTS = ('oneri', 'effort', 'popup', 'rapor')
+SHOTS = ('kart', 'oneri', 'effort', 'popup', 'rapor')
 SIZES = {'popup': '340px', 'rapor': '(max-width: 960px) 92vw, 920px'}
 SIZES_DEF = '(max-width: 800px) 92vw, 746px'
 

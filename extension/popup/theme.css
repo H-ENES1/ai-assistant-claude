@@ -1,0 +1,48 @@
+/* Eklenti sayfalarının ortak tasarımı (popup, ayrıntılar, rapor, karşılama). Sitedeki dille aynı: nokta = limitin parçası.
+   Yazı tipleri eklentiyle birlikte gelir (fonts/OFL.txt); dışarıya istek gitmez. */
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: block; src: url(../fonts/unbounded-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212; }
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: block; src: url(../fonts/unbounded-latin-ext.woff2) format("woff2"); unicode-range: U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0; }
+@font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: block; src: url(../fonts/unbounded-cyrillic.woff2) format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: block; src: url(../fonts/onest-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: block; src: url(../fonts/onest-latin-ext.woff2) format("woff2"); unicode-range: U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0; }
+@font-face { font-family: "Onest"; font-weight: 100 900; font-display: block; src: url(../fonts/onest-cyrillic.woff2) format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+
+:root {
+  color-scheme: light;
+  --ink: #0d0e16; --blue: #1d4dff; --yellow: #ffd02f; --red: #ff4b2b;
+  --bg: #ffffff; --fg: #0d0e16; --muted: #5a5f75; --line: rgba(13,14,22,.13); --soft: #eef1fa; --soft-h: #e0e6f7;
+  --accent: #1d4dff; --accent-ink: #ffffff; --tint: #e4eaff; --yel-t: #fff1bd; --bad: #c42a0c;
+  --used: var(--fg); --free: rgba(13,14,22,.14);
+  --display: "Unbounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #14151f; --fg: #f4f5fb; --muted: #a6abc2; --line: rgba(255,255,255,.15); --soft: #222433; --soft-h: #2d3044;
+    --accent: #86a0ff; --accent-ink: #0d0e16; --tint: #1e2647; --yel-t: #3a3210; --bad: #ff8a72; --free: rgba(255,255,255,.18);
+  }
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2 { font-family: var(--display); font-weight: 650; letter-spacing: -.02em; line-height: 1.25; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); } .small { font-size: 13px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+button { font: 650 13.5px/1.2 var(--text); color: var(--fg); background: var(--soft-h); border: 0; border-radius: 99px; min-height: 38px; padding: 8px 18px; cursor: pointer; transition: background .15s, color .15s; }
+button:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: var(--fg); color: var(--bg); }
+button.primary:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink); }
+select, input[type="number"] { font: 600 13.5px/1.2 var(--text); color: var(--fg); background: var(--soft-h); border: 0; border-radius: 99px; height: 34px; padding: 0 12px; }
+
+/* Nokta satırı: --n sütun; --u dolu, --e ikinci renkle birlikte (satırın yüzdesi) */
+.dots { display: block; background: linear-gradient(90deg, var(--used) 0 calc(var(--u, 0) * 1%), var(--msg, var(--accent)) 0 calc(var(--e, 0) * 1%), var(--free) 0);
+  -webkit-mask: radial-gradient(circle closest-side, #000 86%, transparent 92%) 0 0 / calc(100% / var(--n, 20)) 100%;
+  mask: radial-gradient(circle closest-side, #000 86%, transparent 92%) 0 0 / calc(100% / var(--n, 20)) 100%; }
+@media (forced-colors: active) { .dots { forced-color-adjust: none; } button { border: 1px solid ButtonText; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
