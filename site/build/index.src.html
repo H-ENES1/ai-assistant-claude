@@ -55,6 +55,7 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .rail a span { position: absolute; right: 30px; white-space: nowrap; background: var(--fg); color: var(--bg); font-weight: 600; font-size: .92rem; padding: 5px 13px; border-radius: 99px; opacity: 0; pointer-events: none; transform: translateX(6px); transition: .18s; }
 .rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: none; }
 .rail.off { opacity: 0; pointer-events: none; }
+.top.solid { background: var(--bg); }
 @media (max-width: 900px) { .rail, .top a.opt { display: none; } .top { gap: 10px; padding-block: 10px; } .top .pill { padding-inline: 16px; } }
 @media (max-width: 460px) { .top .pill { display: none; } }
 
@@ -67,10 +68,12 @@ html:not(.dotsOn) .sc { background: var(--bg); }
 .anim .pin > :not(.fig) { opacity: clamp(0, var(--v, 1) * 2.7 - 1.5, 1); translate: 0 calc((1 - var(--v, 1)) * var(--dir, 1) * 90px); }
 .anim .fig > * { opacity: clamp(0, var(--v, 1) * 4 - 3, 1); }
 .fig { position: relative; }
+.bal { position: absolute; border: 3px solid currentColor; pointer-events: none; }
+.ol { position: absolute; transform: translateX(-50%); font-weight: 600; font-size: .95rem; line-height: 1.2; white-space: nowrap; }
 .tx p { font-size: clamp(1.06rem, .98rem + .42vw, 1.34rem); line-height: 1.5; max-width: 36em; }
 .tx h2 + p { margin-top: 22px; }
 .side { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
-.side .fig { height: min(76vh, 56vw); }
+.side .fig { height: min(78vh, 56vw); }
 .side.flip .fig { order: -1; }
 .wide { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
 .wide .tx { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px 5vw; align-items: start; }
@@ -188,6 +191,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   .sc { min-height: 138vh; min-height: 138lvh; } #tiko { min-height: 238vh; min-height: 238lvh; }
   .pin { padding: 74px var(--pad) 26px; gap: 14px; }
   .side, .side.flip { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
+  #ccWx { min-height: 5.8em; }
   .side .fig { height: auto; min-height: 34vh; } .side.flip .fig { order: 0; }
   .wide .tx, .hd { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .cnt { margin-top: 14px; } .rg, .keys { margin-top: 14px; } .tx h2 + p { margin-top: 12px; }
@@ -223,18 +227,18 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   </div></section>
 
   <section class="sc" id="mesaj" data-k="msg" style="--bg:#ffffff;--fg:#0d0e16"><div class="pin side">
-    <div class="tx"><h2 data-i="s1h"></h2><p data-i="s1p"></p><p class="cnt" id="n1"></p></div><div class="fig"></div>
+    <div class="tx"><h2 data-i="s1h"></h2><p data-i="s1p"></p><p class="cnt" id="n1"></p></div><div class="fig"><i class="bal"></i></div>
   </div></section>
 
   <section class="sc" id="cevap" data-k="rep" style="--bg:#ffd02f;--fg:#0d0e16"><div class="pin side">
-    <div class="tx"><h2 data-i="s2h"></h2><p data-i="s2p"></p><p class="cnt" id="n2"></p></div><div class="fig"></div>
+    <div class="tx"><h2 data-i="s2h"></h2><p data-i="s2p"></p><p class="cnt" id="n2"></p></div><div class="fig"><i class="bal"></i></div>
   </div></section>
 
   <section class="sc" id="dusunme" data-k="thk" style="--bg:#0d0e16;--fg:#ffffff"><div class="pin side">
     <div class="tx"><h2 data-i="s3h"></h2><p data-i="s3p"></p><p class="cnt" id="n3"></p>
       <div class="rg"><label for="eff3" data-i="cEffort"></label><b id="eff3v"></b><input type="range" id="eff3" min="0" max="4" step="1" value="2"></div>
       <ul class="keys"><li style="--c:var(--red)"><i></i><span data-i="kMsg"></span></li><li style="--c:#fff"><i></i><span data-i="kRep"></span></li><li style="--c:var(--yel)"><i></i><span data-i="kThk"></span></li></ul>
-    </div><div class="fig"></div>
+    </div><div class="fig"><i class="bal"></i></div>
   </div></section>
 
   <section class="sc" id="dene" data-k="fit" style="--bg:#dfe6f8;--fg:#0d0e16"><div class="pin side">
@@ -272,8 +276,8 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
 
   <section class="sc" id="deniz" data-k="sea" style="--bg:#1d4dff;--fg:#ffffff"><div class="pin wide">
     <div class="tx s8"><div><h2 data-i="s8h"></h2><p data-i="s8p"></p></div>
-      <div><div class="rg"><label for="ccR" data-i="ccL"></label><b id="ccN"></b><input type="range" id="ccR" min="3" max="7" step="0.25" value="5"></div><p class="big" id="ccW"></p><p id="ccWx" class="note"></p><p class="note" data-i="s8n"></p></div></div>
-    <div class="fig"></div>
+      <div><div class="rg"><label for="ccR" data-i="ccL"></label><b id="ccN"></b><input type="range" id="ccR" min="3" max="7" step="0.25" value="5"></div><p class="big" id="ccW"></p><p id="ccWx" class="note"></p><p class="note" data-i="s8k"></p><p class="note" data-i="s8n"></p></div></div>
+    <div class="fig"><span class="ol"></span><span class="ol"></span></div>
   </div></section>
 
   <section class="sc" id="gizlilik" data-k="box" style="--bg:#ffffff;--fg:#0d0e16"><div class="pin side flip">
@@ -492,6 +496,7 @@ $("used").addEventListener("input", () => { arm(); paint(); });
 $("eff3").addEventListener("input", () => { effort3(); counts(1, 1, 1); relay("thk"); });
 
 // ---- Su: N kişi × haftada 100 mesaj × 52 hafta × 400 token, ≈ %40 daha az işlem (katsayılar lib/eco.js) ----
+const TMAX = (1e7 * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH.mid * TF.WUE_L_PER_KWH.mid) / 1e9;
 function calc() {
   const r = $("ccR"), sig = (v, d = 2) => nf({ maximumSignificantDigits: d }).format(v), n = Number(Math.pow(10, +r.value).toPrecision(2)), L = {};
   for (const k of ["low", "mid", "high"]) L[k] = ((n * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH[k]) / 1e6) * TF.WUE_L_PER_KWH[k];
@@ -500,7 +505,7 @@ function calc() {
   $("ccW").innerHTML = u(U().ccW, [sig(L.mid / 1000, 3)]);
   const pools = L.mid / 1000 / 2500;
   $("ccWx").textContent = u(U().ccWx, [sig(L.low / 1000), sig(L.high / 1000), big(L.mid / 730)]) + (pools >= 1 ? " " + u(U().ccPool, [sig(pools)]) : "");
-  relay("sea");
+  TON = L.mid / 1000; relay("sea");
 }
 $("ccR").addEventListener("input", calc);
 
@@ -540,16 +545,36 @@ function textDots(L, el, pin, ink) {
 function disc(L, from, n, cx, cy, c, s, col) { for (let k = 0; k < n; k++) { const r = c * Math.sqrt(k + 0.5), a = k * GOLD; L.put(from + k, cx + r * Math.cos(a), cy + r * Math.sin(a), s, typeof col === "function" ? col(k) : col); } }
 const simAt = (n) => { let i = 1; while (i < SIM.length - 1 && SIM[i].n < n) i++; const a = SIM[i - 1], b = SIM[i]; return a.factor + (b.factor - a.factor) * clamp((n - a.n) / (b.n - a.n), 0, 1); };
 
+// Noktaları satır satır "kelimelere" dizer (birim ızgarada); biten satır sayısını döndürür
+function wordRows(L, from, n, x, y, cols, g, col, lh = 1, par = 0) {
+  let c = 0, r = 0, w = 0, k = from * 7 + 3; const word = () => 2 + Math.floor(R1[k++ % N] * 6); w = word(); let last = par ? 4 + Math.floor(R2[k % N] * 4) : 1e9;
+  for (let i = 0; i < n; i++) { if (w === 0) { w = word(); c++; if (c + w > cols) { c = 0; r++; if (r >= last) { r += 0.8; last = r + 4 + Math.floor(R2[k % N] * 4); } } } L.put(from + i, x + (c + 0.5) * g, y + (r + 0.5) * g * lh, g * 0.8, typeof col === "function" ? col(i) : col); c++; w--; }
+  return r + 1;
+}
+const wave = (L, n, a) => (tm) => { for (let i = 0; i < n; i++) L.Y[i] = L.by[i] + Math.sin(L.bx[i] * 0.02 + L.by[i] * 0.012 + tm * 1.6) * a; };
+function frame(sec, f, x, y, w, h, r) { const b = sec.querySelector(".bal"); b.style.cssText = `border-width:${clamp(r * 0.11, 1.5, 3).toFixed(1)}px;left:${(x - f.x).toFixed(1)}px;top:${(y - f.y).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;border-radius:${r.toFixed(1)}px ${r.toFixed(1)}px ${(r * 0.25).toFixed(1)}px ${r.toFixed(1)}px`; }
+function page(L, f, sec, th, thMax) {
+  // ızgara, en yüksek düşünmeye göre seçilir: kaydırıcı oynayınca ölçek değişmez, sayfa uzar
+  const lh = 1.28, mw = 0.46; let g = 0, cols = 40;
+  const run = (k, G, X, Y, t) => { const mc = Math.max(12, Math.floor(k * mw)), e0 = wordRows(L, 0, ST.m, X + (k - mc - 0.6) * G, Y + 0.7 * G, mc, G, RED, lh); let y = e0 * lh + 2.8; const box = [X + (k - mc - 1.4) * G, Y, (mc + 1.6) * G, (e0 * lh + 1.3) * G, G]; if (t) y += wordRows(L, ST.m + ST.r, t, X, Y + y * G, k, G, YEL, lh, 1) * lh + 1.4; y += wordRows(L, ST.m, ST.r, X, Y + y * G, k, G, th || thMax ? WHITE : INK, lh, 1) * lh; return [y, box]; };
+  for (let k = 22; k <= 110; k += 4) { const h = run(k, 1, 0, 0, Math.min(thMax, N - ST.m - ST.r))[0], q = Math.min(f.w / k, f.h / h); if (q > g) { g = q; cols = k; } }
+  const n = ST.m + ST.r + Math.min(th, N - ST.m - ST.r), x0 = f.cx - (cols * g) / 2, hN = run(cols, 1, 0, 0, n - ST.m - ST.r)[0], y0 = f.cy - (hN * g) / 2, [, b] = run(cols, g, x0, y0, n - ST.m - ST.r);
+  frame(sec, f, b[0], b[1], b[2], b[3], g * 1.5); L.rest(n, f.cx, f.cy, f.w * 0.3);
+  const wv = wave(L, n, g * 0.12), a = ST.m + ST.r; L.move = (tm) => { wv(tm); for (let i = a; i < n; i++) L.S[i] = g * (0.62 + 0.26 * Math.sin(tm * 2.4 + R1[i] * TAU)); };
+}
+// Su küpü: hacmi calc() içindeki orta tahmine eşit (1 ton = 1 m³), insan 1,7 m ve bina 30 m ile aynı ölçekte
+let TON = 454;
 const LAY = {
   hero: (L, f, pin) => textDots(L, $("h1"), pin, INK),
   end: (L, f, pin) => textDots(L, $("endh"), pin, WHITE),
-  msg(L, f) { const c = Math.min(f.w, f.h) / 19; disc(L, 0, ST.m, f.cx, f.cy, c, c * 1.36, RED); L.rest(ST.m, f.cx, f.cy, c * 6); L.move = spin(L, f.cx, f.cy, 0.12); },
-  rep(L, f) { const n = ST.m + ST.r, c = Math.min(f.w, f.h) * 0.45 / Math.sqrt(n); disc(L, 0, n, f.cx, f.cy, c, c * 1.4, (k) => (k < ST.m ? RED : INK)); L.rest(n, f.cx, f.cy, c * 26); L.move = spin(L, f.cx, f.cy, 0.05); },
-  thk(L, f) {
-    const a = ST.m + ST.r, n = Math.min(N, a + ST.th[+$("eff3").value]), c = Math.min(f.w, f.h) * 0.49 / Math.sqrt(a + ST.th[4]);
-    disc(L, 0, n, f.cx, f.cy, c, c * 1.42, (k) => (k < ST.m ? RED : k < a ? WHITE : YEL)); L.rest(n, f.cx, f.cy, c * 60);
-    const sp = spin(L, f.cx, f.cy, 0.035); L.move = (tm) => { sp(tm); for (let i = a; i < n; i++) L.S[i] = c * (1.1 + 0.55 * Math.sin(tm * 2.2 + R1[i] * TAU)); };
+  // İlk üç sahne aynı sohbet sayfası: mesaj balonu, cevap satırları, arada görünmeyen düşünme. Her nokta bir token.
+  msg(L, f, pin, sec) {
+    const g = Math.min(f.w / 17, f.h / 9, 44), e = wordRows(L, 0, ST.m, 0, 0, 13, 1, RED), x0 = f.cx - 6.5 * g, y0 = f.cy - (e * g * 1.5) / 2;
+    for (let i = 0; i < ST.m; i++) L.put(i, x0 + L.bx[i] * g, y0 + L.by[i] * g * 1.5, g * 0.8, RED);
+    frame(sec, f, x0 - g * 0.8, y0 - g * 0.5, 14.6 * g, e * g * 1.5 + g, g * 1.1); L.rest(ST.m, f.cx, f.cy, g * 3); L.move = wave(L, ST.m, g * 0.06);
   },
+  rep(L, f, pin, sec) { page(L, f, sec, 0, 0); },
+  thk(L, f, pin, sec) { const n = ST.th[+$("eff3").value]; page(L, f, sec, n, ST.th[4]); },
   fit(L, f) {
     // 1000 nokta = limitin tamamı, alttan yukarı dolar; sığmayan taşar
     let cols = 40, best = 0; for (const k of [20, 25, 40, 50]) { const c = Math.min(f.w / k, (f.h * 0.9) / (1000 / k)); if (c > best) { best = c; cols = k; } }
@@ -587,11 +612,20 @@ const LAY = {
     L.rest(58 * per, f.cx, f.cy, f.w * 0.3);
     L.move = (tm) => { for (let i = 0; i < 58 * per; i++) { const b = (i / per) | 0, o = own[b], w = tm * 0.5 + b, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[i] - o[0], y = L.by[i] - o[1], h = Math.sin(tm * 1.1 + b * 0.7) * g * 0.05; L.X[i] = o[0] + x * cs - y * sn; L.Y[i] = o[1] + h + x * sn + y * cs; } };
   },
-  sea(L, f) {
-    const lv = 0.16 + 0.8 * ((+$("ccR").value - 3) / 4), top = f.y + f.h * (1 - lv), D = H + 20 - top, s = clamp(W / 210, 3.4, 7);
-    for (let i = 0; i < N; i++) { const d = Math.pow(R2[i], 1.35); L.put(i, -20 + R1[i] * (W + 40), top + d * D, s * (0.55 + 0.75 * R3[i]), [1, 1, 1, 1 - 0.78 * d]); }
-    L.n = N;
-    L.move = (tm) => { for (let i = 0; i < N; i++) { const x = L.bx[i], k = 1 - ((L.by[i] - top) / D) * 0.8; L.Y[i] = L.by[i] + k * (Math.sin(x * 0.008 + tm * 1.25) * 15 + Math.sin(x * 0.021 - tm * 1.9) * 7); L.X[i] = x + k * Math.cos(x * 0.008 + tm * 1.25) * 12; } };
+  sea(L, f, pin, sec) {
+    const DX = 0.34, DY = 0.2, big = Math.cbrt(TMAX), bw = 13, gap = 4, all = bw + gap * 2 + big * (1 + DX), m = Math.min((f.h - 34) / (big * (1 + DY)), f.w / all), gy = f.y + f.h - 30, x0 = f.cx - (all * m) / 2, lab = $$(".ol", sec), dim = hex("#9db4ff"), soft = hex("#7f9bff");
+    let i = 0; const dot = (x, y, s, c) => { if (i < N) L.put(i++, x, y, s, c); };
+    for (let k = 0, n = 90; k < n; k++) dot(f.x + (f.w * (k + 0.5)) / n, gy + 3, 2.4, dim); // zemin
+    const fl = 3 * m, u = fl / 4.4; for (let y = 0; y < 10; y++) for (let x = 0; x < 5; x++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) dot(x0 + ((x + 0.5) * bw * m) / 5 + (a - 0.5) * u * 1.25, gy - (y + 0.5) * fl + (b - 0.5) * u * 1.25, u, soft); // 10 kat, 30 m
+    const h = 1.7 * m, px = x0 + (bw + gap) * m; for (let k = 0; k < 14; k++) dot(px + (k < 6 ? (k % 2 ? 0.1 : -0.1) * h : 0), gy - (k / 13) * h * 0.78, h * 0.26, YEL); dot(px, gy - h * 0.88, h * 0.3, YEL); const fix = i;
+    // küp: nokta aralığı sabit, yani su çoğaldıkça nokta sayısı da çoğalır
+    const S = Math.cbrt(TON) * m, X = px + gap * m, q = Math.min(Math.sqrt(((big * m) ** 2 * (1 + DX + DY)) / (N - fix - 60)), S / 5), n = Math.max(1, Math.round(S / q)), d = S / n, nx = Math.max(1, Math.round((S * DX) / d)), ny = Math.max(1, Math.round((S * DY) / d)), side = hex("#a9bdff"), front = hex("#dbe4ff");
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) dot(X + (x + 0.5) * d, gy - (y + 0.5) * d, d * 0.92, front);
+    for (let x = 0; x < nx; x++) for (let y = 0; y < n; y++) dot(X + S + ((x + 0.5) / nx) * S * DX, gy - (y + 0.5) * d - ((x + 0.5) / nx) * S * DY, d * 0.92, side);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < n; x++) { const t = (y + 0.5) / ny; dot(X + (x + 0.5) * d + t * S * DX, gy - S - t * S * DY, d * 0.95, WHITE); }
+    L.rest(i, X + S / 2, gy - S / 2, S * 0.3);
+    const top = gy - S, a = Math.min(5, S * 0.03); L.move = (tm) => { for (let k = fix; k < L.n; k++) { const e = clamp(1 - (L.by[k] - top) / (S * 0.45), 0, 1); L.Y[k] = L.by[k] + e * a * (Math.sin(L.bx[k] * 0.035 + tm * 2.1) + 0.5 * Math.sin(L.bx[k] * 0.08 - tm * 2.9)); } };
+    const len = (v) => nf({ maximumSignificantDigits: 2 }).format(v) + (lang === "ru" ? " м" : " m"); [[x0 + (bw * m) / 2, 30], [X + Math.max(S / 2, 4), Math.cbrt(TON)]].forEach(([x, v], k) => { lab[k].style.left = x - f.x + "px"; lab[k].style.top = gy - f.y + 8 + "px"; lab[k].textContent = len(v); });
   },
   box(L, f) {
     const n = 420, b = L.wall = { x: f.x + 3, y: f.y + 53, r: f.x + f.w - 3, b: f.y + f.h - 3 }, K = [INK, INK, RED, BLUE, YEL], tri = (v) => { v = v % 2; return v < 1 ? v : 2 - v; }, q = clamp(f.w / 560, 0.55, 1.1);
@@ -659,6 +693,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     st.setProperty("--ba", same ? B.bg : A.bg); wipe.style.background = B.bg; wipe.style.clipPath = `circle(${same || A.bg === B.bg ? 0 : rad.toFixed(1)}px at ${f.x.toFixed(0)}px ${f.y.toFixed(0)}px)`;
     // üst satırın iki ucu ve sağdaki noktalar, dairenin içinde mi dışında mı olduklarına göre renk alır
     for (const [el, x, y] of [[brand, 90, 36], [hdr, W - 230, 36], [rail, W - 28, H / 2]]) { const S = same || Math.hypot(x - f.x, y - f.y) < rad ? B : A; if (el._s !== S) { el._s = S; el.style.setProperty("--fg", S.fg); el.style.setProperty("--bg", S.bg); } }
+    hdr.classList.toggle("solid", same && B.tall > 0 && sr.top > 60);
     cover = sr.top <= 0 && sr.bottom >= H; hdr.classList.toggle("over", sr.top < 60 && sr.bottom > 60); rail.classList.toggle("off", sr.top < H * 0.7 && sr.bottom > H * 0.5);
     SC.forEach((s, i) => { const v = i === q.b ? (q.a === q.b ? 1 : q.p) : i === q.a ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", i === q.a && q.a !== q.b ? -0.4 : 1); } });
     const now = q.p > 0.5 ? q.b : q.a; if (now !== cur) { cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
