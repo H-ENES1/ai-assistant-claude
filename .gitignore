@@ -9,3 +9,4 @@ package-lock.json
 site/build/video/out/
 promo/video/*.gif
 promo/
+site/hava/out/

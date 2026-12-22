@@ -1,0 +1,162 @@
+<title>Token Tahmini hava durumu</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Claude limitin için hava tahmini">
+<style>
+/* Tasarım fikri: hava tahmini. Limit gökyüzüdür: boşken açık, doldukça bulutlu, mesaj sığmıyorsa fırtına.
+   Bütün gökyüzü tek bir WebGL gölgelendiricisi (sky.glsl), serigrafi gibi düz renkli katmanlar. Kaydırdıkça gün ilerler:
+   öğle → fırtına → sabah sisi → bulutsuz → gün batımı → gece → şafak. Biçimler makasla kesilmiş kâğıt gibi: köşeli, gölgesiz.
+   Yazı: Sofia Sans Extra Condensed (başlık ve sayılar) ve Sofia Sans (metin). */
+/*FONTS*/
+:root { --navy: #06184a; --sun: #ffd93b; --paper: #fff; --fg: var(--navy); --hfg: var(--navy); --d: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif; --t: "Sofia Sans", system-ui, sans-serif; --pad: clamp(18px, 4.4vw, 72px); color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 450 1.12rem/1.5 var(--t); color: var(--navy); background: linear-gradient(#2f86f6, #a6defc) fixed; overflow-x: hidden; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; height: 100lvh; display: block; z-index: -3; }
+#bolt { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; opacity: 0; }
+#tk { position: fixed; left: 0; bottom: 0; z-index: -1; transform-origin: 50% 100%; cursor: pointer; border: 0; background: none; padding: 0; }
+#tk svg { display: block; overflow: visible; shape-rendering: crispEdges; }
+#tk .bub { position: absolute; left: 50%; bottom: calc(100% + 14px); transform: translateX(-50%); width: max-content; max-width: 220px; background: #fff; color: var(--navy); font: 600 1rem/1.3 var(--t); padding: 10px 14px; clip-path: polygon(0 3%, 99% 0, 100% 97%, 1% 100%); opacity: 0; transition: opacity .15s; pointer-events: none; }
+#tk.say .bub { opacity: 1; } #tk.l .bub { left: 0; transform: none; } #tk.r .bub { left: auto; right: 0; transform: none; }
+#tk g[data-a] { display: none; } #tk[data-a~="gun"] [data-a="gun"], #tk[data-a~="sem"] [data-a="sem"], #tk[data-a~="uyku"] [data-a="uyku"], #tk[data-a~="fener"] [data-a="fener"] { display: inline; } #tk[data-a~="uyku"] .eye { display: none; }
+#tk .la { animation: none; } #tk.walk .la { animation: lg .32s steps(1) infinite; } #tk .lb { opacity: 0; } #tk.walk .lb { opacity: 1; animation: lg .32s steps(1) -.16s infinite; } #tk.walk .bd { animation: bb .32s steps(1) infinite; }
+@keyframes lg { 0%, 100% { opacity: 1; } 50% { opacity: 0; } } @keyframes bb { 50% { transform: translateY(-.6px); } }
+#tk .zz { animation: zz 2.6s steps(6) infinite; } @keyframes zz { 0% { transform: translate(0, 2px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(3px, -5px); opacity: 0; } }
+
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 2px; }
+:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
+h1, h2 { font: 860 clamp(4.1rem, 13.2vw, 12.6rem)/.8 var(--d); letter-spacing: -.022em; text-wrap: balance; }
+h1 span, h2 span { display: block; }
+h2 { font-size: clamp(3.8rem, 10.6vw, 10rem); }
+.cut { clip-path: polygon(0 5px, calc(100% - 3px) 0, 100% calc(100% - 6px), 3px 100%); }
+.go { font: 800 1.5rem/1 var(--d); letter-spacing: .005em; display: inline-flex; align-items: center; min-height: 60px; padding: 6px 30px 4px; background: var(--fg); color: var(--ofg, #fff); text-decoration: none; clip-path: polygon(0 5%, 99% 0, 100% 95%, 1% 100%); transition: clip-path .22s, background .3s, color .3s; }
+.go:hover { clip-path: polygon(1.5% 0, 100% 5%, 98.5% 100%, 0 95%); }
+
+header { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 8px 26px; padding: 14px var(--pad); color: var(--hfg); transition: color .3s, transform .3s; pointer-events: none; }
+header.up:not(:focus-within) { transform: translateY(-110%); }
+header > * { pointer-events: auto; } header .b { font: 860 1.7rem/1 var(--d); text-decoration: none; margin-right: auto; }
+header a:not(.b, .go) { font-weight: 650; text-decoration: none; padding: 10px 0; } header a:not(.b, .go):hover { text-decoration: underline; }
+header select { font: 650 1.05rem var(--t); color: inherit; background: none; border: 0; min-height: 44px; cursor: pointer; } header option { color: var(--navy); background: #fff; }
+header .go { min-height: 46px; font-size: 1.25rem; padding-inline: 20px; background: var(--hfg); color: var(--hof, #fff); }
+
+section { position: relative; color: var(--fg); padding: 0 var(--pad); }
+.p { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding: 92px 0 max(15vh, 104px); display: grid; align-content: center; gap: 28px; }
+.long { min-height: 175vh; }
+section p { max-width: 34em; font-size: 1.24rem; line-height: 1.45; font-weight: 500; text-wrap: pretty; } section p.sm { font-size: 1rem; font-weight: 550; }
+
+/* Giriş = canlı deneme */
+#bas .p { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: space-between; gap: 22px 4vw; padding-top: clamp(84px, 13vh, 140px); padding-bottom: max(11vh, 84px); }
+#bas .p > div:first-child { display: grid; gap: clamp(20px, 3.4vh, 34px); align-content: start; justify-items: start; }
+#read { justify-self: end; text-align: right; align-self: end; }
+#read .st { font: 860 clamp(2.4rem, 5vw, 4.8rem)/.86 var(--d); letter-spacing: -.015em; }
+#read .n { font: 860 clamp(5.4rem, 14vw, 13.4rem)/.8 var(--d); letter-spacing: -.035em; font-variant-numeric: tabular-nums; margin: .06em 0 .08em; white-space: nowrap; }
+#read p { font-size: 1.12rem; margin-left: auto; max-width: 21em; }
+.try { grid-column: 1 / -1; display: grid; gap: 14px; }
+.try > label { font: 800 1.7rem/1 var(--d); }
+.box { background: #fff; color: var(--navy); clip-path: polygon(0 3%, 99.8% 0, 100% 97%, .2% 100%); display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.box textarea { font: 550 1.3rem/1.4 var(--t); color: inherit; background: none; border: 0; padding: 18px 22px 16px; resize: none; height: 88px; width: 100%; outline-offset: -6px; }
+.ex { display: flex; flex-wrap: wrap; gap: 8px 22px; } .ex button, .seg button { font: 650 1.08rem/1.2 var(--t); color: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 9px 0 7px; cursor: pointer; } .ex button { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .25em; } .ex button:hover { text-decoration-thickness: 4px; }
+.ex, .ctl { color: #fff; } .ex :focus-visible, .ctl :focus-visible { outline-color: #fff; }
+.ctl { display: grid; grid-template-columns: minmax(180px, 1fr) auto auto; gap: 8px 30px; align-items: center; } .ctl label { font-weight: 650; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.ctl select { font: 700 1.05rem var(--t); color: inherit; background: none; border: 0; border-bottom: 3px solid currentColor; min-height: 44px; cursor: pointer; } .ctl option { color: var(--navy); }
+input[type=range] { appearance: none; -webkit-appearance: none; flex: 1; min-width: 120px; height: 44px; background: none; cursor: grab; color: inherit; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, currentColor var(--v, 50%), color-mix(in srgb, currentColor 32%, transparent) 0); }
+input[type=range]::-moz-range-track { height: 6px; background: linear-gradient(90deg, currentColor var(--v, 50%), color-mix(in srgb, currentColor 32%, transparent) 0); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -14px; border-radius: 50%; background: var(--sun); border: 5px solid currentColor; }
+input[type=range]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--sun); border: 5px solid currentColor; }
+
+/* Saatler */
+#saat .p { grid-template-columns: minmax(0, 1fr); align-content: space-between; padding-bottom: 0; }
+#saat .top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px 5vw; align-items: end; }
+.hrs { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: clamp(2px, .5vw, 8px); align-items: end; height: 44vh; margin-bottom: 0; }
+.hr { display: grid; grid-template-rows: 1fr auto; height: 100%; align-items: end; text-align: center; font: 750 1.15rem/1 var(--d); position: relative; }
+.hr i { display: block; background: var(--navy); clip-path: polygon(0 0, 94% 1.2%, 100% 100%, 0 100%); transition: height .5s cubic-bezier(.2, .8, .2, 1); position: relative; } .hr.pk i { background: var(--sun); }
+.hr b { position: absolute; left: 50%; transform: translateX(-50%); font: 860 clamp(1.7rem, 3vw, 3rem)/1 var(--d); white-space: nowrap; margin-bottom: 8px; }
+.hr span { background: none; position: absolute; left: 0; right: 0; bottom: 10px; color: #fff; font-size: clamp(.8rem, 1.3vw, 1.25rem); } .hr.pk span { color: var(--navy); }
+.hr.now::after { content: attr(data-now); position: absolute; left: 50%; bottom: 40px; writing-mode: vertical-rl; rotate: 180deg; translate: -50% 0; font: 800 1.3rem/1 var(--d); color: #fff; } .hr.now.pk::after { color: var(--navy); }
+
+/* Fırtına */
+.two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important; align-items: center; gap: 30px 5vw !important; } .two > div { display: grid; gap: 28px; justify-items: start; }
+.two img { max-height: 78vh; width: auto; max-width: 100%; height: auto; justify-self: center; display: block; }
+
+/* Üç gökyüzü */
+#model { padding: 0; } #model .p { padding: 0; grid-template-rows: auto 1fr; align-content: stretch; gap: 0; }
+#model .top { padding: 92px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px 5vw; align-items: end; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 14px; } .seg button { font: 800 1.6rem/1 var(--d); opacity: .62; } .seg button[aria-pressed=true] { border-color: currentColor; opacity: 1; }
+.seg + q { display: block; quotes: "“" "”"; margin-top: 10px; font-weight: 550; max-width: 32em; }
+.m3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .m3 > div { padding: 24px clamp(10px, 2vw, 34px) max(24vh, 170px); display: grid; align-content: end; gap: 4px; justify-items: start; border-left: 5px solid var(--navy); } .m3 > div:first-child { border: 0; padding-left: var(--pad); }
+.m3 h3 { font: 800 clamp(1.5rem, 2.6vw, 2.5rem)/1 var(--d); } .m3 .v { font: 860 clamp(3rem, 9vw, 8.8rem)/.82 var(--d); letter-spacing: -.03em; white-space: nowrap; }
+.m3 .tag { font: 800 clamp(1.1rem, 1.7vw, 1.6rem)/1 var(--d); background: var(--sun); color: var(--navy); padding: 9px 14px 7px; clip-path: polygon(0 6%, 98% 0, 100% 92%, 2% 100%); visibility: hidden; margin-bottom: 8px; } .m3 .on .tag { visibility: visible; }
+
+/* Sis */
+#sis .n { font: 860 clamp(4rem, 9vw, 8rem)/.85 var(--d); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+#sis .sl { display: grid; gap: 6px; width: min(620px, 100%); background: #fff; color: var(--navy); padding: 24px 26px 12px; } #sis .sl label { font-weight: 650; font-size: 1.12rem; }
+
+/* Alet dolabı */
+#alet { padding-bottom: 20vh; } #alet .p { position: relative; padding-bottom: 40px; min-height: 0; padding-top: 24vh; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 20px 5vw; }
+.strip { display: flex; gap: clamp(30px, 4vw, 70px); overflow-x: auto; margin: 24px calc(-1 * var(--pad)) 0; padding: 10px var(--pad) 24px; scroll-snap-type: x proximity; scroll-padding-left: var(--pad); scrollbar-color: #fff transparent; }
+.strip figure { flex: none; scroll-snap-align: start; display: grid; gap: 14px; align-content: space-between; } .strip .im { display: flex; gap: 18px; align-items: end; height: min(66vh, 640px); } .strip img { height: 100%; width: auto; display: block; } .strip .pop img { height: 100%; }
+.strip figcaption { max-width: min(27em, 80vw); font-weight: 550; } .strip figcaption b { display: block; font: 860 2.1rem/1 var(--d); margin-bottom: 6px; }
+
+/* Gece: sorular */
+#sorular { padding-top: 26vh; padding-bottom: 34vh; } #sorular .in { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 40px 5vw; align-items: start; } #sorular h2 { position: sticky; top: 110px; font-size: clamp(3.8rem, 8.6vw, 8.4rem); }
+details { border-top: 3px solid #fff; } details:last-child { border-bottom: 3px solid #fff; } summary { list-style: none; cursor: pointer; font: 800 clamp(1.6rem, 2.5vw, 2.3rem)/1.08 var(--d); padding: 18px 50px 16px 0; position: relative; } summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 22px; height: 22px; margin-top: -11px; background: linear-gradient(#fff 0 0) center/100% 4px no-repeat, linear-gradient(#fff 0 0) center/4px 100% no-repeat; } details[open] summary::after { background: linear-gradient(#fff 0 0) center/100% 4px no-repeat; }
+details p { padding: 0 40px 22px 0; font-size: 1.1rem; }
+
+#son .p { position: relative; justify-items: start; padding-top: 20vh; padding-bottom: 34vh; align-content: start; }
+footer { background: #0a4e41; color: #fff; padding: 40px var(--pad) 46px; display: grid; gap: 14px; font-size: 1rem; position: relative; z-index: 1; } footer nav { display: flex; flex-wrap: wrap; gap: 6px 26px; font-weight: 650; } footer p { max-width: 78ch; }
+
+@media (max-width: 860px) {
+  body { font-size: 1.05rem; } header { gap: 6px 14px; padding-block: 8px; } header a:not(.b, .go) { display: none; }
+  #bas .p, #saat .top, .two, #model .top, #alet .p, #sorular .in { grid-template-columns: minmax(0, 1fr) !important; }
+  #bas .p { align-content: start; gap: 18px; padding-top: 74px; } #bas .p > div:first-child { gap: 16px; } #bas p { font-size: 1.1rem; } #read { justify-self: start; text-align: left; } #read p { margin-left: 0; } #read .n { font-size: 6.4rem; }
+  .try > label { font-size: 1.45rem; padding-right: 60px; } .ctl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ctl label:first-child { grid-column: 1 / -1; } .box textarea { height: 84px; font-size: 1.12rem; padding: 14px 16px; }
+  .p { padding: 74px 0 max(14vh, 96px); gap: 18px; } section p { font-size: 1.12rem; } .hrs { height: 36vh; } .hr span { font-size: .74rem; bottom: 6px; } .two img { max-height: 50vh; justify-self: start; }
+  #model .top { padding-top: 74px; } .m3 > div { padding-bottom: 150px; } .m3 .v { font-size: clamp(2.2rem, 10.2vw, 4.4rem); } .m3 > div:first-child { padding-left: 14px; } #sorular h2 { position: static; } .strip .im { height: 56vh; }
+}
+@media (max-width: 460px) { header .go { display: none; } .strip .pop img:not(:first-child) { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } #tk .lb { opacity: 0 !important; } }
+</style>
+
+<canvas id="sky" aria-hidden="true"></canvas><svg id="bolt" aria-hidden="true"><polygon fill="#fff3a0"/></svg>
+<button id="tk" type="button" aria-label="Tiko"></button>
+
+<header><a class="b" href="#bas" data-i="brand"></a><a href="#sorular" data-i="nq"></a><a href="https://github.com/H-ENES1/ai-assistant-claude" target="_blank" rel="noopener noreferrer">GitHub</a><select id="lang" aria-label="Language"><option value="tr">Türkçe</option><option value="en">English</option></select><a class="go" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a></header>
+
+<main>
+<section id="bas" data-s="demo"><div class="p">
+  <div><h1 data-l="h1"></h1><p data-i="sub"></p><a class="go" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a></div>
+  <div id="read" aria-live="polite"><div class="st" id="rs"></div><div class="n" id="rn"></div><p id="rp"></p></div>
+  <div class="try"><label for="msg" data-i="tryl"></label><div class="box"><textarea id="msg" maxlength="20000" spellcheck="false"></textarea></div>
+    <div class="ex" id="ex"></div>
+    <div class="ctl"><label><span id="ul"></span><input id="used" type="range" min="0" max="100" value="38"></label><label><span data-i="lm"></span><select id="mdl"></select></label><label><span data-i="lp"></span><select id="plan"></select></label></div></div>
+</div></section>
+
+<section id="saat" class="long" data-s="parcali"><div class="p"><div class="top"><h2 data-l="h2s"></h2><div><p data-i="ps"></p><p class="sm" data-i="pn" style="margin-top:14px"></p></div></div><div class="hrs" id="hrs" role="img"></div></div></section>
+
+<section id="firtina" class="long" data-s="firtina" style="--fg:#fff;--ofg:#14163a"><div class="p two"><div><h2 data-l="h2f"></h2><p data-i="pf"></p></div><img data-img="uyari" data-alt="af" width="404" height="722" loading="lazy"></div></section>
+
+<section id="model" class="long" data-s="uc"><div class="p"><div class="top"><h2 data-l="h2m"></h2><div><p data-i="pm"></p><div class="seg" id="seg"></div><q id="segq"></q></div></div><div class="m3" id="m3"></div></div></section>
+
+<section id="sis" class="long" data-s="sis"><div class="p"><h2 data-l="h2i"></h2><p data-i="pi"></p><div class="sl cut"><div class="n" id="fn"></div><label for="fr" id="fl"></label><input id="fr" type="range" min="0" max="100" value="0"></div></div></section>
+
+<section id="bulutsuz" class="long" data-s="bulutsuz"><div class="p"><h2 data-l="h2b"></h2><p data-i="pb"></p></div></section>
+
+<section id="alet" data-s="gunbatimi" style="--fg:#fff;--ofg:#2a1a5e"><div class="p"><h2 data-l="h2a"></h2><p data-i="pa"></p></div>
+  <div class="strip" tabindex="0" id="strip">
+    <figure class="pop"><div class="im"><img data-img="pencere" data-alt="a1" class="cut" width="340" height="700" loading="lazy"><img data-img="pencere-sari" alt="" class="cut" width="340" height="700" loading="lazy"><img data-img="pencere-kirmizi" alt="" class="cut" width="340" height="700" loading="lazy"></div><figcaption data-i="c1"></figcaption></figure>
+    <figure><div class="im"><img data-img="kart" data-alt="a2" width="404" height="722" loading="lazy"></div><figcaption data-i="c2"></figcaption></figure>
+    <figure><div class="im"><img data-img="oneri" data-alt="a3" width="474" height="545" loading="lazy"></div><figcaption data-i="c3"></figcaption></figure>
+    <figure><div class="im"><img data-img="rapor" data-alt="a4" class="cut" width="1100" height="760" loading="lazy"></div><figcaption data-i="c4"></figcaption></figure>
+  </div></section>
+
+<section id="sorular" data-s="gece" style="--fg:#fff;--ofg:#070b26"><div class="in"><h2 data-l="h2q"></h2><div id="faq"></div></div></section>
+
+<section id="son" data-s="safak"><div class="p"><h2 data-l="h2e"></h2><a class="go" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a><p data-i="pe"></p></div></section>
+</main>
+<footer><nav><a href="https://github.com/H-ENES1/ai-assistant-claude" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://h-enes1.github.io/ai-assistant-claude/privacy.html" target="_blank" rel="noopener noreferrer" data-i="priv"></a><a href="https://github.com/H-ENES1/ai-assistant-claude/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i="fb"></a></nav><p data-i="ft1"></p><p data-i="ft3"></p></footer>
+<script>/*ENGINE*/</script>
+<script>
+const SKY = /*SKY*/, MSG = /*MSGS*/, TXT = /*TEXT*/, SIM = /*SIM*/;
+/*MAIN*/
+</script>
