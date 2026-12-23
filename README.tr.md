@@ -12,9 +12,11 @@ claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatl
 
 Sürüm 0.17.0 · [GNU AGPL-3.0-or-later](LICENSE)
 
-<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
+<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 70 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
-▶ **[Ayrıntılı tanıtım videosunu YouTube'da izle (4 dk)](https://www.youtube.com/watch?v=0c4zPDzFAXE)** · [English](https://www.youtube.com/watch?v=ud46oLRb4Fw)
+<img src="site/video/kisa-limit-tr.gif" width="236" alt="100 top 5 saatlik limitini gösterir; 91'i patlar, sonraki mesaj 13 top ister."> <img src="site/video/kisa-gecmis-tr.gif" width="236" alt="Yazdığın mesaj birkaç top, baştan okunan eski sohbet 94 topluk bir çığ."> <img src="site/video/kisa-tiko-tr.gif" width="236" alt="Top kümesi Tiko, mesaj ağırsa sararır, sığmayacaksa kızarır.">
+
+▶ [YouTube'da ayrıntılı anlatım (4 dk, eski görünüm)](https://www.youtube.com/watch?v=0c4zPDzFAXE) · [English](https://www.youtube.com/watch?v=ud46oLRb4Fw)
 
 </div>
 

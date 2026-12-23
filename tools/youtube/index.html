@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8">
+<!-- YouTube kanal görselleri: ?n=banner|profil&lang=tr|en  (render.cjs). Afiş 2560 × 1440; yazı ve Tiko 1546 × 423'lük güvenli alanda. -->
+<style>@font-face{font-family:Unb;src:url(../../extension/fonts/unbounded-latin-ext.woff2);font-weight:200 900}@font-face{font-family:Unb;src:url(../../extension/fonts/unbounded-latin.woff2);font-weight:200 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}@font-face{font-family:One;src:url(../../extension/fonts/onest-latin-ext.woff2);font-weight:100 900}@font-face{font-family:One;src:url(../../extension/fonts/onest-latin.woff2);font-weight:100 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas><p style="font:700 9px Unb">ığşİ</p><p style="font:500 9px One">ığşİ</p>
+<script>
+const P = new URLSearchParams(location.search), N = P.get("n"), L = P.get("lang") || "tr", W = N === "profil" ? 1024 : 2560, H = N === "profil" ? 1024 : 1440;
+const cv = document.getElementById("c"), g = cv.getContext("2d"); cv.width = W; cv.height = H;
+const BLUE = "#1d4dff", YEL = "#ffd02f", RED = "#ff4b2b", INK = "#0d0e16", PALE = "#b9d0ff", WHITE = "#ffffff";
+const TIKO = [[7, 6.1], [3.5, 9.15], [7, 9.15], [10.5, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [3.5, 15.25], [7, 15.25], [10.5, 15.25]];
+let s = 11; const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+const ball = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+// Tiko nefes alırken yakalanmış gibi: topların boyu ve yeri biraz farklı
+const tiko = (cx, cy, q, body, top) => TIKO.forEach(([x, y], i) => { const z = [1, .94, 1.03, .97, .95, 1.04, .98, .93, 1.02, .96, 1][i]; ball(cx + (x - 7 + (i ? 0 : .35)) * q, cy + (y - 10.4 - (i ? 0 : .9)) * q, 1.66 * q * z, i ? body : top); });
+document.fonts.load("700 20px Unb", "ığş").then(() => document.fonts.load("500 20px One", "ığş")).then(() => document.fonts.ready).then(() => {
+  if (N === "profil") { g.fillStyle = PALE; g.fillRect(0, 0, W, H); tiko(W / 2, H / 2 + 30, 55, BLUE, YEL); }
+  else {
+    g.fillStyle = BLUE; g.fillRect(0, 0, W, H);
+    // Güvenli alanın dışını dolduran toplar: uzaklaştıkça büyür, birbirine değmez
+    const sx = 507, sy = 508, sw = 1546, sh = 424, out = [], COL = [WHITE, WHITE, "#6f8dff", "#6f8dff", "#3f69ff", "#3f69ff", "#3f69ff", YEL, RED, INK];
+    const dist = (x, y) => Math.hypot(Math.max(sx - x, 0, x - sx - sw), Math.max(sy - y, 0, y - sy - sh));
+    for (const [n, lo, hi] of [[900, 110, 190], [5000, 55, 110], [16000, 24, 55], [40000, 9, 24]]) for (let k = 0; k < n; k++) {
+      const x = -60 + rnd() * (W + 120), y = -60 + rnd() * (H + 120), d = dist(x, y); let r = lo + rnd() * (hi - lo); if (d < 26 + r) continue; r = Math.min(r, 8 + d * .42);
+      if (r < 8 || out.some((o) => Math.hypot(o[0] - x, o[1] - y) < o[2] + r + 7)) continue; out.push([x, y, r]); ball(x, y, r, r > 90 ? [WHITE, "#3f69ff", YEL, "#6f8dff", INK, RED][out.length % 6] : COL[Math.floor(rnd() * COL.length)]);
+    }
+    const t = L === "tr" ? ["Göndermeden", "önce bil.", "Token Tahmini: Claude limitini sen yazarken hesaplar."] : ["Know before", "you send.", "Token Forecast: your Claude limit, estimated as you type."];
+    g.fillStyle = WHITE; g.textBaseline = "alphabetic"; g.letterSpacing = "-5px"; g.font = "700 122px Unb"; g.fillText(t[0], sx + 24, 662); g.fillText(t[1], sx + 24, 798); g.letterSpacing = "0px"; g.font = "550 37px One"; g.fillText(t[2], sx + 30, 878);
+    tiko(sx + sw - 208, 734, 27.5, WHITE, YEL);
+  }
+  window.READY = true;
+});
+</script>

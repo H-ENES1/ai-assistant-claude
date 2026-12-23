@@ -2,24 +2,28 @@
 //   node site/build/video/kaydet.cjs onizle <video> <dil> <genişlik> <yükseklik> <klasör> [saniye,saniye,…]
 //   node site/build/video/kaydet.cjs kaydet <video> <dil> <genişlik> <yükseklik> <çıktı.mp4> [müzik.wav]
 //   node site/build/video/kaydet.cjs sure   <video> <dil> <genişlik> <yükseklik> -
+//   node site/build/video/nokta/kaydet.cjs ses    <limit|gecmis|tiko> <dil> 1080 1920 <olaylar.json>   (kisa.html: çarpma ve patlama anları → kisa-ses.py)
+// limit, gecmis, tiko adları kisa.html'i (dikey Shorts, 60 kare/sn), ötekiler nokta.html'i açar.
 // Ortam: FFMPEG = ffmpeg yolu (yoksa PATH'teki "ffmpeg"). Playwright depo kökündeki node_modules'tan gelir.
 const path = require("path"), fs = require("fs"), { spawn } = require("child_process"), { pathToFileURL } = require("url");
 const { chromium } = require(path.join(__dirname, "../../../../node_modules/playwright"));
-const FPS = 30;
+const KISA = ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ? 60 : 30;
 
 (async () => {
   const [mode, v, lang, w, h, out, extra] = process.argv.slice(2);
   const W = Number(w), H = Number(h);
-  if (!["onizle", "kaydet", "sure"].includes(mode) || !W || !H || !out) { console.error("kullanım: dosyanın başına bak"); process.exit(2); }
+  if (!["onizle", "kaydet", "sure", "ses"].includes(mode) || !W || !H || !out) { console.error("kullanım: dosyanın başına bak"); process.exit(2); }
   const b = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-  await p.goto(pathToFileURL(path.join(__dirname, "nokta.html")).href + `?v=${v}&lang=${lang}&w=${W}&h=${H}`);
+  await p.goto(pathToFileURL(path.join(__dirname, KISA ? "kisa.html" : "nokta.html")).href + `?v=${v}&lang=${lang}&w=${W}&h=${H}`);
   await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => window.READY === true);
   const DUR = await p.evaluate(() => window.DUR);
   if (errs.length || !DUR) { console.error("sayfa hatası:", errs.join("\n")); await b.close(); process.exit(1); }
 
   if (mode === "sure") { console.log(DUR); await b.close(); return; } // yalnız süreyi yazar (müzik uzunluğu için)
+
+  if (mode === "ses") { const ev = await p.evaluate(() => { for (let t = 0; t < window.DUR; t += 0.5) window.render(t); window.render(window.DUR); return { dur: window.DUR, end: window.DUR - 3.2, ev: window.SES }; }); fs.writeFileSync(out, JSON.stringify(ev)); console.log("ok", ev.ev.length, "olay"); await b.close(); return; }
 
   if (mode === "onizle") {
     fs.mkdirSync(out, { recursive: true });
@@ -37,7 +41,7 @@ const FPS = 30;
   if (extra) args.push("-i", extra);
   // JPEG kareler tam aralıklı BT.601 gelir; videoya BT.709 sınırlı aralık olarak çevrilir (renk kayması olmasın)
   args.push("-vf", "scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv");
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", KISA ? "19" : "18", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv");
   if (extra) args.push("-c:a", "aac", "-b:a", "128k", "-shortest");
   args.push("-movflags", "+faststart", out);
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });

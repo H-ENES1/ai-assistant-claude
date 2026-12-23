@@ -17,11 +17,13 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige) · [Website](https://h-enes1.github.io/ai-assistant-claude/) · [Releases](https://github.com/H-ENES1/ai-assistant-claude/releases) · [Türkçe README](README.tr.md)
 
-<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-en.jpg" alt="Token Forecast intro video cover. Click to open the website with the 56-second video and a live demo." width="720"></a>
+<a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-en.jpg" alt="Token Forecast intro video cover. Click to open the website with the 70-second video and a live demo." width="720"></a>
 
-▶ **[Watch the full walkthrough on YouTube (4 min)](https://www.youtube.com/watch?v=ud46oLRb4Fw)** · [Türkçe](https://www.youtube.com/watch?v=0c4zPDzFAXE)
+<img src="site/video/kisa-limit-en.gif" width="236" alt="100 balls stand for your 5-hour limit; 91 pop, and the next message needs 12."> <img src="site/video/kisa-gecmis-en.gif" width="236" alt="Your message is a few balls; the old chat that is read again is an avalanche of 94."> <img src="site/video/kisa-tiko-en.gif" width="236" alt="Tiko, a cluster of balls, turns yellow when a message is heavy and red when it won't fit.">
 
-<sub>56-second intro video and a live demo of the real prediction engine are on the website. The interface in the video is illustrative; the numbers come from the extension's own engine.</sub>
+▶ [Detailed walkthrough on YouTube (4 min, older look)](https://www.youtube.com/watch?v=ud46oLRb4Fw) · [Türkçe](https://www.youtube.com/watch?v=0c4zPDzFAXE)
+
+<sub>A 70-second intro video and a live demo of the real prediction engine are on the website. The interface in the video is illustrative; the numbers come from the extension's own engine.</sub>
 
 </div>
 

@@ -1,0 +1,160 @@
+<!doctype html><meta charset="utf-8">
+<!-- Kısa dikey videolar (Shorts, 23.12.2026): toplar gerçekten düşer, çarpar, dizilir. ?v=limit|gecmis|tiko&lang=tr|en  (1080 × 1920)
+     window.render(t): benzetim 1/240 sn adımlarla t'ye kadar ilerler (geri gidilirse baştan). window.SES: çarpma ve patlama anları (kisa-ses.py bunları çalar). -->
+<style>@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin-ext.woff2);font-weight:200 900}@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin.woff2);font-weight:200 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin-ext.woff2);font-weight:100 900}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin.woff2);font-weight:100 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas><p style="font:700 9px Unb">ığşİĞŞ≈</p><p style="font:500 9px One">ığşİĞŞ≈</p>
+<script src="veri.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), V = Q.get("v") || "limit", LG = Q.get("lang") || "tr", TR = LG === "tr", D = VERI[LG], W = 1080, H = 1920;
+const cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false }); cv.width = W; cv.height = H;
+const BLUE = "#1d4dff", YEL = "#ffd02f", RED = "#ff4b2b", INK = "#0d0e16", PALE = "#b9d0ff", WHITE = "#ffffff", TAU = Math.PI * 2, BAR = 2.4;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lp = (a, b, k) => a + (b - a) * k, io = (x) => ((x = cl(x)), x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 4), back = (x) => { x = cl(x) - 1; return 1 + 2.4 * x * x * x + 1.4 * x * x; };
+const rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+const pc = (n) => (TR ? "%" + n : n + "%"), n0 = Math.round(D.main.mid), USED = 91, LEFT = 100 - USED;
+let seed, rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const TIKO = [[7, 6.1], [3.5, 9.15], [7, 9.15], [10.5, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [3.5, 15.25], [7, 15.25], [10.5, 15.25]];
+const ring = (r) => [[7, 10.4], ...Array.from({ length: 10 }, (_, i) => [7 + r * Math.sin((i / 10) * TAU), 10.4 - r * Math.cos((i / 10) * TAU)])];
+
+// ---------- Sahne durumu ----------
+let B, T, CUE, BG, FX, UI, SES, time, grav, floor, walls;
+const ball = (o) => { const b = { x: 540, y: -80, vx: 0, vy: 0, r: 44, z: 1, c: WHITE, col: null, m: "phys", tx: 0, ty: 0, k: 150, d: 15, ph: rnd() * 9, ...o }; b.col = rgb(b.c); B.push(b); return b; };
+const at = (t, f) => T.push([t, f]), say = (t0, t1, s, o = {}) => CUE.push({ t0, t1, s, y: 270, z: 92, c: WHITE, ...o }), bg = (t, c, x = 540, y = 1100) => BG.push({ t, c, x, y }), ses = (k, o = {}) => SES.push({ t: time, k, ...o });
+const paint = (b, c) => { b.c = c; }, go = (b, x, y, o = {}) => Object.assign(b, { m: "spring", tx: x, ty: y }, o);
+const burst = (b, n = 9) => { ses("pop", { x: b.x, y: b.y }); for (let i = 0; i < n; i++) { const a = (i / n) * TAU + rnd(), v = 340 + rnd() * 420; FX.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: b.r * (0.12 + rnd() * 0.13), c: b.c, t: time, d: 0.5 + rnd() * 0.25 }); } b.m = "dead"; };
+const jet = (i, o) => ball({ x: i % 2 ? -60 : W + 60, y: 860 + rnd() * 90, vx: (i % 2 ? 1 : -1) * (560 + rnd() * 620), vy: -500 - rnd() * 260, ...o }); // iki yandan fışkırır: yazının üstüne düşmez
+const live = () => B.filter((b) => b.m !== "dead");
+const tikoAt = (list, cx, cy, q, form = TIKO, o = {}) => list.forEach((b, i) => { const [x, y] = form[i]; go(b, cx + (x - 7) * q, cy + (y - 10.4) * q, { r2: 1.66 * q, delay: i * 0.012, ...o }); });
+function step(dt) {
+  while (T.length && T[0][0] <= time) T.shift()[1]();
+  for (const b of B) {
+    if (b.m === "dead") continue;
+    if (b.r2 && Math.abs(b.r2 - b.r) > 0.05) b.r += (b.r2 - b.r) * Math.min(1, dt * 7);
+    const w = rgb(b.c); for (let i = 0; i < 3; i++) b.col[i] += (w[i] - b.col[i]) * Math.min(1, dt * 9);
+    if (b.m === "spring") { if (b.delay > 0) { b.delay -= dt; } else { b.vx += ((b.tx + (b.ax || 0) - b.x) * b.k - b.vx * b.d) * dt; b.vy += ((b.ty + (b.ay || 0) - b.y) * b.k - b.vy * b.d) * dt; } }
+    else b.vy += grav * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+  }
+  const P = B.filter((b) => b.m === "phys");
+  for (let it = 0; it < 2; it++) {
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], dx = b.x - a.x, dy = b.y - a.y, R = a.r + b.r; if (Math.abs(dx) > R || Math.abs(dy) > R) continue; const q = dx * dx + dy * dy; if (q >= R * R || q === 0) continue;
+      const d = Math.sqrt(q), nx = dx / d, ny = dy / d, o = (R - d) * 0.5; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o;
+      const v = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v < 0) { const j2 = -v * (v < -160 ? 0.64 : 0.5); a.vx -= nx * j2; a.vy -= ny * j2; b.vx += nx * j2; b.vy += ny * j2; if (v < -420 && it === 0) ses("hit", { v: -v, x: a.x, r: a.r }); }
+    }
+    for (const b of P) {
+      if (floor !== null && b.y > floor - b.r && b.y < floor + 200) { b.y = floor - b.r; if (b.vy > 0) { if (b.vy > 380 && it === 0) ses("hit", { v: b.vy, x: b.x, r: b.r }); b.vy *= b.vy > 160 ? -0.42 : 0; b.vx *= 0.985; } }
+      if (!b.in) { b.in = b.x > walls[0] + b.r && b.x < walls[1] - b.r; if (!b.in) { b.vx += (b.x < 540 ? 1 : -1) * 9000 * dt; continue; } } // kenarda takılan top içeri itilir
+      if (b.x < walls[0] + b.r) { b.x = walls[0] + b.r; b.vx = Math.abs(b.vx) * 0.5; } if (b.x > walls[1] - b.r) { b.x = walls[1] - b.r; b.vx = -Math.abs(b.vx) * 0.5; }
+      b.vx *= 0.9992; b.vy *= 0.9996;
+    }
+  }
+  for (const f of FX) { f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; }
+  time += dt;
+}
+
+// ---------- Videolar ----------
+const END = (t, list) => { bg(t, BLUE); at(t, () => { const L = list(); while (L.length < 11) L.push(ball({ x: 540, y: 2050, c: WHITE })); live().forEach((b) => { if (!L.includes(b)) burst(b, 5); }); L.slice(11).forEach((b) => burst(b, 5)); const L2 = L.slice(0, 11); L2.forEach((b, i) => paint(b, i ? WHITE : YEL)); tikoAt(L2, 540, 1010, 46, TIKO, { k: 120, d: 13 }); UI.breath = L2; ses("whoosh"); [0, 1, 2, 3].forEach((i) => SES.push({ t: time + 0.1 + i * 0.12, k: "note", m: [62, 66, 69, 74][i] })); });
+  say(t + 0.15, 99, TR ? "Token Tahmini" : "Token Forecast", { z: 92, y: 330 }); say(t + 0.4, 99, TR ? "Göndermeden önce bil." : "Know before you send.", { z: 46, f: "One", w: 600, y: 470 });
+  say(t + 0.7, 99, TR ? "Chrome Web Store'da ücretsiz" : "Free on the Chrome Web Store", { z: 50, f: "One", w: 700, y: 1450, pill: true }); say(t + 0.9, 99, TR ? "Anthropic ile bağlantılı değildir." : "Not affiliated with Anthropic.", { z: 28, f: "One", w: 500, y: 1560, al: 0.75 }); };
+const NOTE = TR ? "Örnek: Pro, Opus 5.6, 300.000 tokenlık sohbet, 95 dk ara, PDF. Eklentinin tahmini." : "Example: Pro, Opus 5.6, 300,000-token chat, 95 min break, PDF. The extension's estimate.";
+const PLAY = {
+  limit() { // 100 top = 5 saatlik limit
+    bg(0, BLUE); walls = [60, 1020]; floor = 1530; const r = 45;
+    for (let i = 0; i < 100; i++) at(i < 14 ? 0 : 0.03 + (i - 14) * 0.019, () => (i < 14 ? ball({ r, x: 140 + rnd() * 800, y: 800 + rnd() * 600, vx: (rnd() - 0.5) * 500, vy: 300 }) : jet(i, { r, c: WHITE })));
+    say(-1, 2.95, TR ? "Diyelim 5 saatlik Claude limitin 100 top." : "Say your 5-hour Claude limit is 100 balls.");
+    say(3.05, 5.9, TR ? `${USED} tanesi bugün gitti.` : `${USED} are gone today.`);
+    at(3.1, () => { UI.count = 100; const o = live().sort((a, b) => a.y - b.y).slice(0, USED); o.forEach((b, i) => { const t = 3.25 + 2.3 * Math.pow(i / USED, 0.72); at(t - 0.13, () => paint(b, YEL)); at(t, () => { burst(b, 7); UI.count--; }); }); T.sort((a, b) => a[0] - b[0]); });
+    say(6.0, 8.3, TR ? `Uzun sohbette bir mesaj daha: ${n0} top.` : `One more message in a long chat: ${n0} balls.`);
+    const slot = (i) => { const c = i < 7 ? i : i - 7, n = i < 7 ? 7 : n0 - 7; return [540 + (c - (n - 1) / 2) * 126, 1010 + (i < 7 ? 0 : 122)]; };
+    at(6.1, () => { UI.count = null; UI.slots = { t: time, n: n0, at: slot }; });
+    at(6.8, () => { live().sort((a, b) => a.x - b.x).forEach((b, i) => { const [x, y] = slot(i); at(6.8 + i * 0.15, () => { go(b, x, y, { k: 210, d: 17, r2: 52 }); ses("note", { m: [62, 64, 66, 69, 71, 74, 76, 78, 81][i % 9] }); }); }); T.sort((a, b) => a[0] - b[0]); });
+    at(8.4, () => { UI.miss = time; ses("thud"); }); bg(8.4, RED, 540, 1066); at(8.75, () => ses("thud", { v: 0.7 }));
+    say(8.45, 10.7, TR ? "Sığmaz. Cevap yarıda kalır." : "It won't fit. The answer stops halfway.");
+    bg(10.8, INK); at(10.8, () => { UI.slots = null; UI.miss = null; live().forEach((b, i) => go(b, 540 + (i - 4) * 100, 1290, { k: 130, r2: 45 })); UI.pill = time; ses("whoosh"); });
+    say(10.85, 14.3, TR ? "Bunu göndermeden önce görebilirsin." : "You can see it before you send."); at(11.9, () => { live().forEach((b) => paint(b, RED)); ses("note", { m: 57 }); ses("note", { m: 50 }); });
+    END(14.4, () => { UI.pill = null; return live(); });
+    UI.note = [6.3, 14.2];
+  },
+  gecmis() { // maliyetin çoğu, yeniden okunan geçmiş
+    const bd = D.main.bd, nm = Math.max(1, Math.round(bd.input * 100)), na = Math.round((bd.output + bd.thinking + bd.tool) * 100), nh = 100 - nm - na, mk = [];
+    bg(0, YEL); walls = [60, 1020]; floor = 1530; const r = 46;
+    say(-1, 2.2, TR ? "Claude limitin neden bu kadar çabuk bitiyor?" : "Why does your Claude limit run out so fast?", { c: INK });
+    at(0, () => mk.push(ball({ r: 215, x: 470, y: 960, vx: 260, vy: 200, c: BLUE })));
+    say(2.3, 3.9, TR ? "Yazdığın mesaj ve dosya bu kadar." : "This is your message and file.", { c: INK });
+    at(2.3, () => { const b = mk[0]; b.r2 = r; b.vy = -900; ses("whoosh"); for (let i = 1; i < nm; i++) mk.push(ball({ r, x: b.x, y: b.y - 60, vx: i % 2 ? 420 : -420, vy: -1100, c: BLUE })); });
+    say(4.0, 5.3, TR ? "Claude'un cevabı da bu." : "This is Claude's answer.", { c: INK });
+    for (let i = 0; i < na; i++) at(3.98 + i * 0.1, () => mk.push(jet(i, { r, c: WHITE })));
+    for (let i = 0; i < nh; i++) at(5.45 + i * 0.019, () => jet(i, { r, c: INK }));
+    say(5.4, 8.0, TR ? `Bu da baştan okunan eski sohbet: ${pc(nh)}.` : `And this is the old chat, read all over again: ${pc(nh)}.`, { c: INK });
+    say(8.1, 10.7, TR ? "Bir saatten uzun ara verince hepsi yeniden sayılır." : "After a break of over an hour, all of it counts again.", { c: INK, z: 80 });
+    bg(10.8, BLUE, 540, 1530); at(10.8, () => { ses("whoosh"); B.forEach((b) => { if (b.m === "phys" && !mk.includes(b)) { b.m = "fall"; b.vy = -260 - rnd() * 300; b.vx *= 1.5; } }); mk.forEach((b) => { if (b.c === BLUE) paint(b, YEL); b.vy = -700; }); UI.big = time; });
+    at(12.35, () => { ses("pop", { x: 540, y: 900 }); ses("note", { m: 74 }); ses("note", { m: 78 }); mk.forEach((b) => (b.vy = -900 - rnd() * 500)); });
+    say(10.85, 14.3, TR ? "Aynı mesajı yeni sohbette gönder:" : "Send the same message in a new chat:");
+    END(14.4, () => { UI.big = null; return mk.filter((b) => b.m !== "dead"); });
+    UI.note = [5.6, 14.2]; UI.noteC = (t) => (t < 10.9 ? INK : WHITE);
+  },
+  tiko() { // yüzü yok, hâli var
+    bg(0, PALE); walls = [-400, 1480]; floor = 1300; let L = [];
+    const C = [540, 1060], q = 50;
+    at(0, () => { for (let i = 0; i < 11; i++) L.push(ball({ r: 1.66 * q, x: 540 + (TIKO[i][0] - 7) * q * 1.55, y: 1010 + (TIKO[i][1] - 10.4) * q * 1.35 - 60, vy: -300 - rnd() * 700, vx: (rnd() - 0.5) * 700, c: i ? BLUE : YEL })); });
+    at(1.15, () => { tikoAt(L, C[0], C[1], q); UI.breath = L; UI.mood = "calm"; ses("whoosh"); [62, 66, 69].forEach((m, i) => SES.push({ t: time + 0.15 + i * 0.1, k: "note", m })); });
+    say(-1, 2.3, TR ? "Bu Tiko. Yüzü yok, hâli var." : "This is Tiko. No face, all mood.", { c: INK });
+    at(2.4, () => { UI.box = time; UI.mood = "type"; tikoAt(L, 250, 1010, 22, TIKO, { k: 170 }); }); say(2.45, 4.7, TR ? "Mesaj kutunun yanında yaşar." : "Lives next to your message box.", { c: INK });
+    bg(4.8, INK, 540, 1060); at(4.8, () => { UI.box = null; UI.mood = "heavy"; L.forEach((b, i) => paint(b, i ? YEL : BLUE)); tikoAt(L, C[0], C[1] + 60, 44, TIKO.map(([x, y]) => [7 + (x - 7) * 1.06, 10.4 + (y - 10.4) * 0.84]), { k: 260 }); ses("thud", { v: 0.5 }); });
+    say(4.85, 7.1, TR ? "Mesajın ağırsa sararır." : "Turns yellow when a message is heavy.");
+    bg(7.2, WHITE, 540, 1060); at(7.2, () => { UI.mood = "stop"; L.forEach((b, i) => paint(b, i ? RED : YEL)); tikoAt(L, C[0], C[1], 47, TIKO.map(([x, y]) => [7 + (x - 7) * 1.34, 10.4 + (y - 10.4) * 1.34]), { k: 230, d: 12 }); ses("thud"); ses("note", { m: 50 }); });
+    say(7.25, 9.5, TR ? "Limite sığmayacaksa kızarır." : "Turns red when it won't fit your limit.", { c: INK });
+    bg(9.6, BLUE, 540, 1060); at(9.6, () => { UI.mood = "read"; UI.answer = time; L.forEach((b, i) => paint(b, i ? WHITE : YEL)); const F = [[7, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [0, 15.25], [3.5, 15.25], [7, 15.25], [10.5, 15.25], [14, 15.25], [7, 12.2]]; F[10] = [15.75, 12.2]; tikoAt(L, 420, 960, 40, F, { k: 170 }); ses("whoosh"); });
+    say(9.65, 11.9, TR ? "Cevap yazılırken üstünde dalgalanır." : "Rides the answer as it's written.");
+    bg(12, INK, 540, 1060); at(12, () => { UI.answer = null; UI.mood = "sleep"; L.forEach((b, i) => paint(b, i ? "#6f8bff" : YEL)); tikoAt(L, C[0], C[1] + 40, 44, [[14.6, 12.6], [1.75, 12.3], [5.25, 12.3], [8.75, 12.3], [-1.75, 15.3], [1.75, 15.3], [5.25, 15.3], [8.75, 15.3], [12.25, 15.3], [15.75, 15.3], [12, 12.3]], { k: 34, d: 9 }); ses("note", { m: 57 }); });
+    say(12.05, 14.3, TR ? "Sen dalınca o da uyur." : "Sleeps when you drift off.");
+    bg(14.4, YEL, 540, 1060); at(14.4, () => { UI.mood = "party"; UI.party = time; L.forEach((b, i) => paint(b, i ? [BLUE, RED, WHITE][i % 3] : INK)); tikoAt(L, C[0], C[1], 46, ring(6.2), { k: 200, d: 12 }); for (let k = 0; k < 70; k++) { const a = rnd() * TAU, v = 500 + rnd() * 1300; FX.push({ x: C[0], y: C[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 500, r: 8 + rnd() * 18, c: [BLUE, RED, WHITE, INK][k % 4], t: time, d: 1.1 + rnd() * 0.8 }); } ses("pop", { x: 540, y: 900 }); [62, 66, 69, 74, 78].forEach((m, i) => SES.push({ t: time + i * 0.08, k: "note", m })); });
+    say(14.45, 16.7, TR ? "Limitin yenilenince kutlar." : "Throws a party when your limit resets.", { c: INK });
+    END(16.8, () => { UI.party = null; UI.mood = "calm"; return L; });
+  }
+};
+const DUR = { limit: 17.6, gecmis: 17.6, tiko: 20 }[V]; window.DUR = DUR;
+// Canlılık: yay hedeflerine eklenen küçük hareketler
+function mood() {
+  const L = UI.breath; if (!L) return; const t = time, m = UI.mood || "calm";
+  L.forEach((b, i) => { let x = Math.sin(t * 1.6 + b.ph) * b.r * 0.1, y = Math.cos(t * 2 + b.ph) * b.r * 0.1, z = 1 + 0.05 * Math.sin(t * 2.4 + b.ph);
+    if (m === "calm" && !i) y -= Math.max(0, Math.sin(t * 3.4)) ** 2 * b.r * 1.1;
+    if (m === "type") { const k = cl((t - UI.box - 0.3) / 1.75); x += k * 560 + Math.sin(t * 9 + i) * 3; y += -26 + Math.sin(t * 5 - i * 0.5) * 9; }
+    if (m === "heavy") { x += Math.sin(t * 74 + i * 1.3) * b.r * 0.07; z = 1.02 + 0.03 * Math.sin(t * 40 + i); }
+    if (m === "stop") z = 1 + 0.13 * Math.max(0, Math.sin(t * 7.85)) ** 3;
+    if (m === "read") y -= Math.max(0, Math.sin(t * 5.2 - b.tx * 0.011)) ** 2 * b.r * 1.15;
+    if (m === "sleep") { x = 0; y = 0; z = 1 + 0.07 * Math.sin(t * 2.1); }
+    if (m === "party" && i) { const a = (t - UI.party) * 3.4, dx = b.tx - 540, dy = b.ty - 1060, c = Math.cos(a), s = Math.sin(a); x += dx * c - dy * s - dx; y += dx * s + dy * c - dy; z = 1 + 0.12 * Math.sin(t * 15.7 + i); }
+    b.ax = x; b.ay = y; b.z += (z - b.z) * 0.12; });
+}
+function reset() { seed = 20261223; B = []; T = []; CUE = []; BG = []; FX = []; UI = {}; SES = []; time = 0; grav = 3600; floor = null; walls = [0, W]; PLAY[V](); T.sort((a, b) => a[0] - b[0]); window.SES = SES; step(1e-9); time = 0; }
+
+// ---------- Çizim ----------
+const circ = (x, y, r, c) => { if (r > 0.2) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } };
+const rr = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+function cue(q, t) {
+  if (t < q.t0 || t > q.t1) return; const f = q.f || "Unb", w = q.w || 700, out1 = q.t1 < 90 ? io((t - (q.t1 - 0.22)) / 0.22) : 0; g.font = `${w} ${q.z}px ${f}, sans-serif`; g.letterSpacing = f === "Unb" ? -q.z * 0.035 + "px" : "0px"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  const lines = [[]]; let lw = 0; const sp = g.measureText(" ").width; for (const s of q.s.split(" ")) { const m = g.measureText(s).width; if (lw + m > 930 && lines.at(-1).length) { lines.push([]); lw = 0; } lines.at(-1).push([s, lw]); lw += m + sp; }
+  let n = 0; if (q.pill) { const p = back((t - q.t0) / 0.45), m = g.measureText(q.s).width; g.save(); g.translate(80 + (m + 90) / 2, q.y - 17); g.scale(p, p); rr(-(m + 90) / 2, -56, m + 90, 112, 56, INK); g.fillStyle = WHITE; g.textAlign = "center"; g.fillText(q.s, 0, 17); g.restore(); return; }
+  lines.forEach((l, i) => l.forEach(([s, x]) => { const k = (t - q.t0 - n++ * 0.045) / 0.34, p = back(k); if (k <= 0) return; g.save(); g.globalAlpha = cl(k * 3) * (1 - out1) * (q.al || 1); g.translate(80 + x, q.y + i * q.z * 1.16 + (1 - p) * 46 - out1 * 40); g.fillStyle = q.c; g.fillText(s, 0, 0); g.restore(); }));
+  g.letterSpacing = "0px";
+}
+function render(t) {
+  if (t < time - 1e-6 || !B) reset(); while (time < t - 1e-9) { mood(); step(1 / 240); } g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  let cur = BG[0].c; g.fillStyle = cur; g.fillRect(0, 0, W, H); for (const b of BG.slice(1)) if (t >= b.t) circ(b.x, b.y, 2100 * io((t - b.t) / 0.62) + 1, b.c);
+  let sx = 0; if (UI.miss) sx = Math.exp(-(t - UI.miss) * 5) * Math.sin((t - UI.miss) * 70) * 22; if (UI.mood === "stop") sx = Math.exp(-(t - 7.2) * 6) * Math.sin(t * 80) * 16; g.translate(sx, 0);
+  // arayüz parçaları
+  if (UI.slots) { const s = UI.slots, a = out((t - s.t) / 0.5); for (let i = 0; i < s.n; i++) { const [x, y] = s.at(i), over = i >= LEFT, p = back((t - s.t - i * 0.03) / 0.4); g.globalAlpha = 1; g.lineWidth = 6; g.strokeStyle = over && UI.miss ? WHITE : "#8fa6ff"; g.setLineDash([12, 10]); g.beginPath(); g.arc(x, y, 52 * p * (over && UI.miss ? 1 + 0.12 * Math.sin((t - UI.miss) * 14) * Math.exp(-(t - UI.miss)) : 1), 0, TAU); g.stroke(); g.setLineDash([]); if (over && UI.miss) { g.lineWidth = 9; g.lineCap = "round"; const q = out((t - UI.miss) / 0.25) * 15; g.beginPath(); g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); g.stroke(); } } }
+  if (UI.box) { const p = back((t - UI.box) / 0.5), y = 1160 + (1 - p) * 300; g.globalAlpha = cl(p); rr(80, y, 920, 300, 54, WHITE); g.font = "500 50px One, sans-serif"; g.fillStyle = INK; g.textAlign = "left"; const s = TR ? "Bu verileri analiz et" : "Analyse this data", n = Math.round(s.length * cl((t - UI.box - 0.3) / 1.75)); g.fillText(s.slice(0, n), 130, y + 92); if ((t * 2.4) % 1 < 0.6) { g.fillStyle = BLUE; g.fillRect(136 + g.measureText(s.slice(0, n)).width, y + 48, 6, 56); } rr(770, y + 176, 180, 84, 42, INK); g.fillStyle = WHITE; g.textAlign = "center"; g.font = "600 38px One, sans-serif"; g.fillText(TR ? "Gönder" : "Send", 860, y + 231); g.globalAlpha = 1; }
+  if (UI.answer) { for (let i = 0; i < 5; i++) { const w = [860, 780, 900, 700, 420][i] * io((t - UI.answer - 0.15 - i * 0.38) / 0.4); if (w > 2) rr(100, 1200 + i * 62, w, 26, 13, "#7f9aff"); } }
+  if (UI.pill) { const p = back((t - UI.pill - 0.35) / 0.5), red = t > 11.9, v = D.main.mid * out((t - UI.pill - 0.4) / 0.85); g.save(); g.translate(540, 1000); g.scale(p, p); rr(-460, -92, 920, 184, 92, red ? "#d3280c" : "#262a3a"); g.fillStyle = WHITE; g.textAlign = "left"; g.font = "700 84px One, sans-serif"; g.fillText("≈ " + (red ? D.main.txt : pc(Math.round(v))), -400, 30); g.font = "550 40px One, sans-serif"; g.textAlign = "right"; g.fillText((TR ? "en çok " : "at most ") + D.main.hi, 400, -8); g.globalAlpha = 0.85; g.fillText(TR ? "5 saatlik limitinin" : "of your 5-hour limit", 400, 42); g.restore(); g.globalAlpha = cl((t - 11.9) / 0.3); g.fillStyle = WHITE; g.textAlign = "center"; g.font = "650 52px One, sans-serif"; g.fillText(TR ? `Kalan: ${pc(LEFT)}` : `Left: ${pc(LEFT)}`, 540, 1420); g.globalAlpha = 1; }
+  if (UI.big) { const u = t - UI.big, k = io((u - 1.5) / 0.35), st = io((u - 0.95) / 0.35), p = back((u - 0.35) / 0.45), p2 = back((u - 1.6) / 0.45); g.textAlign = "center"; g.fillStyle = WHITE; g.save(); g.translate(540, lp(1010, 760, k)); g.scale(p * lp(1, 0.5, k), p * lp(1, 0.5, k)); g.globalAlpha = lp(1, 0.75, k); g.font = "800 300px Unb, sans-serif"; g.letterSpacing = "-14px"; g.fillText(D.main.txt, 0, 105); if (st > 0) { const w = g.measureText(D.main.txt).width; g.strokeStyle = RED; g.lineWidth = 34; g.lineCap = "round"; g.beginPath(); g.moveTo(-w / 2 - 20, 0); g.lineTo(-w / 2 - 20 + (w + 30) * st, 0); g.stroke(); } g.restore(); if (p2 > 0) { g.save(); g.translate(540, 1110); g.scale(p2, p2); g.fillStyle = YEL; g.font = "800 300px Unb, sans-serif"; g.letterSpacing = "-14px"; g.fillText(D.fresh.txt, 0, 105); g.restore(); } g.letterSpacing = "0px"; g.globalAlpha = 1; }
+  for (const b of B) { if (b.m === "dead"  || b.y > H + 200) continue; const v = Math.hypot(b.vx, b.vy), s = Math.min(0.2, v / 9000); g.fillStyle = `rgb(${b.col.map(Math.round).join()})`; g.beginPath(); g.ellipse(b.x, b.y, b.r * b.z * (1 + s), b.r * b.z * (1 - s), Math.atan2(b.vy, b.vx), 0, TAU); g.fill(); }
+  for (const f of FX) { const k = (t - f.t) / f.d; if (k >= 0 && k < 1) circ(f.x, f.y, f.r * (1 - k * k), f.c); }
+  if (UI.mood === "sleep") for (let i = 0; i < 3; i++) { const k = ((t * 0.55 + i / 3) % 1); g.globalAlpha = Math.sin(k * Math.PI) * 0.9; g.fillStyle = WHITE; g.font = `700 ${40 + k * 50}px Unb, sans-serif`; g.textAlign = "left"; g.fillText("z", 860 + k * 90, 960 - k * 220); g.globalAlpha = 1; }
+  if (UI.count != null) { g.fillStyle = WHITE; g.globalAlpha = 1; g.font = "750 210px Unb, sans-serif"; g.letterSpacing = "-10px"; g.textAlign = "left"; g.fillText(String(UI.count), 74, 620); g.letterSpacing = "0px"; }
+  g.setTransform(1, 0, 0, 1, 0, 0); CUE.forEach((q) => cue(q, t));
+  if (UI.note && t > UI.note[0] && t < UI.note[1]) { g.globalAlpha = 0.72 * cl((t - UI.note[0]) / 0.4); g.fillStyle = UI.noteC ? UI.noteC(t) : WHITE; g.font = "500 27px One, sans-serif"; g.textAlign = "left"; const m = NOTE.split(/(?<=ara, |break, )/); m.forEach((s, i) => g.fillText(s, 80, 1590 + i * 36)); g.globalAlpha = 1; }
+}
+window.render = render; document.fonts.load("700 20px Unb", "ığş≈").then(() => document.fonts.load("500 20px One", "ığş≈")).then(() => document.fonts.ready).then(() => { render(0); window.READY = true; });
+</script>
