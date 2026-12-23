@@ -331,3 +331,5 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Haftalık → 5 saatlik** bağ `WEEK_LINK` 0,7 varsayım. Pro 5 saatlik önsel 14M → 12M.
 - **Denenip bırakılan:** "Hızlı ayar" (geçmiş sohbetlerden öğrenme) ve "kısa cevap iste" ipucu; nedenleri `tests/length/OKU.md`.
 - Testler: `ucretsiz.e2e.cjs`.
+- **Site, telefon:** Chrome, taşan bir yazı yüzünden sayfayı uzaklaştırıyor, `innerHeight` 2,5 kat okunuyor ve noktalar eziliyordu (883a07e'de vardı). Çözüm: `main { overflow-x: clip }` + `viewH()`. Telefonda "Chrome'a ekle" yerine "Bilgisayarıma gönder" (`U().mob`, paylaşım menüsü ya da kopyalama). `site-test.cjs` ikisini de denetler.
+- **Videolar** (`site/build/video/nokta/`): sayılar elle yazılmaz; motor değişince `node site/build/video/nokta/veri.mjs`, sonra `kaydet.cjs` ve `kapak.cjs`.

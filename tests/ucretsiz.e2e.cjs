@@ -77,7 +77,7 @@ document.querySelector("#send").addEventListener("click", async () => {
   await sw.evaluate((r) => { self.__n = []; const c = chrome.notifications.create; chrome.notifications.create = (id, o) => { self.__n.push(o.title + " | " + o.message); }; return chrome.storage.local.get("usageHist").then(({ usageHist }) => chrome.storage.local.set({ usageHist: [{ at: Date.now() - 40 * 60000, p5: 9, r5: r, p7: 1 }, ...(usageHist || []).slice(-1)] })); }, r5 * 1000);
   await say("Uzun bir rapor yaz"); await waitLog(4);
   const notes = await sw.evaluate(() => self.__n);
-  check("hız bildirimi: dolum saatini söyler", notes.length === 1 && /%62/.test(notes[0]) && /hızla ~\d\d[:.]\d\d/.test(notes[0]), JSON.stringify(notes));
+  check("hız bildirimi: dolum saatini söyler", notes.length === 1 && /%62/.test(notes[0]) && /dolma saati ≈ \d\d[:.]\d\d/.test(notes[0]), JSON.stringify(notes));
   const lg = (await store("sends")).sends.at(-1); check("cevap süreleri kaydedildi", lg.t1 >= 0 && lg.t2 >= lg.t1, `${lg.t1} / ${lg.t2} sn`);
   const id = sw.url().split("/")[2], pop = await ctx.newPage(); await pop.goto(`chrome-extension://${id}/popup/popup.html`); await pop.waitForTimeout(900);
   const txt = await pop.evaluate(() => document.querySelector("#limits").innerText);

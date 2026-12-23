@@ -546,9 +546,9 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await page.waitForTimeout(4000);
   const afterFake = await sw.evaluate(() => chrome.storage.local.get(null));
   const fakeJson = JSON.stringify(afterFake);
-  const SEND_KEYS = ["id", "at", "conv", "fam", "model", "type", "eff", "peak", "cache", "hist", "pred", "predLo", "predHi", "predW", "adv", "save", "dom", "sub", "effRec", "effAs", "effSave", "outHi", "d", "dw", "out", "ecoU", "ecoK"];
+  const SEND_KEYS = ["id", "at", "conv", "fam", "model", "type", "eff", "peak", "cache", "hist", "pred", "predLo", "predHi", "predW", "adv", "save", "dom", "sub", "effRec", "effAs", "effSave", "outHi", "d", "dw", "out", "ecoU", "ecoK", "t1", "t2"];
   const newSends = (afterFake.sends || []).slice(sendsBefore);
-  check("sahte mesaj: sayfanın verdiği 'tahmin' ve dizeler depoya girmedi", !fakeJson.includes(EVIL) && !fakeJson.includes("AAAAAAAAAA") && newSends.every((x) => Object.keys(x).every((k) => SEND_KEYS.includes(k)) && x.model !== EVIL),
+  check("sahte mesaj: sayfanın verdiği 'tahmin' ve dizeler depoya girmedi", !fakeJson.includes(EVIL) && !fakeJson.includes("AAAAAAAAAA") && newSends.every((x) => Object.keys(x).every((k) => SEND_KEYS.includes(k)) && x.model !== EVIL && [x.t1, x.t2].every((v) => v == null || (Number.isFinite(v) && v >= 0))),
     `yeni kayıt ${newSends.length}: ` + JSON.stringify(newSends.map((x) => [x.model, x.type, x.pred])));
   check("sahte mesaj: ölçek dışı kullanım (%5500) kabul edilmedi", afterFake.usage?.fiveHour?.pct <= 100 && Object.keys(afterFake.calib?.k || {}).every((k) => k === "claude_pro"), JSON.stringify(afterFake.usage?.fiveHour));
   check("sahte mesaj: tanı günlüğü kayıtları küçük kaldı", (afterFake.trace || []).length <= 60 && (afterFake.trace || []).every((x) => JSON.stringify(x).length < 900), String(Math.max(...(afterFake.trace || []).map((x) => JSON.stringify(x).length))));

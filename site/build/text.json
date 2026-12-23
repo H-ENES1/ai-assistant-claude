@@ -200,7 +200,12 @@
    "nR": "$1 yenilendi",
    "nC": "Kaldığın yerden devam edebilirsin.",
    "now": "şimdi",
-   "nE": "Son saatteki hızla ~$1'de dolar (yenilenme $2)."
+   "nE": "Son saatteki hızla dolma saati ≈ $1 (yenilenme $2).",
+   "mob": [
+    "Bilgisayarıma gönder",
+    "Eklenti bilgisayardaki Chrome, Edge, Brave ve Opera'da çalışır, telefona kurulmaz.",
+    "Bağlantı kopyalandı"
+   ]
   },
   "ft4": "Sürüm __VER__",
   "tKart": "Kart",
@@ -420,7 +425,12 @@
    "nR": "$1 has reset",
    "nC": "You can continue where you left off.",
    "now": "now",
-   "nE": "At the last hour's pace it fills around $1 (resets $2)."
+   "nE": "At the last hour's pace it fills around $1 (resets $2).",
+   "mob": [
+    "Send to my computer",
+    "The extension runs in Chrome, Edge, Brave and Opera on a computer. It can't be installed on a phone.",
+    "Link copied"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Card",
@@ -640,7 +650,12 @@
    "nR": "$1 wurde zurückgesetzt",
    "nC": "Du kannst dort weitermachen, wo du aufgehört hast.",
    "now": "jetzt",
-   "nE": "Im Tempo der letzten Stunde ist es gegen $1 voll (Zurücksetzung $2)."
+   "nE": "Im Tempo der letzten Stunde ist es gegen $1 voll (Zurücksetzung $2).",
+   "mob": [
+    "An meinen Computer senden",
+    "Die Erweiterung läuft in Chrome, Edge, Brave und Opera am Computer. Auf dem Handy lässt sie sich nicht installieren.",
+    "Link kopiert"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Karte",
@@ -860,7 +875,12 @@
    "nR": "$1 a été réinitialisé",
    "nC": "Vous pouvez reprendre là où vous vous étiez arrêté.",
    "now": "maintenant",
-   "nE": "Au rythme de la dernière heure, la limite sera pleine vers $1 (réinitialisation $2)."
+   "nE": "Au rythme de la dernière heure, la limite sera pleine vers $1 (réinitialisation $2).",
+   "mob": [
+    "Envoyer vers mon ordinateur",
+    "L’extension fonctionne dans Chrome, Edge, Brave et Opera sur ordinateur. Elle ne s’installe pas sur un téléphone.",
+    "Lien copié"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Carte",
@@ -1080,7 +1100,12 @@
    "nR": "$1 se ha restablecido",
    "nC": "Puedes seguir donde lo dejaste.",
    "now": "ahora",
-   "nE": "Al ritmo de la última hora, se llenará hacia las $1 (restablecimiento $2)."
+   "nE": "Al ritmo de la última hora, se llenará hacia las $1 (restablecimiento $2).",
+   "mob": [
+    "Enviar a mi ordenador",
+    "La extensión funciona en Chrome, Edge, Brave y Opera en un ordenador. No se puede instalar en el móvil.",
+    "Enlace copiado"
+   ]
   },
   "ft4": "Versión __VER__",
   "tKart": "Tarjeta",
@@ -1300,7 +1325,12 @@
    "nR": "$1 è stato azzerato",
    "nC": "Puoi riprendere da dove avevi lasciato.",
    "now": "ora",
-   "nE": "Al ritmo dell'ultima ora, si riempirà verso le $1 (azzeramento $2)."
+   "nE": "Al ritmo dell'ultima ora, si riempirà verso le $1 (azzeramento $2).",
+   "mob": [
+    "Invia al mio computer",
+    "L’estensione funziona in Chrome, Edge, Brave e Opera su computer. Non si installa sul telefono.",
+    "Link copiato"
+   ]
   },
   "ft4": "Versione __VER__",
   "tKart": "Scheda",
@@ -1520,7 +1550,12 @@
    "nR": "$1 foi reiniciado",
    "nC": "Você pode continuar de onde parou.",
    "now": "agora",
-   "nE": "No ritmo da última hora, deve encher por volta das $1 (reinício $2)."
+   "nE": "No ritmo da última hora, deve encher por volta das $1 (reinício $2).",
+   "mob": [
+    "Enviar para o meu computador",
+    "A extensão funciona no Chrome, Edge, Brave e Opera no computador. Não dá para instalar no celular.",
+    "Link copiado"
+   ]
   },
   "ft4": "Versão __VER__",
   "tKart": "Cartão",
@@ -1740,7 +1775,12 @@
    "nR": "$1 сброшен",
    "nC": "Можно продолжать с того места, где вы остановились.",
    "now": "сейчас",
-   "nE": "В темпе последнего часа лимит заполнится около $1 (сброс $2)."
+   "nE": "В темпе последнего часа лимит заполнится около $1 (сброс $2).",
+   "mob": [
+    "Отправить на компьютер",
+    "Расширение работает в Chrome, Edge, Brave и Opera на компьютере. На телефон его установить нельзя.",
+    "Ссылка скопирована"
+   ]
   },
   "ft4": "Версия __VER__",
   "tKart": "Карточка",
@@ -1960,7 +2000,12 @@
    "nR": "$1 がリセットされました",
    "nC": "中断したところから再開できます。",
    "now": "現在",
-   "nE": "直近1時間のペースだと、$1 ごろに上限に達します（リセット $2）。"
+   "nE": "直近1時間のペースだと、$1 ごろに上限に達します（リセット $2）。",
+   "mob": [
+    "パソコンに送る",
+    "拡張機能はパソコンの Chrome、Edge、Brave、Opera で動作します。スマートフォンにはインストールできません。",
+    "リンクをコピーしました"
+   ]
   },
   "ft4": "バージョン __VER__",
   "tKart": "カード",
@@ -2180,7 +2225,12 @@
    "nR": "$1 已重置",
    "nC": "你可以从上次中断的地方继续。",
    "now": "现在",
-   "nE": "按最近一小时的速度，大约在 $1 用满（重置时间 $2）。"
+   "nE": "按最近一小时的速度，大约在 $1 用满（重置时间 $2）。",
+   "mob": [
+    "发送到我的电脑",
+    "扩展可在电脑上的 Chrome、Edge、Brave 和 Opera 中使用，无法安装到手机上。",
+    "链接已复制"
+   ]
   },
   "ft4": "版本 __VER__",
   "tKart": "卡片",

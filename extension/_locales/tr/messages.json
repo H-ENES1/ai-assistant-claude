@@ -911,7 +911,7 @@
     "message": "Pazartesi sabahı haftalık rapor bildirimi"
   },
   "burnEta": {
-    "message": "Son saatteki hızla ~$1'de dolar (yenilenme $2)."
+    "message": "Son saatteki hızla dolma saati ≈ $1 (yenilenme $2)."
   },
   "burnSafe": {
     "message": "Bu hızla yenilenmeden önce dolmaz."

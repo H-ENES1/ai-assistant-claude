@@ -186,7 +186,9 @@ const R1 = new Float32Array(N), R2 = new Float32Array(N), R3 = new Float32Array(
 const hex = (h, a = 1) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a];
 const RED = hex("#ff4b2b"), INK = hex("#0d0e16"), WHITE = hex("#ffffff"), YEL = hex("#ffd02f"), BLUE = hex("#1d4dff");
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-let W = innerWidth, H = innerHeight, SC = [];
+// Telefonda sayfa yüklenirken taşan bir satır olursa Chrome sayfayı uzaklaştırır, innerHeight 2–3 kat büyük okunur ve noktalar ezilir: genişlik oranıyla düzelt
+const viewH = () => { const w = document.documentElement.clientWidth; return innerWidth > w * 1.1 ? Math.round(innerHeight * w / innerWidth) : innerHeight; };
+let W = innerWidth, H = viewH(), SC = [];
 class Lay { // bir sahnenin hedefleri: konum (bx, by → X, Y), boy S, renk C
   constructor() { this.bx = new Float32Array(N); this.by = new Float32Array(N); this.X = new Float32Array(N); this.Y = new Float32Array(N); this.S = new Float32Array(N); this.C = new Float32Array(N * 4); this.move = null; this.n = 0; }
   put(i, x, y, s, c) { this.bx[i] = this.X[i] = x; this.by[i] = this.Y[i] = y; this.S[i] = s; const k = i * 4; this.C[k] = c[0]; this.C[k + 1] = c[1]; this.C[k + 2] = c[2]; this.C[k + 3] = c[3]; }
@@ -360,7 +362,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   const build = (s) => { root.classList.add("meas"); const L = s.L; L.move = null; L.tele = false; L.wall = null; const pr = s.pin.getBoundingClientRect(), r = (s.fig || s.pin).getBoundingClientRect(), f = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; f.cx = f.x + f.w / 2; f.cy = f.y + f.h / 2; s.c = { x: f.cx, y: s.fig ? f.cy : H * 0.42 }; LAY[s.k](L, f, s.pin, s.el); root.classList.remove("meas"); };
   function fitH(el) { el.style.setProperty("--k", ".1"); const fs = parseFloat(getComputedStyle(el).fontSize); let w = 0; const rg = document.createRange(); for (const sp of el.children) { rg.selectNodeContents(sp); w = Math.max(w, rg.getBoundingClientRect().width); } el.style.setProperty("--k", (fs / (w * 1.01)).toFixed(4)); }
   function measure() {
-    W = root.clientWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1);
+    W = root.clientWidth; H = viewH(); dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform3f(uR, W, H, dpr); }
     fitH($("h1")); fitH($("endh"));
     tops(); for (const s of SC) s.dirty = true; // sahneler görünmeden hemen önce ya da boşta kurulur (açılışta uzun görev olmasın)
@@ -434,7 +436,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   DOTS = { wake, measure, get P() { return P; }, get C() { return C; }, pose, stop() { ready = false; cancelAnimationFrame(raf); raf = 0; } };
   const tops = () => { for (const s of SC) { const h = s.pin.offsetHeight, ch = h !== s.h; s.h = h; s.tall = h > H + 1 ? h : 0; s.pin.style.top = s.tall ? H - h + "px" : ""; s.top = s.el.getBoundingClientRect().top + scrollY; if (ch && ready) relayQ.add(s.k); } };
   // telefonda adres çubuğu gizlenince yükseklik değişir: 90 px'e kadar olan farkta her şeyi yeniden kurma
-  let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => { if (!ready) return; const dh = Math.abs(innerHeight - H); if (root.clientWidth !== W || dh > ("ontouchstart" in window ? 90 : 0)) measure(); else tops(); wake(); }, 140); };
+  let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => { if (!ready) return; const dh = Math.abs(viewH() - H); if (root.clientWidth !== W || dh > ("ontouchstart" in window ? 90 : 0)) measure(); else tops(); wake(); }, 140); };
   addEventListener("resize", re); new ResizeObserver(re).observe(document.querySelector("main"));
   addEventListener("scroll", wake, { passive: true }); document.addEventListener("visibilitychange", wake);
   addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; wake(); }, { passive: true });
@@ -461,9 +463,21 @@ $$("[data-tabs]").forEach((bar) => {
 
 // ---- Başlat ----
 if (STATIC) { ST = JSON.parse($("story").textContent); FIT = ST.fit.slice(); }
-applyText(); presets(); effort3(); rangeAt($("used")); rangeAt($("ccR"));
+// Telefonda eklenti kurulamaz: "Chrome'a ekle" yerine mağaza bağlantısını bilgisayara yollama (paylaşım menüsü, yoksa kopyala)
+const PHONE = /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent), CTAS = $$('a.pill[href*="chromewebstore"]');
+if (PHONE) CTAS.forEach((el) => {
+  delete el.dataset.i;
+  el.addEventListener("click", async (e) => {
+    e.preventDefault(); const [send, , done] = U().mob, url = el.href;
+    try { if (navigator.share) return void await navigator.share({ title: document.title, url }); await navigator.clipboard.writeText(url); el.textContent = done; setTimeout(() => (el.textContent = send), 2200); }
+    catch (err) { if (err?.name !== "AbortError") open(url, "_blank", "noopener"); }
+  });
+  const acts = el.closest(".acts"); if (acts && !el.closest("#tiko")) acts.insertAdjacentHTML("afterend", '<p class="mob"></p>');
+});
+const phoneText = () => { if (PHONE) { CTAS.forEach((el) => (el.textContent = U().mob[0])); $$(".mob").forEach((el) => (el.textContent = U().mob[1])); } };
+applyText(); phoneText(); presets(); effort3(); rangeAt($("used")); rangeAt($("ccR"));
 if (!STATIC) compute();
-if (!PAGE_LANG) $("langSel").addEventListener("change", (e) => { try { localStorage.setItem("tf-lang", e.target.value); } catch (_) {} lang = e.target.value; const y = scrollY; applyText(); presets(); compute(); DOTS.start(); scrollTo(0, y); });
+if (!PAGE_LANG) $("langSel").addEventListener("change", (e) => { try { localStorage.setItem("tf-lang", e.target.value); } catch (_) {} lang = e.target.value; const y = scrollY; applyText(); phoneText(); presets(); compute(); DOTS.start(); scrollTo(0, y); });
 DOTS.start();
 { // sınıflandırıcı ifadeleri ilk harekette boşta ısınır; demoya gelince takılmaz
   const E = ["scroll", "pointermove", "touchstart", "keydown"], w = () => { E.forEach((e) => removeEventListener(e, w)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };
