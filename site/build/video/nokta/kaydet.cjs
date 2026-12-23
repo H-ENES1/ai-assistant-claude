@@ -3,12 +3,12 @@
 //   node site/build/video/kaydet.cjs kaydet <video> <dil> <genişlik> <yükseklik> <çıktı.mp4> [müzik.wav]
 //   node site/build/video/kaydet.cjs sure   <video> <dil> <genişlik> <yükseklik> -
 //   node site/build/video/nokta/kaydet.cjs ses    <limit|gecmis|tiko> <dil> 1080 1920 <olaylar.json>   (kisa.html: çarpma ve patlama anları → kisa-ses.py)
-// pil, kablo, menu, bardak: hikâyeli reklamlar (reklam.html + reklam-ses.py, dikey, 60 kare/sn).
+// pil, kablo, menu, bardak, zihin, penalti, piramit, terapi, kedi: hikâyeli reklamlar (reklam.html + reklam-ses.py, dikey, 60 kare/sn).
 // limit, gecmis, tiko adları kisa.html'i (dikey Shorts, 60 kare/sn), ötekiler nokta.html'i açar.
 // Ortam: FFMPEG = ffmpeg yolu (yoksa PATH'teki "ffmpeg"). Playwright depo kökündeki node_modules'tan gelir.
 const path = require("path"), fs = require("fs"), { spawn } = require("child_process"), { pathToFileURL } = require("url");
 const { chromium } = require(path.join(__dirname, "../../../../node_modules/playwright"));
-const REKLAM = ["pil", "kablo", "menu", "bardak"].includes(process.argv[3]), KISA = REKLAM || ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ? 60 : 30;
+const REKLAM = ["pil", "kablo", "menu", "bardak", "zihin", "penalti", "piramit", "terapi", "kedi"].includes(process.argv[3]), KISA = REKLAM || ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ? 60 : 30;
 
 (async () => {
   const [mode, v, lang, w, h, out, extra] = process.argv.slice(2);

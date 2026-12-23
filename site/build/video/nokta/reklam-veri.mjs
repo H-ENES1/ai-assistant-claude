@@ -3,8 +3,8 @@
 import fs from "fs";
 const E = new URL("../../../../extension/lib/", import.meta.url), [F, C, T, L] = await Promise.all(["forecast.js", "classify.js", "tokens.js", "length.js"].map((f) => import(new URL(f, E))));
 const M = {
-  tr: { pil: "Tezimin sonuç bölümünü toparla", kablo: "HANGİ KABLO??", menu: "Şu raporu özetle", bardak: "Bu tabloyu yorumla" },
-  en: { pil: "Pull my thesis conclusion together", kablo: "WHICH WIRE??", menu: "Summarize this report", bardak: "Explain this table" }
+  tr: { pil: "Tezimin sonuç bölümünü toparla", kablo: "HANGİ KABLO??", menu: "Şu raporu özetle", bardak: "Bu tabloyu yorumla", zihin: "Bu kodu düzelt", penalti: "Raporu tamamla", piramit: "Tezimin son bölümünü yaz", terapi: "Peki bu neden oluyor?", kedi: "Şunu da ekle" },
+  en: { pil: "Pull my thesis conclusion together", kablo: "WHICH WIRE??", menu: "Summarize this report", bardak: "Explain this table", zihin: "Fix this code", penalti: "Finish the report", piramit: "Write my last chapter", terapi: "But why does that happen?", kedi: "Add this too" }
 };
 const now = Date.UTC(2027, 1, 10, 20), out = {};
 for (const l of ["tr", "en"]) {
