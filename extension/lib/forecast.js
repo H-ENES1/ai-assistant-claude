@@ -30,25 +30,33 @@ import { lengthFeatures } from "./length.js";
 export const MODELS = {
   // Fable 5.2: ağırlık 5.1 ile aynı varsayıldı (abonelik limitindeki ağırlığı yayımlanmadı; API fiyatı $8/$40), kalibrasyon düzeltir.
   // claude.ai uygulamalarında varsayılan effort medium (anthropic.com/claude-fable-and-mythos-5-2).
-  "fable 5.2":  { id: "claude-fable-5-2",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "medium", x: true } },
-  "fable 5.1":  { id: "claude-fable-5-1",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "high", x: true } },
-  "fable 5":    { id: "claude-fable-5",    family: "fable",  weight: 10,  ctx: 500_000,   eff: { def: "high", x: true } },
+  "fable 5.2":  { id: "claude-fable-5-2",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.5, medium: 0.8, high: 1.2, xhigh: 2, max: 3 } },
+  "fable 5.1":  { id: "claude-fable-5-1",  family: "fable",  weight: 10,  ctx: 1_000_000, eff: { def: "high", x: true }, think: { low: 0.6, medium: 1, high: 1.8, xhigh: 3.2, max: 5 } },
+  "fable 5":    { id: "claude-fable-5",    family: "fable",  weight: 10,  ctx: 500_000,   eff: { def: "high", x: true }, think: { low: 0.15, medium: 0.3, high: 0.6, xhigh: 0.9, max: 3 } },
   // 5.6 ailesi (21 Aralık 2026): token fiyatı 5.5 ile aynı (Opus $4/$20, Sonnet $2/$10), 1M bağlam, düşünme hep açık.
-  "opus 5.6":   { id: "claude-opus-5-6",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.4, high: 1.4, xhigh: 2.3, max: 5.3 } },
-  "opus 5.5":   { id: "claude-opus-5-5",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true } },
-  "opus 5":     { id: "claude-opus-5",     family: "opus",   weight: 5,   ctx: 1_000_000, eff: { def: "high", x: true } },
-  "opus 4.8":   { id: "claude-opus-4-8",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true } },
-  "opus 4.7":   { id: "claude-opus-4-7",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true } },
+  "opus 5.6":   { id: "claude-opus-5-6",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.03, medium: 0.12, high: 0.45, xhigh: 1.2, max: 6 } },
+  "opus 5.5":   { id: "claude-opus-5-5",   family: "opus",   weight: 4,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.05, medium: 0.15, high: 0.4, xhigh: 0.8, max: 10 } },
+  "opus 5":     { id: "claude-opus-5",     family: "opus",   weight: 5,   ctx: 1_000_000, eff: { def: "high", x: true }, think: { xhigh: 2.1 } },
+  "opus 4.8":   { id: "claude-opus-4-8",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true }, think: { low: 0.1, medium: 0.2, high: 0.4, xhigh: 0.8, max: 3 } },
+  "opus 4.7":   { id: "claude-opus-4-7",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: true }, think: { max: 4 } },
   "opus 4.6":   { id: "claude-opus-4-6",   family: "opus",   weight: 5,   ctx: 500_000,   eff: { def: "high", x: false } },
   "opus 4.5":   { id: "claude-opus-4-5",   family: "opus",   weight: 5,   ctx: 200_000 },
-  "sonnet 5.6": { id: "claude-sonnet-5-6", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.3, high: 1.8, xhigh: 3.1, max: 5.8 } },
-  "sonnet 5.5": { id: "claude-sonnet-5-5", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false }, think: { high: 1.9, max: 6.8 } },
-  "sonnet 5":   { id: "claude-sonnet-5",   family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false } },
+  "sonnet 5.6": { id: "claude-sonnet-5-6", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "medium", x: true }, think: { low: 0.03, medium: 0.3, high: 0.9, xhigh: 2, max: 6 } },
+  "sonnet 5.5": { id: "claude-sonnet-5-5", family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false }, think: { low: 0.03, medium: 0.1, high: 1, xhigh: 2, max: 6 } },
+  "sonnet 5":   { id: "claude-sonnet-5",   family: "sonnet", weight: 2,   ctx: 1_000_000, eff: { def: "high", x: false }, think: { max: 8 } },
   "sonnet 4.6": { id: "claude-sonnet-4-6", family: "sonnet", weight: 3,   ctx: 500_000,   eff: { def: "high", x: false } },
   "sonnet 4.5": { id: "claude-sonnet-4-5", family: "sonnet", weight: 3,   ctx: 200_000 },
-  "haiku 5.5":  { id: "claude-haiku-5-5",  family: "haiku",  weight: 0.1, longWeight: 0.5, longAbove: 100_000, ctx: 1_000_000, eff: { def: "medium", x: false } },
+  "haiku 5.5":  { id: "claude-haiku-5-5",  family: "haiku",  weight: 0.1, longWeight: 0.5, longAbove: 100_000, ctx: 1_000_000, eff: { def: "medium", x: false }, think: { low: 0.5, medium: 1.2, high: 3, xhigh: 6, max: 15 } },
   "haiku 4.5":  { id: "claude-haiku-4-5",  family: "haiku",  weight: 1,   ctx: 200_000 }
 };
+// Aynı metin her modelde aynı sayıda token değildir. tokens.js "Claude tokenı" tahmini yapar; gerçek sayı = tahmin × tokenFactor.
+//   Yeni sözcükleyici (Opus 4.7 ve sonrası, 5.x'in tamamı): ×1,22. petergpt/bullshit-benchmark'taki gerçek cevapların metni ile API'nin
+//   bildirdiği çıktı tokenı karşılaştırıldı (düşünmesiz cevaplar; model başına 1,20–1,26). Eski modeller: ×0,9 (aynı veride 0,85; Anthropic'in
+//   "aynı metin yeni sözcükleyicide ≈ %30 daha çok token" açıklamasıyla birleştirildi). Türkçe için ayrı ölçüm YOK.
+const OLD_TOKENIZER = new Set(["opus 4.6", "opus 4.5", "sonnet 4.6", "sonnet 4.5", "haiku 4.5"]);
+const OLD_IDS = new Set([...OLD_TOKENIZER].map((k) => MODELS[k].id));
+export const tokenFactor = (info) => (info && OLD_IDS.has(info.id) ? 0.9 : 1.22);
+
 // Ailenin en yeni modeli: öneriler bunu adlandırır, tanınmayan sürüm buna benzetilir (approx).
 export const FAMILY_DEFAULT = { fable: "fable 5.2", opus: "opus 5.6", sonnet: "sonnet 5.6", haiku: "haiku 5.5" };
 export const RECOMMEND_LABEL = { haiku: "Haiku 5.5", sonnet: "Sonnet 5.6", opus: "Opus 5.6", fable: "Fable 5.2" };
@@ -122,11 +130,13 @@ export function peakWindow(now = new Date()) {
 }
 
 // Effort → gizli düşünme tokenı / görünen çıktı oranı (önsel; kalibrasyon k içinde emer).
-// Anthropic: effort "katı bir bütçe değil, davranış sinyali"; düşük seviyede basit işlerde düşünme hiç olmayabilir.
-// xhigh ("extra high") uzun kodlama/ajan işleri içindir; max "sınırsız" en derin akıl yürütme.
+// Anthropic: effort "katı bir bütçe değil, davranış sinyali"; düşük ve orta seviyede basit işlerde çoğu zaman hiç düşünülmez.
+// 0.16'ya kadar Orta 0,7 ve Yüksek 1,6 idi; gerçek 5.x cevaplarında Orta ≈ 0–0,3, Yüksek 0,1–1,3 çıktı, Maks. ise birkaç kat fazlaydı.
+// Aşağıdaki genel satır ölçümü olmayan modeller içindir; ölçülenler MODELS[].think'te. sd büyük: aynı seviyede cevapların bir
+// bölümü hiç düşünülmeden, bir bölümü uzun uzun düşünülerek yazılıyor.
 const EFFORT = {
-  off: { m: 0, sd: 0 }, low: { m: 0.25, sd: 0.6 }, medium: { m: 0.7, sd: 0.6 },
-  high: { m: 1.6, sd: 0.6 }, xhigh: { m: 2.2, sd: 0.7 }, max: { m: 3, sd: 0.7 }, auto: { m: 0.7, sd: 0.8 }
+  off: { m: 0, sd: 0 }, low: { m: 0.15, sd: 0.8 }, medium: { m: 0.35, sd: 0.8 },
+  high: { m: 0.9, sd: 0.7 }, xhigh: { m: 1.8, sd: 0.8 }, max: { m: 5, sd: 0.9 }, auto: { m: 0.35, sd: 0.9 }
 };
 export const EFFORT_RATIO = Object.fromEntries(Object.entries(EFFORT).map(([k, v]) => [k, v.m]));
 export function normalizeEffort(label) {
@@ -144,15 +154,13 @@ export function defaultEffort(modelLabel) {
   return resolveModel(modelLabel).info?.eff?.def || null;
 }
 
-// Bir modelin bir effort seviyesindeki düşünme oranı (düşünme / görünen cevap): { m, sd }.
-// 5.6 ve Sonnet 5.5 için modele özel: Artificial Analysis'in görev başına çıktı tokenı ölçümü (Intelligence Index v5.1,
-// 21–22 Aralık 2026) → Sonnet 5.6: 24,6K / 32,1K / 56,7K / 100K / 221K; Opus 5.6: 30,9K / 34,4K / 44,8K / 68,2K / 199K;
-// Sonnet 5.5: – / 38,9K / 73,1K / – / 347K (Düşük / Orta / Yüksek / Çok yüksek / Maks.). Bu görevler çok adımlı ajan işleridir;
-// sohbet mesajında fark daha küçük olabilir. Bu yüzden Orta sabit tutulup (1 + m) değeri eski genel önselle ölçüm arasında
-// geometrik ortalamayla alındı (log uzayında yarı ağırlık) ve Maks.'ın belirsizliği artırıldı.
+// Bir modelin bir effort seviyesindeki düşünme oranı (düşünme / görünen cevap): { m, sd }. Modele özel değerlerin dayanağı
+// (tests/length/OKU.md "Düşünme payı"): Anthropic'in effort belgesindeki örnekler, petergpt/bullshit-benchmark ve herkese açık kod
+// inceleme / kodlama ölçümlerinde API'nin bildirdiği düşünme tokenları; ara seviyeler Artificial Analysis'in görev başına çıktı
+// tokenı oranlarıyla dolduruldu. Sohbette kodlamadan daha az düşünüldüğü için iki değer arasında kalındı.
 export function effortStats(modelLabel, key) {
   const base = EFFORT[key] || EFFORT.auto, th = resolveModel(modelLabel).info?.think?.[key];
-  return Number.isFinite(th) ? { m: th, sd: key === "max" ? 0.9 : base.sd } : base;
+  return Number.isFinite(th) ? { m: th, sd: base.sd } : base;
 }
 export const effortMean = (key, model = null) => effortStats(model, key).m;
 
@@ -161,9 +169,9 @@ export const effortMean = (key, model = null) => effortStats(model, key).m;
 // (özet yeni yapılmış ya da pencere dolmak üzere olabilir) alt sınır düşük tutulur: aralık bu belirsizliği gösterir.
 // Döner: { tokens, capped }.
 export function capHistory(tokens, modelLabel, memoryOn = false) {
-  const room = Math.max(0, (resolveModel(modelLabel).info?.ctx || 200_000) - SYSTEM_TOKENS - (memoryOn ? MEMORY_TOKENS : 0));
+  const info = resolveModel(modelLabel).info, room = Math.max(0, (info?.ctx || 200_000) - SYSTEM_TOKENS - (memoryOn ? MEMORY_TOKENS : 0)) / tokenFactor(info);
   if (!((tokens?.mid || 0) > room)) return { tokens, capped: false };
-  return { tokens: { ...tokens, low: Math.round(room * 0.06), mid: Math.round(room * 0.4), high: room }, capped: true };
+  return { tokens: { ...tokens, low: Math.round(room * 0.06), mid: Math.round(room * 0.4), high: Math.round(room) }, capped: true };
 }
 
 // Kalibrasyon için: bir mesajın GERÇEKLEŞEN maliyeti (görünen çıktı ölçülür; düşünme ve
@@ -171,6 +179,16 @@ export function capHistory(tokens, modelLabel, memoryOn = false) {
 export function realizedCost({ weight, newInput, history, cold, outTokens, effort, toolMedian = 0, model = null }) {
   return weight * (newInput + (cold ? history : history * CACHE_READ_WEIGHT) + toolMedian +
     OUTPUT_PRICE_RATIO * outTokens * (1 + effortMean(effort, model)));
+}
+
+// Ölçülen bir mesajın maliyetinin log belirsizliği (kalibrasyon filtresi için): görünen cevap ve geçmiş sayılır, düşünme ve araçların
+// okudukları sayılmaz ya da kabaca bilinir. Döner: 0,06–0,8
+export function costNoise({ newInput = 0, attachment = 0, history = 0, cold = false, outTokens = 0, effort, toolMedian = 0, model = null }) {
+  const { m, sd } = effortStats(model, effort), o = OUTPUT_PRICE_RATIO * outTokens, h = cold ? history : 0;
+  const total = newInput + h + toolMedian + o * (1 + m);
+  if (!(total > 0)) return 0.35;
+  const v = (0.1 * newInput) ** 2 + (0.15 * attachment) ** 2 + (0.15 * h) ** 2 + (0.8 * toolMedian) ** 2 + (0.08 * o) ** 2 + (o * m * Math.sqrt(Math.exp(sd * sd) - 1)) ** 2;
+  return Math.min(0.8, Math.max(0.06, Math.sqrt(v) / total));
 }
 
 // Cevap uzunluğu modeli: log(token) = c + Σ b·özellik + tür. Veri: 1.021 gerçek kullanıcı sohbeti (WildBench v2, çok turlu) ve 795 tek mesaj
@@ -235,10 +253,10 @@ export function resolveModel(label) {
   return { key: fk, info: MODELS[fk], approx: true };
 }
 
+// Bir (tahmini) tokenın maliyeti: fiyat ağırlığı × sözcükleyici katsayısı. promptTokens: gerçek token (bağlam)
 export function modelWeight(info, promptTokens) {
-  if (!info) return 4;
-  if (info.longWeight && promptTokens > info.longAbove) return info.longWeight;
-  return info.weight;
+  if (!info) return 4 * tokenFactor(null);
+  return (info.longWeight && promptTokens > info.longAbove ? info.longWeight : info.weight) * tokenFactor(info);
 }
 
 // ---------- Rastgele sayılar (tekrarlanabilir: aynı girdi → aynı sonuç, ekranda titreme yok) ----------
@@ -377,7 +395,7 @@ export function forecastMessage(input, { samples = 1200 } = {}) {
   }
 
   const contextBase = SYSTEM_TOKENS + (input.memoryOn ? MEMORY_TOKENS : 0);
-  const promptAll = contextBase + prompt.mid + att.mid + histT.mid;
+  const tf = tokenFactor(m.info), promptAll = contextBase + tf * (prompt.mid + att.mid + histT.mid);
   const w = modelWeight(m.info, promptAll);
   const out = outputPrior(cls, { promptTokens: prompt, attachmentTokens: att, len: input.len || null, prev: input.history?.replies || [], turns: input.history?.turns || [] }, calib);
   const pIn = logRange({ low: prompt.low + att.low, mid: prompt.mid + att.mid, high: prompt.high + att.high });
@@ -424,12 +442,13 @@ export function forecastMessage(input, { samples = 1200 } = {}) {
   return {
     model: m.key, modelApprox: !!m.approx, weight: w, effort: effortKey, effortAssumed, tier, peak, promo: promo ? { id: promo.id, mul: promo.mul, to: promo.to } : null,
     cache, minutesSince,
+    tokenFactor: tf, // gerçek token = tahmini token × tf
     output: q(S.out), thinking: q(S.think), cost: q(S.cost),
     pct: { session: sess, weekly: week },
     confidence, breakdown,
     context: {
-      used: contextBase + prompt.high + att.high + histT.high + q(S.out).high,
-      usedLow: contextBase + prompt.low + att.low + histT.low,
+      used: contextBase + tf * (prompt.high + att.high + histT.high + q(S.out).high),
+      usedLow: contextBase + tf * (prompt.low + att.low + histT.low),
       window: m.info?.ctx || 200_000,
       system: contextBase
     }

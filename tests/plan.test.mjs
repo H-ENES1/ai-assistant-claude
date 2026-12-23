@@ -6,7 +6,7 @@
 //  3) Hiç yapılmamış web araması (25K token) kalibrasyona gerçek maliyet diye girdi.
 import { pickOrg, liveUsage, USAGE_STALE_MS } from "../extension/lib/usage.js";
 import { activeOrgId } from "../extension/lib/page.js";
-import { capHistory, toolFromTurns, forecastMessage, SYSTEM_TOKENS, MEMORY_TOKENS } from "../extension/lib/forecast.js";
+import { capHistory, toolFromTurns, forecastMessage, tokenFactor, SYSTEM_TOKENS, MEMORY_TOKENS } from "../extension/lib/forecast.js";
 import { summarizeConversation, MAX_PIECE_TOKENS } from "../extension/lib/conversation.js";
 import { observe, emptyState } from "../extension/lib/calibrate.js";
 
@@ -61,7 +61,7 @@ const msg = (sender, text, extra = {}) => ({ uuid: Math.random().toString(36), s
 const huge = "lorem ipsum dolor sit amet ".repeat(260_000); // ≈ 7M karakter
 const s = summarizeConversation({ chat_messages: [msg("human", "Bu dosyaya bak", { attachments: [{ extracted_content: huge }] }), msg("assistant", "Baktım.")] });
 t("geçmiş: hiçbir pencereye sığmayan parça sayılmaz", s.oversize === 1 && s.tokens.high < 100, `${s.tokens.high} token, sınır ${MAX_PIECE_TOKENS}`);
-const c = capHistory({ low: 3.0e6, mid: 3.37e6, high: 3.7e6 }, "Opus 5.6", true), room = 1_000_000 - SYSTEM_TOKENS - MEMORY_TOKENS;
+const c = capHistory({ low: 3.0e6, mid: 3.37e6, high: 3.7e6 }, "Opus 5.6", true), room = Math.round((1_000_000 - SYSTEM_TOKENS - MEMORY_TOKENS) / tokenFactor()); // tahmini token cinsinden
 t("geçmiş: pencereden büyük olamaz", c.capped && c.tokens.high === room && c.tokens.low < c.tokens.mid && c.tokens.mid < room);
 const small = { low: 80, mid: 100, high: 120 };
 t("geçmiş: sığan geçmişe dokunulmaz", capHistory(small, "Opus 5.6", true).tokens === small && !capHistory(null, "Opus 5.6").capped);

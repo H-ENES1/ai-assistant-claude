@@ -63,7 +63,7 @@ ok("sıradan işlerde max yok", nomax.every((q) => rec(q, "Opus 5.5").r.level !=
 // --- Karşılaştırma ---
 const bd = { thinking: 0.5, output: 0.3, input: 0.2, history: 0, tool: 0 };
 let cmp = compareEffort({ level: "low", why: [], def: "high" }, "high", { breakdown: bd });
-ok("high → low: düşür, tasarruf ≈ %42", cmp.kind === "lower" && Math.abs(cmp.saving - 0.5 * (1 - 0.25 / 1.6)) < 1e-9, cmp.kind + " " + cmp.saving?.toFixed(3));
+ok("high → low: düşür, tasarruf düşünme payıyla orantılı", cmp.kind === "lower" && Math.abs(cmp.saving - 0.5 * (1 - 0.15 / 0.9)) < 1e-9, cmp.kind + " " + cmp.saving?.toFixed(3));
 cmp = compareEffort({ level: "high", why: [], def: "high" }, "low", { breakdown: bd });
 ok("low → high: yükselt", cmp.kind === "raise" && cmp.extra > 0, cmp.kind);
 cmp = compareEffort({ level: "medium", why: [], def: "high" }, "low", { breakdown: bd });

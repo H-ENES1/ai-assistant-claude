@@ -6,7 +6,7 @@
 //  2) "Yanlış sayı yerine okunamadı": kullanım, plan ve model okuma biçim değişikliklerinde null dönüyor mu?
 //  3) Depoya yazılan kayıtlar: serbest metin giremiyor mu, boyut sınırlı mı?
 import { readFileSync } from "node:fs";
-import { CALIB_VERSION, emptyState, migrateCalib, applyObservations, makeCalib, observe, validObservation } from "../extension/lib/calibrate.js";
+import { CALIB_VERSION, emptyState, migrateCalib, applyObservations, makeCalib, observe, validObservation, unitRatio } from "../extension/lib/calibrate.js";
 import { normalizeUsage, normalizeSse, liveUsage, tierFromOrg, USAGE_STALE_MS, MAX_PCT } from "../extension/lib/usage.js";
 import { resolveModel } from "../extension/lib/forecast.js";
 import { cleanSend, cleanDonePatch, trimSends, sendsCsv } from "../extension/lib/report.js";
@@ -23,12 +23,12 @@ const OBS = { at: Date.UTC(2026, 10, 12, 10, 0, 0), tier: "claude_pro", window: 
 for (const v of ["0.9.1", "0.12.0"]) {
   const fx = fixture(v), old = fx.state, frozen = JSON.stringify(old);
   const m = migrateCalib(old);
-  t(`${v}: durum 2. şemaya taşındı; k, günlük ve sayaçlar aynen, eski cevap sapması "v1" altında duruyor`, m.status === "migrated" && m.state.version === CALIB_VERSION && same(m.state.k, old.k) && same(m.state.log, old.log) && same(m.state.stats, old.stats) && same(m.state.v1.out, old.out), m.status);
+  t(`${v}: durum bu sürümün şemasına taşındı; günlük ve sayaçlar aynen, eski k ve cevap sapması "v1" / "v2" altında duruyor`, m.status === "migrated" && m.state.version === CALIB_VERSION && same(m.state.v1.k, old.k) && Object.keys(m.state.v2.k).length === Object.keys(old.k).length && same(m.state.log, old.log) && same(m.state.stats, old.stats) && same(m.state.v1.out, old.out), m.status);
   const c = makeCalib(old);
   t(`${v}: ölçüm sayısı ve isabet korunuyor`, c.summary().measurements === fx.summary.measurements && same(c.summary().tiers, fx.summary.tiers) && m.state.stats.inRange === old.stats.inRange, JSON.stringify(c.summary()));
-  // Öğrenilen k: eski kodun hesapladığı sonsal ile bugünkü kodun aynı durumdan hesapladığı sonsal aynı olmalı
-  // (0.15'te önsel ve kesinlik tabanı değişti: çok ölçümlü kovada sonsal, ham orana a/b yakın olmalı)
-  const diffs = Object.keys(fx.posterior).filter((key) => { const [tier, win] = key.split("/"), b = old.k[tier]?.[win], q = c.kPosterior(tier, win); return !Number.isFinite(q.mu) || (b && b.a >= 20 && Math.abs(q.mu - Math.log(b.a / b.b)) > 0.15); });
+  // Öğrenilen k: çok ölçümlü kovada bugünkü kodun bulduğu değer, eski toplamların oranına (a/b) yakın olmalı; 0.17'de değişen maliyet
+  // biriminin karşılığı (unitRatio) hesaba katılır
+  const diffs = Object.keys(fx.posterior).filter((key) => { const [tier, win] = key.split("/"), b = old.k[tier]?.[win], q = c.kPosterior(tier, win); return !Number.isFinite(q.mu) || (b && b.a >= 20 && Math.abs(q.mu - Math.log(b.a / b.b) + Math.log(unitRatio(old.log, tier))) > 0.2); });
   t(`${v}: öğrenilen k korunuyor (${Object.keys(fx.posterior).length} kova)`, diffs.length === 0, diffs.join(","));
   const oa = c.outputAdjust("explain");
   t(`${v}: cevap uzunluğu sapması günlükten yeniden kuruldu`, Number.isFinite(oa.mean) && oa.sd < 0.36 && m.state.out.global.w > 0, JSON.stringify(oa));
@@ -47,7 +47,7 @@ for (const v of ["0.9.1", "0.12.0"]) {
 {
   const { version, ...noVersion } = fixture("0.9.1").state;
   const m = migrateCalib(noVersion);
-  t("sürüm alanı yok → taşındı, veri korundu", m.status === "migrated" && m.state.version === CALIB_VERSION && same(m.state.k, noVersion.k) && m.state.stats.n === noVersion.stats.n && m.state.log.length === noVersion.log.length);
+  t("sürüm alanı yok → taşındı, veri korundu", m.status === "migrated" && m.state.version === CALIB_VERSION && same(m.state.v1.k, noVersion.k) && m.state.k.claude_pro.session.n === noVersion.k.claude_pro.session.n && m.state.stats.n === noVersion.stats.n && m.state.log.length === noVersion.log.length);
 }
 // Daha yeni sürümün verisi: bu sürüm okuyamaz ama SİLMEZ
 {

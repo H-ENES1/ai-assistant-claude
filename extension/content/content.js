@@ -322,7 +322,7 @@
     const view = weeklyOnly ? { ...fc, pct: { session: fc.pct.weekly, weekly: fc.pct.weekly } } : fc;
     const rec = L.fc.recommendModel(fc, L.cls.recommendTier(cls), input);
     // Pencereye indirilmiş geçmiş (claude.ai eskiyi özetler) tek başına "sığmaz" dedirtmez: alt sınıra katılmaz
-    const ctxLevel = L.ctx.contextLevel({ low: fc.context.usedLow - (hist.capped ? hist.tokens.low : 0), high: fc.context.used }, fc.context.window);
+    const ctxLevel = L.ctx.contextLevel({ low: fc.context.usedLow - (hist.capped ? hist.tokens.low * fc.tokenFactor : 0), high: fc.context.used }, fc.context.window);
     const empty = !prompt.text && !S.pending.length;
     let adv = null;
     try {
@@ -469,7 +469,7 @@
     const used = (r.weeklyOnly ? r.usage?.sevenDay : r.usage?.fiveHour)?.pct ?? null;
     const typeName = t(`type_${r.cls.type}`);
     const conf = t(fc.confidence === "high" ? "confidenceHigh" : fc.confidence === "medium" ? "confidenceMedium" : "confidenceLow");
-    const tokRange = (x) => (Math.round(x.low) === Math.round(x.high) ? num(x.high) : `${num(x.low)}–${num(x.high)}`);
+    const tokRange = (x) => (Math.round(x.low) === Math.round(x.high) ? num(x.high * fc.tokenFactor) : `${num(x.low * fc.tokenFactor)}–${num(x.high * fc.tokenFactor)}`);
     const inTokens = { low: r.pt.low + r.att.low, high: r.pt.high + r.att.high };
 
     const rows = [
@@ -478,7 +478,7 @@
       ...(r.langLimited ? [] : [[t("rowDomain"), domainLabel(r.dom)]]),
       [t("rowModel"), `${fc.model ? S.i18n.t("modelName", [cap(fc.model)]) : "?"}${r.modelFrom === "chat" ? " " + t("modelFromChat") : ""}${fc.modelApprox ? " " + t("modelApproxMark") : ""}${fc.effort !== "auto" ? " · " + t(`effort_${fc.effort}`) + (fc.effortAssumed ? " " + t("effDefaultMark") : "") : ""}`],
       [t("rowInput"), tokRange(inTokens) + " " + t("dbgTokens")],
-      [t("rowOutput"), `${num(fc.output.low)}–${num(fc.output.high)} ${t("dbgTokens")}`]
+      [t("rowOutput"), `${num(fc.output.low * fc.tokenFactor)}–${num(fc.output.high * fc.tokenFactor)} ${t("dbgTokens")}`]
     ];
     const fableRow = fs ? [[t("rowFableShare"), pct(fs.pct)]] : [];
     const detail = [];
@@ -827,7 +827,7 @@
     const snap = {
       at: d.at, conv, retry: d.retry, cls: r.cls, tier: S.tier || "claude_pro",
       model: r.fc.model, weight: r.fc.weight, effort: r.fc.effort, peak: r.fc.peak, promoMul: r.fc.promo?.mul || 1,
-      newInput: r.pt.mid + r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
+      newInput: r.pt.mid + r.att.mid, attTokens: r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
       cacheKnown: r.fc.cache !== "unknown", histPartial: !!(r.hist.partial || r.hist.capped), attPartial: !!r.analyzing, toolMedian: base.tool ? base.tool.median * (base.tool.p ?? 1) : 0,
       prevTurnAt: S.conv.id === conv ? S.conv.summary?.lastTurn?.at || S.conv.summary?.lastActivityAt || 0 : 0,
       predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
@@ -907,7 +907,8 @@
     // Cevap uzunluğu bunlarda da öğrenilir.
     const unseen = !turn && snap.toolMedian > 0 ? "tools-unread" : turn?.web > 0 ? "web-pages" : snap.attPartial ? "attachment" : null;
     trace("done:turn", { seen, out: turn?.out ?? null, tool: turn?.tool ?? null, calls: turn?.calls ?? null, unseen });
-    const cost = L.fc.realizedCost({ weight: snap.weight, newInput: snap.newInput, history: snap.history, cold: snap.cold, outTokens, effort: snap.effort, toolMedian: toolTokens, model: snap.model });
+    const parts = { weight: snap.weight, newInput: snap.newInput, attachment: snap.attTokens, history: snap.history, cold: snap.cold, outTokens, effort: snap.effort, toolMedian: toolTokens, model: snap.model };
+    const cost = L.fc.realizedCost(parts), sd = L.fc.costNoise(parts);
     const list = [];
     for (const [win, key] of [["session", "fiveHour"], ["weekly", "sevenDay"]]) {
       const a = snap.pre?.usage?.[key], b = post[key];
@@ -917,7 +918,7 @@
       if (a.resetsAt && b.resetsAt && Math.abs(a.resetsAt - b.resetsAt) > 2 * 60000) { trace("done:window", { win, reason: "reset-mismatch", diffMin: Math.round(Math.abs(a.resetsAt - b.resetsAt) / 60000) }); continue; } // pencere yenilendi
       if (Math.abs(snap.at - snap.pre.at) > 15 * 60000) { trace("done:window", { win, reason: "before-too-old" }); continue; }
       list.push({
-        at: Date.now(), tier: snap.tier, window: win, delta: Math.round((b.pct - a.pct) * 100) / 100, p0: a.pct, p1: b.pct, r: b.resetsAt || null, cost,
+        at: Date.now(), tier: snap.tier, window: win, delta: Math.round((b.pct - a.pct) * 100) / 100, p0: a.pct, p1: b.pct, r: b.resetsAt || null, zero: a.pct === 0 && (!a.resetsAt || !!a.fresh), cost, sd,
         peakMul: snap.promoMul, peak: win === "session" && !!snap.peak,
         predicted: snap.predicted[win], type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model
       });

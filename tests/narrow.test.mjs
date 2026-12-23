@@ -44,19 +44,19 @@ t("Pro haftalık önseli ölçülen aralıkta (100–180 milyon birim)", PLAN_CA
 t("büyük plan, küçük yüzde", ["claude_free", "claude_pro", "claude_max_5x", "claude_max_20x"].map((p) => kPrior(p, "session").mu).every((m, i, a) => !i || m < a[i - 1]));
 t("bilinmeyen plan daha belirsiz", kPrior("x", "session").sd > kPrior("claude_pro", "session").sd);
 
-// 6) Zincir: aynı pencerede art arda ölçümler tek ölçüm sayılır → daha hızlı öğrenir
+// 6) Bağlı ölçümler: önce / sonra yüzdeleri verilirse art arda mesajlar birbirine bağlanır → daha hızlı öğrenir (filtrenin kendisi: limit-filter.test.mjs)
 const K = 3 * Math.exp(kPrior("claude_pro", "session").mu), C = 0.4 / K; // mesaj başına gerçek %0,4
 function run(chain, m = 25, jump = 0) {
   let st = emptyState(), cum = 10.3;
-  for (let i = 0; i < m; i++) { const p0 = Math.floor(cum); cum += K * C; const p1 = Math.floor(cum); if (jump && i === 12) cum += jump; st = observe(st, { at: 1e12 + i * 3e5, tier: "claude_pro", window: "session", delta: p1 - p0, cost: C, predicted: { low: 0.1, mid: 0.4, high: 1.2 }, model: "opus 5.6", ...(chain ? { p0, p1, r: 1e12 + 18e6 } : {}) }).state; }
+  for (let i = 0; i < m; i++) { const p0 = Math.floor(cum); cum += K * C; const p1 = Math.floor(cum); if (jump && i === 12) cum += jump; st = observe(st, { at: 1e12 + i * 3e5, tier: "claude_pro", window: "session", delta: p1 - p0, cost: C, sd: 0.2, predicted: { low: 0.1, mid: 0.4, high: 1.2 }, model: "opus 5.6", ...(chain ? { p0, p1, r: 1e12 + 18e6 } : {}) }).state; }
   return st;
 }
 const P = (st) => { const p = makeCalib(st).kPosterior("claude_pro", "session"); return { k: Math.exp(p.mu) / K, sd: p.sd }; };
-{ const a = P(run(true)), b = P(run(false)); t("zincir gerçek limiti bulur (±%20)", near(a.k, 1, 0.2), JSON.stringify(a)); t("zincir, tek tek ölçümden daha kesin", a.sd < 0.75 * b.sd, JSON.stringify([a, b])); }
-{ const st = run(true), ch = st.k.claude_pro.session.ch; t("zincir tek parça, katkısı toplamın içinde", ch.m === 25 && near(ch.a, st.k.claude_pro.session.a, 1e-6), JSON.stringify(ch)); }
-{ const st = run(true, 25, 9); t("araya başka kullanım girerse zincir kopar, o kullanım mesaja yazılmaz", st.k.claude_pro.session.ch.m === 12 && near(P(st).k, 1, 0.25), JSON.stringify([st.k.claude_pro.session.ch.m, P(st)])); }
-{ let st = run(true, 5); st = observe(st, { at: 1e12 + 9e6, tier: "claude_pro", window: "session", delta: 1, cost: C, p0: 11, p1: 12, r: 1e12 + 36e6, predicted: { low: 0, mid: 0.4, high: 1 } }).state; t("yeni pencere yeni zincir", st.k.claude_pro.session.ch.m === 1); }
-t("k hiçbir zaman ±%12’den kesin sayılmaz", P(run(true, 200)).sd >= 0.12);
+{ const a = P(run(true)), b = P(run(false)); t("bağlı ölçümler gerçek limiti bulur (±%15)", near(a.k, 1, 0.15), JSON.stringify(a)); t("bağlı, tek tek ölçümden daha kesin", a.sd < 0.75 * b.sd, JSON.stringify([a, b])); }
+{ const st = run(true, 25, 9); t("araya giren başka kullanım mesaja yazılmaz", near(P(st).k, 1, 0.25), JSON.stringify(P(st))); }
+{ let st = run(true, 5); const before = st.k.claude_pro.session.f; st = observe(st, { at: 1e12 + 9e6, tier: "claude_pro", window: "session", delta: 60, cost: C, p0: 12, p1: 72, r: 1e12 + 18e6, predicted: { low: 0, mid: 0.4, high: 1 } });
+  t("aykırı ölçüm işlenmez: öğrenilen kalır, konum sıfırlanır", st.reason === "outlier" && st.state.k.claude_pro.session.f.m === null && JSON.stringify(st.state.k.claude_pro.session.f.l) === JSON.stringify(before.l)); }
+t("k hiçbir zaman ±%6’dan kesin sayılmaz", P(run(true, 200)).sd >= 0.06);
 { let st = emptyState(); for (let i = 0; i < 5; i++) st = observe(st, { at: 1e12 + i, tier: "claude_pro", window: "session", delta: 9, cost: 1.4e5, predicted: { low: 0.4, mid: 1, high: 1.8 } }).state;
   t("önsel çok yanlışsa ilk ölçümler aykırı sayılıp atılmaz ve önsel bırakılır", st.k.claude_pro.session.n === 5 && Math.exp(makeCalib(st).kPosterior("claude_pro", "session").mu) * 1.4e5 > 7, Math.exp(makeCalib(st).kPosterior("claude_pro", "session").mu) * 1.4e5); }
 
@@ -67,7 +67,7 @@ t("k hiçbir zaman ±%12’den kesin sayılmaz", P(run(true, 200)).sd >= 0.12);
 
 // 8) Taşıma: eski geniş aralığa göre öğrenilmiş daraltma yeni dar aralığa uygulanmaz ama silinmez
 { const v1 = { version: 1, k: { claude_pro: { session: { a: 30, b: 9e7, n: 20, at: 5 } } }, out: { global: { w: 10, s: 4, at: 5 }, types: { explain: { w: 3, s: 1, at: 5 } } }, iv: { z: -0.6, n: 40, miss: 3, at: 5 }, ivOut: { z: -0.5, n: 40, miss: 2, at: 5 }, log: [{ at: 5, tier: "claude_pro", type: "explain", out: 900, accepted: true, delta: 1, pm: 1 }], stats: { n: 20, inRange: 18 } };
-  const m = migrateCalib(v1), c = makeCalib(m.state); t("iv, ivOut ve eski sapma v1'de saklı, çarpanlar 1'den başlar", m.state.v1.iv.z === -0.6 && m.state.v1.ivOut.n === 40 && m.state.v1.out.global.s === 4 && c.intervalScale() === 1 && c.outputScale() === 1 && m.state.k.claude_pro.session.b === 9e7); }
+  const m = migrateCalib(v1), c = makeCalib(m.state); t("iv, ivOut ve eski sapma v1'de saklı, çarpanlar 1'den başlar", m.state.v1.iv.z === -0.6 && m.state.v1.ivOut.n === 40 && m.state.v1.out.global.s === 4 && c.intervalScale() === 1 && c.outputScale() === 1 && m.state.v1.k.claude_pro.session.b === 9e7); }
 
 // 9) Sohbetten ölçüm: araçların okuduğu ile Claude'un yazdığı ayrılır, dosya içeriği cevaba sayılır
 { const msg = (sender, content, i) => ({ uuid: "m" + i, sender, content, created_at: new Date(1e12 + i * 1e3).toISOString(), index: i });
