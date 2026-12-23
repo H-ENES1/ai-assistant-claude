@@ -1621,7 +1621,7 @@
     "message": "出典。トークンあたりのエネルギー：Epoch AI, 2025（GPT-4o、出力 500 トークン ≈ 0.3 Wh）、Jegham et al., 2025, arXiv:2505.09598（Claude 3.7 Sonnet、出力 300 トークン 0.95 Wh）。kWh あたりの水（冷却 + 発電）：Li et al., 2023, arXiv:2304.03271（米国平均 0.55 + 3.14 L/kWh）、Google, 2025, arXiv:2508.15734（施設内 1.15 L/kWh）、Jegham et al.（AWS 0.18 + 5.11 L/kWh）。比較値：メートル法のしずく 0.05 mL、小さじ 5 mL（US 21 CFR 101.9）、満水の浴槽 136 L（USGS）、スマホの充電 19 Wh（US EPA）、9 W の LED ≈ 800 ルーメン（US FTC）、水 1 L を 20 °C から 100 °C に温めるには 93 Wh（c = 4.186 kJ/kg·K）。コップ、ボトル、バケツは公称サイズです。"
   },
   "setTiko": {
-    "message": "Tiko を表示（メッセージ欄のそばの小さなボット）"
+    "message": "Tiko を表示（メッセージ欄のそばの生きたボール）"
   },
   "tikoHint": {
     "message": "こんにちは、Tiko です！邪魔なときは、拡張機能のポップアップの「設定」からオフにできます。"

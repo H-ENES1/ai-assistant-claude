@@ -39,7 +39,7 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .top, .rail, .brand { color: var(--fg); transition: color .15s; }
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 22px; padding: 14px var(--pad); }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.02rem/1 var(--h); letter-spacing: -.02em; text-decoration: none; margin-inline-end: auto; }
-.brand svg { width: 26px; height: 32px; shape-rendering: crispEdges; }
+.brand svg { width: 30px; height: 28px; }
 .top a:not(.brand, .pill) { text-decoration: none; font-weight: 550; font-size: 1rem; }
 .top a:not(.brand, .pill):hover { text-decoration: underline; }
 .top .pill { min-height: 42px; padding: 4px 20px; font-size: .98rem; }
@@ -391,27 +391,10 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (x) => x * x * (3 - 2 * x);
 function pct(x) { const v = !(x > 0) ? 0 : x < 0.1 ? Math.max(0.01, Math.round(x * 100) / 100) : x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return t("pct", [nf().format(v)]); }
 
-// ---- Tiko'nun ızgarası (14 × 17): hem marka simgesi hem noktalardan çizilen büyük Tiko ----
-const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
-const HEAD = [
-    "..KKKKKKKKKK..",
-    ".KOOOOOOOOOOK.",
-    ".KOHHOOOOOOOK.",
-    ".KOOOOOOOOOOK.",
-    ".KOOOOOOOOOOK.",
-    ".KPOKOOOOKOPK.",
-    ".KOOOKKKKOOOK.",
-    ".KOOOOOOOOOOK.",
-    "..KKKKKKKKKK.."];          // satır 2..10
-const BODY = [
-    "...KOOOOOOK...",
-    "...KOGGYROK...",
-    "...KOOOOOOK...",
-    "...KKKKKKKK..."];           // satır 11..14
-const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-// anten, kafa, gövde (iki yanına kollar), bacaklar: 17 satır
-const TIKO = ["......YY......", "......KK......", ...HEAD, ...BODY.map((q, i) => (i < 3 ? ".KO" + q.slice(3, 11) + "OK." : ".KK" + q.slice(3, 11) + "KK.")), ...LEG_A], PUP = [[3, 5], [4, 5], [3, 6], [4, 6], [9, 5], [10, 5], [9, 6], [10, 6]];
-const TIKO_SVG = `<svg viewBox="0 0 14 17" focusable="false">${TIKO.map((r, y) => [...r].map((c, x) => (c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`)).join("")).join("")}${PUP.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL.K}"/>`).join("")}</svg>`;
+// ---- Tiko: 11 top (on mavi, bir sarı), 14 × 17 birimlik kutuda; eklentideki lib/tiko.js ile aynı. Yüzü yok, hareketiyle canlı. ----
+const TIKO_R = 1.66;
+const TIKO_BALLS = [[7, 6.1], [3.5, 9.15], [7, 9.15], [10.5, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [3.5, 15.25], [7, 15.25], [10.5, 15.25]];
+const TIKO_SVG = `<svg viewBox="0 4 14 13" focusable="false">${TIKO_BALLS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${TIKO_R}" fill="${i ? "#1d4dff" : "#ffd02f"}"/>`).join("")}</svg>`;
 
 // ---- Hikâyenin sayıları: eklentinin tahmin motoru (statik sayfada derlemede hesaplanıp #story'ye yazılır) ----
 const MODELS = [["Haiku 5.5", 0.5], ["Sonnet 5.6", 2], ["Opus 5.6", 4], ["Fable 5.2", 10]], EFF = ["low", "medium", "high", "xhigh", "max"];
@@ -683,14 +666,25 @@ const LAY = {
     L.move(0);
   },
   tik(L, f) {
-    const g = Math.min(f.w / 15, f.h / 18.4), k = 4, x0 = f.cx - 7 * g, y0 = f.cy - 8.5 * g, d = g / k, col = {}; let i = 0; for (const c in PAL) col[c] = hex(PAL[c]);
-    const cell = (x, y, c) => { for (let a = 0; a < k; a++) for (let b = 0; b < k && i < N; b++) L.put(i++, x0 + (x + (a + 0.5) / k) * g, y0 + (y + (b + 0.5) / k) * g, d * 1.02, c); };
-    TIKO.forEach((r, y) => [...r].forEach((c, x) => c !== "." && cell(x, y, col[c]))); const pu = i; PUP.forEach(([x, y]) => cell(x, y, col.K));
-    L.rest(i, f.cx, f.cy, g * 6); const top = 11 * g + y0; let lx = 0, ly = 0;
+    // Her top yüzlerce küçük noktadan bir daire. Toplar yaya bağlı: kendi ritminde nefes alır, fareye doğru uzanır, yaklaşınca kaçar.
+    const g = Math.min(f.w / 15, f.h / 14.6), x0 = f.cx - 7 * g, y0 = f.cy - 10.4 * g, B = TIKO_BALLS.length, own = [], blue = hex("#1d4dff"), yel = hex("#ffd02f"); let i = 0;
+    const sp = Math.max(0.16, Math.sqrt((B * Math.PI * TIKO_R ** 2) / (0.866 * Math.min(N * 0.97, 4600)))), d = sp * g * 1.02, m = Math.ceil(TIKO_R / sp) + 1;
+    TIKO_BALLS.forEach(([cx, cy], k) => { for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) { const x = (a + (b & 1) / 2) * sp, y = b * sp * 0.866; if (Math.hypot(x, y) > TIKO_R - sp * 0.4 || i >= N) continue; own.push(k); L.put(i++, x0 + (cx + x) * g, y0 + (cy + y) * g, d, k ? blue : yel); } });
+    L.rest(i, f.cx, f.cy, g * 5);
+    const S = TIKO_BALLS.map(([x, y], k) => ({ x: x0 + x * g, y: y0 + y * g, h: (15.25 - y) / 9.15, ph: k * 1.7, ox: 0, oy: 0, vx: 0, vy: 0, z: 1 })); let last = 0, mood = 0;
     L.move = (tm) => {
-      const bl = tm % 4.2 < 0.13 ? 0.15 : 1, tx = clamp((ptr.x - f.cx) / 260, -1, 1) * g * 0.95, ty = clamp((ptr.y - f.cy) / 260, -1, 1) * g * 0.8; lx += ((ptr.on ? tx : 0) - lx) * 0.12; ly += ((ptr.on ? ty : 0) - ly) * 0.12;
-      const bob = Math.sin(tm * 2) * g * 0.16, sw = Math.sin(tm * 1.3) * 0.028;
-      for (let j = 0; j < L.n; j++) { const y = L.by[j], hd = y < top, e = j >= pu; let X = L.bx[j], Y = y; if (hd) { X += (top - y) * sw + (e ? lx : 0); Y += bob; } if (e) { const cy = y0 + 6 * g; Y = cy + (y - cy) * bl + bob + ly; } L.X[j] = X; L.Y[j] = Y; }
+      const dt = clamp(tm - last, 0, 0.05); last = tm;
+      // Yazıda anlattığı hâller: 7 sn mavi, 3 sn sarı (sıkışır, titrer), 3 sn kırmızı (açılır)
+      const c = tm % 13, md = c < 7 ? 0 : c < 10 ? 1 : 2, k0 = [0, -0.1, 0.2][md], mid = y0 + 10.4 * g;
+      if (md !== mood) { mood = md; for (let j = 0; j < own.length; j++) { const q = own[j] ? [blue, yel, RED][md] : md === 1 ? blue : yel; for (let a = 0; a < 3; a++) L.C[j * 4 + a] = q[a]; } }
+      const lx = ptr.on ? clamp((ptr.x - f.cx) / 260, -1, 1) : Math.sin(tm * 0.7) * 0.5, ly = ptr.on ? clamp((ptr.y - f.cy) / 300, -1, 1) : 0, hop = Math.max(0, Math.sin(tm * 2.2)) ** 3 * (Math.sin(tm * 0.55) > 0.2 ? 1 : 0.15);
+      S.forEach((s, k) => {
+        let tx = lx * g * (0.35 + s.h * 1.3) + Math.sin(tm * 1.5 + s.ph) * g * 0.16, ty = ly * g * (0.2 + s.h * 0.6) + Math.cos(tm * 1.9 + s.ph) * g * 0.16 - (k || md ? 0 : hop * g * 2.1);
+        tx += (s.x - f.cx) * k0 + (md === 1 ? Math.sin(tm * 38 + s.ph) * g * 0.13 : 0); ty += (s.y - mid) * k0;
+        if (ptr.on) { const dx = s.x + s.ox - ptr.x, dy = s.y + s.oy - ptr.y, q = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - q / (3.4 * g)); tx += (dx / q) * w * g * 2.2; ty += (dy / q) * w * g * 2.2; }
+        s.vx += ((tx - s.ox) * 90 - s.vx * 10) * dt; s.vy += ((ty - s.oy) * 90 - s.vy * 10) * dt; s.ox += s.vx * dt; s.oy += s.vy * dt; s.z = 0.96 + 0.06 * Math.sin(tm * 2.3 + s.ph);
+      });
+      for (let j = 0; j < L.n; j++) { const s = S[own[j]]; if (!s) continue; L.X[j] = s.x + s.ox + (L.bx[j] - s.x) * s.z; L.Y[j] = s.y + s.oy + (L.by[j] - s.y) * s.z; }
     };
   }
 };

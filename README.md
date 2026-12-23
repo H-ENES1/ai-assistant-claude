@@ -7,7 +7,7 @@
 A free browser extension for [claude.ai](https://claude.ai) that predicts how much of your 5-hour and weekly Claude limit a message will use, **warns you before a message won't fit** so long work doesn't get cut off halfway, and accounts for chat history, attachments, cache and peak hours. It can also suggest a lighter model or effort when one is enough, and it learns your plan over time. Works on Free, Pro, Team, Max and Ultra, with Opus 5.6 and Sonnet 5.6. Everything runs in your browser.
 
 [![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.16.0-1d4dff)
+![Version](https://img.shields.io/badge/version-0.17.0-1d4dff)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-555)
 ![Chromium 116+](https://img.shields.io/badge/Chromium-116%2B-555)
 ![UI languages](https://img.shields.io/badge/UI%20languages-10-2a7b57)
@@ -27,6 +27,16 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 
 ---
 
+## What's new in 0.17.0
+
+- **Learns your limit faster.** claude.ai shows whole percentages, so small messages look like "0%". The extension now tracks the hidden fraction and looks for the limit size that fits all the readings. With simulated users the error in the limit is about 10% after 10 messages and 5% after 20 (0.16: 15% and 8%).
+- **Thinking and token counts taken from real answers.** New models count about 22% more tokens for the same text; at Medium effort they hardly think at all, and at Max they think several times more than we assumed. On 4,154 real Claude answers the range now contains the true cost 80% of the time, up from 66%.
+- **A second message sent while Claude is still writing** no longer spoils the measurement: both are measured together. Before, the first one was dropped and its cost landed on the second.
+- **"With what's left"** now starts with your own average: "≈ 14 more messages like your recent ones". The list that said "500+" for everything is gone.
+- **The weekly report total** comes from the usage that was actually read, so inflated forecasts from older versions no longer blow it up.
+- **A new Tiko.** Now made of dots, in the same colour language: blue is fine, yellow means careful, red means it won't fit.
+- What it has learned is kept: old measurements are converted to the new unit and the originals are stored too.
+
 ## What's new in 0.16.0
 
 - **Free plan support.** For free accounts claude.ai sends the usage percentage only inside the reply, in a new stream format. The extension now reads it there, so the remaining limit, the "won't fit" warning and learning work after your first reply. Tested on a mock page, not yet on a real free account: if yours shows no percentage, please open an issue.
@@ -36,7 +46,9 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 - **"It will be full by 18:40."** When your pace would fill the 5-hour limit within the hour, you get one notification with the time.
 - What the weekly limit teaches now also helps the 5-hour forecast.
 
-## What's new in 0.15.0
+<details><summary>Older versions</summary>
+
+### What's new in 0.15.0
 
 This version is about one thing: a narrower range that is right more often.
 
@@ -48,13 +60,15 @@ This version is about one thing: a narrower range that is right more often.
 - **Summarised chats.** When claude.ai has replaced old messages with a summary, those messages no longer count.
 - Your earlier measurements are kept. The imaginary search cost is removed from them.
 
-## What's new in 0.14.0
+### What's new in 0.14.0
 
 - **Opus 5.6 and Sonnet 5.6** (released 21 Dec 2026). Both are recognised, with their own default effort and their own thinking estimate per effort level.
 - **Holiday promotion handled.** On paid plans, usage counts half toward your limits from 21 Dec 2026, 19:00 UTC to 4 Jan 2027, 00:00 UTC ([Anthropic](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)). The forecast includes this, says so on the card, and still learns your normal limit. Measurements that older versions took during the promotion are corrected once; none are deleted.
 - **Ultra plan.** Verified Ultra accounts have no 5-hour limit, so the pill, card, badge and window show the weekly limit instead. Not yet tested on a real Ultra account.
 - **New look.** Every dot is a part of your limit: 100 dots on the card, 10 on the pill. Blue is this message, yellow means careful, red means it won't fit.
 - **Fixes.** A late usage read can no longer overwrite a newer value. Short Italian, Spanish, Portuguese, French and German messages are no longer taken for English.
+
+</details>
 
 ## Why this exists
 
@@ -187,7 +201,7 @@ limit% = k_plan × cost        (k is learned separately for peak hours)
 - **Plan limits:** the starting values come from published measurements (sources in `lib/forecast.js`); your own measurements replace them.
 - **Task type:** rules (12 types, Turkish + English) produce scores; a small learned model uses those scores and word/character features together (`lib/learn.js`, weights in `lib/learn-weights.js`, training in `tests/ml/train.mjs`).
 - **Uncertainty:** Monte Carlo (1,200 samples, reproducible).
-- **Calibration:** Gamma-Poisson for `k` over chains of messages, so rounding to whole percentages counts once per chain; hierarchical normal for answer length, an outlier filter and a 45-day half-life.
+- **Calibration:** a grid filter for `k` (`lib/limit-filter.js`): every candidate limit size keeps its own estimate of the hidden fraction behind the whole percentages, and each reading re-weights the candidates; hierarchical normal for answer length, an outlier filter and a 45-day half-life.
 - **Measurement:** claude.ai sends messages from a Web Worker, so the main path is the page structure (the last user message changed = sent; the answer stopped growing = done). Usage is read at send time and 4 s and 30 s after the answer.
 - **Cache:** a chat used within the last hour is read from the cache and does not count toward your limit. Switching model in a long chat makes the new model re-read the whole history, and the extension warns you.
 
@@ -197,10 +211,12 @@ limit% = k_plan × cost        (k is learned separately for peak hours)
 
 | | Result |
 |---|---|
-| Error on a block's total: first 3 messages → last 40 | **2.02× → 1.32×** (a copy that does not learn stays at ~1.8×; perfect knowledge: ~1.33×) |
-| 80% prediction interval covers the truth | **≈ 79%** of the time (target 80%) |
-| Single-message error after 80+ messages: learning / perfect predictor floor | 1.56× / 1.49× |
-| Calibration simulation: 300 virtual plans up to 2× off the initial guess | median error in the limit size **1.68×** at the first message → **1.22×** after 20 → **1.09×** after 100 |
+| Error on a block's total: first 3 messages → last 40 | **1.97× → 1.49×** (a copy that does not learn stays at ~1.9×; perfect knowledge: ~1.58×) |
+| 80% prediction interval covers the truth | **≈ 75%** of the time after 40 messages (target 80%) |
+| Single-message error after 80+ messages: learning / perfect predictor floor | 1.53× / 1.51× |
+| Limit size, our first guess 2.5× wrong (90 virtual plans, `tests/limit-filter.test.mjs`) | median error **11%** after 10 messages → **8%** after 20 → **6%** after 60 |
+| 0.16 and 0.17 on the same 150 simulated Pro users (`tests/length/yaris.mjs`) | expensive messages (attachments, long chats, Max effort), messages 4–10: range **4.4× → 3.5×** wide; typical error after message 25: 1.39× → 1.25×; short questions: 7.1× → 5.9× wide, truth inside 79% → 76%. If your limit is half of what we assume, short questions hold the truth only 64% of the time in the first ten messages (0.16: 73%), then it recovers |
+| 4,154 real Claude answers with API token counts ([bullshit-benchmark](https://github.com/petergpt/bullshit-benchmark), `tests/length/gercek.mjs`) | true cost inside the range 66% → **80%**, typical error 1.82× → 1.56×. Some thinking values were chosen by looking at the same answers, so this is not an independent test; single English questions only |
 | 0.14 and 0.16 on the same 150 simulated Pro users, with real prompts and answer lengths (`tests/length/yaris.mjs`) | expensive messages after 25: range **3.9× → 2.4×** wide, truth inside it 71% → 83%; short questions: 12.4× → 6.0×, 70% → 79%; first three messages: 22× → 7.8×, 71% → 82%. If your limit is half of what we assume, the first ten messages hold the truth only 62–73% of the time, then it recovers |
 
 Reproduce with `npm run proof` and `npm run proof:classifier`.
@@ -226,7 +242,7 @@ The training and test messages were also written by the project, and accuracy on
 
 ## Audit and quality checks
 
-- **Prediction interval adapts to you** (`npm run stress`, 80 simulated users × 120 messages, 80% target): for a normal user the interval covers the truth 78% of the time at 7.0× wide (66% without the adjustment); for a regular user 89% at 3.9×; for an erratic user 66% at 11.5×; when the plan limit halves, 73%. The width is mostly short questions, whose answer length varies and which cost very little. Users are simulated, not measured on real accounts.
+- **Prediction interval adapts to you** (`npm run stress`, 120 simulated users × 120 messages, 80% target): for a normal user the interval covers the truth 76% of the time at 6.0× wide (62% without the adjustment); for a regular user 87% at 2.9×; for an erratic user 65% at 10.9×; when the plan limit halves, 74%. The width is mostly short questions, whose answer length varies and which cost very little. Users are simulated, not measured on real accounts.
 - **First real account** (22 Dec 2026, one Pro user, 16 measured messages): actual use 3%, the old forecasts added up to 10.7%, the new engine replayed on the same data gives 1.7%, with ranges 6.9× wide instead of 29×. Sixteen messages are too few to prove accuracy.
 - **Does the model suggestion hold up?** First measurement, 11 Nov 2026 (80 prompts × Haiku/Sonnet/Opus, blind model judge, `tests/quality/RAPOR.md`): among 58 prompts that can be answered on their own, Haiku was suggested 13 times and its answer scored 4 or higher in all 13. A suggestion lighter than needed happened 5 times (9%, range 4–19%). Whether effort suggestions hold up, and human judgement, are not measured.
 - **Blind set 5** (300 messages, 60% longer than 20 words, pasted e-mails, tables, code): new classifier weights lifted accuracy from 39% to 67% but doubled wrong Haiku suggestions (3 → 12), so by a rule written beforehand they were rolled back. Long messages remain the weak spot.

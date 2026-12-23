@@ -436,7 +436,7 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   await poseIs("still", 3000);
   await page.waitForTimeout(400);
   b = await tk();
-  const rm = await page.evaluate(() => { const root = document.querySelector("[data-token-forecast-tiko]").shadowRoot; const tkEl = root.querySelector(".tk"), r = tkEl.getBoundingClientRect(); return { w: r.width, all: root.getAnimations().length, tr: getComputedStyle(root.querySelector(".mv")).transitionDuration, pupil: getComputedStyle(root.querySelector(".pupil")).animationName }; });
+  const rm = await page.evaluate(() => { const root = document.querySelector("[data-token-forecast-tiko]").shadowRoot; const tkEl = root.querySelector(".tk"), r = tkEl.getBoundingClientRect(); return { w: r.width, all: root.getAnimations().length, tr: getComputedStyle(root.querySelector(".mv")).transitionDuration, pupil: getComputedStyle(root.querySelector(".b0 circle")).animationName }; });
   // Yazarken 40 ms'de bir konum örneği: imleci izlemez; yalnızca bildirim çıkınca üstüne tek adımda geçer (ara konum yok)
   await ed.click();
   const samples = [];

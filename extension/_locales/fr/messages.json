@@ -1621,7 +1621,7 @@
     "message": "Sources. Énergie par token : Epoch AI, 2025 (GPT-4o, 500 tokens de sortie ≈ 0,3 Wh) ; Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 tokens de sortie 0,95 Wh). Eau par kWh, refroidissement + production d'électricité : Li et al., 2023, arXiv:2304.03271 (moyenne des États-Unis 0,55 + 3,14 L/kWh) ; Google, 2025, arXiv:2508.15734 (sur site 1,15 L/kWh) ; Jegham et al. (AWS 0,18 + 5,11 L/kWh). Comparaisons : goutte métrique 0,05 mL ; cuillère à café 5 mL (US 21 CFR 101.9) ; baignoire pleine 136 L (USGS) ; recharge de téléphone 19 Wh (US EPA) ; LED de 9 W ≈ 800 lumens (US FTC) ; chauffer 1 L d'eau de 20 °C à 100 °C demande 93 Wh (c = 4,186 kJ/kg·K). Verre, bouteille et seau sont des tailles nominales."
   },
   "setTiko": {
-    "message": "Afficher Tiko (le petit robot près de la zone de message)"
+    "message": "Afficher Tiko (les billes vivantes près de la zone de message)"
   },
   "tikoHint": {
     "message": "Salut, je suis Tiko ! Si je te gêne, tu peux me désactiver dans la fenêtre de l'extension, sous Réglages."

@@ -1621,7 +1621,7 @@
     "message": "Kaynaklar. Token başına enerji: Epoch AI, 2025 (GPT-4o, 500 çıktı tokenı ≈ 0,3 Wh); Jegham ve ark., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 çıktı tokenı 0,95 Wh). kWh başına su, soğutma + elektrik üretimi: Li ve ark., 2023, arXiv:2304.03271 (ABD ortalaması 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (yerinde 1,15 L/kWh); Jegham ve ark. (AWS 0,18 + 5,11 L/kWh). Karşılıklar: metrik damla 0,05 mL; çay kaşığı 5 mL (ABD 21 CFR 101.9); dolu küvet 136 L (USGS); telefon şarjı 19 Wh (US EPA); 9 W LED ≈ 800 lümen (US FTC); 1 L suyu 20 °C'den 100 °C'ye ısıtmak 93 Wh (c = 4,186 kJ/kg·K). Bardak, şişe ve kova anma boyutlarıdır."
   },
   "setTiko": {
-    "message": "Tiko'yu göster (mesaj kutusundaki minik bot)"
+    "message": "Tiko'yu göster (mesaj kutusundaki canlı toplar)"
   },
   "tikoHint": {
     "message": "Selam, ben Tiko! Rahatsız edersem beni eklenti penceresindeki Ayarlar'dan kapatabilirsin."

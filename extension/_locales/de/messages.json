@@ -1621,7 +1621,7 @@
     "message": "Quellen. Energie pro Token: Epoch AI, 2025 (GPT-4o, 500 Ausgabetoken ≈ 0,3 Wh); Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 Ausgabetoken 0,95 Wh). Wasser pro kWh, Kühlung + Stromerzeugung: Li et al., 2023, arXiv:2304.03271 (US-Durchschnitt 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (vor Ort 1,15 L/kWh); Jegham et al. (AWS 0,18 + 5,11 L/kWh). Vergleichswerte: metrischer Tropfen 0,05 mL; Teelöffel 5 mL (US 21 CFR 101.9); volle Badewanne 136 L (USGS); Handyladung 19 Wh (US EPA); 9-W-LED ≈ 800 Lumen (US FTC); 1 L Wasser von 20 °C auf 100 °C zu erwärmen braucht 93 Wh (c = 4,186 kJ/kg·K). Glas, Flasche und Eimer sind Nenngrößen."
   },
   "setTiko": {
-    "message": "Tiko anzeigen (der kleine Bot am Nachrichtenfeld)"
+    "message": "Tiko anzeigen (die lebendigen Kugeln am Nachrichtenfeld)"
   },
   "tikoHint": {
     "message": "Hallo, ich bin Tiko! Wenn ich störe, kannst du mich im Erweiterungs-Popup unter Einstellungen ausschalten."

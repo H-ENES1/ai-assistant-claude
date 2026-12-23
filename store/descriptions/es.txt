@@ -25,7 +25,7 @@ APRENDE EN TU DISPOSITIVO
 • Un pequeño modelo de tareas en el dispositivo que aprende de tus correcciones.
 
 TIKO
-• Un pequeño bot de píxeles que vive junto al cuadro de mensaje. Se esfuerza cuando la previsión es pesada, asiente cuando basta un modelo más ligero, se sienta sobre la respuesta mientras llega y se preocupa cuando tu límite se llena. No lee ningún texto y se desactiva en los ajustes.
+• Un pequeño grupo de bolas vivas junto al cuadro de mensaje. Se pone amarillo y se aprieta cuando el mensaje es pesado, rojo y se abre cuando no cabe, ondea sobre la respuesta mientras llega y se amontona para dormir. No lee ningún texto y se desactiva en los ajustes.
 
 EL AGUA Y LA ENERGÍA QUE AHORRASTE
 • En el informe semanal: el equivalente en agua y energía del cómputo que evitaste en los mensajes en los que cambiaste al ajuste más ligero sugerido, en gotas, vasos y cargas de teléfono. Todo son estimaciones con rangos; las fuentes están en el informe.

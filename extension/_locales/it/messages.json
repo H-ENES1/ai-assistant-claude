@@ -1621,7 +1621,7 @@
     "message": "Fonti. Energia per token: Epoch AI, 2025 (GPT-4o, 500 token di output ≈ 0,3 Wh); Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 token di output 0,95 Wh). Acqua per kWh, raffreddamento + produzione di elettricità: Li et al., 2023, arXiv:2304.03271 (media USA 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (in sede 1,15 L/kWh); Jegham et al. (AWS 0,18 + 5,11 L/kWh). Confronti: goccia metrica 0,05 mL; cucchiaino 5 mL (US 21 CFR 101.9); vasca piena 136 L (USGS); ricarica del telefono 19 Wh (US EPA); LED da 9 W ≈ 800 lumen (US FTC); scaldare 1 L d'acqua da 20 °C a 100 °C richiede 93 Wh (c = 4,186 kJ/kg·K). Bicchiere, bottiglia e secchio sono misure nominali."
   },
   "setTiko": {
-    "message": "Mostra Tiko (il piccolo bot accanto alla casella del messaggio)"
+    "message": "Mostra Tiko (le palline vive accanto alla casella del messaggio)"
   },
   "tikoHint": {
     "message": "Ciao, sono Tiko! Se ti disturbo, puoi disattivarmi nella finestra dell'estensione, in Impostazioni."

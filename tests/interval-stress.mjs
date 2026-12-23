@@ -54,7 +54,7 @@ for (const [name, sc] of Object.entries(SC)) {
         const inR = truePct >= p.low && truePct <= p.high ? 1 : 0;
         if (i > 60) { A.cov += inR; A.n++; A.w.push(p.high / Math.max(1e-9, p.low)); }
         else if (i > 20) { A.early += inR; A.en++; }
-        if (delta >= 0) st[key] = observe(st[key], { at: Date.UTC(2026, 9, 21) + i * 6e5, tier, window: "session", delta, cost, predicted: p, type, outTokens: out, outMuNoAdj: base.mu, outSdNoAdj: base.sd }).state;
+        if (delta >= 0) st[key] = observe(st[key], { at: Date.UTC(2026, 9, 21) + i * 6e5, tier, window: "session", delta, p0: before, p1: before + delta, r: 1, sd: Math.max(0.1, sc.c), cost, predicted: p, type, outTokens: out, outMuNoAdj: base.mu, outSdNoAdj: base.sd }).state;
       }
       R.all++; if (fc.on.pct.session.high >= 2 || delta >= 2) R.info++;
     }

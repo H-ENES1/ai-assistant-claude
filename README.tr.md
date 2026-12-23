@@ -10,7 +10,7 @@ claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatl
 
 [English README](README.md) · [Web sitesi](https://h-enes1.github.io/ai-assistant-claude/) · [Sürümler](https://github.com/H-ENES1/ai-assistant-claude/releases)
 
-Sürüm 0.16.0 · [GNU AGPL-3.0-or-later](LICENSE)
+Sürüm 0.17.0 · [GNU AGPL-3.0-or-later](LICENSE)
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
@@ -24,6 +24,16 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 © 2026 Hayrettin Enes Karalı. [GNU AGPL-3.0-or-later](LICENSE) ile açık kaynak: okuyabilir, çalıştırabilir, değiştirebilir ve paylaşabilirsin; değiştirilmiş sürüm dağıtırsan aynı lisansla ve kaynak koduyla yayımlamalı, telif bildirimini korumalısın. **"Token Tahmini" / "Token Forecast" adı ve logo lisans dışındadır** ([NOTICE](NOTICE)). Bu proje Anthropic ile bağlantılı değildir.
 
 
+## 0.17.0'da yeni
+
+- **Limitini daha çabuk öğreniyor.** claude.ai yüzdeyi tam sayı gösterir; küçük mesajlar "%0" görünür. Eklenti artık görünmeyen kesri izleyip okunan sayılara uyan limit büyüklüğünü arıyor. Yapay kullanıcılarda 10 mesaj sonra limitteki hata yaklaşık %10, 20 mesaj sonra %5 (0.16'da %15 ve %8).
+- **Düşünme payı ve token sayısı gerçek cevaplardan.** Yeni modeller aynı metni yaklaşık %22 daha çok token sayıyor; Orta effort'ta neredeyse hiç düşünmüyor, Maksimum'da ise sandığımızdan kat kat fazla düşünüyorlar. 4.154 gerçek Claude cevabında aralığın gerçeği içerme oranı %66'dan %80'e çıktı.
+- **Claude yazarken gönderdiğin ikinci mesaj** artık ölçümü bozmuyor: iki mesaj birlikte ölçülüyor. Önceden ilki atılıyor, harcaması ikincinin üstüne kalıyordu.
+- **"Kalan limitinle"** önce senin ortalamanı söylüyor: "≈ 14 mesaj daha, son mesajların gibi". Her şeye "500+" yazan liste kalktı.
+- **Haftalık rapordaki toplam** okunan gerçek kullanımdan geliyor; eski sürümlerin şişkin tahminleri toplamı büyütmüyor.
+- **Yeni Tiko.** Artık noktalardan oluşuyor ve renkleri aynı dili konuşuyor: mavi her şey yolunda, sarı dikkat, kırmızı sığmaz.
+- Öğrendiklerin korunuyor: eski ölçümler yeni birime çevrilir, asılları da saklanır.
+
 ## 0.16.0'da yeni
 
 - **Ücretsiz plan desteği.** Ücretsiz hesaplarda claude.ai kullanım yüzdesini yalnızca cevabın içinde, yeni bir akış biçimiyle yolluyor. Eklenti artık onu okuyor: kalan limit, "sığmaz" uyarısı ve öğrenme ilk cevaptan sonra çalışır. Sahte sayfada denendi, gerçek bir ücretsiz hesapta henüz denenmedi: seninkinde yüzde çıkmıyorsa bize yaz.
@@ -33,7 +43,9 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 - **"18:40'ta dolacak."** Bu hızla 5 saatlik limit bir saat içinde dolacaksa saatiyle birlikte tek bir bildirim gelir.
 - Haftalık limitten öğrenilen, 5 saatlik tahmine de yarıyor.
 
-## 0.15.0'da yeni
+<details><summary>Daha eski sürümler</summary>
+
+### 0.15.0'da yeni
 
 Bu sürümün tek konusu var: daha dar ve daha sık tutan bir aralık.
 
@@ -45,13 +57,15 @@ Bu sürümün tek konusu var: daha dar ve daha sık tutan bir aralık.
 - **Özetlenen sohbetler:** claude.ai eski mesajları özetle değiştirdiyse o mesajlar artık sayılmaz.
 - Eski ölçümlerin duruyor; içlerindeki hayali arama maliyeti çıkarılır.
 
-## 0.14.0'da yeni
+### 0.14.0'da yeni
 
 - **Opus 5.6 ve Sonnet 5.6** (21 Aralık 2026'da çıktı): İkisi de tanınır; varsayılan effort'ları ve her effort seviyesindeki düşünme payları kendilerine göre hesaplanır.
 - **Tatil kampanyası hesaba katılır:** Ücretli planlarda kullanım 21 Aralık 22:00 ile 4 Ocak 03:00 arasında (Türkiye saati) limitten yarı düşer ([Anthropic](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion)). Tahmin buna göre yapılır, kartta yazar ve olağan limitin yine doğru öğrenilir. Eski sürümlerin kampanya sırasında aldığı ölçümler bir kez düzeltilir, hiçbiri silinmez.
 - **Ultra planı:** Doğrulanmış Ultra hesabında 5 saatlik limit yoktur; hap, kart, rozet ve pencere haftalık limiti gösterir. Gerçek bir Ultra hesabında henüz denenmedi.
 - **Yeni görünüm:** Her nokta limitinin bir parçası; kartta 100, hapta 10 nokta. Mavi bu mesaj, sarı dikkat, kırmızı sığmaz.
 - **Düzeltmeler:** Geç gelen bir kullanım okuması artık daha yeni değeri ezmez. Kısa İtalyanca, İspanyolca, Portekizce, Fransızca ve Almanca mesajlar artık İngilizce sanılmaz.
+
+</details>
 
 ## Ekran görüntüleri
 
@@ -118,7 +132,7 @@ limit %  = k_plan × maliyet   (yoğun saatte ayrı öğrenilen k)
 - **Plan limitleri:** Başlangıç değerleri yayımlanmış ölçümlerden gelir (kaynaklar `lib/forecast.js` içinde); kendi ölçümlerin onların yerini alır.
 - **İş türü:** Kurallar (12 tip, TR+EN) puan üretir; öğrenen model bu puanları ve kelime/karakter özelliklerini birlikte kullanır (`lib/learn.js`, ağırlıklar `lib/learn-weights.js`, eğitim `tests/ml/train.mjs`).
 - **Belirsizlik:** Monte Carlo (1.200 örnek, tekrarlanabilir).
-- **Kalibrasyon:** k için mesaj zincirleri üzerinde Gamma-Poisson (tam yüzdeye yuvarlama zincir başına bir kez girer), cevap uzunluğu için hiyerarşik normal; aykırı değer filtresi, 45 günlük yarı ömür.
+- **Kalibrasyon:** k için ızgara filtresi (`lib/limit-filter.js`: her aday limit büyüklüğü, tam sayı yüzdenin ardındaki kesri kendisi izler; her okuma adayları yeniden ağırlıklar), cevap uzunluğu için hiyerarşik normal; aykırı değer filtresi, 45 günlük yarı ömür.
 - **Ölçüm:** claude.ai mesajı bir Web Worker'dan gönderdiği için asıl yol sayfa yapısıdır (son kullanıcı mesajı değişti = gönderim; ondan sonra gelen cevap durdu = bitti). Kullanım gönderim anında ve cevaptan 4 sn ve 30 sn sonra okunur.
 
 ## Ölçülen doğruluk (dürüst sayılar)
@@ -142,7 +156,9 @@ Eğitim ve test mesajlarını da proje yazdı; gerçek kullanıcı mesajlarıyla
 
 ## Denetim ve kalite ölçümleri
 
-- **Tahmin aralığı sana göre ayarlanır** (`npm run stress`, 80 yapay kullanıcı × 120 mesaj, hedef %80): normal kullanıcıda aralık gerçeği %78 kapsar ve 7,0 kat geniştir (ayar olmasa %66); düzenli kullanıcıda %89 ve 3,9 kat; oynak kullanıcıda %66 ve 11,5 kat; limit yarıya inince %73. Genişlik çoğunlukla kısa sorulardan gelir: cevap uzunluğu değişir ama harcama zaten çok küçüktür. Kullanıcılar yapay, gerçek hesapta ölçülmedi.
+- **Tahmin aralığı sana göre ayarlanır** (`npm run stress`, 120 yapay kullanıcı × 120 mesaj, hedef %80): normal kullanıcıda aralık gerçeği %76 kapsar ve 6,0 kat geniştir (ayar olmasa %62); düzenli kullanıcıda %87 ve 2,9 kat; oynak kullanıcıda %65 ve 10,9 kat; limit yarıya inince %74. Genişlik çoğunlukla kısa sorulardan gelir: cevap uzunluğu değişir ama harcama zaten çok küçüktür. Kullanıcılar yapay, gerçek hesapta ölçülmedi.
+- **0.16 ile 0.17 yarışı** (150 sanal Pro kullanıcı, gerçek mesaj ve cevap uzunlukları, `tests/length/yaris.mjs`): pahalı mesajlarda (ekli, uzun ya da Maksimum effort) 4.–10. mesajlar arasında aralık 4,4 → 3,5 kat, tipik hata 25. mesajdan sonra 1,39 → 1,25 kat; kısa sorularda aralık 7,1 → 5,9 kat, tutma %79 → %76. Limitin varsayılanın yarısıysa ilk on mesajda kısa sorularda tutma %64'te kalır (0.16'da %73), sonra düzelir.
+- **4.154 gerçek Claude cevabı** (petergpt/bullshit-benchmark, API'nin bildirdiği tokenlar, `tests/length/gercek.mjs`): maliyet aralığı gerçeği %66 yerine %80 içeriyor, tipik hata 1,82 → 1,56 kat. Düşünme paylarının bir bölümü aynı cevaplara bakılarak seçildi, yani bağımsız bir sınama değil; sorular İngilizce ve tek mesajlık.
 - **0.14 ile 0.16 yarışı** (150 sanal Pro kullanıcı, gerçek mesaj ve cevap uzunlukları, `tests/length/yaris.mjs`): pahalı mesajlarda 25. mesajdan sonra aralık 3,9 → 2,4 kat, tutma %71 → %83; kısa sorularda 12,4 → 6,0 kat, %70 → %79. Gerçek limitin varsayılanın yarısıysa ilk on mesajda tutma %62–73'te kalır, sonra düzelir.
 - **İlk gerçek hesap** (22.12.2026, tek Pro kullanıcı, 16 ölçülen mesaj): gerçek harcama %3, eski tahminlerin toplamı %10,7, aynı veriyle yeniden oynatılan yeni motorun toplamı %1,7; aralık 29 kattan 6,9 kata indi. On altı mesaj doğruluğu kanıtlamaya yetmez.
 - **Model önerisi tutuyor mu?** İlk ölçüm, 11.11.2026 (80 istek × Haiku/Sonnet/Opus, kör model hakem, `tests/quality/RAPOR.md`): kendi başına cevaplanabilir 58 istemde Haiku 13 kez önerildi ve 13'ünde cevabı 4 ya da üstü puan aldı. Gerekenden hafif öneri 5 kez (%9, aralık %4–19). Effort önerisi ve insan hakem ölçülmedi.

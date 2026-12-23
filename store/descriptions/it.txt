@@ -25,7 +25,7 @@ IMPARA SUL TUO DISPOSITIVO
 • Un piccolo modello dei compiti sul dispositivo che impara dalle tue correzioni.
 
 TIKO
-• Un piccolo bot a pixel che vive accanto alla casella del messaggio. Si sforza quando la previsione è pesante, annuisce quando basta un modello più leggero, si siede sopra la risposta mentre arriva e si preoccupa quando il limite si riempie. Non legge alcun testo e si disattiva nelle impostazioni.
+• Un piccolo gruppo di palline vive accanto alla casella del messaggio. Diventa giallo e si stringe quando il messaggio è pesante, rosso e si apre quando non ci sta, ondeggia sopra la risposta mentre arriva e si ammucchia per dormire. Non legge alcun testo e si disattiva nelle impostazioni.
 
 ACQUA ED ENERGIA RISPARMIATE
 • Nel report settimanale: l’equivalente in acqua ed energia del calcolo evitato nei messaggi in cui sei passato all’impostazione più leggera suggerita, in gocce, bicchieri e ricariche del telefono. Tutte stime con intervalli; le fonti sono nel report.

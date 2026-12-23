@@ -25,7 +25,7 @@ APRENDE NO SEU DISPOSITIVO
 • Um pequeno modelo de tarefas no dispositivo que aprende com as suas correções.
 
 TIKO
-• Um pequeno robô de pixels que vive ao lado da caixa de mensagem. Ele se esforça quando a previsão é pesada, acena com a cabeça quando um modelo mais leve basta, senta em cima da resposta enquanto ela chega e fica preocupado quando seu limite enche. Não lê nenhum texto e pode ser desativado nas configurações.
+• Um pequeno grupo de bolinhas vivas ao lado da caixa de mensagem. Fica amarelo e se aperta quando a mensagem é pesada, vermelho e se abre quando ela não cabe, ondula sobre a resposta enquanto ela chega e se amontoa para dormir. Não lê nenhum texto e pode ser desativado nas configurações.
 
 ÁGUA E ENERGIA QUE VOCÊ ECONOMIZOU
 • No relatório semanal: o equivalente em água e energia da computação que você evitou nas mensagens em que mudou para a configuração mais leve sugerida, em gotas, copos e cargas de celular. Tudo são estimativas com faixas; as fontes estão no relatório.

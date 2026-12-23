@@ -25,7 +25,7 @@ CİHAZINDA ÖĞRENİR
 • Düzeltmelerinden öğrenen küçük, cihaz içi iş türü modeli.
 
 TIKO
-• Mesaj kutusunun yanında yaşayan minik piksel bot. Tahmin ağırsa zorlanır, hafif model yetiyorsa baş sallar, cevap gelirken cevabın üstüne oturur, limit dolarken endişelenir. Metin okumaz, ayarlardan kapatılır.
+• Mesaj kutusunun yanında yaşayan küçük bir top kümesi. Tahmin ağırsa sararıp sıkışır, mesajın sığmayacaksa kızarıp açılır, cevap gelirken üstünde dalgalanır, uyurken yığılır. Metin okumaz, ayarlardan kapatılır.
 
 KURTARDIĞIN SU VE ENERJİ
 • Haftalık raporda, önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığı: damla, bardak, telefon şarjı. Hepsi aralıklı tahmin, kaynakları raporda.

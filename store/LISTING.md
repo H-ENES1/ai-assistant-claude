@@ -53,7 +53,7 @@ IT LEARNS ON YOUR DEVICE
 • A small on-device task model that learns from your corrections.
 
 TIKO
-• A tiny pixel bot that lives next to the message box. It strains when the forecast is heavy, nods when a lighter model is enough, sits on top of the answer while it arrives and gets worried as your limit fills. It reads no text and can be turned off in the settings.
+• A small cluster of living balls next to the message box. It turns yellow and squeezes together when a message is heavy, turns red and spreads out when it won't fit, ripples on top of the answer while it arrives and piles up to sleep. It reads no text and can be turned off in the settings.
 
 WATER AND ENERGY YOU SAVED
 • In the weekly report: the water and energy equivalent of the compute you avoided on messages where you switched to the suggested lighter setting, in drops, glasses and phone charges. All estimates with ranges; sources are in the report.
@@ -98,7 +98,7 @@ CİHAZINDA ÖĞRENİR
 • Düzeltmelerinden öğrenen küçük, cihaz içi iş türü modeli.
 
 TIKO
-• Mesaj kutusunun yanında yaşayan minik piksel bot. Tahmin ağırsa zorlanır, hafif model yetiyorsa baş sallar, cevap gelirken cevabın üstüne oturur, limit dolarken endişelenir. Metin okumaz, ayarlardan kapatılır.
+• Mesaj kutusunun yanında yaşayan küçük bir top kümesi. Tahmin ağırsa sararıp sıkışır, mesajın sığmayacaksa kızarıp açılır, cevap gelirken üstünde dalgalanır, uyurken yığılır. Metin okumaz, ayarlardan kapatılır.
 
 KURTARDIĞIN SU VE ENERJİ
 • Haftalık raporda, önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığı: damla, bardak, telefon şarjı. Hepsi aralıklı tahmin, kaynakları raporda.

@@ -1621,7 +1621,7 @@
     "message": "来源。每 token 能耗：Epoch AI，2025（GPT-4o，500 个输出 token ≈ 0.3 Wh）；Jegham et al.，2025，arXiv:2505.09598（Claude 3.7 Sonnet，300 个输出 token 0.95 Wh）。每 kWh 用水（冷却 + 发电）：Li et al.，2023，arXiv:2304.03271（美国平均 0.55 + 3.14 L/kWh）；Google，2025，arXiv:2508.15734（现场 1.15 L/kWh）；Jegham et al.（AWS 0.18 + 5.11 L/kWh）。对照值：公制滴 0.05 mL；茶匙 5 mL（US 21 CFR 101.9）；满浴缸 136 L（USGS）；手机充电 19 Wh（US EPA）；9 W LED ≈ 800 流明（US FTC）；把 1 L 水从 20 °C 加热到 100 °C 需要 93 Wh（c = 4.186 kJ/kg·K）。杯、瓶和桶为标称容量。"
   },
   "setTiko": {
-    "message": "显示 Tiko（消息框旁的小机器人）"
+    "message": "显示 Tiko（消息框旁有生命的小球）"
   },
   "tikoHint": {
     "message": "你好，我是 Tiko！如果我碍事，可以在扩展弹窗的“设置”里把我关掉。"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Tiko: mesaj kutusunun yanında yaşayan minik maskot (28 px). Çizim, sitedeki piksel Tiko'nun aynısıdır
-// (site/build/index.src.html); burada yalnızca yüz ifadeleri ve pozlar eklenir.
+// Tiko: mesaj kutusunun yanında yaşayan minik maskot (28 px). 0.17'den beri yüzsüz, canlı bir top kümesidir; sitedeki Tiko'nun aynısı
+// (site/build/index.src.html). Her duruş topların bir dizilişi ve bir ritmidir.
 // Ne yaptığına lib/tiko-state.js karar verir; bu dosya çizer ve hareket ettirir.
 //
 // Kurallar (hepsi testlerde denetlenir):
@@ -15,65 +15,35 @@
 
 import { initial, reduce, view, deadline } from "./tiko-state.js";
 
-const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a", B: "#7cc4f0" };
-const rects = (rows, x0 = 0, y0 = 0) => {
-  let o = "";
-  rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === "." || c === " ") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } });
-  return o;
+// Tiko 11 toptur: on mavi, bir sarı. Yüzü yoktur; canlılığı hareketinden gelir. Nokta dilindeki renkler onda da aynı anlama gelir:
+// mavi bilgi, sarı dikkat, kırmızı sığmaz (CSS: --c gövde, --a sarı top).
+// Her duruş bir diziliştir: 14 × 17 birimlik kutuda topların merkezleri. Sıra: sarı top, sonra üstten alta gövde. Duruş değişince
+// toplar yerlerine yay gibi gider (CSS geçişi); sitedeki Tiko da aynı dizilişi kullanır (site/build/index.src.html TIKO_BALLS).
+const TIKO_R = 1.66;
+const TIKO_BALLS = [[7, 6.1], [3.5, 9.15], [7, 9.15], [10.5, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [3.5, 15.25], [7, 15.25], [10.5, 15.25]];
+const ring = (r, cy = 9.6) => [[7, cy], ...Array.from({ length: 10 }, (_, i) => [7 + r * Math.sin((i / 10) * 2 * Math.PI), cy - r * Math.cos((i / 10) * 2 * Math.PI)])];
+const spread = (k, cy) => TIKO_BALLS.map(([x, y]) => [7 + (x - 7) * k, cy + (y - cy) * k]);
+const FORMS = {
+  // cevabın üstünde: alçak iki sıra, üstlerinden dalga geçer
+  sit: [[7, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [0, 15.25], [3.5, 15.25], [7, 15.25], [10.5, 15.25], [14, 15.25], [7, 12.2]],
+  // uyku: yere yığılır
+  sleep: [[14.6, 12.6], [1.75, 12.3], [5.25, 12.3], [8.75, 12.3], [-1.75, 15.3], [1.75, 15.3], [5.25, 15.3], [8.75, 15.3], [12.25, 15.3], [15.75, 15.3], [12, 12.3]],
+  // gönder: sarı top önde, gerisi kuyruk
+  fly: [[7, -3], [5.3, 0], [8.7, 0], [7, 3], [5.3, 6], [8.7, 6], [7, 9], [5.6, 11.6], [8.4, 11.6], [7, 14], [7, 16.4]],
+  // sevilme: kalp
+  pet: [[7, 1], [3.4, 5.6], [10.6, 5.6], [1.6, 8.6], [5.2, 8.6], [8.8, 8.6], [12.4, 8.6], [3.4, 11.6], [7, 11.6], [10.6, 11.6], [7, 14.8]],
+  // sığmayacak: toplar açılır, yol keser
+  stop: spread(1.3, 13.5),
+  dizzy: ring(5.4), dance: ring(5), party: ring(6.4, 8.6),
+  // gerinme: uzun sütun
+  stretch: [[7, 0.2], [5.3, 3], [8.7, 3], [5.3, 6.05], [8.7, 6.05], [5.3, 9.1], [8.7, 9.1], [5.3, 12.15], [8.7, 12.15], [5.3, 15.2], [8.7, 15.2]]
 };
-const dots = (c, ...pts) => pts.map(([x, y, w = 1, h = 1]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAL[c]}"/>`).join("");
-
-// Sitedeki Tiko ile aynı ızgara (14 × 17)
-const HEAD = [
-  "..KKKKKKKKKK..",
-  ".KOOOOOOOOOOK.",
-  ".KOHHOOOOOOOK.",
-  ".KOOOOOOOOOOK.",
-  ".KOOOOOOOOOOK.",
-  ".KPOKOOOOKOPK.",
-  ".KOOOKKKKOOOK.",
-  ".KOOOOOOOOOOK.",
-  "..KKKKKKKKKK.."];          // satır 2..10
-const BODY = [
-  "...KOOOOOOK...",
-  "...KOGGYROK...",
-  "...KOOOOOOK...",
-  "...KKKKKKKK..."];           // satır 11..14
-const ARM_L = ["KO", "KO", "KO", "KK"], ARM_R = ["OK", "OK", "OK", "KK"];
-const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-const LEG_B = ["...KKK..OK....", ".......KKK...."];
-// Otururken sallanan ayaklar (iki kare)
-const SIT_L = ["...KO..OK.....", "..KKK..KKK...."];
-const SIT_R = [".....KO..OK...", "....KKK..KKK.."];
-const MAIL = ["KKKKKKKK", "KKWWWWKK", "KWKWWKWK", "KWWKKWWK", "KKKKKKKK"];
-const EYES_OFF = dots("O", [2, 5, 4, 2], [8, 5, 4, 2]);
-// Sevilince kalpler, kutlamada konfeti (başın üstünde, ızgaranın dışına taşar)
-const HEART = [".R.R.", "RRRRR", ".RRR.", "..R.."], HEART_S = ["P.P", "PPP", ".P."];
-const CONFETTI = dots("Y", [-3, 1], [16, 3]) + dots("G", [15, -3], [-2, 7]) + dots("R", [2, -5], [12, -6]) + dots("B", [-4, -3], [17, 8]) + dots("P", [7, -7], [-1, 11]);
-
-const SVG = `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
-  <g class="lgA">${rects(LEG_A, 0, 15)}</g><g class="lgB">${rects(LEG_B, 0, 15)}</g><g class="lgL">${rects(SIT_L, 0, 15)}</g><g class="lgR">${rects(SIT_R, 0, 15)}</g>
-  <g class="body">
-    ${rects(BODY, 0, 11)}
-    <g class="head">
-      ${rects(HEAD, 0, 2)}
-      <g class="lt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
-      <g class="pupil">${dots("K", [3, 5, 2, 2], [9, 5, 2, 2])}${dots("W", [3, 5], [9, 5])}</g>
-      <g class="lid">${EYES_OFF}${dots("K", [3, 6, 2, 1], [9, 6, 2, 1])}</g>
-      <g class="happy">${EYES_OFF}${dots("K", [3, 6], [4, 5], [5, 6], [8, 6], [9, 5], [10, 6])}</g>
-      <g class="dz dzA">${EYES_OFF}${dots("K", [3, 5], [4, 6], [9, 5], [10, 6])}</g>
-      <g class="dz dzB">${EYES_OFF}${dots("K", [4, 5], [3, 6], [10, 5], [9, 6])}</g>
-      <g class="brW">${dots("K", [3, 4], [4, 3], [10, 4], [9, 3])}</g>
-      <g class="brS">${dots("K", [3, 3], [4, 4], [10, 3], [9, 4])}</g>
-      <g class="mFlat">${dots("O", [4, 7], [9, 7])}${dots("K", [4, 8, 6, 1])}</g>
-      <g class="mFrown">${dots("O", [4, 7], [9, 7])}${dots("K", [4, 9], [9, 9])}</g>
-      <g class="sweat">${dots("B", [13, 3, 1, 2])}</g>
-    </g>
-    <g class="armL">${rects(ARM_L, 1, 11)}</g><g class="armR">${rects(ARM_R, 11, 11)}</g>
-    <g class="mail">${rects(MAIL, 3, -7)}</g>
-  </g>
-  <g class="hrt"><g class="hA">${rects(HEART, 9, -5)}</g><g class="hB">${rects(HEART_S, 1, -3)}</g></g>
-  <g class="cf">${CONFETTI}</g></svg>`;
+FORMS.yawn = FORMS.stretch;
+const u = (x) => Math.round(x * 100) / 100;
+const place = (list) => list.map(([x, y], i) => `translate(${u(x)}px, ${u(y)}px)`);
+const FORM_CSS = place(TIKO_BALLS).map((t, i) => `.b${i} { transform: ${t}; --i: ${i}; --h: ${u((15.25 - TIKO_BALLS[i][1]) / 9.15)}; }`).join("\n") + "\n" +
+  Object.entries(FORMS).map(([k, list]) => place(list).map((t, i) => `.p-${k} .b${i} { transform: ${t}; }`).join(" ")).join("\n");
+const SVG = `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false"><g class="grp">${TIKO_BALLS.map((_, i) => `<g class="b b${i}"><circle r="${TIKO_R}"/></g>`).reverse().join("")}</g></svg>`;
 
 const W = 28, H = 34;             // ızgara × 2 px
 const SPRING_K = 170, SPRING_C = 24; // yay: hafifçe geç kalır, taşmadan oturur (sönüm oranı ≈ 0,92)
@@ -89,127 +59,98 @@ const CSS = `
 /* Altında sohbet yazısı ya da düğme var: saydamlaşır ve tıklamayı geçirir */
 .mv.ghost .tk { opacity: .32; }
 .mv.ghost .hit { pointer-events: none; }
-.tk { position: absolute; inset: 0; transform-origin: 50% 100%; --lx: 0; --ly: 0; transition: opacity .16s linear; }
+.tk { position: absolute; inset: 0; transform-origin: 50% 100%; --lx: 0; --ly: 0; transition: opacity .16s linear; --c: #1d4dff; --a: #ffd02f; }
 .sh { position: absolute; left: 4px; right: 4px; bottom: -2px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.18); }
 .sp { position: absolute; inset: 0; transform-origin: 50% 100%; }
-svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: crispEdges; overflow: visible; transform-origin: 50% 100%; pointer-events: none; }
+svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 .6px rgba(255,255,255,.75)); overflow: visible; transform-origin: 50% 100%; pointer-events: none; }
 /* Yalnızca gövde tıklanabilir */
 .hit { position: absolute; left: 2px; right: 2px; top: 4px; bottom: 0; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dragging .hit { cursor: grabbing; }
-.zz { display: none; position: absolute; right: -8px; top: -7px; font: 700 9px/1 ui-monospace, Consolas, monospace; color: #8a8478; }
-.lgB, .lgL, .lgR, .happy, .dz, .brW, .brS, .mFlat, .mFrown, .sweat, .mail, .hrt, .cf { display: none; }
+.f-strain, .f-worry { --c: #ffd02f; --a: #1d4dff; }
+.f-alarm { --c: #ff4b2b; }
+.p-sleep { --c: #6f8bff; }
+.b { transition: transform .5s cubic-bezier(.3, 1.45, .5, 1); transition-delay: calc(var(--i) * 12ms); }
+.b circle { fill: var(--c); transition: fill .35s; transform-box: fill-box; transform-origin: 50% 50%; }
+.b0 circle { fill: var(--a); }
+${FORM_CSS}
 
-/* Her zaman: hafif soluma, anten ışığı, göz kırpma (sitedeki Tiko ile aynı) */
-.body { animation: bob 1.1s steps(1) infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.5px); } }
-.lt { animation: lt 1.6s steps(1) infinite; }
-@keyframes lt { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.pupil { transform: translate(calc(var(--lx) * 1px), calc(var(--ly) * 1px)); transition: transform .12s steps(2); }
-.lid { opacity: 0; animation: blink 4.2s steps(1) infinite; }
-@keyframes blink { 0%, 93%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
-@keyframes fa { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes fb { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+/* Her zaman: her top kendi ritminde nefes alır ve hafifçe gezinir (süreler farklı: hareket hiç aynı kareye dönmez) */
+.b circle { animation: br 2.7s ease-in-out infinite, dr 4.3s ease-in-out infinite; animation-delay: calc(var(--i) * -.41s), calc(var(--i) * -.77s); }
+@keyframes br { 0%, 100% { scale: 1; } 50% { scale: .88; } }
+@keyframes dr { 0%, 100% { translate: 0 0; } 25% { translate: .22px -.18px; } 50% { translate: -.05px .22px; } 75% { translate: -.24px -.08px; } }
+.b0 circle { animation: br 2.7s ease-in-out infinite, bnc 2.1s cubic-bezier(.4, 0, .6, 1) infinite; }
+@keyframes bnc { 0%, 62%, 100% { translate: 0 0; } 74% { translate: 0 -1.7px; } 86% { translate: 0 0; } 92% { translate: 0 -.4px; } }
+.grp { transform-origin: 7px 17px; transform: skewX(calc(var(--lx) * -7deg)); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
 
-/* Boşta: etrafa bakınır */
-.p-stand .pupil { animation: look 9s steps(1) infinite; }
-@keyframes look { 0%, 18%, 46%, 74%, 100% { transform: translate(0, 0); } 20%, 34% { transform: translate(-1px, 0); } 48%, 60% { transform: translate(1px, 0); } 76%, 84% { transform: translate(0, -1px); } }
-/* Yazarken: süzülür */
+/* Boşta: ara ara bir yana eğilip bakınır */
+.p-stand .grp { animation: look 9s ease-in-out infinite; }
+@keyframes look { 0%, 16%, 44%, 72%, 100% { transform: skewX(0); } 20%, 34% { transform: skewX(9deg); } 48%, 62% { transform: skewX(-9deg); } 76%, 86% { transform: scale(.94, 1.08); } }
+/* Yazarken: süzülür, içinden dalga geçer */
 .p-hover .sp { animation: hov 1.5s ease-in-out infinite; }
 @keyframes hov { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(-4px); } }
 .p-hover .sh { animation: hovs 1.5s ease-in-out infinite; }
 @keyframes hovs { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.7); opacity: .55; } }
-.p-hover .lt { animation-duration: .5s; }
-/* Cevabın üstünde: oturur, ayak sallar, arada başını eğip okur */
-.p-sit .lgA, .p-sit .sh { display: none; }
-.p-sit .lgL { display: inline; animation: fa 1s steps(1) infinite; }
-.p-sit .lgR { display: inline; animation: fb 1s steps(1) infinite; }
-.p-sit .head { animation: dip 5.4s steps(1) infinite; }
-@keyframes dip { 0%, 64%, 100% { transform: translateY(0); } 66%, 90% { transform: translateY(1px); } }
-.f-read .pupil { animation: read 2.4s steps(1) infinite; }
-@keyframes read { 0% { transform: translate(-1px, 1px); } 34% { transform: translate(0, 1px); } 67% { transform: translate(1px, 1px); } }
-.up .pupil { animation: none; transform: translate(0, -1px); }
-/* Gönder: mesajı (zarfı) kaldırıp yukarı uçar */
+.p-hover .b circle { animation: wav 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.13s); }
+@keyframes wav { 0%, 100% { translate: 0 .35px; scale: 1; } 50% { translate: 0 -.55px; scale: .9; } }
+/* Cevabın üstünde: toplar sırayla kalkıp iner, okur gibi soldan sağa */
+.p-sit .sh { display: none; }
+.p-sit .b circle { animation: rdg 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * .11s); }
+@keyframes rdg { 0%, 55%, 100% { translate: 0 0; } 25% { translate: 0 -1.5px; } }
+.p-sit.up .grp { transform: scale(.95, 1.14); }
+/* Gönder: sarı top önde, gerisi kuyruk olup yukarı uçar */
 .p-fly .sp { animation: fly .85s cubic-bezier(.45, 0, .85, .45) forwards; }
 @keyframes fly { 0% { transform: translateY(0) scale(1, 1); opacity: 1; } 16% { transform: translateY(1px) scale(1.16, .8); opacity: 1; } 38% { transform: translateY(-12px) scale(.9, 1.16); opacity: 1; } 100% { transform: translateY(-84px) scale(.9, 1.16); opacity: 0; } }
+.p-fly .b { transition-duration: .22s; transition-delay: calc(var(--i) * 9ms); }
 .p-fly .sh { opacity: 0; }
-.p-fly .mail { display: inline; }
-.p-fly .armL, .p-dance .armL { transform: translate(-1px, -4px); }
-.p-fly .armR, .p-dance .armR, .p-nod .armR { transform: translate(1px, -4px); }
-/* Cevap bitti: alkış / gerinme / "oh be" */
-.p-clap .armL { animation: cl .24s steps(1) infinite; }
-.p-clap .armR { animation: cr .24s steps(1) infinite; }
-@keyframes cl { 0%, 100% { transform: translate(-1px, -4px); } 50% { transform: translate(1px, -4px); } }
-@keyframes cr { 0%, 100% { transform: translate(1px, -4px); } 50% { transform: translate(-1px, -4px); } }
+/* Cevap bitti: sevinçle açılıp kapanır / gerinir / "oh be" diye yayılır */
 .p-clap .sp { animation: hop .45s ease-out infinite; }
-.p-stretch .sp, .p-yawn .sp { animation: str 1.3s ease-in-out both; }
-@keyframes str { 0%, 100% { transform: scale(1, 1); } 30%, 65% { transform: scale(.9, 1.16); } }
-.p-stretch .armL, .p-yawn .armL { animation: sal 1.3s steps(1) both; }
-.p-stretch .armR, .p-yawn .armR { animation: sar 1.3s steps(1) both; }
-@keyframes sal { 0%, 100% { transform: none; } 20%, 75% { transform: translate(-1px, -4px); } }
-@keyframes sar { 0%, 100% { transform: none; } 20%, 75% { transform: translate(1px, -4px); } }
-.p-phew .armR { animation: wipe .6s steps(1) 3; }
-@keyframes wipe { 0%, 100% { transform: translate(0, -5px); } 50% { transform: translate(-1px, -6px); } }
-.p-phew .sweat { display: inline; animation: fling .6s steps(3) 3; }
-@keyframes fling { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(2px, -2px); opacity: 0; } }
+.p-clap .grp { animation: pop .45s ease-out infinite; }
+@keyframes pop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.14, 1.1); } }
+.p-phew .grp { animation: phew 1.3s ease-in-out both; }
+@keyframes phew { 0%, 100% { transform: scale(1); } 25% { transform: scale(.9, 1.14); } 60%, 80% { transform: scale(1.16, .8); } }
 /* Tepkiler */
-.p-wave .armR { animation: wv .36s steps(1) 3; }
-@keyframes wv { 0%, 100% { transform: translate(1px, -4px); } 50% { transform: translate(1px, -2px); } }
-.p-wave .sp { animation: hop .36s ease-out 1; }
-.p-nod .head { animation: nod .5s steps(1) 3; }
-@keyframes nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
-.p-dizzy .sp { animation: sway .7s ease-in-out infinite; }
-@keyframes sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
-.p-dance svg { animation: flip .6s steps(1) 3; }
-@keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
+.p-wave .b0 circle { animation: jmp .42s cubic-bezier(.3, 0, .5, 1) 3; }
+@keyframes jmp { 0%, 100% { translate: 0 0; } 45% { translate: 0 -5px; } }
+.p-wave .grp { animation: sq .42s ease-in-out 3; }
+@keyframes sq { 0%, 100% { transform: scale(1.06, .92); } 45% { transform: scale(.97, 1.05); } }
+.p-nod .grp { animation: nod .5s ease-in-out 3; }
+@keyframes nod { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1, .82); } }
+.p-dizzy .grp { transform-origin: 7px 9.6px; animation: spin 1.3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.p-dance .grp { transform-origin: 7px 9.6px; animation: spin 1.8s ease-in-out infinite; }
 .p-dance .sp { animation: hop .3s ease-out 6; }
-.p-dance .lt { animation-duration: .2s; }
-/* Uyku */
+/* Uyku: yığılır, ağır ağır nefes alır */
+.zz { display: none; position: absolute; right: -8px; top: 3px; font: 700 9px/1 ui-monospace, Consolas, monospace; color: #8a8478; }
 .m-sleep .zz { display: block; }
 .p-sleep .zz { animation: zz 2.4s steps(4) infinite; }
 @keyframes zz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5px, -10px); opacity: 0; } }
-.p-sleep .body { animation: bob 3s steps(1) infinite; }
-.p-sleep .lt { animation: none; opacity: .25; }
+.p-sleep .b { transition-duration: 1.1s; transition-timing-function: cubic-bezier(.4, 0, .5, 1); }
+.p-sleep .b circle { animation: br 4.6s ease-in-out infinite; animation-delay: 0s; }
 
-/* Yüzler */
-.f-closed .lid, .f-strain .lid, .f-relief .lid { animation: none; opacity: 1; }
-.f-happy .happy { display: inline; }
-.f-dizzy .dz { display: inline; }
-.f-dizzy .dzA { animation: fa .3s steps(1) infinite; }
-.f-dizzy .dzB { animation: fb .3s steps(1) infinite; }
-.f-strain .brS, .f-strain .mFlat, .f-strain .sweat { display: inline; }
-.f-strain .sp { animation: shk .16s steps(2) infinite; }
-@keyframes shk { 0%, 100% { transform: translateX(-.5px); } 50% { transform: translateX(.5px); } }
-.f-strain .sweat { animation: drip 1.2s steps(4) infinite; }
-.f-worry .brW, .f-worry .mFrown, .f-worry .sweat { display: inline; }
-.f-worry .sweat { animation: drip 2s steps(4) infinite; }
-@keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
-
-/* Sevilme: gözler kapanır, gövde yumuşakça sallanır, kalpler süzülür */
-.f-love .happy { display: inline; }
-.p-pet .sp { animation: purr .4s ease-in-out 4; }
-@keyframes purr { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, .94); } }
-.p-pet .hrt { display: inline; }
-.p-pet .hA { animation: rise 1.6s ease-out both; }
-.p-pet .hB { animation: rise 1.6s ease-out .3s both; }
-@keyframes rise { 0% { transform: translateY(2px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
-/* Kutlama (limit yenilendi): kollar havada zıplar, konfeti saçılır */
-.p-party .armL { transform: translate(-1px, -4px); } .p-party .armR { transform: translate(1px, -4px); }
+/* Zorlanma: sıkışır ve titrer · endişe: çöker, ağır nefes alır */
+.f-strain .grp { transform: scale(1.12, .84); animation: none; }
+.f-strain .b circle { animation: shk .17s linear infinite; animation-delay: calc(var(--i) * -.03s); }
+@keyframes shk { 0%, 100% { translate: -.22px 0; } 50% { translate: .22px .1px; } }
+.f-worry .grp { transform: scale(1.06, .92); }
+.f-worry .b circle { animation-duration: 1.5s, 2.4s; }
+/* Dur: mesaj sığmayacak. Toplar açılır ve nabız gibi atar */
+.p-stop .b circle { animation: hrt 1.1s ease-in-out infinite; animation-delay: 0s; }
+@keyframes hrt { 0%, 45%, 100% { scale: 1; } 12% { scale: 1.16; } 24% { scale: .98; } 34% { scale: 1.1; } }
+/* Sevilme: kalp olur · kutlama (limit yenilendi): halka olup döner, renkler karışır */
+.p-pet .grp { transform-origin: 7px 9px; animation: beat .62s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.13); } }
+.p-party .grp { transform-origin: 7px 8.6px; animation: spin 1.5s linear infinite; }
 .p-party .sp { animation: hop .44s ease-out 5; }
-.p-party .cf { display: inline; transform-origin: 7px 6px; animation: burst .72s ease-out 3; }
-@keyframes burst { 0% { transform: scale(.3); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
-.p-party .lt { animation-duration: .18s; }
-/* Dur: mesaj sığmayacak. İki kol havada, kaşlar kalkık; ara ara "hey!" diye sallanır */
-.f-alarm .brW, .f-alarm .mFrown { display: inline; }
-.p-stop .armL { transform: translate(-1px, -4px); } .p-stop .armR { transform: translate(1px, -4px); }
-.p-stop .sp { animation: halt 1.8s steps(1) infinite; }
-@keyframes halt { 0%, 70%, 100% { transform: translateX(0); } 76%, 88% { transform: translateX(-1px); } 82%, 94% { transform: translateX(1px); } }
-.p-stop .lt { animation-duration: .35s; }
-/* İmleç yakındayken ona bakar (yalnızca Tiko'nun kendi konumuyla hesaplanır, sayfadan ölçüm yok) */
-.ptr .pupil { animation: none !important; transform: translate(calc(var(--mx) * 1px), calc(var(--my) * 1px)); }
+.p-party .b:nth-child(3n) circle { fill: #ffd02f; } .p-party .b:nth-child(3n+1) circle { fill: #ff4b2b; }
+/* İmleç yakındayken ona doğru uzanır: üstteki toplar daha çok (yalnızca Tiko'nun kendi konumuyla hesaplanır, sayfadan ölçüm yok) */
+.b { translate: 0 0; }
+.ptr .b { translate: calc(var(--mx) * (.35px + var(--h) * 1.5px)) calc(var(--my) * (.2px + var(--h) * .9px)); }
+.ptr .p-stand .grp { animation: none; }
+.b { transition-property: transform, translate; }
 /* Hızlı yazınca heyecanlanır */
 .fast .p-hover .sp { animation-duration: .7s; }
-.fast .lt { animation-duration: .22s !important; }
+.fast .b circle { animation-duration: .5s !important; }
 
 /* Baloncuk: tıklanamaz, sayfanın önüne geçmez */
 .bub { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; background: #0d0e16; color: #fff;
@@ -224,7 +165,6 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 /* Hareket azaltma: kıpırdamayan küçük ikon */
 .rm { transform: scale(.75); }
 .rm, .rm *, .rmv, .rmv .bub { animation: none !important; transition: none !important; }
-.rm .hrt, .rm .cf { display: none !important; }
 @media print { .mv { display: none; } }
 `;
 

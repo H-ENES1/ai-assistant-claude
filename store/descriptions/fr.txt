@@ -25,7 +25,7 @@ IL APPREND SUR VOTRE APPAREIL
 • Un petit modèle de tâches sur l’appareil qui apprend de vos corrections.
 
 TIKO
-• Un petit robot en pixels qui vit à côté de la zone de message. Il peine quand la prévision est lourde, hoche la tête quand un modèle plus léger suffit, s’assoit sur la réponse pendant qu’elle arrive et s’inquiète quand votre limite se remplit. Il ne lit aucun texte et se désactive dans les paramètres.
+• Un petit groupe de billes vivantes à côté de la zone de message. Il jaunit et se resserre quand un message est lourd, rougit et s’écarte quand il ne tient pas, ondule sur la réponse pendant qu’elle arrive et s’empile pour dormir. Il ne lit aucun texte et se désactive dans les paramètres.
 
 L’EAU ET L’ÉNERGIE ÉCONOMISÉES
 • Dans le rapport hebdomadaire : l’équivalent en eau et en énergie du calcul évité sur les messages où vous êtes passé au réglage plus léger suggéré, en gouttes, verres et recharges de téléphone. Uniquement des estimations avec fourchettes ; les sources sont dans le rapport.
