@@ -306,3 +306,30 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Testler:** `tests/models56.test.mjs` (59, `npm test` içinde), `tests/models56.e2e.cjs` (16, `npm run e2e` içinde). `tests/ext-copy.cjs`: tarayıcı testleri ve ekran görüntüleri kampanya tarihleri çıkarılmış kopyada çalışır, sonuç güne bağlı değildir. Site motoru (`entry.js`) kampanyasız olağan değeri gösterir.
 - **Site kararı (22.12.2026):** kullanıcı "Nokta" sitesini seçti (PR #18). SSS 14 soru (`q14`: 5.6 desteği). Demodaki plan listesinde Ultra yok, çünkü doğrulanmış Ultra'da 5 saatlik limit yok ve sayfa 5 saatlik limiti anlatıyor. Diğer örnekler yayında değil: `bes-site`, `hava`.
 - **Okuma yarışı düzeltildi** (`background.js saveUsage`): gönderimden önce başlayan bir kullanım okuması, cevap akışından gelen daha yeni yüzdeyi eskisiyle ezebiliyordu (e2e'de ara sıra kırmızı çıkan "akıştan kullanım birleştirildi" kontrolünün nedeni). Artık okuma başlangıç zamanı (`at`) taşınır.
+
+## 0.15.0 (22–23.12.2026) — Tahmin aralığı
+- **Neden:** aralık 10–25 kat genişti ve ilk tahminler 4–5 kat fazlaydı. Kullanıcının gerçek yedeği (16 ölçüm) ve gerçek Claude cevaplarıyla (WildBench, AlpacaEval) incelendi. Ayrıntı ve tekrar: `tests/length/OKU.md`.
+- **Plan önselleri** (`PLAN_CAPS`): yayımlanmış ölçümlerden; kaynaklar kodun üstünde. Pro 5 saatlik limit HÂLÂ belirsiz: tek gerçek yedek ≈ 6M'yi işaret ediyor (%95: 2–30M), önsel 14M. Yeni gerçek yedek geldikçe güncelle.
+- **Cevap uzunluğu** `lib/length.js` + `LENGTH`: istem özellikleri (yalnızca sayılar), istenen uzunluk, önceki cevaplar. "Bunu çevir" → bir önceki cevabın ya da ekin uzunluğu.
+- **Kalibrasyon şeması 2:** ölçüm zincirleri (`ch`), önsel–ölçüm çelişkisi (`posterior`), kişisel oynaklık (`outVar`). Taşımada eski `out`/`iv`/`ivOut`/`k`, `v1` altında durur; k'nın paydasından hayali arama payı çıkarılır.
+- **Aykırı değer kuralı** mesajın GERÇEKLEŞEN maliyetine göre (önceden yalnızca tahmine göreydi; pahalı araçlı işler atılıyordu).
+- **Uzun cevap:** bitiş süresi son hareketten sayılır (`TURN_IDLE_MS` 10 dk, `TURN_MAX_MS` 3 saat). Eskiden 10. dakikada bırakılıyordu.
+- **Araçlı sohbet:** `summarizeConversation().turns` + `toolFromTurns`; oynaklık (σ 1,1) varsayım. Web aramasında okunan sayfalar sohbet verisinde yok: o mesajdan k öğrenilmez (`unseen`).
+- **Özetlenen sohbet** (`compactionIndex`): özetten öncesi sayılmaz. Tek parça > 1M token sayılmaz; toplam `capHistory` ile pencereye iner.
+- **Kuruluş ve plan** (`usage.js pickOrg`, `page.js activeOrgId`, `background.js adoptOrg`): sayfanın kullandığı kuruluş → saklanmış ücretli → ilk ücretli; plan 6 saatte bir yeniden okunur. Kullanımı yazan her iş `inUsageQueue`'dan geçer. Bu bölüm ile dev parça / web araması fikri, kullanıcının getirdiği ayrı bir yamadan (Claude, 22.12.2026) alındı.
+- Hap artık "≈ X, en çok Y" yazar; tam aralık kartta. `/code` sayfasında hap yok. Sayfa değişikliği bekleyen hesabı geri itmez (`schedule(ms, keep)`).
+- **Testler:** `narrow.test.mjs`, `plan.test.mjs`, `uzun-is.e2e.cjs`. `report.test.mjs` saat dilimini kendisi sabitler (UTC'de kırılıyordu).
+- **Bilinmeyenler:** (1) Yeni sohbetin ilk mesajında kişisel sistem metni (bellek, beceriler) önbellekte değilse maliyet görünenden büyüktür; gerçek yedekteki üç %1 artışın ikisi ilk mesajdaydı, veri az. (2) Ücretsiz planda kanca gönderimi görmüyorsa kullanım hiç okunamıyor olabilir; gerçek ücretsiz hesapta dene. (3) Haftalık raporun "aralıkta kaldı" sayısı ±1 yuvarlama payı içerir; pencere yalnızca karar verdiren ölçümleri sayar.
+
+## 0.16.0 (23.12.2026) — Ücretsiz plan, daha dar aralık, dolum bildirimi
+- **Yeni arayüzün akışı** (`inject/hook.js` readTimeline): `ConversationService/StreamTimeline`, Connect çerçeveleri (ikili ya da base64 SSE). Yalnızca küçük, sıkıştırılmamış çerçeve ayrıştırılır; "5h"/"7d" etiketi aranır, alan numarasına güvenilmez. Cevap metni (sıkıştırılmış) AÇILMAZ. Yöntem Claude Monitor'dan (MIT, NOTICE).
+- **Ücretsiz plan ölçümü** (`content.js` onLimits, streamAfter, preUsage): "önce" = son akış değeri; pencere yenilenmişse %0 kabul edilir ve yenilenme zamanı ≈ gönderim + 5 saat olmalıdır (`fresh`). Eski akış değeri yenisini ezmez (`mergeSseNow` pick). **Gerçek ücretsiz hesapta denenmedi.**
+- **Cevap uzunluğu:** `length.js` CONCEPTS (TR + EN), `forecast.js` LENGTH.v (mesaja göre belirsizlik, `lengthSd`). Katsayıları elle değiştirme; `tests/length/fit.py`. Tek istisna `s_fact`, `s_calc`, `s_mini` (tek bilgi / hesap / küçük metin, `length.js shortAsk`): veri az olduğu için ağırlıkları elle seçildi, dayanağı OKU.md'de.
+- **Kalan limitle kaç mesaj** (`capacity`, `messagesThatFit`): n mesajın toplamı %80 olasılıkla sığmalı. Temsilci görevlerin metni var (`text`); metinsiz bırakılırsa bütün türler aynı sayıyı verir (0.15'te olan hata).
+- **Dolum bildirimi:** `report.js etaAlert` (≥ %50, 1 saat içinde, yenilenmeden ≥ 20 dk önce; pencere başına bir kez).
+- **Süre kaydı** `t1`, `t2` (sends): düşünme payını süreden ölçme fikri için veri toplanıyor, tahminde KULLANILMIYOR.
+- **Haftalık → 5 saatlik** bağ `WEEK_LINK` 0,7 varsayım. Pro 5 saatlik önsel 14M → 12M.
+- **Denenip bırakılan:** "Hızlı ayar" (geçmiş sohbetlerden öğrenme) ve "kısa cevap iste" ipucu; nedenleri `tests/length/OKU.md`.
+- Testler: `ucretsiz.e2e.cjs`.
+- **Site, telefon:** Chrome, taşan bir yazı yüzünden sayfayı uzaklaştırıyor, `innerHeight` 2,5 kat okunuyor ve noktalar eziliyordu (883a07e'de vardı). Çözüm: `main { overflow-x: clip }` + `viewH()`. Telefonda "Chrome'a ekle" yerine "Bilgisayarıma gönder" (`U().mob`, paylaşım menüsü ya da kopyalama). `site-test.cjs` ikisini de denetler.
+- **Videolar** (`site/build/video/nokta/`): sayılar elle yazılmaz; motor değişince `node site/build/video/nokta/veri.mjs`, sonra `kaydet.cjs` ve `kapak.cjs`.

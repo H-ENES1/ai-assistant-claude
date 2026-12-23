@@ -10,7 +10,7 @@ claude.ai için ücretsiz bir tarayıcı eklentisi: yazdığın mesajın 5 saatl
 
 [English README](README.md) · [Web sitesi](https://h-enes1.github.io/ai-assistant-claude/) · [Sürümler](https://github.com/H-ENES1/ai-assistant-claude/releases)
 
-Sürüm 0.14.0 · [GNU AGPL-3.0-or-later](LICENSE)
+Sürüm 0.16.0 · [GNU AGPL-3.0-or-later](LICENSE)
 
 <a href="https://h-enes1.github.io/ai-assistant-claude/"><img src="site/video/kapak-tr.jpg" alt="Tanıtım videosunun kapağı. Tıklayınca 56 saniyelik video ve canlı demo olan web sitesi açılır." width="720"></a>
 
@@ -23,6 +23,27 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 
 © 2026 Hayrettin Enes Karalı. [GNU AGPL-3.0-or-later](LICENSE) ile açık kaynak: okuyabilir, çalıştırabilir, değiştirebilir ve paylaşabilirsin; değiştirilmiş sürüm dağıtırsan aynı lisansla ve kaynak koduyla yayımlamalı, telif bildirimini korumalısın. **"Token Tahmini" / "Token Forecast" adı ve logo lisans dışındadır** ([NOTICE](NOTICE)). Bu proje Anthropic ile bağlantılı değildir.
 
+
+## 0.16.0'da yeni
+
+- **Ücretsiz plan desteği.** Ücretsiz hesaplarda claude.ai kullanım yüzdesini yalnızca cevabın içinde, yeni bir akış biçimiyle yolluyor. Eklenti artık onu okuyor: kalan limit, "sığmaz" uyarısı ve öğrenme ilk cevaptan sonra çalışır. Sahte sayfada denendi, gerçek bir ücretsiz hesapta henüz denenmedi: seninkinde yüzde çıkmıyorsa bize yaz.
+- **Kısa sorularda daha dar aralık.** Cevap uzunluğu modeli artık ne istediğine bakıyor (açıklama, makale, sınıflandırma, kod …; Türkçe ve İngilizce) ve aralığın genişliği mesaja göre değişiyor. Gerçek sohbetlerde uzunluk aralığı 5,1 kattan 3,8 kata indi, tutma oranı %80'de kaldı.
+- **Tek bilgi, tek hesap, tek şiir.** "… kim yazdı?" ya da "şu denklemi çöz" gibi isteklerde eski model 2–2,6 kat uzun cevap bekliyordu. 76 gerçek cevapta aralık gerçek uzunluğu artık yaklaşık %90 oranında içeriyor; önceden yarısıydı.
+- **"Kalan limitinle" listesi** artık her mesajın en kötü hâlini değil, toplamı hesaplıyor ve her iş için gerçekçi bir örnek kullanıyor.
+- **"18:40'ta dolacak."** Bu hızla 5 saatlik limit bir saat içinde dolacaksa saatiyle birlikte tek bir bildirim gelir.
+- Haftalık limitten öğrenilen, 5 saatlik tahmine de yarıyor.
+
+## 0.15.0'da yeni
+
+Bu sürümün tek konusu var: daha dar ve daha sık tutan bir aralık.
+
+- **Limit büyüklükleri yayımlanmış ölçümlerden başlıyor**, kaba tahminden değil. Eski Pro değeri 4–5 kat küçüktü; ilk tahminler bu yüzden 4–5 kat fazla çıkıyordu.
+- **Yeni cevap uzunluğu modeli:** gerçek Claude cevaplarından bulundu. İstenen uzunluğu ("500 kelime"), kısa çevirileri ve sohbetteki önceki cevapların uzunluğunu hesaba katar.
+- **Hayali web araması kalktı.** Araştırmaya benzeyen her mesaja, hem tahminde hem öğrenmede, 25.000 token ekleniyordu.
+- **Uzun süren, araç kullanan cevaplar artık ölçülüyor.** Eski sürümler 10. dakikada bırakıyor ya da sonucu "aykırı" diye atıyordu; en pahalı mesajlardan hiçbir şey öğrenilmiyordu. Sohbetin son cevapları araç kullandıysa tahmin artık bunu bekler.
+- **Doğru plan.** Birden çok kuruluşu olan hesap (örneğin kişisel ve Team) "Ücretsiz" sanılabiliyordu. Eklenti artık sayfanın kullandığı kuruluşu okur; pencerede planın yazar.
+- **Özetlenen sohbetler:** claude.ai eski mesajları özetle değiştirdiyse o mesajlar artık sayılmaz.
+- Eski ölçümlerin duruyor; içlerindeki hayali arama maliyeti çıkarılır.
 
 ## 0.14.0'da yeni
 
@@ -93,10 +114,11 @@ limit %  = k_plan × maliyet   (yoğun saatte ayrı öğrenilen k)
 ```
 
 - **Token sayımı:** TR / EN / kod için ayrı katsayılar.
-- **Cevap uzunluğu:** Log-normal; iş türü başına CASTILLO veri setinden öğrenilen katsayılar.
+- **Cevap uzunluğu:** Log-normal; [WildBench](https://github.com/allenai/WildBench) ve [AlpacaEval](https://github.com/tatsu-lab/alpaca_eval) içindeki gerçek Claude cevaplarından bulunan katsayılar (yöntem: `tests/length/OKU.md`). İş türünü, mesajının uzunluğunu ve sözlerini, önceki cevapların uzunluğunu kullanır.
+- **Plan limitleri:** Başlangıç değerleri yayımlanmış ölçümlerden gelir (kaynaklar `lib/forecast.js` içinde); kendi ölçümlerin onların yerini alır.
 - **İş türü:** Kurallar (12 tip, TR+EN) puan üretir; öğrenen model bu puanları ve kelime/karakter özelliklerini birlikte kullanır (`lib/learn.js`, ağırlıklar `lib/learn-weights.js`, eğitim `tests/ml/train.mjs`).
-- **Belirsizlik:** Monte Carlo (800 örnek, tekrarlanabilir).
-- **Kalibrasyon:** k için Gamma-Poisson, cevap uzunluğu için hiyerarşik normal; aykırı değer filtresi, 45 günlük yarı ömür.
+- **Belirsizlik:** Monte Carlo (1.200 örnek, tekrarlanabilir).
+- **Kalibrasyon:** k için mesaj zincirleri üzerinde Gamma-Poisson (tam yüzdeye yuvarlama zincir başına bir kez girer), cevap uzunluğu için hiyerarşik normal; aykırı değer filtresi, 45 günlük yarı ömür.
 - **Ölçüm:** claude.ai mesajı bir Web Worker'dan gönderdiği için asıl yol sayfa yapısıdır (son kullanıcı mesajı değişti = gönderim; ondan sonra gelen cevap durdu = bitti). Kullanım gönderim anında ve cevaptan 4 sn ve 30 sn sonra okunur.
 
 ## Ölçülen doğruluk (dürüst sayılar)
@@ -104,8 +126,8 @@ limit %  = k_plan × maliyet   (yoğun saatte ayrı öğrenilen k)
 | | Kurallar | Kurallar + öğrenen model |
 |---|---|---|
 | İş türü, test 2 (120 gündelik mesaj, hiç bakılmadan yazıldı) | %64 | %88 |
-| İş türü, test 1 (120 mesaj; eğitim verisi genişletilirken görüldü) | %61 | %90 |
-| İş türü, **kör set 4** (350 mesaj, 250 Türkçe + 100 İngilizce; kodu ve diğer testleri hiç görmeyen alt ajanlar yazdı; 12.11.2026) | %41 | **%49** |
+| İş türü, test 1 (120 mesaj; eğitim verisi genişletilirken görüldü) | %62 | %82 |
+| İş türü, **kör set 4** (350 mesaj, 250 Türkçe + 100 İngilizce; kodu ve diğer testleri hiç görmeyen alt ajanlar yazdı; 12.11.2026) | %41 | **%46** |
 | Tehlikeli hata (zor işi hafif tip sanmak), iki test | 16 | 4 |
 | Doğru Haiku önerisi / yanlış Haiku önerisi (iki test) | 32/80 · 0 | 66/80 · 1 |
 | Öneri test seti (60 prompt): uygunluk · gerekenden hafif | %100 · 0 | %100 · 0 |
@@ -120,7 +142,9 @@ Eğitim ve test mesajlarını da proje yazdı; gerçek kullanıcı mesajlarıyla
 
 ## Denetim ve kalite ölçümleri
 
-- **Tahmin aralığı sana göre ayarlanır** (`npm run stress`, 120 yapay kullanıcı × 120 mesaj, hedef %80): normal kullanıcıda kapsama %78'de kalırken aralık 11,2 kattan 9,9 kata iner; düzenli kullanıcıda 11,4 kattan 5,2 kata (kapsama %90 → %87); oynak kullanıcıda kapsama %58'den %73'e çıkar; limit yarıya inince %75 → %76. Kullanıcılar yapay, gerçek hesapta ölçülmedi.
+- **Tahmin aralığı sana göre ayarlanır** (`npm run stress`, 80 yapay kullanıcı × 120 mesaj, hedef %80): normal kullanıcıda aralık gerçeği %78 kapsar ve 7,0 kat geniştir (ayar olmasa %66); düzenli kullanıcıda %89 ve 3,9 kat; oynak kullanıcıda %66 ve 11,5 kat; limit yarıya inince %73. Genişlik çoğunlukla kısa sorulardan gelir: cevap uzunluğu değişir ama harcama zaten çok küçüktür. Kullanıcılar yapay, gerçek hesapta ölçülmedi.
+- **0.14 ile 0.16 yarışı** (150 sanal Pro kullanıcı, gerçek mesaj ve cevap uzunlukları, `tests/length/yaris.mjs`): pahalı mesajlarda 25. mesajdan sonra aralık 3,9 → 2,4 kat, tutma %71 → %83; kısa sorularda 12,4 → 6,0 kat, %70 → %79. Gerçek limitin varsayılanın yarısıysa ilk on mesajda tutma %62–73'te kalır, sonra düzelir.
+- **İlk gerçek hesap** (22.12.2026, tek Pro kullanıcı, 16 ölçülen mesaj): gerçek harcama %3, eski tahminlerin toplamı %10,7, aynı veriyle yeniden oynatılan yeni motorun toplamı %1,7; aralık 29 kattan 6,9 kata indi. On altı mesaj doğruluğu kanıtlamaya yetmez.
 - **Model önerisi tutuyor mu?** İlk ölçüm, 11.11.2026 (80 istek × Haiku/Sonnet/Opus, kör model hakem, `tests/quality/RAPOR.md`): kendi başına cevaplanabilir 58 istemde Haiku 13 kez önerildi ve 13'ünde cevabı 4 ya da üstü puan aldı. Gerekenden hafif öneri 5 kez (%9, aralık %4–19). Effort önerisi ve insan hakem ölçülmedi.
 - **Kör set 5** (300 mesaj, %60'ı 20 kelimeden uzun; yapıştırılmış e-posta, tablo, kod): yeni sınıflandırıcı ağırlıkları doğruluğu %39'dan %67'ye çıkardı ama yanlış Haiku önerisini 3'ten 12'ye çıkardığı için, önceden yazılmış kurala göre geri alındı. Uzun mesajlar hâlâ zayıf nokta.
 - **Güvenlik denetimi** (12.11.2026): mesaj metninin, eklerin ya da sohbet içeriğinin cihazdan çıktığı bir yol bulunmadı. Onaydan önce hiçbir şey okunmaz, sayfa kancası onaya kadar uykudadır, sayfadan gelen her şey doğrulanır; model, plan ya da kullanım okunamazsa tahmini sayı yerine "Okunamadı" yazar. Eklenti sayfaları yalnızca `claude.ai`'ye bağlanabilir.
@@ -138,7 +162,7 @@ Eğitim ve test mesajlarını da proje yazdı; gerçek kullanıcı mesajlarıyla
 
 ## Kaynaklar ve atıflar
 
-- **CASTILLO** (veri CC BY 4.0, kod Apache 2.0): Perez-Ramirez, Kostic, Boman. https://arxiv.org/abs/2505.16881
+- **WildBench** (Allen Institute for AI) ve **AlpacaEval** (tatsu-lab): cevap uzunluğu modeli bu verilerdeki Claude cevaplarından bulundu. Depoda veri metni yok, yalnızca katsayılar var. 0.14'e kadar **CASTILLO** (Perez-Ramirez, Kostic, Boman, https://arxiv.org/abs/2505.16881) kullanılıyordu.
 - **lugia19/Claude-Usage-Extension** (GPL-3.0): claude.ai iç yapısı hakkındaki herkese açık gözlemler; kod kullanılmadı.
 - **Anthropic model seçme rehberi:** https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
 - **Anthropic effort belgesi:** https://platform.claude.com/docs/en/build-with-claude/effort

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
 // Haftalık rapor, harcama hızı ve "beklenenden fazla" açıklaması için birim testleri.
-import { weeklyReport, burnRate, surprise, costReasons, trimSends, nextWeeklyAt, sendsCsv, SENDS_MAX, learningCurve } from "../extension/lib/report.js";
+process.env.TZ = "Europe/Istanbul"; // beklenen saatler Türkiye saatidir; test her makinede aynı sonucu versin
+import { weeklyReport, burnRate, surprise, costReasons, trimSends, nextWeeklyAt, sendsCsv, SENDS_MAX, learningCurve, etaAlert } from "../extension/lib/report.js";
 import { forecastMessage } from "../extension/lib/forecast.js";
 let fail = 0;
 const t = (name, cond, info = "") => { console.log(`${cond ? "✓" : "✗"} ${name}${info ? " — " + info : ""}`); if (!cond) fail++; };
@@ -100,6 +101,13 @@ t("öğrenme: az ölçümde 'few'", learningCurve(lcs.slice(0, 25)).verdict === 
 t("öğrenme: hata aynıysa 'same'", learningCurve(lcs.map((x) => ({ ...x, d: 15 }))).verdict === "same");
 t("öğrenme: hata artınca 'worse'", learningCurve(lcs.map((x, i) => ({ ...x, d: i < 30 ? 11 : 24 }))).verdict === "worse");
 t("öğrenme raporda", weeklyReport(lcs, NOW).learning?.measured === 60);
+
+// Dolum saati bildirimi
+const R5x = NOW + 3 * 3600e3, hist2 = (a, b, r = R5x) => [{ at: NOW - 40 * 60000, p5: a, r5: r }, { at: NOW, p5: b, r5: r }];
+const five = (pct, r = R5x) => ({ key: "five_hour", pct, resetsAt: r });
+t("dolum: hızlı gidiş → bildirim", etaAlert(hist2(20, 62), five(62), NOW)?.eta - NOW < 40 * 60000);
+t("dolum: yavaş gidiş, yarının altı ve %90 üstü → yok", !etaAlert(hist2(60, 62), five(62), NOW) && !etaAlert(hist2(5, 40), five(40), NOW) && !etaAlert(hist2(40, 92), five(92), NOW));
+t("dolum: zaten yenilenecekse → yok", !etaAlert(hist2(20, 62, NOW + 40 * 60000), five(62, NOW + 40 * 60000), NOW));
 
 console.log(fail ? `\n${fail} test başarısız` : "\ntüm rapor testleri geçti");
 process.exit(fail ? 1 : 0);

@@ -9,24 +9,52 @@
 //    Gamma-Poisson eşlenik güncellemesi: k ~ Gamma(a, b), a += Δ, b += C.
 //    Neden bu? Yüzdeler tam sayıya yuvarlanıyor; küçük mesajlarda Δ çoğu zaman 0 ya da 1.
 //    Oranların ortalaması bu durumda yanlı olur, toplamların oranı ise yansız kalır.
+//    Zincir (0.15): aynı pencerede, araya başka kullanım girmeden art arda ölçülen mesajlar TEK ölçüm sayılır (ilk "önce" →
+//    son "sonra"). Yuvarlama hatası mesaj başına değil zincir başına bir kez girer; ağırlık g = beklenen Δ / beklenen varyans.
+//    g gözlenen Δ'ya değil beklenene bağlıdır: yukarı yuvarlanan ölçümler fazla ağırlık almaz (yansızlık).
 // 2) Claude'un cevap uzunluğu farkı: log(gerçek çıktı) − log(önsel tahmin), genel + tip başına.
 //    Normal-normal hiyerarşik güncelleme: tip başına sapma, genel sapmaya doğru büzülür.
 //
 // Önsel değerler forecast.js'den gelir. Durum chrome.storage.local'da "calib" anahtarında saklanır
 // ve yalnızca arka plan servisi tarafından yazılır (sekmeler arası çakışma olmasın diye).
 
-import { kPrior, peakPrior, communityK, CLAUDE_OUTPUT_PRIOR, PLAN_CAPS, PEAK, isPeak, promoAt } from "./forecast.js";
+import { kPrior, peakPrior, communityK, CLAUDE_OUTPUT_PRIOR, PLAN_CAPS, PEAK, isPeak, promoAt, lengthMean, LENGTH, modelWeight, resolveModel } from "./forecast.js";
 
 // Şema geçmişi (şema değişirse CALIB_VERSION artır ve MIGRATIONS'a adım ekle; eski veriyi SİLME):
 //   1 — 0.9.x–0.12.x: { version, k: { plan: { session | weekly | session_peak: { a, b, n, at } } },
 //        out: { global: { w, s, at }, types: { tür: { w, s, at } } }, log: [...], stats: { n, inRange } }
 //        0.9.x'te session_peak kovası yoktu (sonradan eklendi; ek alan olduğu için taşıma gerekmedi).
-export const CALIB_VERSION = 1;
-// MIGRATIONS[n]: n sürümündeki durumu n+1'e çevirir. Şimdilik boş (tek sürüm var).
-const MIGRATIONS = {};
+//   2 — 0.15.0: cevap uzunluğu modeli değişti (lib/forecast.js LENGTH). out.* sapmaları ESKİ modele göreydi, yeniye uygulanamaz:
+//        kişisel sapma günlükteki gerçek cevap uzunluklarından yeniden kuruldu, eski değerler "v1" altında saklandı. iv/ivOut (eski geniş
+//        aralığa göre öğrenilmiş daraltma) da v1'e taşındı; yerine outVar. k'lardan yalnızca hayali arama payı çıkarıldı; kovaya isteğe bağlı "ch" (açık zincir) eklendi.
+export const CALIB_VERSION = 2;
+// MIGRATIONS[n]: n sürümündeki durumu n+1'e çevirir. Eski veri silinmez.
+const MIGRATIONS = {
+  1(st) {
+    const { iv, ivOut, ...rest } = st, out = { global: { w: 0, s: 0 }, types: {} };
+    const typical = { lp: -0.5, short: 0 }; // günlükte istem özellikleri yok: türün tipik uzunluğuna göre, yarım ağırlıkla
+    const list = (Array.isArray(st.log) ? st.log : []).filter((e) => isObj(e) && e.out > 0 && LENGTH.type[e.type] !== undefined).slice(-60);
+    for (const e of list) {
+      const prec = 0.5 / (0.9 * 0.9), d = Math.max(-2.5, Math.min(2.5, Math.log(e.out) - lengthMean(e.type, typical)));
+      out.global.w += prec; out.global.s += prec * d; out.global.at = Math.max(out.global.at || 0, e.at || 0);
+    }
+    // Eski sürümler "araştırma" sayılan her mesajın maliyetine, arama yapılmasa da 25.000 token ekleyip k'yı bununla öğreniyordu (gerçek bir
+    // yedekte k bu yüzden yarıya inmişti). Fazlalık k'nın paydasından geri alınır; dörtte biri (arama yapılmış olma payı) bırakılır.
+    const k = structuredClone(st.k || {});
+    for (const e of Array.isArray(st.log) ? st.log : []) {
+      if (!isObj(e) || !e.accepted || e.type !== "research" || !isObj(k[e.tier])) continue;
+      const extra = 0.75 * 25_000 * modelWeight(resolveModel(e.model || "").info, 0);
+      for (const b of [PEAK.tiers.includes(e.tier) && isPeak(new Date(e.at)) ? "session_peak" : "session", "weekly"]) {
+        const c = k[e.tier][b];
+        if (isObj(c) && c.b > 0 && Number.isFinite(extra)) c.b = Math.max(0.2 * c.b, c.b - extra * decayFactor(e.at, c.at));
+      }
+    }
+    return { ...rest, k, version: 2, out, v1: { out: st.out ?? null, iv: iv ?? null, ivOut: ivOut ?? null, k: st.k ?? null } };
+  }
+};
 const MAX_LOG = 300;
-const TYPE_SHRINK_SD = 0.3;   // tip sapmasının genel sapmadan ne kadar uzaklaşabileceği
-const OBS_SD = 0.9;           // tek bir cevabın log uzunluğundaki doğal gürültü (CASTILLO ~0.6–1.3)
+const TYPE_SHRINK_SD = 0.2;   // tip sapmasının genel sapmadan ne kadar uzaklaşabileceği
+const OBS_SD = 0.7;           // tek bir cevabın log uzunluğundaki doğal gürültü (türün artık sapması bilinmiyorsa)
 const HALF_LIFE_DAYS = 45;    // eski gözlemler yavaşça unutulur (Anthropic limitleri değiştirebilir)
 // Uyarlamalı aralık (adaptive conformal inference; Gibbs ve Candès 2021, "Adaptive conformal inference
 // under distribution shift", NeurIPS): gösterilen %80 aralığın ölçümleri ne sıklıkla kaçırdığına bakılır.
@@ -39,6 +67,15 @@ const HALF_LIFE_DAYS = 45;    // eski gözlemler yavaşça unutulur (Anthropic l
 // Cevap uzunluğu hedefi %85 (ALPHA_OUT 0,15), %80 değil: oturum aralığında k ve gizli maliyet belirsizliği de var;
 // %80 hedefiyle tests/interval-stress.mjs'te normal kullanıcıda kapsama %79 → %76'ya düşüyordu, %85 ile düşmüyor.
 export const IV = { ALPHA: 0.2, ALPHA_OUT: 0.15, GAMMA: 0.05, MIN_N: 15, MIN_N_OUT: 10, Z_MIN: Math.log(0.5), Z_MAX: Math.log(3), MIN_HIGH: 2 };
+// Zincir ve k için sabitler
+const HIDDEN_SD = 0.35;       // bir mesajın gerçek maliyetinin hesaplanandan sapması (gizli düşünme payı; log-σ)
+const ROUND_VAR = 0.19;       // iki tam sayı okumanın farkındaki yuvarlama varyansı (yüzde puan²; f(1−f)'nin ortalaması + okuma gecikmesi)
+const G_MAX = 25;             // tek zincirin Poisson'a göre en çok ağırlığı
+const K_FLOOR_SD = 0.12;      // k hiçbir zaman bundan kesin sayılmaz (limitler gün içinde ve A/B denemeleriyle oynuyor)
+const CHAIN_GAP_MS = 6 * 3600e3;
+const WEEK_LINK = 0.7;        // haftalık limitte öğrenilen sapmanın 5 saatliğe geçen payı (varsayım: hatanın çoğu ortak birimden)
+// Cevap uzunluğunun kişisel oynaklığı: standart artıkların karesi ortalaması, NU0 sözde ölçümle 1'e büzülür (ters gama sonsalı)
+const NU0 = 6;
 const Z80 = 1.2816; // standart normalin %90 noktası: ±Z80·sd ortadaki %80
 
 export function emptyState() {
@@ -55,6 +92,36 @@ function gammaFromLogNormal({ mu, sd }) {
 function logNormalFromGamma({ a, b }) {
   const sd = Math.sqrt(Math.log(1 + 1 / a));
   return { mu: Math.log(a / b) - sd * sd / 2, sd };
+}
+
+// Önsel (log-normal) + ölçümler (gama toplamları). Ölçümler önselle çelişiyorsa (plan ölçüsü yanlış ya da limit değişmiş)
+// önselin σ'sı çelişki kadar büyür: yanlış bir önsel, doğru ölçümleri haftalarca kendine çekemez.
+function posterior(base, s) {
+  let sd = base.sd;
+  // çelişkinin, ölçümün kendi gürültüsüyle (1/(a+½)) açıklanamayan kısmı
+  // (½'ler az sayıda ölçümde tek bir yüzde atlamasını çelişki saydırmaz: beklenen 0,2 iken gelen 1 olağandır)
+  if (s.b > 0) sd = Math.max(sd, Math.sqrt(Math.max(0, Math.log((s.a + 0.5) / (s.b * Math.exp(base.mu) + 0.5)) ** 2 / 2.25 - 1 / (s.a + 0.5))));
+  const p = gammaFromLogNormal({ mu: base.mu, sd });
+  const q = logNormalFromGamma({ a: p.a + s.a, b: p.b + s.b });
+  return { mu: q.mu, sd: Math.hypot(q.sd, K_FLOOR_SD) };
+}
+
+// Bir ölçümü kovaya ekler. obs.p0 / obs.p1: mesajdan önceki / sonraki yüzde, obs.r: pencerenin yenilenme zamanı (varsa zincir kurulur).
+function addToBucket(cur, obs, pm, now, kNow) {
+  const f = decayFactor(cur.at, now), old = isObj(cur.ch) && Number.isFinite(cur.ch.a) && Number.isFinite(cur.ch.b) ? cur.ch : null;
+  const linked = Number.isFinite(obs.p0) && Number.isFinite(obs.p1);
+  const ext = linked && old && old.pm === pm && Math.abs((old.r || 0) - (obs.r || 0)) < 120000 && Math.abs(obs.p0 - old.p) < 0.5 && now - old.at < CHAIN_GAP_MS;
+  // zincir uzuyorsa önceki katkısı çıkarılıp bütünü yeniden eklenir
+  const a0 = Math.max(0, cur.a - (ext ? old.a : 0)) * f, b0 = Math.max(0, cur.b - (ext ? old.b : 0)) * f;
+  const ch = ext ? { ...old, p: obs.p1, C: old.C + obs.cost, C2: old.C2 + obs.cost * obs.cost, m: old.m + 1, at: now }
+    : { p0: linked ? obs.p0 : 0, p: linked ? obs.p1 : obs.delta, r: obs.r || 0, pm, C: obs.cost, C2: obs.cost * obs.cost, m: 1, at: now };
+  // Pencere boşken (%0) başlayan zincirde başlangıç tam sıfırdır: aşağı yuvarlama farkı ortalama ½ eksik gösterir, yakına yuvarlama
+  // göstermez. claude.ai'nin hangisini yaptığı bilinmiyor: ortası (¼) eklenir.
+  const delta = Math.max(0, linked ? ch.p - ch.p0 + (ch.p0 === 0 && ch.p > 0 ? 0.25 : 0) : obs.delta), whole = !linked || (Number.isInteger(ch.p0) && Number.isInteger(ch.p));
+  const d = kNow * pm * ch.C, varr = Math.min(d, whole ? ROUND_VAR : 0.01) + HIDDEN_SD * HIDDEN_SD * (kNow * pm) ** 2 * ch.C2;
+  const g = Math.min(G_MAX, varr > 0 ? d / varr : 1);
+  ch.a = g * delta; ch.b = g * pm * ch.C;
+  return { a: a0 + ch.a, b: b0 + ch.b, n: cur.n + 1, at: now, ...(linked ? { ch } : {}) };
 }
 
 function decayFactor(lastAt, now) {
@@ -165,7 +232,7 @@ export function validObservation(obs) {
   if (!(obs.window === "session" || obs.window === "weekly" || obs.window === null || obs.window === undefined)) return false;
   if (obs.type !== undefined && obs.type !== null && !(typeof obs.type === "string" && SAFE_KEY.test(obs.type))) return false;
   if (obs.model !== undefined && obs.model !== null && !(typeof obs.model === "string" && obs.model.length <= 32)) return false;
-  for (const key of ["delta", "cost", "outTokens", "outMuNoAdj", "outSdNoAdj", "at", "peakMul"]) {
+  for (const key of ["delta", "cost", "outTokens", "outMuNoAdj", "outSdNoAdj", "at", "peakMul", "p0", "p1", "r"]) {
     if (obs[key] !== undefined && obs[key] !== null && !Number.isFinite(obs[key])) return false;
   }
   if (obs.predicted !== undefined && obs.predicted !== null && !isObj(obs.predicted)) return false;
@@ -181,11 +248,14 @@ export function makeCalib(state) {
     state: st,
     kPosterior(tier, win) {
       // Yoğun saat k'sı: önseli, normal saatlerde öğrenilen k × 1,5 (belirsizliği artırılmış)
-      const base = win === "session_peak" ? (communityK(tier, "session_peak") || peakPrior(this.kPosterior(tier, "session"))) : kPrior(tier, win);
-      const prior = gammaFromLogNormal(base);
+      let base = win === "session_peak" ? (communityK(tier, "session_peak") || peakPrior(this.kPosterior(tier, "session"))) : kPrior(tier, win);
+      // İki limit aynı maliyetle dolar: maliyet birimindeki ortak hata (gizli düşünme payı vb.) haftalıktan öğrenilince 5 saatliğe de yansır
+      if (win === "session" && st.k?.[tier]?.weekly) {
+        const w0 = kPrior(tier, "weekly"), w1 = this.kPosterior(tier, "weekly");
+        if (w1.sd < w0.sd) base = { mu: base.mu + WEEK_LINK * (w1.mu - w0.mu), sd: Math.sqrt(Math.max(0.2 ** 2, base.sd ** 2 - WEEK_LINK ** 2 * (w0.sd ** 2 - w1.sd ** 2))) };
+      }
       const s = st.k?.[tier]?.[win];
-      if (!s) return logNormalFromGamma(prior);
-      return logNormalFromGamma({ a: prior.a + s.a, b: prior.b + s.b });
+      return s ? posterior(base, s) : logNormalFromGamma(gammaFromLogNormal(base));
     },
     outputAdjust(type) {
       const p0 = CLAUDE_OUTPUT_PRIOR;
@@ -199,6 +269,8 @@ export function makeCalib(state) {
       return { mean: tMean, sd: Math.sqrt(1 / tPrec + 1 / gPrec * 0.25) };
     },
     outputScale() {
+      const v = st.outVar;
+      if (isObj(v) && v.w > 0 && Number.isFinite(v.s)) return Math.min(2.2, Math.max(0.45, Math.sqrt((NU0 + v.s) / (NU0 + v.w))));
       const iv = st.ivOut;
       if (!isObj(iv) || !Number.isFinite(iv.z) || !(iv.n >= IV.MIN_N_OUT)) return 1;
       return Math.exp(Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z)));
@@ -212,7 +284,9 @@ export function makeCalib(state) {
       const n = st.stats.n;
       return {
         measurements: n,
-        inRangePct: n ? Math.round((st.stats.inRange / n) * 100) : null,
+        // Yalnızca karar verdiren ölçümler sayılır (tahmin üstü en az %IV.MIN_HIGH ya da aralık kaçırılmış). Tam sayı okunan yüzdede %0,1'lik
+        // bir mesaj aralığı kaçıramaz; onları da "isabet" saymak oranı yapay olarak %100'e çıkarıyordu.
+        inRangePct: isObj(st.iv) && st.iv.n >= 5 ? Math.round((1 - (st.iv.miss || 0) / st.iv.n) * 100) : null,
         tiers: Object.keys(st.k)
       };
     }
@@ -221,7 +295,8 @@ export function makeCalib(state) {
 
 // Bir gözlemi işler. obs:
 // { at, tier, window: "session"|"weekly", delta, cost, peakMul (süreli kampanya katsayısı, yoksa 1), predicted: {low, mid, high},
-//   type, outTokens, outMuNoAdj, conv, model }
+//   type, outTokens, outMuNoAdj, conv, model,
+//   p0, p1, r: önceki / sonraki yüzde ve pencerenin yenilenme zamanı (isteğe bağlı; zincir için) }
 // Döner: { state, accepted, reason }
 export function observe(state, obs) {
   const mig = migrateCalib(state);
@@ -233,18 +308,21 @@ export function observe(state, obs) {
   // --- k güncellemesi ---
   if (obs.window && Number.isFinite(obs.delta) && obs.cost > 0) {
     const pm = obs.peakMul || 1;
-    const delta = obs.delta / pm;
     const pred = obs.predicted || {};
     // Aykırı değer: başka bir cihaz / Claude Code aynı limiti aynı anda harcamış olabilir.
-    const tooBig = obs.delta > Math.max(3, 4 * (pred.high || 0) + 1);
+    // Plan ölçüsü henüz öğrenilmediyse (ilk 5 ölçüm) sınır gevşektir: yanlış bir önsel, doğru ölçümleri aykırı sayıp dışarıda bırakmasın.
+    // Karşılaştırma yalnızca önceden verilen tahminle değil, mesajın GERÇEKLEŞEN maliyetiyle de yapılır: uzun süren araçlı bir iş
+    // tahminin 100 katı tutabilir ama maliyeti ölçülmüştür, aykırı değildir (eskiden en pahalı mesajlar bu yüzden atılıyordu).
+    const bucket = obs.window === "session" && obs.peak ? "session_peak" : obs.window;
+    const nk = st.k?.[obs.tier]?.[bucket]?.n || 0, kn = makeCalib(st).kPosterior(obs.tier, bucket);
+    const hi = Math.max(pred.high || 0, obs.cost * pm * Math.exp(kn.mu + Z80 * kn.sd));
+    const tooBig = obs.delta > (nk < 5 ? Math.max(6, 10 * hi + 2) : Math.max(3, 4 * hi + 1));
     if (obs.delta < 0) { accepted = false; reason = "negative"; }
     else if (tooBig) { accepted = false; reason = "outlier"; }
     if (accepted) {
       st.k[obs.tier] ||= {};
-      const bucket = obs.window === "session" && obs.peak ? "session_peak" : obs.window;
       const cur = st.k[obs.tier][bucket] || { a: 0, b: 0, n: 0, at: 0 };
-      const f = decayFactor(cur.at, now);
-      st.k[obs.tier][bucket] = { a: cur.a * f + delta, b: cur.b * f + obs.cost, n: cur.n + 1, at: now };
+      st.k[obs.tier][bucket] = addToBucket(cur, obs, pm, now, Math.exp(kn.mu + kn.sd * kn.sd / 2));
       if (obs.window === "session") {
         st.stats.n++;
         // Yuvarlama payı ±1 ile aralıkta mı?
@@ -273,8 +351,12 @@ export function observe(state, obs) {
       const iv = isObj(st.ivOut) && Number.isFinite(st.ivOut.z) ? st.ivOut : { z: 0, n: 0, miss: 0, at: 0 };
       const z = Math.min(IV.Z_MAX, Math.max(IV.Z_MIN, iv.z + IV.GAMMA * ((miss ? 1 : 0) - IV.ALPHA_OUT)));
       st.ivOut = { z, n: (iv.n || 0) + 1, miss: (iv.miss || 0) + (miss ? 1 : 0), at: now };
+      // Kişisel oynaklık: standart artığın karesi (tek bir uç cevap her şeyi genişletmesin diye 9'da kesilir)
+      const sd1 = Math.sqrt(obs.outSdNoAdj * obs.outSdNoAdj + adj.sd * adj.sd), z2 = Math.min(9, ((r - adj.mean) / sd1) ** 2);
+      const v = isObj(st.outVar) && Number.isFinite(st.outVar.s) ? st.outVar : { w: 0, s: 0, at: 0 }, fv = decayFactor(v.at, now);
+      st.outVar = { w: v.w * fv + 1, s: v.s * fv + z2, at: now };
     }
-    const prec = 1 / (OBS_SD * OBS_SD);
+    const osd = obs.outSdNoAdj > 0 ? Math.max(0.45, obs.outSdNoAdj) : OBS_SD, prec = 1 / (osd * osd);
     const g = st.out.global, f = decayFactor(g.at, now);
     st.out.global = { w: g.w * f + prec, s: g.s * f + r * prec, at: now };
     const t = st.out.types[obs.type] || { w: 0, s: 0, at: 0 };

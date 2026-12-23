@@ -23,14 +23,15 @@ const OBS = { at: Date.UTC(2026, 10, 12, 10, 0, 0), tier: "claude_pro", window: 
 for (const v of ["0.9.1", "0.12.0"]) {
   const fx = fixture(v), old = fx.state, frozen = JSON.stringify(old);
   const m = migrateCalib(old);
-  t(`${v}: durum bu sürümde okunuyor (taşıma gerekmedi)`, m.status === "ok" && same(m.state, old), m.status);
+  t(`${v}: durum 2. şemaya taşındı; k, günlük ve sayaçlar aynen, eski cevap sapması "v1" altında duruyor`, m.status === "migrated" && m.state.version === CALIB_VERSION && same(m.state.k, old.k) && same(m.state.log, old.log) && same(m.state.stats, old.stats) && same(m.state.v1.out, old.out), m.status);
   const c = makeCalib(old);
-  t(`${v}: ölçüm sayısı ve isabet korunuyor`, same(c.summary(), fx.summary), JSON.stringify(c.summary()));
+  t(`${v}: ölçüm sayısı ve isabet korunuyor`, c.summary().measurements === fx.summary.measurements && same(c.summary().tiers, fx.summary.tiers) && m.state.stats.inRange === old.stats.inRange, JSON.stringify(c.summary()));
   // Öğrenilen k: eski kodun hesapladığı sonsal ile bugünkü kodun aynı durumdan hesapladığı sonsal aynı olmalı
-  const diffs = Object.entries(fx.posterior).filter(([key, p]) => { const [tier, win] = key.split("/"); const q = c.kPosterior(tier, win); return !close(q.mu, p.mu) || !close(q.sd, p.sd); }).map(([k]) => k);
-  t(`${v}: öğrenilen k sonsalları eski kodla aynı (${Object.keys(fx.posterior).length} kova)`, diffs.length === 0, diffs.join(","));
+  // (0.15'te önsel ve kesinlik tabanı değişti: çok ölçümlü kovada sonsal, ham orana a/b yakın olmalı)
+  const diffs = Object.keys(fx.posterior).filter((key) => { const [tier, win] = key.split("/"), b = old.k[tier]?.[win], q = c.kPosterior(tier, win); return !Number.isFinite(q.mu) || (b && b.a >= 20 && Math.abs(q.mu - Math.log(b.a / b.b)) > 0.15); });
+  t(`${v}: öğrenilen k korunuyor (${Object.keys(fx.posterior).length} kova)`, diffs.length === 0, diffs.join(","));
   const oa = c.outputAdjust("explain");
-  t(`${v}: cevap uzunluğu düzeltmesi eski kodla aynı`, close(oa.mean, fx.outputAdjust.explain.mean) && close(oa.sd, fx.outputAdjust.explain.sd), JSON.stringify(oa));
+  t(`${v}: cevap uzunluğu sapması günlükten yeniden kuruldu`, Number.isFinite(oa.mean) && oa.sd < 0.36 && m.state.out.global.w > 0, JSON.stringify(oa));
   t(`${v}: yoğun saat k'sı hesaplanabiliyor (0.9.x'te kova yoktu)`, Number.isFinite(c.kPosterior("claude_pro", "session_peak").mu));
   const r = observe(old, OBS);
   const kept = same(r.state.log.slice(0, old.log.length), old.log);
@@ -38,9 +39,9 @@ for (const v of ["0.9.1", "0.12.0"]) {
     `n ${old.stats.n}→${r.state.stats.n}`);
   t(`${v}: girdi durumu değiştirilmedi`, JSON.stringify(old) === frozen);
   const a = applyObservations(old, [OBS, { ...OBS, window: "weekly", delta: 0.2 }]);
-  t(`${v}: arka plan yazma yolu yedek gerektirmedi, iki gözlem işlendi`, a.backup === null && a.status === "ok" && a.results.length === 2 && a.results.every((x) => x.accepted) && a.calib.stats.n === old.stats.n + 1);
+  t(`${v}: arka plan yazma yolu yedek gerektirmedi, iki gözlem işlendi`, a.backup === null && a.status === "migrated" && a.results.length === 2 && a.results.every((x) => x.accepted) && a.calib.stats.n === old.stats.n + 1);
   // Yedek dosyası (popup → dışa aktar → içe aktar) yolu: JSON'a gidip gelince aynı
-  t(`${v}: JSON'a yazılıp okununca aynı durum`, same(migrateCalib(JSON.parse(JSON.stringify(old))).state, old));
+  t(`${v}: JSON'a yazılıp okununca aynı durum`, same(migrateCalib(JSON.parse(JSON.stringify(old))).state, m.state) && migrateCalib(JSON.parse(JSON.stringify(m.state))).status === "ok" && same(migrateCalib(m.state).state, m.state));
 }
 // Sürüm alanı olmayan çok eski biçim: v1 düzeniyle taşınır
 {
@@ -62,7 +63,7 @@ for (const v of ["0.9.1", "0.12.0"]) {
 {
   const partial = { version: 1, k: { claude_pro: { session: { a: 5, b: 1e6, n: 3, at: 1 }, weekly: { a: NaN, b: 1, n: 1, at: 1 } }, "<img>": { session: { a: 1, b: 1, n: 1, at: 1 } } } };
   const m = migrateCalib(partial);
-  t("eksik alanlı veri → onarıldı, geçerli kova korundu, bozuk kova atıldı", m.status === "repaired" && m.state.k.claude_pro.session.n === 3 && !m.state.k.claude_pro.weekly && !m.state.k["<img>"] && Array.isArray(m.state.log) && m.state.stats.n === 0, JSON.stringify(m.state?.k));
+  t("eksik alanlı veri → onarıldı, geçerli kova korundu, bozuk kova atıldı", m.status === "migrated" && m.state.k.claude_pro.session.n === 3 && !m.state.k.claude_pro.weekly && !m.state.k["<img>"] && Array.isArray(m.state.log) && m.state.stats.n === 0, JSON.stringify(m.state?.k));
   let threw = false, oa = null, kp = null;
   try { const c = makeCalib(partial); oa = c.outputAdjust("explain"); kp = c.kPosterior("claude_pro", "session"); c.summary(); } catch (_) { threw = true; }
   t("eksik alanlı veriyle tahmin arayüzü çökmüyor", !threw && Number.isFinite(oa?.mean) && Number.isFinite(kp?.mu));
@@ -76,7 +77,7 @@ for (const v of ["0.9.1", "0.12.0"]) {
 }
 // Geçersiz gözlem kalibrasyona giremez (sayfa betiği sahte veri sokmaya çalışabilir)
 {
-  const base = fixture("0.12.0").state;
+  const base = migrateCalib(fixture("0.12.0").state).state;
   const bad = [
     ["bilinmeyen plan", { ...OBS, tier: "claude_ultra" }], ["plan nesne", { ...OBS, tier: { a: 1 } }],
     ["tür serbest metin", { ...OBS, type: "<script>alert(1)</script>" }], ["fark metin", { ...OBS, delta: "5" }],
@@ -146,7 +147,7 @@ t("gönderim kaydı: serbest metin hiçbir alana giremez", dirty && !JSON.string
 t("gönderim kaydı: bilinmeyen anahtar yok, kayıt küçük", Object.keys(dirty).every((k) => k in cs) && JSON.stringify(cleanSend({ ...goodSend, big: "x".repeat(1e6) })).length < 600);
 t("gönderim kaydı: kimliksiz / zamansız / nesne olmayan → reddedilir", cleanSend({ ...goodSend, id: EVIL }) === null && cleanSend({ ...goodSend, id: undefined }) === null && cleanSend({ ...goodSend, at: "dün" }) === null && cleanSend(null) === null && cleanSend("x") === null);
 t("gönderim kaydı: yedekten gelen ölçüm alanları korunur", cleanSend({ ...goodSend, d: 2, dw: 0.3, out: 800 }).d === 2 && !("d" in cs));
-t("ölçüm yaması: yalnızca üç sayı alanı", same(cleanDonePatch({ out: 800, d: 2, dw: "x", type: EVIL, id: "başka" }), { out: 800, d: 2, dw: null }) && same(cleanDonePatch(null), { out: null, d: null, dw: null }));
+t("ölçüm yaması: yalnızca beş sayı alanı", same(cleanDonePatch({ out: 800, d: 2, dw: "x", t1: 3.14, t2: EVIL, type: EVIL, id: "başka" }), { out: 800, d: 2, dw: null, t1: 3.1, t2: null }) && same(cleanDonePatch(null), { out: null, d: null, dw: null, t1: null, t2: null }));
 // Süzülmüş kayıtlar CSV'ye ve topluluk katkısına giderken de metin taşımaz
 const cleaned = trimSends([dirty, cs], NOW + 1000);
 t("CSV dışa aktarma ve topluluk katkısı: sızan metin yok", !sendsCsv(cleaned).includes("GİZLİ") && !sendsCsv(cleaned).includes("=cmd") &&

@@ -119,9 +119,24 @@ export function getComposer() {
 }
 
 export function isConversationPage() {
+  // Claude Code'un web sayfası sohbet değildir: iş uzak bir ortamda, onlarca adımda yapılır ve buradan ölçülemez
+  if (/^\/code(\/|$)/.test(location.pathname)) return false;
   // Mesaj kutusu olan her sayfa (sohbet, yeni sohbet, proje)
   if (getInputElement()) return true;
   return /^\/chat\//.test(location.pathname) || location.pathname === "/new";
+}
+
+// Sayfanın o an kullandığı kuruluş: claude.ai'nin kendi isteklerinin adresindeki kimlik (en son istek geçerli).
+// Yalnızca kimlik alınır. Eklentinin kendi yaptığı iki istek (kullanım, açık sohbet) sayılmaz; yoksa yanlış
+// seçilmiş kuruluş kendini doğrular. Bulunamazsa null.
+const ORG_RE = /^https:\/\/claude\.ai\/api\/organizations\/([0-9a-f-]{36})\/(.+)$/i;
+const OWN_REQUEST_RE = /^(?:usage(?:[?#]|$)|chat_conversations\/[0-9a-f-]{36}\?tree=True&rendering_mode=messages&render_all_tools=true$)/i;
+export function activeOrgId(entries = performance.getEntriesByType("resource")) {
+  for (let i = entries.length - 1; i >= 0; i--) {
+    const m = ORG_RE.exec(entries[i]?.name || "");
+    if (m && !OWN_REQUEST_RE.test(m[2])) return m[1];
+  }
+  return null;
 }
 
 // Gönderim/cevap tespiti için hafif sayımlar (metin okumadan).

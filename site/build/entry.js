@@ -4,6 +4,7 @@ import { forecastMessage as fm } from "../../extension/lib/forecast.js";
 export { isPeak, peakWindow, RECOMMEND_LABEL } from "../../extension/lib/forecast.js";
 // Site olağan değerleri gösterir: süreli kampanya (forecast.js PROMOS) sayılara katılmaz
 export const forecastMessage = (input, opt) => fm({ ...input, promo: false }, opt);
+export { lengthFeatures } from "../../extension/lib/length.js";
 export { advise } from "../../extension/lib/advisor.js";
 export { format } from "../../extension/lib/i18n.js";
 export { detectDomain, DOMAINS, SUBS, PROFILE } from "../../extension/lib/domain.js";

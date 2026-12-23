@@ -12,7 +12,7 @@ import { emptyState, migrateCalib, applyObservations } from "./lib/calibrate.js"
 import { makeI18n, clock } from "./lib/i18n.js";
 import { applyFeedback } from "./lib/advisor.js";
 import { applyEffortFeedback } from "./lib/effort.js";
-import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt } from "./lib/report.js";
+import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt, etaAlert } from "./lib/report.js";
 import { ecoAccumulate } from "./lib/eco.js";
 import { personalStep, decodeModel } from "./lib/learn.js";
 import PACKED from "./lib/learn-weights.js";
@@ -79,14 +79,31 @@ chrome.alarms.onAlarm.addListener((a) => {
 });
 
 // ---------- Kullanım ----------
-async function saveUsage(usage, source, startedAt = null) {
+// Kuruluş / plan değişikliğinin tek yolu. Kuruluş değiştiyse eski hesabın kullanımı ve planı yeni hesaba taşınmaz.
+// Kullanımı yazan her iş tek kuyruktan geçer (oku → değiştir → yaz arası başka bir yazma araya giremez).
+let usageQueue = Promise.resolve();
+const inUsageQueue = (fn) => { const p = usageQueue.then(fn); usageQueue = p.catch(() => {}); return p; };
+const adoptOrg = (orgId, tier) => inUsageQueue(() => adoptOrgNow(orgId, tier));
+const saveUsage = (usage, source, startedAt = null) => inUsageQueue(() => saveUsageNow(usage, source, startedAt));
+async function adoptOrgNow(orgId, tier) {
+  const { orgId: was, tier: wasTier } = await get(["orgId", "tier"]);
+  const moved = !!(was && orgId && was !== orgId);
+  const patch = {};
+  if (orgId && orgId !== was) patch.orgId = orgId;
+  if (moved || (tier && tier !== wasTier)) patch.tier = tier || null;
+  if (moved) Object.assign(patch, { usage: null, usageHist: [], usageMeta: null });
+  if (Object.keys(patch).length) await set(patch);
+  if (moved) await updateBadge(null);
+}
+
+async function saveUsageNow(usage, source, startedAt = null) {
   const { usage: prev, usageHist = [], usageMeta: was } = await get(["usage", "usageHist", "usageMeta"]);
   // Bu okuma başladıktan sonra cevap akışından daha yeni bir değer geldiyse, gecikmiş okuma onu eskisiyle ezmesin
   // (aynı pencerede kullanım yalnızca artar).
   if (startedAt && usage && was?.source === "stream" && was.fetchedAt >= startedAt) {
     for (const k of ["fiveHour", "sevenDay"]) {
       const o = prev?.[k], w = usage[k];
-      if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) usage = { ...usage, [k]: o };
+      if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) { usage = { ...usage, [k]: o }; source = "stream"; }
     }
   }
   // Harcama hızı için kısa geçmiş (yalnızca yüzdeler): son 3 gün, en fazla 800 nokta
@@ -118,10 +135,7 @@ async function refresh() {
       const { orgId } = await get("orgId");
       const startedAt = Date.now();
       const res = await readUsage({ orgId });
-      const patch = {};
-      if (res.orgId !== orgId) patch.orgId = res.orgId;
-      if (res.tier) patch.tier = res.tier;
-      if (Object.keys(patch).length) await set(patch);
+      await adoptOrg(res.orgId, res.tier);
       if (res.usage) await saveUsage(res.usage, "background", startedAt);
       else await set({ usageMeta: { ...((await get("usageMeta")).usageMeta || {}), freePlanNoUsage: true, checkedAt: Date.now() } });
       return { ok: true };
@@ -136,14 +150,23 @@ async function refresh() {
 }
 
 // Cevap akışından gelen değer: daha yenidir, 5 saatlik ve haftalık pencereyi günceller.
-async function mergeSse(messageLimit) {
+const mergeSse = (messageLimit) => inUsageQueue(() => mergeSseNow(messageLimit));
+async function mergeSseNow(messageLimit) {
   const fresh = normalizeSse(messageLimit);
   if (!fresh) return;
   const { usage: prev } = await get("usage");
-  const merged = prev ? { ...prev, fiveHour: fresh.fiveHour || prev.fiveHour, sevenDay: fresh.sevenDay || prev.sevenDay } : fresh;
+  // Aynı pencerede kullanım yalnızca artar: yeniden oynatılan eski bir akış değeri yenisini geri almasın. Yenilenme zamanı geçmiş değer atılır.
+  const pick = (f, p) => {
+    if (!f || (f.resetsAt && f.resetsAt <= Date.now())) return p || null;
+    if (p && p.pct > f.pct && Math.abs((p.resetsAt || 0) - (f.resetsAt || 0)) < 120000) return p;
+    return f;
+  };
+  const five = pick(fresh.fiveHour, prev?.fiveHour), week = pick(fresh.sevenDay, prev?.sevenDay);
+  if (!five && !week) return;
+  const merged = { ...(prev || fresh), fiveHour: five, sevenDay: week, extras: prev?.extras || [] };
   const all = [merged.fiveHour, merged.sevenDay, ...(merged.extras || [])].filter(Boolean);
   merged.bottleneck = all.reduce((a, b) => (b.pct > a.pct ? b : a)).key;
-  await saveUsage(merged, "stream");
+  await saveUsageNow(merged, "stream");
 }
 
 // ---------- Uyarılar (adım 8) ----------
@@ -160,6 +183,10 @@ async function afterUsage(prev, next, meta = null) {
   for (const k of Object.keys(notified)) if (Number(k.split("@")[1]) < now - 864e5) delete notified[k];
 
   const i18n = await makeI18n(s.language);
+  // Bu hızla ne zaman dolar? (pencere başına bir kez; eşik bildirimiyle aynı ana denk gelirse onun metnine eklenir)
+  const eta = etaAlert((await get("usageHist")).usageHist || [], next?.fiveHour, now);
+  const etaText = eta ? i18n.t("burnEta", [clock(eta.eta, i18n.locale), clock(eta.resetsAt, i18n.locale)]) : "";
+  const etaKey = eta ? `eta@${Math.round(eta.resetsAt / 60000) * 60000}` : null;
   const ths = [...s.thresholds].filter((x) => x > 0 && x <= 100).sort((a, b) => a - b);
   for (const w of windowsOf(next)) {
     const key = `${w.key}@${w.resetsAt ? Math.round(w.resetsAt / 60000) * 60000 : 0}`;
@@ -169,13 +196,19 @@ async function afterUsage(prev, next, meta = null) {
       if (s.notifications) {
         const name = w.key === "five_hour" ? i18n.t("sessionLimit") : w.key === "seven_day" ? i18n.t("weeklyLimit") : i18n.t("otherLimits");
         const when = w.resetsAt ? i18n.t("notifResets", [clock(w.resetsAt, i18n.locale)]) : "";
-        notify(`th:${key}`, i18n.t("notifThresholdTitle", [name, String(Math.round(w.pct))]), `${i18n.t(crossed >= 90 ? "notifThresholdBodyHigh" : "notifThresholdBody")} ${when}`.trim());
+        const withEta = etaKey && w.key === "five_hour" && !notified[etaKey];
+        if (withEta) notified[etaKey] = 1;
+        notify(`th:${key}`, i18n.t("notifThresholdTitle", [name, String(Math.round(w.pct))]), withEta ? etaText : `${i18n.t(crossed >= 90 ? "notifThresholdBodyHigh" : "notifThresholdBody")} ${when}`.trim());
       }
     }
     // Yenilenme alarmı: eşiklerden birini geçmiş her pencere için
     if (ths.length && w.pct >= ths[0] && w.resetsAt && w.resetsAt > now) {
       chrome.alarms.create(`reset:${w.key}`, { when: w.resetsAt + 30_000 });
     }
+  }
+  if (etaKey && !notified[etaKey] && s.notifications) {
+    notified[etaKey] = 1;
+    notify(etaKey, i18n.t("notifThresholdTitle", [i18n.t("sessionLimit"), String(Math.round(next.fiveHour.pct))]), etaText);
   }
   await set({ notified });
 }
@@ -314,13 +347,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     case "ping": sendResponse({ ok: true }); return false;
     case "consent:open": openWelcome(); sendResponse({ ok: true }); return false;
     case "usage:refresh": reply(refresh()); return true;
+    case "org:set": reply(adoptOrg(msg.orgId, msg.tier).then(() => ({ ok: true }))); return true;
     case "usage:report": {
       const usage = normalizeUsage(msg.raw);
-      const tasks = [];
-      if (msg.orgId) tasks.push(set({ orgId: msg.orgId }));
-      if (msg.tier) tasks.push(set({ tier: msg.tier }));
-      if (usage) tasks.push(saveUsage(usage, "page", Number.isFinite(msg.at) ? msg.at : null));
-      reply(Promise.all(tasks).then(() => ({ ok: !!usage })));
+      reply(adoptOrg(msg.orgId, msg.tier).then(() => (usage ? saveUsage(usage, "page", Number.isFinite(msg.at) ? msg.at : null) : null)).then(() => ({ ok: !!usage })));
       return true;
     }
     case "usage:sse": reply(mergeSse(msg.messageLimit).then(() => ({ ok: true }))); return true;
@@ -356,7 +386,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         learnFixes[key] = (learnFixes[key] || 0) + 1;
         await set({ learnPersonal: personalStep(learnModel(), learnPersonal, feats, String(msg.label)), learnFixes });
         return { ok: true };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "surprise": reply(set({ lastSurprise: msg.surprise || null }).then(() => ({ ok: true }))); return true;
@@ -402,7 +432,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         if (eco) patch.eco = eco;
         await set(patch);
         return { ok: true, measurements: mig.state.stats?.n || 0 };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "calib:reset": reply(set({ calib: emptyState(), recPrefs: null, learnPersonal: null, learnFixes: {} }).then(() => ({ ok: true }))); return true;
@@ -416,7 +446,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           : applyFeedback(recPrefs, { type: a.type, kind: a.kind, tier: a.tier, curTier: a.curTier, good: !!msg.good });
         await set({ recPrefs: next });
         return { ok: true };
-      });
+      }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
     case "notify:test": {

@@ -9,3 +9,7 @@ package-lock.json
 site/build/video/out/
 promo/video/*.gif
 promo/
+
+# Cevap uzunluğu araştırması: indirilen veri ve ara dosyalar
+tests/length/veri/
+tests/length/*.json

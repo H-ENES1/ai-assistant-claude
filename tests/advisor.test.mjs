@@ -52,7 +52,7 @@ const a4 = advise({ cls: clsC, fc: fc(2), currentModel: "Sonnet 5.5" });
 t("kod düzeltme + Sonnet → uygun", a4?.kind === "ok", a4?.kind);
 t("kanıt listesi dolu", a3?.evidence?.length >= 2, JSON.stringify(a3?.evidence));
 t("boş/çok kısa mesajda bildirim yok", advise({ cls: classify("devam et"), fc: fc(4), currentModel: "Opus 5.5" }) === null);
-const a5 = advise({ cls: clsT, fc: fc(4, 0.01), currentModel: "Opus 5.5" });
+const a5 = advise({ cls: clsT, fc: fc(4, 0.002), currentModel: "Opus 5.5" });
 t("tasarruf çok küçükse dırdır yok (ok + not)", a5?.kind === "ok" && a5.tinySaving, a5?.kind);
 // geri bildirim: iki kez 👎 → taban yükselir
 let prefs = null;

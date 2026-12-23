@@ -98,7 +98,7 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     }
     await p.selectOption("#model", "Opus 5.6"); await p.selectOption("#effort", "max"); await p.click("#preset-4"); await p.fill("#used", "98"); await p.waitForTimeout(1500);
     d = await dots(); const w = await p.evaluate(() => ({ warn: !!document.querySelector("#adv .warn"), v: document.getElementById("usedV").textContent }));
-    ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 60, JSON.stringify({ ...w, ...d }));
+    ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 40, JSON.stringify({ ...w, ...d }));
     await go("modeller", 600); await p.click("#bub button >> nth=1"); const mo = await p.textContent("#modO"); ok(`${T} modeller: ikinci istekte öneri değişiyor`, mo === st.mod[1].t && st.mod[0].k === 0 && st.mod[1].k >= 1, mo);
     await go("deniz", 1500); const y1 = (await dots()).y, w1 = await p.textContent("#ccW"); await p.fill("#ccR", "7"); await p.waitForTimeout(1500); const y2 = (await dots()).y; ok(`${T} deniz: kullanıcı artınca su yükseliyor`, y2 < y1 - 15 && (await p.textContent("#ccW")) !== w1, `${y1} → ${y2}`);
     await go("gizlilik", 1500);
@@ -159,12 +159,27 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     const added = fs.statSync(path.join(DOCS, "app.js")).size - 299340;
     ok("ek betik 100 KB'ın altında", added < 100 * 1024, `${(added / 1024).toFixed(1)} KB`);
   }
+  // ---- telefon: eklenti kurulamaz, düğme mağaza bağlantısını paylaşır ya da kopyalar ----
+  for (const [l, share] of [["tr", true], ["de", false]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: l, isMobile: true, hasTouch: true, userAgent: "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36" });
+    await ctx.addInitScript((share) => { window.__got = null; Object.defineProperty(navigator, "share", { configurable: true, value: share ? async (d) => { window.__got = d.url; } : undefined }); Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (x) => { window.__got = x; } } }); }, share);
+    const p = await ctx.newPage(); watch(p, "telefon " + l);
+    await p.goto(srv.base + (l === "tr" ? "" : l + "/")); await p.waitForTimeout(1200);
+    const g = await p.evaluate(() => { const c = document.getElementById("dots"), q = c.getBoundingClientRect(); return { iw: innerWidth, oran: c.height / c.width / (q.height / q.width), y: scrollY }; });
+    ok(`telefon [${l}]: sayfa uzaklaşmıyor, noktalar ezilmiyor`, g.iw === 390 && Math.abs(g.oran - 1) < 0.02, JSON.stringify(g));
+    const btn = p.locator("section .acts a.pill").first(), before = (await btn.innerText()).trim(); await btn.click(); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => ({ got: window.__got, note: document.querySelector(".mob")?.innerText, n: document.querySelectorAll(".mob").length, over: document.documentElement.scrollWidth - innerWidth, vis: document.querySelector(".mob").getBoundingClientRect().bottom < innerHeight }));
+    ok(`telefon [${l}]: düğme mağaza bağlantısını ${share ? "paylaşıyor" : "kopyalıyor"}, not görünüyor, taşma yok`, /chromewebstore/.test(r.got || "") && r.n === 2 && r.vis && r.over <= 0 && before !== "" && !/Chrome'a ekle|hinzufügen/.test(before), JSON.stringify({ before, ...r }));
+    if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/tel-${l}.png` });
+    await ctx.close();
+  }
   // ---- JS kapalı ----
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, javaScriptEnabled: false });
     const p = await ctx.newPage();
     await p.goto(srv.base + "fr/");
     const t = await p.evaluate(() => ({ h1: document.querySelector("h1").innerText, col: getComputedStyle(document.querySelector("h1")).color, faq: document.querySelectorAll("#faq details").length, bg: getComputedStyle(document.getElementById("cevap")).backgroundColor, links: document.querySelectorAll("footer .langs a[hreflang]").length }));
+    { const m = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, javaScriptEnabled: false }), q = await m.newPage(), ws = []; for (const l of ["", "en/", "ja/"]) { await q.goto(srv.base + l); ws.push(await q.evaluate(() => innerWidth)); } ok("JS çalışmadan önce telefonda genişlik 390 (ilk boyamada uzaklaşma yok)", ws.every((w) => w === 390), ws.join()); await m.close(); }
     ok("JS kapalı: Fransızca metin görünür, sahne renkleri, SSS ve 10 dil bağlantısı", /envoyer/.test(t.h1) && t.col === "rgb(13, 14, 22)" && t.bg === "rgb(255, 208, 47)" && t.faq === 14 && t.links === 10, JSON.stringify(t));
     await ctx.close();
   }

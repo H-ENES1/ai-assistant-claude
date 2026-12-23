@@ -48,13 +48,17 @@ export function cleanSend(e) {
     // Ölçüm sonradan eklenir (log:done); yedekten gelen kayıtta zaten varsa korunur
     // Su/enerji (lib/eco.js): işaretli maliyet birimi ve neyin değiştiği; metin değil
     ...(Number.isFinite(e.ecoU) ? { ecoU: Math.round(e.ecoU) } : {}), ...(e.ecoK === "model" || e.ecoK === "effort" || e.ecoK === "both" ? { ecoK: e.ecoK } : {}),
-    ...(Number.isFinite(e.d) ? { d: e.d } : {}), ...(Number.isFinite(e.dw) ? { dw: e.dw } : {}), ...(Number.isFinite(e.out) ? { out: e.out } : {})
+    ...(Number.isFinite(e.d) ? { d: e.d } : {}), ...(Number.isFinite(e.dw) ? { dw: e.dw } : {}), ...(Number.isFinite(e.out) ? { out: e.out } : {}),
+    ...(Number.isFinite(e.t1) ? { t1: e.t1 } : {}), ...(Number.isFinite(e.t2) ? { t2: e.t2 } : {})
   };
 }
-// Ölçüm yaması: yalnızca üç sayı alanı
+// Ölçüm yaması: yalnızca sayı alanları
 export function cleanDonePatch(p) {
   const src = p && typeof p === "object" ? p : {};
-  return { out: numOrNull(src.out), d: numOrNull(src.d), dw: numOrNull(src.dw) };
+  // t1: gönderimden ilk yazıya kadar (düşünme süresi), t2: cevabın bitimine kadar geçen saniye. Yalnızca kaydedilir, tahminde kullanılmaz:
+  // düşünme payını süreden ölçmek işe yarar mı, gerçek kayıtlarla sonra bakılacak.
+  const sec = (x) => (Number.isFinite(x) && x >= 0 && x < 20000 ? Math.round(x * 10) / 10 : null);
+  return { out: numOrNull(src.out), d: numOrNull(src.d), dw: numOrNull(src.dw), t1: sec(src.t1), t2: sec(src.t2) };
 }
 
 const spentOf = (x) => (Number.isFinite(x.d) ? x.d : x.pred || 0);
@@ -102,6 +106,14 @@ export function burnRate(hist, now = Date.now(), { lookbackMin = 60, minSpanMin 
   const eta = last.at + ((100 - last.p5) / perHour) * 3600e3;
   const beforeReset = !last.r5 || eta < last.r5;
   return { perHour, eta, beforeReset, idle: false, resetsAt: last.r5 || null };
+}
+
+// "Bu hızla yakında dolacak" bildirimi gerekli mi? 5 saatlik limit en az yarı dolu, 1 saat içinde dolacak görünüyor ve yenilenmeden en az
+// 20 dk önce doluyorsa hız bilgisini döndürür, yoksa null. %90'dan sonrası zaten eşik bildirimidir.
+export function etaAlert(hist, five, now = Date.now()) {
+  if (!five || !(five.pct >= 50 && five.pct < 90)) return null;
+  const b = burnRate(hist, now);
+  return b && !b.idle && b.beforeReset && b.resetsAt && b.eta - now < 60 * 60000 && b.resetsAt - b.eta > 20 * 60000 ? b : null;
 }
 
 // Haftanın günü: Pazartesi = 0

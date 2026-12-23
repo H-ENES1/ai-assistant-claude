@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "menos de $1"
   },
+  "upTo": {
+    "message": "no máximo $1"
+  },
   "warnNoFit": {
     "message": "Provavelmente isso não cabe no seu $1 (restam $2)."
   },
@@ -405,6 +408,7 @@
   "calFew": {
     "message": "$1 medições até agora; com mais algumas, as estimativas ficam mais precisas."
   },
+  "calSmall": {"message": "$1 medições. A maioria das suas mensagens gasta menos de 1% do limite, então ainda não dá para dizer com que frequência a faixa acerta."},
   "calSome": {
     "message": "$1 medições · $2% dos valores reais ficaram dentro da faixa prevista."
   },

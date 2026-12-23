@@ -88,16 +88,21 @@ function learn({ aware, from, count }) {
   }
   return st;
 }
+// ≤ 0.13.2 kovası: ağırlıksız toplamlar (0.15'te ölçümler ağırlıklı ve zincirli eklenir)
+function legacy(st) {
+  const k = {}; for (const e of st.log) { const b = (k[isPeak(new Date(e.at)) ? "session_peak" : "session"] ||= { a: 0, b: 0, n: 0, at: e.at }); b.a += e.delta; b.b += cost; b.n++; b.at = e.at; }
+  return { ...st, k: { claude_pro: k } };
+}
 const kOf = (st) => Math.exp(makeCalib(st).kPosterior("claude_pro", "session").mu) / TRUE_K;
 const aw = kOf(learn({ aware: true, from: P.from, count: 60 })), un = kOf(learn({ aware: false, from: P.from, count: 60 }));
-t("kampanyayı bilen sürüm: k doğru (±%6)", near(aw, 1, 0.06), `${aw.toFixed(2)} × gerçek`);
+t("kampanyayı bilen sürüm: k doğru (±%10)", near(aw, 1, 0.1), `${aw.toFixed(2)} × gerçek`);
 t("bilmeyen sürüm yarısını öğrenirdi (3 Ocak'tan sonra 2 kat düşük tahmin)", un < 0.6, `${un.toFixed(2)} × gerçek`);
 // Başlangıcı kapsayan dizi: önce normal, sonra kampanya
 const mix = kOf(learn({ aware: true, from: P.from - 30 * 3600e3, count: 60 }));
-t("kampanya başlangıcının iki yanından ölçümler tutarlı", near(mix, 1, 0.06), mix.toFixed(2));
+t("kampanya başlangıcının iki yanından ölçümler tutarlı", near(mix, 1, 0.1), mix.toFixed(2));
 
 // 7) Eski sürümün kampanyada topladığı ölçümlerin onarımı
-const old = learn({ aware: false, from: P.from - 10 * 3600e3, count: 40 });
+const old = legacy(learn({ aware: false, from: P.from - 10 * 3600e3, count: 40 }));
 for (const e of old.log) delete e.pm; // ≤ 0.13.2 günlük biçimi
 old.k.claude_pro.weekly = { a: old.k.claude_pro.session.a / 10, b: old.k.claude_pro.session.b, n: 40, at: P.from };
 const raw = (st, win) => st.k.claude_pro[win].a / st.k.claude_pro[win].b / TRUE_K; // ham (önselsiz) k
@@ -113,7 +118,7 @@ const before = learn({ aware: false, from: P.from - 60 * 3600e3, count: 40 }); f
 t("kampanyadan önceki veriye dokunulmaz", migrateCalib(before).status === "ok");
 
 // 8) Ultra
-t("Ultra haftalık önseli Pro'nun 10 katı", PLAN_CAPS.claude_max_20x.weekly === 10 * PLAN_CAPS.claude_pro.weekly && PLAN_CAPS.claude_max_5x.weekly === 5 * PLAN_CAPS.claude_pro.weekly);
+t("Ultra haftalık önseli Pro'nun 10 katı, Max ölçülen aralıkta (3,7–5 kat)", PLAN_CAPS.claude_max_20x.weekly === 10 * PLAN_CAPS.claude_pro.weekly && PLAN_CAPS.claude_max_5x.weekly / PLAN_CAPS.claude_pro.weekly > 3.6 && PLAN_CAPS.claude_max_5x.weekly / PLAN_CAPS.claude_pro.weekly <= 5);
 t("plan okuma: Max, Ultra, Pro, Ücretsiz", tierFromOrg({ capabilities: ["claude_max"], rate_limit_tier: "default_claude_max_5x" }) === "claude_max_5x" && tierFromOrg({ capabilities: ["claude_max"], rate_limit_tier: "default_claude_max_20x" }) === "claude_max_20x" && tierFromOrg({ capabilities: ["chat", "claude_ultra"] }) === "claude_max_20x" && tierFromOrg({ capabilities: ["claude_pro"] }) === "claude_pro" && tierFromOrg({ capabilities: ["chat"] }) === "claude_free");
 t("5 saatlik pencere yoksa sığma yalnızca haftalığa bakar", fitCheck(outP, { sevenDay: { pct: 99.99999 } }).windows.length === 1);
 

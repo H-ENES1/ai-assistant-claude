@@ -26,12 +26,28 @@ This project is not affiliated with Anthropic. "Claude" is a trademark of Anthro
 
 Üçüncü taraf bildirimleri / Third-party notices
 
-CASTILLO — "Characterizing Response Length Distributions of Large Language Models"
-  Perez-Ramirez, Kostic, Boman (2025). https://arxiv.org/abs/2505.16881
-  Veri: CC BY 4.0 · Kod: Apache 2.0. Eklentideki cevap uzunluğu önselleri (görev tipi
-  başına log-normal parametreler) bu çalışmanın yayımlanmış ölçümlerinden türetilmiştir.
-  Response-length priors (per task type log-normal parameters) are derived from the
-  published measurements of this work. https://github.com/DanielFPerez/castillo
+WildBench (Allen Institute for AI) — https://github.com/allenai/WildBench
+AlpacaEval (tatsu-lab) — https://github.com/tatsu-lab/alpaca_eval
+  Eklentideki cevap uzunluğu katsayıları, bu depolarda yayımlanan Claude cevaplarının uzunluğundan
+  bulunmuştur. Veri setlerinin metni dağıtılmaz. The answer-length coefficients were fitted on the
+  lengths of Claude answers published in these repositories. No dataset text is distributed.
+  0.14'e kadar / up to 0.14: CASTILLO, Perez-Ramirez, Kostic, Boman (2025), https://arxiv.org/abs/2505.16881
+
+Claude Monitor — https://github.com/claude-monitor/claude-monitor-browser-extension
+  MIT License, Copyright (c) 2026 Digital Advanced Solutions. Yeni claude.ai arayüzünün cevap akışındaki limit
+  çerçevesinin biçimi ve onu "5h" / "7d" etiketiyle arama yöntemi bu projeden öğrenildi (extension/inject/hook.js).
+  The format of the limit frame in claude.ai's new reply stream, and the way of finding it by its "5h" / "7d"
+  labels, were learned from this project.
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+  the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and
+  to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above
+  copyright notice and this permission notice shall be included in all copies or substantial portions of the
+  Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+  LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+  SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
+  CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+  IN THE SOFTWARE.
 
 lugia19/Claude-Usage-Extension (GPL-3.0)
   Hiçbir kodu kullanılmamıştır. claude.ai'nin iç API alanları ve gözlemleri hakkındaki

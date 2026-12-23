@@ -41,6 +41,26 @@ export function activeBranch(conv) {
   return out.reverse();
 }
 
+// Bir cevabın kendi yazdığı (metin + araç girdisi, dosya/artifact içeriği dahil) ile araçların döndürdüğü (arama sonucu vb.) ayrı ayrı
+function splitContent(content) {
+  const own = [], tool = [];
+  let calls = 0, web = 0;
+  const walk = (c, into) => {
+    if (!c) return;
+    if (typeof c === "string") { into.push(c); return; }
+    if (Array.isArray(c)) { c.forEach((x) => walk(x, into)); return; }
+    if (typeof c !== "object" || c.type === "thinking") return;
+    if (typeof c.text === "string") into.push(c.text);
+    if (/tool_use$/.test(c.type || "")) {
+      calls++; if (/web_?(search|fetch)/i.test(c.name || "")) web++;
+      if (c.input) into.push(JSON.stringify(c.input));
+    }
+    if (/tool_result$/.test(c.type || "") && c.content) walk(c.content, tool);
+  };
+  walk(content, own);
+  return { own: own.join("\n"), tool: tool.join("\n"), calls, web };
+}
+
 function textOfContent(content) {
   const parts = [];
   const walk = (c) => {
@@ -50,8 +70,8 @@ function textOfContent(content) {
     if (typeof c !== "object") return;
     if (c.type === "thinking") return; // düşünme metni zaten verilmiyor; sayılmaz
     if (typeof c.text === "string") parts.push(c.text);
-    if (c.type === "tool_use" && c.input) parts.push(JSON.stringify(c.input));
-    if (c.type === "tool_result" && c.content) walk(c.content);
+    if (/tool_use$/.test(c.type || "") && c.input) parts.push(JSON.stringify(c.input));
+    if (/tool_result$/.test(c.type || "") && c.content) walk(c.content);
   };
   walk(content);
   return parts.join("\n");
@@ -79,35 +99,79 @@ function fileTokens(f) {
   return { low: 0, mid: 0, high: 0 };
 }
 
-// Döner: { messages, tokens{low,mid,high}, lastActivityAt, model, lastAssistantText, lastHumanText }
+// Hiçbir modelin penceresine sığmayan tek parça (dev dosya, araç çıktısı) bağlamda olamaz: claude.ai onu çalışma alanında
+// tutar, Claude kodla okur. Geçmişe sayılırsa tahmin kat kat şişer (gerçek kayıt: 3,4M token geçmiş, %63 tahmin).
+export const MAX_PIECE_TOKENS = 1_000_000;
+// Uzun sohbette claude.ai eski mesajları bir özetle değiştirir. Özet metni gelmiyorsa boyutu bilinmez; lugia19/Claude-Usage-Extension
+// 2,6–9,9K token ölçmüş (ortalama ≈ 5,2K; Aralık 2026 kaynağındaki not). Yalnızca ölçüm alınmıştır.
+const SUMMARY_TOKENS = { low: 2600, mid: 5200, high: 10_000 };
+
+// Özetleme sınırı: ya özet alanı dolu mesaj ya da bir cevabın hemen ardından gelen içi boş asistan mesajı.
+// Bundan öncesi artık modele gönderilmez. Döner: dal içindeki sıra ya da -1.
+function compactionIndex(branch) {
+  for (let i = branch.length - 1; i > 0; i--) {
+    const m = branch[i];
+    if (Array.isArray(m.compaction_summary) ? m.compaction_summary.length : m.compaction_summary) return i;
+    if (m.sender === "assistant" && branch[i - 1].sender === "assistant" && Array.isArray(m.content) && !m.content.length && !m.text) return i;
+  }
+  return -1;
+}
+
+// Döner: { messages, tokens{low,mid,high}, lastActivityAt, model, lastAssistantText, lastHumanText, oversize, compacted,
+//   replies: son 6 cevabın token sayısı, turns: son 6 cevap turu, lastTurn: sohbet Claude'un cevabıyla bitiyorsa o tur, değilse null }
+//   tur = iki kullanıcı mesajı arasındaki bütün asistan mesajları: { at, out, tool, calls, web } (token / çağrı sayısı)
 export function summarizeConversation(conv, opts = {}) {
-  const branch = activeBranch(conv);
+  const branch = activeBranch(conv), cut = compactionIndex(branch);
   const parts = [];
+  let oversize = 0;
+  const add = (r) => { if (r.mid > MAX_PIECE_TOKENS) oversize++; else parts.push(r); };
   let lastActivityAt = 0, lastAssistantText = "", lastHumanText = "";
-  let files = 0, unknownFiles = 0;
-  for (const m of branch) {
+  let files = 0, unknownFiles = 0, turn = null;
+  const turns = [];
+  if (cut >= 0) {
+    const t = textOfContent(branch[cut].compaction_summary);
+    add(t ? estimateTokens(t, opts) : SUMMARY_TOKENS);
+  }
+  branch.forEach((m, i) => {
+    const inContext = i > cut;
     const t = textOfContent(m.content) || (typeof m.text === "string" ? m.text : "");
-    parts.push(estimateTokens(t, opts));
-    if (m.sender === "assistant") lastAssistantText = t; else lastHumanText = t;
-    for (const a of m.attachments || []) {
-      if (typeof a?.extracted_content === "string") { parts.push(estimateTokens(a.extracted_content, opts)); files++; }
-    }
-    for (const f of [...(m.files_v2 || m.files || [])]) {
-      const ft = fileTokens(f);
-      if (ft.high === 0) unknownFiles++; else files++;
-      parts.push(ft);
+    if (inContext) add(estimateTokens(t, opts));
+    if (m.sender === "assistant") {
+      if (t) lastAssistantText = t;
+      const sp = splitContent(m.content), out = estimateTokens(sp.own || (sp.tool ? "" : t), opts).mid, at = Date.parse(m.created_at || m.updated_at || "");
+      if (!turn) turns.push(turn = { at: null, out: 0, tool: 0, calls: 0, web: 0 });
+      if (Number.isFinite(at)) turn.at = Math.max(turn.at || 0, at);
+      const tool = sp.tool ? estimateTokens(sp.tool, opts).mid : 0;
+      turn.out += out; turn.calls += sp.calls; turn.web += sp.web;
+      if (tool <= MAX_PIECE_TOKENS) turn.tool += tool;
+    } else { lastHumanText = t; turn = null; }
+    if (inContext) {
+      for (const a of m.attachments || []) {
+        if (typeof a?.extracted_content === "string") { add(estimateTokens(a.extracted_content, opts)); files++; }
+      }
+      for (const f of [...(m.files_v2 || m.files || [])]) {
+        const ft = fileTokens(f);
+        if (ft.high === 0) unknownFiles++; else files++;
+        add(ft);
+      }
     }
     const ts = Date.parse(m.updated_at || m.created_at || "");
     if (Number.isFinite(ts)) lastActivityAt = Math.max(lastActivityAt, ts);
-  }
+  });
+  const done = turns.filter((x) => x.out > 0);
   return {
     messages: branch.length,
     tokens: sumRanges(...parts),
     files,
     unknownFiles,
+    oversize,
+    compacted: cut >= 0,
     lastActivityAt: lastActivityAt || null,
     model: conv?.model || null,
     lastAssistantText,
-    lastHumanText
+    lastHumanText,
+    replies: done.slice(-6).map((x) => x.out),
+    turns: done.slice(-6),
+    lastTurn: turn
   };
 }

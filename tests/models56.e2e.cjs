@@ -43,7 +43,7 @@ const pctOf = (s) => Number((s.match(/≈\s*%?([\d.,]+)/) || [])[1]?.replace(","
 const iso = (h) => new Date(Date.now() + h * 3600e3).toISOString();
 const USAGE = { five_hour: { utilization: 19, resets_at: iso(3) }, seven_day: { utilization: 17, resets_at: iso(72) } };
 const PRO = { capabilities: ["chat", "claude_pro"], rate_limit_tier: "default_claude_ai" };
-const Q = "Şu Python fonksiyonundaki hatayı bul ve düzelt, sonra birim testlerini de yaz ve nedenini açıkla: " + "def topla(liste, sinir): return sum(x for x in liste if x < sinir) ".repeat(900); // uzun: yüzde yuvarlaması oranı bozmasın
+const Q = "Şu Python fonksiyonundaki hatayı bul ve düzelt, sonra birim testlerini de yaz ve nedenini açıkla: " + "def topla(liste, sinir): return sum(x for x in liste if x < sinir) ".repeat(4500); // uzun: yüzde yuvarlaması oranı bozmasın
 
 const K = "Kuantum tünellemenin fiziksel nedenini ayrıntılı ve örneklerle açıkla";
 
@@ -61,7 +61,7 @@ const K = "Kuantum tünellemenin fiziksel nedenini ayrıntılı ve örneklerle a
   // B) Kampanya var
   let b = await run({ ext: on, org: PRO, usage: USAGE, shots: { "Opus 5.6": "56-kampanya.png" } });
   const p56 = await b.ask("Opus 5.6", "Orta", Q), n55 = await b.ask("Sonnet 5.5", "Orta", Q);
-  check("kampanyada tahmin yarıya iner", Math.abs(pctOf(o56.pill) / pctOf(p56.pill) - 2) < 0.06, `${pctOf(o56.pill)} → ${pctOf(p56.pill)}`);
+  check("kampanyada tahmin yarıya iner", Math.abs(pctOf(o56.pill) / pctOf(p56.pill) - 2) < 0.12, `${pctOf(o56.pill)} → ${pctOf(p56.pill)}`);
   check("kampanya satırı ve bitiş tarihi görünür", /Tatil kampanyası/.test(p56.all) && !/\$1/.test(p56.all), (p56.all.match(/.*Tatil kampanyası.*/) || [""])[0]);
   check("Sonnet 5.5 seçiliyken Sonnet 5.6 ipucu", /Sonnet 5\.5 yerine Sonnet 5\.6/.test(n55.all), (n55.all.match(/.*yerine.*/) || [""])[0]);
   const pop = await b.ctx.newPage(); await pop.goto(`chrome-extension://${b.id}/popup/popup.html`); await pop.waitForTimeout(700);

@@ -11,7 +11,7 @@
 
 import { makeCalib } from "./calibrate.js";
 
-export const CONTRIB_VERSION = 1;
+export const CONTRIB_VERSION = 2; // 2 (0.15.0): outBias yeni uzunluk modeline göre; eski katkılarla karıştırılmaz
 const r3 = (x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null);
 const OBS_SD = 0.9;
 
