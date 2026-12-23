@@ -12,7 +12,7 @@ import { emptyState, migrateCalib, applyObservations } from "./lib/calibrate.js"
 import { makeI18n, clock } from "./lib/i18n.js";
 import { applyFeedback } from "./lib/advisor.js";
 import { applyEffortFeedback } from "./lib/effort.js";
-import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt } from "./lib/report.js";
+import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt, etaAlert } from "./lib/report.js";
 import { ecoAccumulate } from "./lib/eco.js";
 import { personalStep, decodeModel } from "./lib/learn.js";
 import PACKED from "./lib/learn-weights.js";
@@ -155,7 +155,15 @@ async function mergeSseNow(messageLimit) {
   const fresh = normalizeSse(messageLimit);
   if (!fresh) return;
   const { usage: prev } = await get("usage");
-  const merged = prev ? { ...prev, fiveHour: fresh.fiveHour || prev.fiveHour, sevenDay: fresh.sevenDay || prev.sevenDay } : fresh;
+  // Aynı pencerede kullanım yalnızca artar: yeniden oynatılan eski bir akış değeri yenisini geri almasın. Yenilenme zamanı geçmiş değer atılır.
+  const pick = (f, p) => {
+    if (!f || (f.resetsAt && f.resetsAt <= Date.now())) return p || null;
+    if (p && p.pct > f.pct && Math.abs((p.resetsAt || 0) - (f.resetsAt || 0)) < 120000) return p;
+    return f;
+  };
+  const five = pick(fresh.fiveHour, prev?.fiveHour), week = pick(fresh.sevenDay, prev?.sevenDay);
+  if (!five && !week) return;
+  const merged = { ...(prev || fresh), fiveHour: five, sevenDay: week, extras: prev?.extras || [] };
   const all = [merged.fiveHour, merged.sevenDay, ...(merged.extras || [])].filter(Boolean);
   merged.bottleneck = all.reduce((a, b) => (b.pct > a.pct ? b : a)).key;
   await saveUsageNow(merged, "stream");
@@ -175,6 +183,10 @@ async function afterUsage(prev, next, meta = null) {
   for (const k of Object.keys(notified)) if (Number(k.split("@")[1]) < now - 864e5) delete notified[k];
 
   const i18n = await makeI18n(s.language);
+  // Bu hızla ne zaman dolar? (pencere başına bir kez; eşik bildirimiyle aynı ana denk gelirse onun metnine eklenir)
+  const eta = etaAlert((await get("usageHist")).usageHist || [], next?.fiveHour, now);
+  const etaText = eta ? i18n.t("burnEta", [clock(eta.eta, i18n.locale), clock(eta.resetsAt, i18n.locale)]) : "";
+  const etaKey = eta ? `eta@${Math.round(eta.resetsAt / 60000) * 60000}` : null;
   const ths = [...s.thresholds].filter((x) => x > 0 && x <= 100).sort((a, b) => a - b);
   for (const w of windowsOf(next)) {
     const key = `${w.key}@${w.resetsAt ? Math.round(w.resetsAt / 60000) * 60000 : 0}`;
@@ -184,13 +196,19 @@ async function afterUsage(prev, next, meta = null) {
       if (s.notifications) {
         const name = w.key === "five_hour" ? i18n.t("sessionLimit") : w.key === "seven_day" ? i18n.t("weeklyLimit") : i18n.t("otherLimits");
         const when = w.resetsAt ? i18n.t("notifResets", [clock(w.resetsAt, i18n.locale)]) : "";
-        notify(`th:${key}`, i18n.t("notifThresholdTitle", [name, String(Math.round(w.pct))]), `${i18n.t(crossed >= 90 ? "notifThresholdBodyHigh" : "notifThresholdBody")} ${when}`.trim());
+        const withEta = etaKey && w.key === "five_hour" && !notified[etaKey];
+        if (withEta) notified[etaKey] = 1;
+        notify(`th:${key}`, i18n.t("notifThresholdTitle", [name, String(Math.round(w.pct))]), withEta ? etaText : `${i18n.t(crossed >= 90 ? "notifThresholdBodyHigh" : "notifThresholdBody")} ${when}`.trim());
       }
     }
     // Yenilenme alarmı: eşiklerden birini geçmiş her pencere için
     if (ths.length && w.pct >= ths[0] && w.resetsAt && w.resetsAt > now) {
       chrome.alarms.create(`reset:${w.key}`, { when: w.resetsAt + 30_000 });
     }
+  }
+  if (etaKey && !notified[etaKey] && s.notifications) {
+    notified[etaKey] = 1;
+    notify(etaKey, i18n.t("notifThresholdTitle", [i18n.t("sessionLimit"), String(Math.round(next.fiveHour.pct))]), etaText);
   }
   await set({ notified });
 }

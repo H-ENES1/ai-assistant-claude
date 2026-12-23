@@ -147,7 +147,7 @@ t("gönderim kaydı: serbest metin hiçbir alana giremez", dirty && !JSON.string
 t("gönderim kaydı: bilinmeyen anahtar yok, kayıt küçük", Object.keys(dirty).every((k) => k in cs) && JSON.stringify(cleanSend({ ...goodSend, big: "x".repeat(1e6) })).length < 600);
 t("gönderim kaydı: kimliksiz / zamansız / nesne olmayan → reddedilir", cleanSend({ ...goodSend, id: EVIL }) === null && cleanSend({ ...goodSend, id: undefined }) === null && cleanSend({ ...goodSend, at: "dün" }) === null && cleanSend(null) === null && cleanSend("x") === null);
 t("gönderim kaydı: yedekten gelen ölçüm alanları korunur", cleanSend({ ...goodSend, d: 2, dw: 0.3, out: 800 }).d === 2 && !("d" in cs));
-t("ölçüm yaması: yalnızca üç sayı alanı", same(cleanDonePatch({ out: 800, d: 2, dw: "x", type: EVIL, id: "başka" }), { out: 800, d: 2, dw: null }) && same(cleanDonePatch(null), { out: null, d: null, dw: null }));
+t("ölçüm yaması: yalnızca beş sayı alanı", same(cleanDonePatch({ out: 800, d: 2, dw: "x", t1: 3.14, t2: EVIL, type: EVIL, id: "başka" }), { out: 800, d: 2, dw: null, t1: 3.1, t2: null }) && same(cleanDonePatch(null), { out: null, d: null, dw: null, t1: null, t2: null }));
 // Süzülmüş kayıtlar CSV'ye ve topluluk katkısına giderken de metin taşımaz
 const cleaned = trimSends([dirty, cs], NOW + 1000);
 t("CSV dışa aktarma ve topluluk katkısı: sızan metin yok", !sendsCsv(cleaned).includes("GİZLİ") && !sendsCsv(cleaned).includes("=cmd") &&

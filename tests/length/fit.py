@@ -1,29 +1,49 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import json, numpy as np, hashlib, re
-R=json.load(open('oz.json')); K=json.load(open('k55.json'))
-for r in K:
-    if r['nc']: continue
-    r['src']='k'+r['m']; R.append(r)
-R=[r for r in R if r['type'] not in('translate','rewrite')]
-F=['lp','code','terse','q','list','short','cx','specL','hasPrev','prevL','prevLast','qs']
-T=['explain','writing','data_analysis','code_fix','short_qa','research','math','code_write','file_create','summarize']
-for r in R: r['f']['qs']=r['f']['short']*(r['type'] in('short_qa','math','research','explain'))*r['f']['q']
-def g(r): return r['id'] if r['src']=='wild' or r['src'][0]=='k' else r['id'].replace('ae35','ae').replace('aeop','ae')
-S=['wild','ae35','aeop','khaiku','ksonnet','kopus']
-src=np.array([r['src'] for r in R]); y=np.array([np.log(r['o']) for r in R])
-w=np.array([dict(wild=1,ae35=.5,aeop=.5,khaiku=.7,ksonnet=1.2,kopus=1.2)[s] for s in src])
-A=np.array([[1]+[r['f'][k] for k in F]+[1.*(r['type']==t) for t in T]+[1.*(r['src']==s) for s in S[1:]] for r in R],float)
-P=np.array([0]+[3]*len(F)+[6]*len(T)+[.5]*5,float)
-def fit(m): W=w[m][:,None]; return np.linalg.solve(A[m].T@(A[m]*W)+np.diag(P),A[m].T@(y[m]*w[m]))
-fold=np.array([int(hashlib.md5(g(r).encode()).hexdigest(),16)%5 for r in R]); p=np.zeros(len(y)); c0=np.zeros(len(y))
-for f in range(5):
-    m=fold!=f; b=fit(m); p[~m]=A[~m]@b
-    for s in S: c0[(~m)&(src==s)]=y[m&(src==s)].mean()
-old=np.array([r['mu'] for r in R]); 
-for s in S:
-    k=src==s; print(s,k.sum(),'yeni sd %.2f'%(y-p)[k].std(),'eski %.2f'%(y-old)[k].std(),'sabit %.2f'%(y-c0)[k].std())
-hp=np.array([r['f']['hasPrev']==1 for r in R]); print('geçmişli',hp.sum(),'yeni %.2f eski %.2f sabit %.2f'%((y-p)[hp].std(),(y-old)[hp].std(),(y-c0)[hp].std()))
-b=fit(np.ones(len(y),bool)); names=['c']+F+T+S[1:]; print({k:round(float(v),3) for k,v in zip(names,b)})
-e=y-p; print('tür sd',{t:(int(sum(r['type']==t for r in R)),round(float(e[[r['type']==t for r in R]].std()),2)) for t in T})
-sh=np.array([r['f']['short'] for r in R]); print('kısa istem sd',round(e[sh>.7].std(),2),(sh>.7).sum(),'uzun',round(e[sh<=0].std(),2))
-json.dump({'b':{k:float(v) for k,v in zip(names,b)}},open('b.json','w'))
+# ozellik.mjs çıktısından (oz.json) LENGTH katsayılarını bulur → length.json
+import json,numpy as np,sys
+R=json.load(open('oz.json')); R=[r for r in R if r['src']!='aeop' and not r['echo']>0 and not(r['type'] in('translate','rewrite'))]
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import KFold
+y=np.array([r['y'] for r in R]);mu=np.array([r['mu'] for r in R]);wild=np.array([r['src']=='wild' for r in R]);hp=np.array([r['hasPrev'] for r in R])
+C=[k for k in R[0] if k.startswith('c_')]
+OLD=['lp','lp2','code','terse','q','list','short','lh','cx','specL','hasPrev','prevL','prevLast']
+NEW=OLD+['spec','items','ands','qs']+C
+types=['explain','writing','data_analysis','code_fix','short_qa','research','math','code_write','file_create','summarize']
+def mat(F,ex=True):
+    M=[[r[f] for f in F] for r in R]; M=np.array(M,float)
+    if ex:
+        sp=np.array([max(0,r['specL']+.9) if r['spec'] else 0 for r in R]); M=np.c_[M,sp]
+    return np.c_[M,[[r['type']==t for t in types] for r in R]]
+rob=lambda e:f"sd {e.std():.3f}  %10–90 {np.percentile(e,90)-np.percentile(e,10):.3f} → {np.exp(np.percentile(e,90)-np.percentile(e,10)):.2f}×"
+def cv(X,al=8,seeds=(0,1,2)):
+    P=np.zeros(len(y))
+    for s in seeds:
+        for a,b in KFold(5,shuffle=True,random_state=s).split(X): 
+            m=Ridge(alpha=al).fit(X[a],y[a]); P[b]+=m.predict(X[b])/len(seeds)
+    return P
+import json; Z=1.2816
+def r3(x): return round(float(x),3)
+# gerçek kullanıcı (wild) hedef: ae örnekleri daha düşük ağırlık + kaynak kuklası
+W=np.where(wild,1.0,0.6); X=np.c_[mat(NEW),(~wild).astype(float)]
+def cvp(al,w=W,X=X):
+    P=np.zeros(len(y))
+    for s in range(4):
+        for a,b in KFold(5,shuffle=True,random_state=s).split(X): P[b]+=Ridge(alpha=al).fit(X[a],y[a],sample_weight=w[a]).predict(X[b])/4
+    return P
+for al in(5,15,40): 
+    e=y-cvp(al); print(al,'wild',rob(e[wild]),'ort',e[wild].mean().round(3),'ae',rob(e[~wild]))
+al=15; m=Ridge(alpha=al).fit(X,y,sample_weight=W); e=y-cvp(al); names=NEW+['specBig']
+VF=['lp','short','cx','hasPrev','spec','items','ands','lh']+C
+V=np.array([[r[f] for f in VF]+[r['type']==t for t in types] for r in R],float); pm=m.predict(X); VV=np.c_[V,pm-6,(~wild).astype(float)]
+# değişken belirsizlik: çapraz doğrulama
+P=np.zeros(len(y)); lz=np.log(np.maximum(abs(e),.05))
+for s in range(4):
+    for a,b in KFold(5,shuffle=True,random_state=50+s).split(X): P[b]+=Ridge(alpha=100).fit(VV[a],lz[a],sample_weight=W[a]).predict(VV[b])/4
+sa=np.exp(P); k=np.percentile((abs(e)/sa)[wild],80)/Z; sd=sa*k
+for n,M in(('wild',wild),('ae',~wild)): print(n,'kapsama',(abs(e)<=Z*sd)[M].mean().round(3),'ortanca genişlik',np.exp(np.median(2*Z*sd[M])).round(2))
+s0=np.percentile(abs(e)[wild],80)/Z; print('sabit sd wild',s0.round(3),np.exp(2*Z*s0).round(2))
+cw=y-mu; print('bugünkü formül wild: kapsama',(abs(cw-0)<=Z*np.array([r['sd'] for r in R]))[wild].mean().round(3),'genişlik',np.exp(np.median(2*Z*np.array([r['sd'] for r in R])[wild])).round(2))
+q=Ridge(alpha=100).fit(VV,lz,sample_weight=W); nb=len(names)
+out=dict(c=r3(m.intercept_),b={n:r3(v) for n,v in zip(names,m.coef_[:nb])},type={t:r3(v) for t,v in zip(types,m.coef_[nb:-1])},
+ v=dict(c=r3(q.intercept_+np.log(k)),mu=r3(q.coef_[-2]),b={n:r3(v) for n,v in zip(VF,q.coef_[:len(VF)])},type={t:r3(v) for t,v in zip(types,q.coef_[len(VF):-2])}))
+json.dump(out,open('length.json','w'),indent=1); print('ae farkı',m.coef_[-1].round(2),'c',out['c'],'vc',out['v']['c'])

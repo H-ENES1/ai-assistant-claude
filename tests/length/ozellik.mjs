@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// veri.mjs çıktısındaki her istemin özellikleri (metin yalnızca fit.py ile incelemek için yerelde kalır; oz.json depoya girmez)
 import fs from "fs";
-import { lengthFeatures, lengthSpec } from "../../extension/lib/length.js";
-import { estimateTokens } from "../../extension/lib/tokens.js";
-import { classify } from "../../extension/lib/classify.js";
-const R = JSON.parse(fs.readFileSync("veri.json"));
-for (const x of R) { x.f = lengthFeatures(x.q, { lengthHint: x.lh, complexity: x.cx }, { prev: x.prev }); }
-fs.writeFileSync("oz.json", JSON.stringify(R.map(({ q, ...r }) => r)));
-const sp = R.filter((x) => x.f.spec && x.src !== "aeop"); console.log("uzunluk belirten", sp.length); for (const x of sp.slice(0, 14)) console.log(Math.round(lengthSpec(x.q)), "→", x.o, "|", x.q.slice(0, 110).replace(/\n/g, " "));
-const rs = R.filter((x) => x.type === "research" && x.src === "ae35"); console.log("research", rs.length); for (const x of rs.slice(0, 22)) console.log(x.conf, x.o, x.q.slice(0, 90).replace(/\n/g, " "));
-// gerçek Claude 5.5 cevapları (400 kelime sınırlı)
-const P = JSON.parse(fs.readFileSync("../quality/prompts.json")); console.log(JSON.stringify(Array.isArray(P) ? P[0] : Object.values(P)[0]).slice(0, 300)); console.log(fs.readdirSync("../quality/answers").slice(0, 5));
+const E="../../extension/lib/"; const [N,L,C,TK]=await Promise.all(["forecast.js","length.js","classify.js","tokens.js"].map(x=>import(E+x)));
+const zero={outputAdjust:()=>({mean:0,sd:0})}; const R=JSON.parse(fs.readFileSync("veri.json")); const out=[];
+for(const x of R){const cls=C.classify(x.q,{attachments:[]}),pt=TK.estimateTokens(x.q),len=L.lengthFeatures(x.q,cls,{promptTokens:pt,prev:x.prev}),p=N.outputPrior(cls,{promptTokens:pt,len},zero);out.push({src:x.src,t:x.q,y:Math.log(x.o),mu:p.mu,sd:p.sd,type:cls.type,conf:cls.confidence,...len,np:x.prev.length,pvar:x.prev.length>1?Math.sqrt(x.prev.map(Math.log).reduce((s,v,i,a)=>s+(v-a.reduce((q,w)=>q+w,0)/a.length)**2,0)/x.prev.length):0});}
+fs.writeFileSync("oz.json",JSON.stringify(out));

@@ -73,6 +73,7 @@ const ROUND_VAR = 0.19;       // iki tam sayı okumanın farkındaki yuvarlama v
 const G_MAX = 25;             // tek zincirin Poisson'a göre en çok ağırlığı
 const K_FLOOR_SD = 0.12;      // k hiçbir zaman bundan kesin sayılmaz (limitler gün içinde ve A/B denemeleriyle oynuyor)
 const CHAIN_GAP_MS = 6 * 3600e3;
+const WEEK_LINK = 0.7;        // haftalık limitte öğrenilen sapmanın 5 saatliğe geçen payı (varsayım: hatanın çoğu ortak birimden)
 // Cevap uzunluğunun kişisel oynaklığı: standart artıkların karesi ortalaması, NU0 sözde ölçümle 1'e büzülür (ters gama sonsalı)
 const NU0 = 6;
 const Z80 = 1.2816; // standart normalin %90 noktası: ±Z80·sd ortadaki %80
@@ -247,7 +248,12 @@ export function makeCalib(state) {
     state: st,
     kPosterior(tier, win) {
       // Yoğun saat k'sı: önseli, normal saatlerde öğrenilen k × 1,5 (belirsizliği artırılmış)
-      const base = win === "session_peak" ? (communityK(tier, "session_peak") || peakPrior(this.kPosterior(tier, "session"))) : kPrior(tier, win);
+      let base = win === "session_peak" ? (communityK(tier, "session_peak") || peakPrior(this.kPosterior(tier, "session"))) : kPrior(tier, win);
+      // İki limit aynı maliyetle dolar: maliyet birimindeki ortak hata (gizli düşünme payı vb.) haftalıktan öğrenilince 5 saatliğe de yansır
+      if (win === "session" && st.k?.[tier]?.weekly) {
+        const w0 = kPrior(tier, "weekly"), w1 = this.kPosterior(tier, "weekly");
+        if (w1.sd < w0.sd) base = { mu: base.mu + WEEK_LINK * (w1.mu - w0.mu), sd: Math.sqrt(Math.max(0.2 ** 2, base.sd ** 2 - WEEK_LINK ** 2 * (w0.sd ** 2 - w1.sd ** 2))) };
+      }
       const s = st.k?.[tier]?.[win];
       return s ? posterior(base, s) : logNormalFromGamma(gammaFromLogNormal(base));
     },

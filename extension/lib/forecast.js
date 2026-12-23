@@ -75,7 +75,9 @@ const OUTPUT_PRICE_RATIO = 5;
 // sd: log-σ. Kalibrasyon birkaç ölçümde kendi değerini öğrenir (calibrate.js); önsel yanlışsa ağırlığı kendiliğinden düşer.
 export const PLAN_CAPS = {
   claude_free:    { session: 1_200_000,   weekly: 12_000_000,    sd: { session: 0.9, weekly: 0.9 } },
-  claude_pro:     { session: 14_000_000,  weekly: 135_000_000,   sd: { session: 0.5, weekly: 0.4 } },
+  // Pro 5 saatlik: iki aday (18M ya da sohbette yarısı 9M). Tek gerçek yedek (22.12.2026, 16 ölçüm: ≈ 6M, %95 2–30M) küçük olanı destekliyor;
+  // tek hesaba dayanmamak için kanıtın ağırlığı düşürüldü → 12M. Haftalık: aynı planda hesaplar arası fark ±%11 (wokey.ai), kalan belirsizlik birimden.
+  claude_pro:     { session: 12_000_000,  weekly: 135_000_000,   sd: { session: 0.45, weekly: 0.35 } },
   // Team: Standart ve Premium koltuk ayırt edilemiyor (ölçülen fark 4,7 kat); Standart'a yakın merkez, geniş belirsizlik
   claude_team:    { session: 20_000_000,  weekly: 170_000_000,   sd: { session: 0.7, weekly: 0.65 } },
   claude_max_5x:  { session: 32_000_000,  weekly: 600_000_000,   sd: { session: 0.5, weekly: 0.4 } },
@@ -171,18 +173,26 @@ export function realizedCost({ weight, newInput, history, cold, outTokens, effor
     OUTPUT_PRICE_RATIO * outTokens * (1 + effortMean(effort, model)));
 }
 
-// Cevap uzunluğu modeli: log(token) = c + Σ b·özellik + tür. Veri: 1.021 gerçek kullanıcı sohbeti (WildBench v2, çok turlu) ve
-// 1.594 tek mesaj (AlpacaEval) için Claude 3.5 Sonnet / 3 Opus cevapları + bu depodaki 144 Claude 5.5 cevabı (tests/quality).
-// Katsayılar sırt (ridge) regresyonuyla, istem bazında 5 katlı çapraz doğrulamayla seçildi (tests/length/OKU.md).
-//   sd: türün çapraz doğrulanmış artık sapması. Sohbetin önceki cevapları biliniyorsa sapma ~%8 küçülür (sdPrev).
-//   c: kaynaklar arası fark büyük (WildBench 6,42; AlpacaEval 5,74; Claude 5.5 kısa istemler 6,35) → arası 6,17; kalan fark kişisel
-//   kalibrasyonla öğrenilir (CLAUDE_OUTPUT_PRIOR).
+// Cevap uzunluğu modeli: log(token) = c + Σ b·özellik + tür. Veri: 1.021 gerçek kullanıcı sohbeti (WildBench v2, çok turlu) ve 795 tek mesaj
+// (AlpacaEval) için Claude 3.5 Sonnet cevapları. Özellikler: mesajın uzunluğu, istenen uzunluk, önceki cevaplar ve işin türünü ele veren
+// kavramlar (length.js CONCEPTS). Katsayılar sırt (ridge) regresyonuyla, 5 katlı çapraz doğrulamayla seçildi; hedef kitle gerçek
+// sohbetlerdir (tests/length/OKU.md, fit.py).
+//   v: belirsizliğin kendisi de mesaja göre değişir (açıklama sorusu dar, makale isteği geniş): ln σ = v.c + Σ v.b·özellik + tür + v.mu·(μ − 6).
+//   Ayrılmış veride gerçek sohbetlerin %80'i, ortanca 3,8 kat genişlikte aralığın içinde kaldı (0.15: 5,1 kat).
 export const LENGTH = {
-  c: 6.17,
-  b: { lp: -0.087, code: 0.091, terse: -0.37, q: 0.01, list: 0.085, short: -0.262, cx: 0.548, specL: 0.286, lh: 0.15, hasPrev: -0.191, prevL: 0.22, prevLast: 0.051 },
-  type: { explain: 0.059, writing: 0.021, data_analysis: 0.146, code_fix: -0.074, short_qa: -0.306, research: -0.03, math: -0.107, code_write: 0.182, file_create: 0.118, summarize: -0.009 },
-  sd: { explain: 0.66, writing: 0.82, data_analysis: 0.65, code_fix: 0.63, short_qa: 0.55, research: 0.74, math: 0.6, code_write: 0.69, file_create: 0.7, summarize: 0.62 },
-  sdPrev: 0.92
+  c: 6.243,
+  b: { lp: -0.09, lp2: 0.006, code: 0.104, terse: -0.057, q: 0.072, list: 0.114, short: -0.153, lh: 0.007, cx: 0.108, specL: 0.213, hasPrev: -0.12, prevL:
+     0.165, prevLast: 0.075, spec: 0.021, items: 0.054, ands: 0.047, qs: -0.08, c_label: -0.09, c_given: -0.151, c_tiny: -0.115, c_chat: -0.135,
+     c_mail: -0.128, c_essay: 0.159, c_story: -0.036, c_deep: 0.151, c_brief: -0.129, c_each: 0.033, c_explain: 0.166, c_build: 0.323, c_cite: 0.157,
+     c_ideas: 0.078, c_role: 0.012, c_table: 0.036, specBig: 0.027 },
+  type: { explain: -0.022, writing: 0.009, data_analysis: 0.038, code_fix: -0.078, short_qa: -0.062, research: 0.007, code_write: 0.089, file_create: 0.034, summarize: -0.014 },
+  v: {
+    c: -0.809, mu: -0.026,
+    b: { lp: -0.032, short: -0.044, cx: -0.042, hasPrev: -0.039, spec: 0.285, items: 0.034, ands: 0.123, lh: 0.012, c_label: -0.019, c_given: 0.107,
+       c_tiny: 0.052, c_chat: -0.023, c_fact: -0.027, c_mail: 0.019, c_essay: 0.09, c_story: 0.134, c_deep: 0.058, c_brief: 0.042, c_each: 0.059,
+       c_explain: -0.077, c_build: 0.022, c_cite: 0.053, c_ideas: 0.005, c_role: 0.036, c_table: -0.016 },
+    type: { explain: -0.05, writing: 0.015, data_analysis: -0.017, code_fix: -0.014, short_qa: -0.054, math: -0.076, code_write: 0.143, file_create: 0.037, summarize: 0.018 }
+  }
 };
 // Kişiden kişiye (ve modelden modele) kayma. Topluluk verisi varsa (en az 3 katkı) onun değeri kullanılır.
 export const CLAUDE_OUTPUT_PRIOR = COMMUNITY.outBias && COMMUNITY.outBias.users >= 3
@@ -271,6 +281,12 @@ export function lengthMean(type, f) {
   for (const [k, b] of Object.entries(LENGTH.b)) mu += b * (f[k] || 0);
   return Math.max(Math.log(8), Math.min(Math.log(12000), mu));
 }
+export function lengthSd(type, f, mu) {
+  const v = LENGTH.v;
+  let l = v.c + (v.type[type] ?? 0) + v.mu * (mu - 6);
+  for (const [k, b] of Object.entries(v.b)) l += b * (f[k] || 0);
+  return Math.max(0.35, Math.min(1.1, Math.exp(l)));
+}
 
 // Çıktı uzunluğu dağılımı (log uzayı): { mu, sd, tool? }. ctx.len: lib/length.js özellikleri (metin değil, sayılar)
 export function outputPrior(cls, ctx = {}, calib = null) {
@@ -280,12 +296,14 @@ export function outputPrior(cls, ctx = {}, calib = null) {
   const docTokens = ctx.attachmentTokens?.mid || 0;
 
   if (f.echo > 0 || type === "translate" || type === "rewrite") {
-    // Cevap, verilen metnin uzunluğunu izler (kısa cümlede 5–15 token; genel model burada 10 kat şaşar)
+    // Cevap, verilen metnin uzunluğunu izler (genel model burada kat kat şaşar)
     const own = f.echo > 0 ? f.echo : Math.max(4, contentTokens - 12);
     // "Bunu Türkçeye çevir": çevrilecek metin mesajda değil, ekte ya da bir önceki cevaptadır
     const given = own < 30 ? (docTokens > 40 ? Math.min(12_000, docTokens) : f.hasPrev ? Math.exp(f.prevLast + 6) : 0) : 0;
     const wg = given > own ? (own <= 6 ? 1 : 0.5) : 0;
-    mu = wg * Math.log(1.08 * given + 20) + (1 - wg) * Math.log(1.08 * own + 20);
+    // Kısa cümlede Claude çoğu zaman seçenek ve açıklama ekler (13 gerçek örnek: ortanca 110 token; bir gerçek hesapta 487 ve 745)
+    const extra = (n) => (n < 40 ? 45 : n < 150 ? 32 : 20);
+    mu = wg * Math.log(1.08 * given + extra(given)) + (1 - wg) * Math.log(1.08 * own + extra(own));
     sd = wg === 1 ? 0.6 : wg > 0 ? 1.2 : own > 150 ? 0.3 : own < 40 ? 1 : 0.85;
   } else if ((type === "summarize" || f.sum) && docTokens + contentTokens > 1500) {
     mu = Math.log(Math.min(1800, 150 + 0.03 * (docTokens + contentTokens))); sd = 0.6;
@@ -294,7 +312,7 @@ export function outputPrior(cls, ctx = {}, calib = null) {
     const wf = cls.confidence === "high" ? 0.9 : cls.confidence === "medium" ? 0.6 : 0.3, base = lengthMean(type, f);
     mu = wf * Math.log(FILE_CREATE.median) + (1 - wf) * base; sd = Math.hypot(FILE_CREATE.sd, 0.8 * Math.sqrt(wf * (1 - wf)));
   } else {
-    mu = lengthMean(type, f); sd = (LENGTH.sd[type] ?? 0.7) * (f.hasPrev ? LENGTH.sdPrev : 1);
+    mu = lengthMean(type, f); sd = lengthSd(type, f, mu);
     if (type === "research") {
       const p = TOOLS.research.p[f.search ? "explicit" : cls.confidence] ?? 0.1;
       tool = { median: TOOLS.research.median, sd: TOOLS.research.sd, p }; mu += 0.5 * p;

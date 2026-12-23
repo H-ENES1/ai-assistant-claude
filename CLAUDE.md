@@ -320,3 +320,13 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Hap artık "≈ X, en çok Y" yazar; tam aralık kartta. `/code` sayfasında hap yok. Sayfa değişikliği bekleyen hesabı geri itmez (`schedule(ms, keep)`).
 - **Testler:** `narrow.test.mjs`, `plan.test.mjs`, `uzun-is.e2e.cjs`. `report.test.mjs` saat dilimini kendisi sabitler (UTC'de kırılıyordu).
 - **Bilinmeyenler:** (1) Yeni sohbetin ilk mesajında kişisel sistem metni (bellek, beceriler) önbellekte değilse maliyet görünenden büyüktür; gerçek yedekteki üç %1 artışın ikisi ilk mesajdaydı, veri az. (2) Ücretsiz planda kanca gönderimi görmüyorsa kullanım hiç okunamıyor olabilir; gerçek ücretsiz hesapta dene. (3) Haftalık raporun "aralıkta kaldı" sayısı ±1 yuvarlama payı içerir; pencere yalnızca karar verdiren ölçümleri sayar.
+
+## 0.16.0 (23.12.2026) — Ücretsiz plan, daha dar aralık, dolum bildirimi
+- **Yeni arayüzün akışı** (`inject/hook.js` readTimeline): `ConversationService/StreamTimeline`, Connect çerçeveleri (ikili ya da base64 SSE). Yalnızca küçük, sıkıştırılmamış çerçeve ayrıştırılır; "5h"/"7d" etiketi aranır, alan numarasına güvenilmez. Cevap metni (sıkıştırılmış) AÇILMAZ. Yöntem Claude Monitor'dan (MIT, NOTICE).
+- **Ücretsiz plan ölçümü** (`content.js` onLimits, streamAfter, preUsage): "önce" = son akış değeri; pencere yenilenmişse %0 kabul edilir ve yenilenme zamanı ≈ gönderim + 5 saat olmalıdır (`fresh`). Eski akış değeri yenisini ezmez (`mergeSseNow` pick). **Gerçek ücretsiz hesapta denenmedi.**
+- **Cevap uzunluğu:** `length.js` CONCEPTS (TR + EN), `forecast.js` LENGTH.v (mesaja göre belirsizlik, `lengthSd`). Katsayıları elle değiştirme; `tests/length/fit.py`.
+- **Dolum bildirimi:** `report.js etaAlert` (≥ %50, 1 saat içinde, yenilenmeden ≥ 20 dk önce; pencere başına bir kez).
+- **Süre kaydı** `t1`, `t2` (sends): düşünme payını süreden ölçme fikri için veri toplanıyor, tahminde KULLANILMIYOR.
+- **Haftalık → 5 saatlik** bağ `WEEK_LINK` 0,7 varsayım. Pro 5 saatlik önsel 14M → 12M.
+- **Denenip bırakılan:** "Hızlı ayar" (geçmiş sohbetlerden öğrenme) ve "kısa cevap iste" ipucu; nedenleri `tests/length/OKU.md`.
+- Testler: `ucretsiz.e2e.cjs`.

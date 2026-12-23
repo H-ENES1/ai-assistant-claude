@@ -726,6 +726,7 @@
         return { kind: "done", id, text: sStr(d.text, 2 * 1024 * 1024), messageLimit: cleanLimit(d.messageLimit),
           error: typeof d.error === "number" ? d.error : d.error ? "network" : null, aborted: !!d.aborted, at: sAt(d.at) };
       }
+      case "limits": { const ml = cleanLimit(d.messageLimit); return ml ? { kind: "limits", messageLimit: ml, at: sAt(d.at) } : null; }
       case "hello": return { kind: "hello", wrapped: !!d.wrapped, sawCompletion: Number.isFinite(d.sawCompletion) ? Math.max(0, Math.min(1e6, Math.round(d.sawCompletion))) : 0 };
       case "perf": return { kind: "perf", path: sPath(d.path), via: sTok(d.via, 20) };
       case "worker": case "probe": return { kind: d.kind, path: sPath(d.path) };
@@ -736,7 +737,8 @@
     if (e.source !== window || e.origin !== location.origin) return;
     const d = cleanHookMessage(e.data);
     if (!d) return;
-    if (d.kind === "send") onSend(d);
+    if (d.kind === "limits") onLimits(d);
+    else if (d.kind === "send") onSend(d);
     else if (d.kind === "done") onDone(d);
     else if (d.kind === "hello") {
       // Yalnızca durum değişince günlüğe yaz (her odaklanmada aynı satır birikmesin)
@@ -749,6 +751,24 @@
     else if (d.kind === "probe") trace("hook:probe", { path: d.path });
   });
 
+  // Limit yüzdeleri cevap akışından geldi (ücretsiz planda tek kaynak). Akış yeniden bağlanınca eski değer yinelenebilir:
+  // aynı pencerede küçük değer büyüğün yerine geçmez (background mergeSse).
+  let streamWait = [];
+  async function onLimits(d) {
+    await loading;
+    const u = L.usage.normalizeSse(d.messageLimit);
+    if (!u) return;
+    S.stream = { usage: u, at: d.at };
+    trace("stream:limits", { five: u.fiveHour?.pct ?? null, week: u.sevenDay?.pct ?? null });
+    streamWait.splice(0).forEach((f) => f());
+    await send({ type: "usage:sse", messageLimit: d.messageLimit });
+  }
+  // Gönderimden sonra akıştan gelen yüzde. Cevabın bitişine yakın gelir; en çok 6 sn beklenir.
+  async function streamAfter(at) {
+    if (!(S.stream?.at >= at)) await new Promise((res) => { const t = setTimeout(res, 6000); streamWait.push(() => { clearTimeout(t); res(); }); });
+    return S.stream?.at >= at ? S.stream.usage : null;
+  }
+
   async function preUsage() {
     // Ücretli planlarda /usage anlık okunur. Ücretsiz planda (/usage boş) son akış değeri kullanılır.
     try {
@@ -756,8 +776,12 @@
       if (u) return { usage: u, at: Date.now() };
     } catch (_) {}
     const { usage, usageMeta } = await store.get(["usage", "usageMeta"]);
-    if (usage && usageMeta?.source === "stream" && Date.now() - usageMeta.fetchedAt < 30 * 60000) return { usage, at: usageMeta.fetchedAt };
-    return null;
+    if (usage ? usageMeta?.source !== "stream" : S.tier !== "claude_free") return null;
+    // Son akış değeri, penceresi yenilenmediği sürece geçerlidir (bu tarayıcıdaki her mesaj onu günceller). Yenilenmiş 5 saatlik pencere
+    // ilk mesajla başlar: başlangıcı %0'dır. fresh: bunu, cevaptan sonra gelen yenilenme zamanı doğrulamalı (onDone)
+    const five = usage?.fiveHour && usage.fiveHour.resetsAt > Date.now() ? usage.fiveHour : { key: "five_hour", pct: 0, resetsAt: null, fresh: true };
+    const week = usage?.sevenDay && usage.sevenDay.resetsAt > Date.now() ? usage.sevenDay : null;
+    return { usage: { ...(usage || {}), fiveHour: five, sevenDay: week }, at: Date.now(), stream: true };
   }
 
   // Gönderim anındaki tahmin (r) için: taslağın ilk ayarıyla gönderilen ayar arasındaki maliyet farkı (lib/eco.js draftDelta)
@@ -853,9 +877,12 @@
       await new Promise((res) => setTimeout(res, d.via === "dom" ? 4000 : 1500));
       try { post = await readUsageNow(); } catch (_) {}
     }
+    // Ücretsiz plan: /usage boş döner, yüzde yalnızca cevap akışında gelir
+    let fromStream = false;
+    if (!post && snap) { post = await streamAfter(snap.at); fromStream = !!post; }
     // Yedek yolda kullanım geç işlenebilir: 30 sn sonra bir kez daha oku ve büyük olanı al
     // (bu arada yeni bir mesaj gönderildiyse ikinci okuma o mesajı da içereceği için yapılmaz).
-    if (d.via === "dom" && post) {
+    if (d.via === "dom" && post && !fromStream) {
       const doneAt = Date.now();
       await new Promise((res) => setTimeout(res, 26000));
       const newer = DOMW.pending && DOMW.pending.at > doneAt;
@@ -885,6 +912,8 @@
     for (const [win, key] of [["session", "fiveHour"], ["weekly", "sevenDay"]]) {
       const a = snap.pre?.usage?.[key], b = post[key];
       if (!a || !b) { trace("done:window", { win, reason: !a ? "no-before" : "no-after" }); continue; }
+      // Yeni başlayan 5 saatlik pencere: gerçekten bu mesajla mı başladı? (yenilenme − 5 saat ≈ gönderim anı; başlangıç 10 dk'ya yuvarlanabilir)
+      if (a.fresh && !(b.resetsAt && Math.abs(b.resetsAt - 5 * 3600e3 - snap.at) < 12 * 60000)) { trace("done:window", { win, reason: "fresh-mismatch" }); continue; }
       if (a.resetsAt && b.resetsAt && Math.abs(a.resetsAt - b.resetsAt) > 2 * 60000) { trace("done:window", { win, reason: "reset-mismatch", diffMin: Math.round(Math.abs(a.resetsAt - b.resetsAt) / 60000) }); continue; } // pencere yenilendi
       if (Math.abs(snap.at - snap.pre.at) > 15 * 60000) { trace("done:window", { win, reason: "before-too-old" }); continue; }
       list.push({
@@ -901,7 +930,7 @@
     // Gönderim kaydını ölçülen değerlerle tamamla; beklenenden çok fazlaysa açıklama üret
     if (snap.log) {
       const sess = list.find((x) => x.window === "session"), week = list.find((x) => x.window === "weekly");
-      const patch = { out: outTokens || null, d: sess ? sess.delta : null, dw: week ? week.delta : null };
+      const patch = { out: outTokens || null, d: sess ? sess.delta : null, dw: week ? week.delta : null, t1: d.t1 ?? null, t2: d.t2 ?? null };
       send({ type: "log:done", id: snap.logId, patch });
       const sp = L.rep.surprise({ ...snap.log, ...patch });
       if (sp) { send({ type: "surprise", surprise: sp }); trace("done:surprise", { d: sp.d, hi: sp.hi, reasons: sp.reasons }); }
@@ -985,12 +1014,13 @@
     const userEl = p.userEl && p.userEl.isConnected ? p.userEl : (L.page.lastUserMessage().key === p.userKey ? L.page.lastUserMessage().el : null);
     const after = a.el && userEl ? !!(userEl.compareDocumentPosition(a.el) & Node.DOCUMENT_POSITION_FOLLOWING) : null;
     const isNewReply = after === true || (after === null && a.el && a.el !== p.startEl && a.text !== p.startText);
+    if (isNewReply && a.text && !p.firstAt) p.firstAt = Date.now();
     if (!isNewReply || a.streaming || !a.text) { p.stableSince = 0; p.lastText = a.text; return; }
     if (a.text !== p.lastText || !p.stableSince) { p.lastText = a.text; p.stableSince = Date.now(); return; }
     // Yazılıyor göstergesi kapalı ve metin 4 sn değişmedi → bitti (araç kullanan cevaplarda ara duraklamalar olur)
     if (Date.now() - p.stableSince >= 4000) {
       DOMW.pending = null;
-      onDone({ kind: "done", via: "dom", id: p.id, text: a.text, messageLimit: null, at: Date.now() });
+      onDone({ kind: "done", via: "dom", id: p.id, text: a.text, messageLimit: null, at: Date.now(), t1: p.firstAt ? (p.firstAt - p.at) / 1000 : null, t2: (p.stableSince - p.at) / 1000 });
     }
   }
   setInterval(() => { try { domTick(); } catch (_) {} try { tikoTick(); } catch (_) {} }, 700);

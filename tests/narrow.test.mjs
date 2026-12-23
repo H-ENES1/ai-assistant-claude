@@ -23,7 +23,7 @@ t("uzun istek uzun cevap bekletir", med("Denizler hakkında 1500 kelimelik bir d
 t("yalnızca sonucu iste → daha kısa", med("Solve 3x+7=22, only the answer") < med("Solve 3x+7=22 step by step"));
 
 // 2) Çeviri: cevap metnin uzunluğunu izler
-t("kısa çeviri kısa cevap (gerçek Claude: 5–15 token)", med("Bu cümleyi İngilizceye çevir: yarın görüşürüz") < 40, med("Bu cümleyi İngilizceye çevir: yarın görüşürüz"));
+t("kısa çeviri kısa cevap (gerçek Claude: 5–110 token)", med("Bu cümleyi İngilizceye çevir: yarın görüşürüz") < 75, med("Bu cümleyi İngilizceye çevir: yarın görüşürüz"));
 { const long = "Bu metni İngilizceye çevir: " + "Deniz bugün çok sakin ve hava açık. ".repeat(60), pt = estimateTokens(long).mid; t("uzun çeviri metin kadar", near(med(long) / pt, 1.05, 0.15), med(long) / pt); }
 
 t("çeviri bir özelliğin adıysa çeviri sayılmaz", lengthFeatures("Çeviri sistemi olan bir web sitesi yap: üç dil olsun, giriş formu da olsun", { type: "code_write" }).echo === 0);
