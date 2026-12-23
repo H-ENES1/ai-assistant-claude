@@ -324,7 +324,8 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 ## 0.16.0 (23.12.2026) — Ücretsiz plan, daha dar aralık, dolum bildirimi
 - **Yeni arayüzün akışı** (`inject/hook.js` readTimeline): `ConversationService/StreamTimeline`, Connect çerçeveleri (ikili ya da base64 SSE). Yalnızca küçük, sıkıştırılmamış çerçeve ayrıştırılır; "5h"/"7d" etiketi aranır, alan numarasına güvenilmez. Cevap metni (sıkıştırılmış) AÇILMAZ. Yöntem Claude Monitor'dan (MIT, NOTICE).
 - **Ücretsiz plan ölçümü** (`content.js` onLimits, streamAfter, preUsage): "önce" = son akış değeri; pencere yenilenmişse %0 kabul edilir ve yenilenme zamanı ≈ gönderim + 5 saat olmalıdır (`fresh`). Eski akış değeri yenisini ezmez (`mergeSseNow` pick). **Gerçek ücretsiz hesapta denenmedi.**
-- **Cevap uzunluğu:** `length.js` CONCEPTS (TR + EN), `forecast.js` LENGTH.v (mesaja göre belirsizlik, `lengthSd`). Katsayıları elle değiştirme; `tests/length/fit.py`.
+- **Cevap uzunluğu:** `length.js` CONCEPTS (TR + EN), `forecast.js` LENGTH.v (mesaja göre belirsizlik, `lengthSd`). Katsayıları elle değiştirme; `tests/length/fit.py`. Tek istisna `s_fact`, `s_calc`, `s_mini` (tek bilgi / hesap / küçük metin, `length.js shortAsk`): veri az olduğu için ağırlıkları elle seçildi, dayanağı OKU.md'de.
+- **Kalan limitle kaç mesaj** (`capacity`, `messagesThatFit`): n mesajın toplamı %80 olasılıkla sığmalı. Temsilci görevlerin metni var (`text`); metinsiz bırakılırsa bütün türler aynı sayıyı verir (0.15'te olan hata).
 - **Dolum bildirimi:** `report.js etaAlert` (≥ %50, 1 saat içinde, yenilenmeden ≥ 20 dk önce; pencere başına bir kez).
 - **Süre kaydı** `t1`, `t2` (sends): düşünme payını süreden ölçme fikri için veri toplanıyor, tahminde KULLANILMIYOR.
 - **Haftalık → 5 saatlik** bağ `WEEK_LINK` 0,7 varsayım. Pro 5 saatlik önsel 14M → 12M.

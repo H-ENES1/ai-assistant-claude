@@ -184,13 +184,13 @@ export const LENGTH = {
   b: { lp: -0.09, lp2: 0.006, code: 0.104, terse: -0.057, q: 0.072, list: 0.114, short: -0.153, lh: 0.007, cx: 0.108, specL: 0.213, hasPrev: -0.12, prevL:
      0.165, prevLast: 0.075, spec: 0.021, items: 0.054, ands: 0.047, qs: -0.08, c_label: -0.09, c_given: -0.151, c_tiny: -0.115, c_chat: -0.135,
      c_mail: -0.128, c_essay: 0.159, c_story: -0.036, c_deep: 0.151, c_brief: -0.129, c_each: 0.033, c_explain: 0.166, c_build: 0.323, c_cite: 0.157,
-     c_ideas: 0.078, c_role: 0.012, c_table: 0.036, specBig: 0.027 },
+     c_ideas: 0.078, c_role: 0.012, c_table: 0.036, specBig: 0.027, s_fact: -0.7, s_calc: -0.45, s_mini: -0.5 },
   type: { explain: -0.022, writing: 0.009, data_analysis: 0.038, code_fix: -0.078, short_qa: -0.062, research: 0.007, code_write: 0.089, file_create: 0.034, summarize: -0.014 },
   v: {
     c: -0.809, mu: -0.026,
     b: { lp: -0.032, short: -0.044, cx: -0.042, hasPrev: -0.039, spec: 0.285, items: 0.034, ands: 0.123, lh: 0.012, c_label: -0.019, c_given: 0.107,
        c_tiny: 0.052, c_chat: -0.023, c_fact: -0.027, c_mail: 0.019, c_essay: 0.09, c_story: 0.134, c_deep: 0.058, c_brief: 0.042, c_each: 0.059,
-       c_explain: -0.077, c_build: 0.022, c_cite: 0.053, c_ideas: 0.005, c_role: 0.036, c_table: -0.016 },
+       c_explain: -0.077, c_build: 0.022, c_cite: 0.053, c_ideas: 0.005, c_role: 0.036, c_table: -0.016, s_fact: 0.15, s_calc: 0.1, s_mini: 0.3 },
     type: { explain: -0.05, writing: 0.015, data_analysis: -0.017, code_fix: -0.014, short_qa: -0.054, math: -0.076, code_write: 0.143, file_create: 0.037, summarize: 0.018 }
   }
 };
@@ -483,33 +483,47 @@ export function recommendModel(fc, rec, input) {
 // (Effort önerisi lib/effort.js'e taşındı: iş türü + alan + model + kullanıcı geri bildirimi.)
 
 // ---------- Kalan limitle yapılabilecekler (adım 7) ----------
-// Temsilci görevler: tipik girdi büyüklükleriyle, YENİ bir sohbette (geçmiş yok, sistem önbellekte).
+// Temsilci görevler: tipik bir mesajla (text: cevap uzunluğu bundan okunur), YENİ bir sohbette (geçmiş yok, sistem önbellekte).
 export const CAPACITY_TASKS = [
-  { key: "short_qa", cls: { type: "short_qa", complexity: 0.05, lengthHint: 1 }, prompt: 40 },
-  { key: "explain", cls: { type: "explain", complexity: 0.15, lengthHint: 1 }, prompt: 80 },
-  { key: "code_fix", cls: { type: "code_fix", complexity: 0.3, lengthHint: 1 }, prompt: 600 },
-  { key: "writing", cls: { type: "writing", complexity: 0.2, lengthHint: 1 }, prompt: 150 },
-  { key: "summarize", cls: { type: "summarize", complexity: 0.25, lengthHint: 1 }, prompt: 60, attachment: 15_000 },
-  { key: "research", cls: { type: "research", complexity: 0.35, lengthHint: 1 }, prompt: 80 }
+  { key: "short_qa", cls: { type: "short_qa", complexity: 0.05, lengthHint: 1 }, prompt: 12, text: "How many grams are in a cup of flour?" },
+  { key: "explain", cls: { type: "explain", complexity: 0.15, lengthHint: 1 }, prompt: 30, text: "Explain how a heat pump works and why it is more efficient than an electric heater." },
+  { key: "code_fix", cls: { type: "code_fix", complexity: 0.3, lengthHint: 1 }, prompt: 600, code: 0.8, text: "This function throws a TypeError when the list is empty. Can you find the bug and fix it?" },
+  { key: "writing", cls: { type: "writing", complexity: 0.2, lengthHint: 1 }, prompt: 60, text: "Write an email to my professor asking for a one week extension on the lab report, polite but short." },
+  { key: "summarize", cls: { type: "summarize", complexity: 0.25, lengthHint: 1 }, prompt: 25, attachment: 15_000, text: "Summarize the attached document." },
+  { key: "research", cls: { type: "research", complexity: 0.35, lengthHint: 1 }, prompt: 40, text: "Research the current state of solid state batteries, compare the main companies and cite sources." }
 ];
+
+const logSd = (r) => Math.max(0, Math.log(Math.max(1e-12, r.high)) - Math.log(Math.max(1e-12, r.low))) / (2 * 1.2816);
+// Aynı türden kaç mesaj sığar: n mesajın TOPLAMI %80 olasılıkla kalan limite sığmalı. Mesajdan mesaja dalgalanma toplamda
+// birbirini götürür (Fenton-Wilkinson); limitin büyüklüğü (k) ve kişisel cevap uzunluğu belirsizliği götürmez, ortaktır.
+export function messagesThatFit(remaining, pct, cost, sharedSd = 0) {
+  const vT = logSd(pct) ** 2, vX = Math.min(vT, Math.max(0, logSd(cost) ** 2 - sharedSd ** 2)), vK = vT - vX;
+  const mean = Math.max(1e-9, pct.mid) * Math.exp(vX / 2);
+  const total = (n) => { const s2 = Math.log(1 + (Math.exp(vX) - 1) / n); return n * mean * Math.exp(-s2 / 2 + 0.8416 * Math.sqrt(vK + s2)); };
+  if (!(remaining > 0) || total(1) > remaining) return 0;
+  let lo = 1, hi = 2;
+  while (hi < 1e6 && total(hi) <= remaining) { lo = hi; hi *= 2; }
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (total(m) <= remaining) lo = m; else hi = m; }
+  return lo;
+}
 
 export function capacity(usage, base) {
   const rows = [];
   for (const t of CAPACITY_TASKS) {
+    const promptTokens = { low: t.prompt * 0.8, mid: t.prompt, high: t.prompt * 1.25 };
     const fc = forecastMessage({
       ...base,
-      cls: t.cls,
-      promptTokens: { low: t.prompt * 0.8, mid: t.prompt, high: t.prompt * 1.25 },
+      cls: { confidence: "high", ...t.cls },
+      promptTokens, len: { ...lengthFeatures(t.text, t.cls, { promptTokens }), code: t.code || 0 },
       attachmentTokens: t.attachment ? { low: t.attachment * 0.6, mid: t.attachment, high: t.attachment * 1.6 } : undefined,
       history: { messages: 0 }
     }, { samples: 400 });
+    const shared = (base.calib?.outputAdjust?.(t.cls.type) || CLAUDE_OUTPUT_PRIOR).sd;
     let count = Infinity, binding = null;
     for (const [win, key] of [["session", "fiveHour"], ["weekly", "sevenDay"]]) {
       const w = usage?.[key];
       if (!w) continue;
-      const remaining = Math.max(0, 100 - w.pct);
-      // Temkinli: dağılımın %80 noktası, yani "az söz ver, fazlasını yap"
-      const c = Math.floor(remaining / Math.max(1e-6, fc.pct[win].p80));
+      const c = messagesThatFit(100 - w.pct, fc.pct[win], fc.cost, shared);
       if (c < count) { count = c; binding = win; }
     }
     if (!Number.isFinite(count)) continue;

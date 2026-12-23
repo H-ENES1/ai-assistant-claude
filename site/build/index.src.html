@@ -452,7 +452,7 @@ function applyText() {
   if (STATIC) return;
   if (!PAGE_LANG) document.title = T().brand;
   $$("[data-i]").forEach((el) => { el.innerHTML = T()[el.dataset.i] ?? ""; });
-  { const U0 = T().u, c = $$(".ntf li"), put = (k, a, b) => { c[k].children[0].textContent = a; c[k].children[1].textContent = b; }; put(0, u(U0.nT, [U0.nS, "75"]), U0.nB); put(1, u(U0.nT, [U0.nS, "90"]), U0.nH); put(2, u(U0.nR, [U0.nS]), U0.nC); }
+  { const U0 = T().u, c = $$(".ntf li"), put = (k, a, b) => { c[k].children[0].textContent = a; c[k].children[1].textContent = b; }; const hm = (h) => new Date(2027, 0, 5, h, h === 18 ? 40 : 30).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); put(0, u(U0.nT, [U0.nS, "62"]), u(U0.nE, [hm(18), hm(19)])); put(1, u(U0.nT, [U0.nS, "90"]), U0.nH); put(2, u(U0.nR, [U0.nS]), U0.nC); }
   $$("[data-alt-i]").forEach((el) => { el.alt = T()[el.dataset.altI]; });
   $$("[data-img]").forEach((el) => { const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`); if (el.tagName === "A") el.href = f; else el.src = f; });
   $$("[data-tiko]").forEach((el) => { el.innerHTML = TIKO_SVG; });

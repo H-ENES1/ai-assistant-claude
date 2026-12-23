@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Hayrettin Enes Karalı
 // 0.15.0 "dar aralık": uzunluk modeli, araç olasılığı, plan önselleri, zincirli ölçüm, kişisel oynaklık, sohbetten ölçüm.
 import { lengthSpec, lengthFeatures, withReplies } from "../extension/lib/length.js";
-import { outputPrior, forecastMessage, kPrior, PLAN_CAPS, realizedCost } from "../extension/lib/forecast.js";
+import { outputPrior, forecastMessage, kPrior, PLAN_CAPS, realizedCost, capacity, messagesThatFit } from "../extension/lib/forecast.js";
 import { emptyState, observe, makeCalib, migrateCalib } from "../extension/lib/calibrate.js";
 import { summarizeConversation } from "../extension/lib/conversation.js";
 import { classify } from "../extension/lib/classify.js";
@@ -81,5 +81,20 @@ t("k hiçbir zaman ±%12’den kesin sayılmaz", P(run(true, 200)).sd >= 0.12);
 { const q = "Bu deney verilerini analiz et, hataları bul ve bana kısa bir rapor yaz", p = prior(q), h = { messages: 40, tokens: { low: 81000, mid: 90000, high: 99000 }, lastActivityAt: Date.UTC(2027, 0, 20, 18) };
   const st = run(true, 40), fc = forecastMessage({ promptTokens: p.pt, history: h, model: "Sonnet 5.6", effort: "medium", tier: "claude_pro", cls: p.cls, now: Date.UTC(2027, 0, 20, 20), calib: makeCalib(st), len: lengthFeatures(q, p.cls) });
   t("uzun soğuk sohbet, 40 ölçüm sonra: aralık 2 kattan dar", fc.pct.session.high / fc.pct.session.low < 2, (fc.pct.session.high / fc.pct.session.low).toFixed(2)); }
+// 11) Kısa cevaplı istekler: tek bilgi, tek hesap, tek küçük metin; aynı konunun uzun hâli etkilenmez
+{ const F = (q) => { const c = classify(q, { attachments: [] }); return lengthFeatures(q, c); }, on = (q) => { const f = F(q); return f.s_fact ? "bilgi" : f.s_calc ? "hesap" : f.s_mini ? "küçük" : "-"; };
+  for (const [q, w] of [["Türkiye'nin nüfusu kaç?", "bilgi"], ["Who wrote Pride and Prejudice?", "bilgi"], ["x^2 - 5x + 6 = 0 denklemini çöz", "hesap"], ["Solve for x: 3x + 10 = 5(x - 2)", "hesap"], ["Deniz hakkında bir şiir yaz", "küçük"], ["Tell me a joke about physicists", "küçük"],
+    ["Kaç çeşit enerji santrali var, her birini ayrıntılı açıkla", "-"], ["Derive the quadratic formula and prove it", "-"], ["Schrödinger denklemini adım adım türet", "-"], ["Şiir üreten bir uygulama yaz", "-"], ["Write an essay about how old the universe is", "-"], ["Python ile integral hesaplayan bir fonksiyon yaz", "-"]]) t(`kısa cevap işareti: ${q}`, on(q) === w, on(q));
+  const out = (q) => forecastMessage({ promptTokens: estimateTokens(q), model: "Opus 5.6", tier: "claude_pro", cls: classify(q, { attachments: [] }), len: F(q) }).output;
+  const a = out("Who wrote Pride and Prejudice?"); t("tek bilgi sorusu: 140 de 400 token da aralıkta", a.low <= 145 && a.high >= 400, JSON.stringify(a)); }
+
+// 12) Kalan limitle kaç mesaj sığar: söz verilen sayı en az %75 olasılıkla gerçekten sığar, ve gereksiz cimri değildir
+{ const u = { fiveHour: { pct: 40 }, sevenDay: { pct: 10 } }, rows = Object.fromEntries(capacity(u, { model: "Opus 5.6", tier: "claude_pro", promo: false }).map((r) => [r.key, r.count]));
+  t("kısa soru açıklamadan, açıklama araştırmadan çok sığar", rows.short_qa > rows.explain && rows.explain > rows.research && rows.explain > rows.summarize, JSON.stringify(rows));
+  t("limit doluysa 0", messagesThatFit(0, { low: 1, mid: 2, high: 4 }, { low: 1, mid: 2, high: 4 }) === 0 && messagesThatFit(2, { low: 1, mid: 2, high: 4 }, { low: 1, mid: 2, high: 4 }) === 0);
+  let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648), g = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  for (const [vx, vk] of [[0.5, 0.15], [0.9, 0.45], [0.7, 0.3]]) { const z = 1.2816, sT = Math.hypot(vx, vk), n = messagesThatFit(60, { low: 2 * Math.exp(-z * sT), mid: 2, high: 2 * Math.exp(z * sT) }, { low: Math.exp(-z * vx), mid: 1, high: Math.exp(z * vx) });
+    let ok = 0; for (let i = 0; i < 4000; i++) { const k = Math.exp(vk * g()); let s = 0; for (let j = 0; j < n; j++) s += 2 * k * Math.exp(vx * g()); ok += s <= 60; }
+    t(`${n} mesajlık söz ≈ %80 tutar (dalga ${vx}, limit ${vk})`, ok / 4000 > 0.74 && ok / 4000 < 0.9, (ok / 40).toFixed(1)); } }
 console.log(`dar aralık: ${n - bad} geçti, ${bad} kaldı`);
 if (bad) process.exit(1);

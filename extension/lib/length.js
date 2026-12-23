@@ -83,10 +83,20 @@ export function conceptFeatures(text) {
   out.qs = Math.log1p((t.match(/\?/g) || []).length);
   return out;
 }
+// Kısa cevaplı üç istek: tek bilgi sorusu, tek hesap, tek küçük metin (şiir, fıkra, alıntı). Genel model bunları 2–4 kat uzun sanıyordu.
+// Ağırlıklar elle seçildi: AlpacaEval (Claude 3/3.5) ve tests/quality (Claude 5.5) cevaplarının ikisini de aralıkta tutacak kadar.
+const CALC_RE = /(?<!\p{L})(?:solve|calculate|compute|evaluate the|hesapla\p{L}*|çöz(?!üm)\p{L}*|kaç eder|what is [\d(√∫])/iu;
+const DERIVE_RE = /(?<!\p{L})(?:prove|proof|derive|derivation|show that|türet\p{L}*|kanıt\p{L}*|ispat\p{L}*)/iu;
+const MINI_RE = /(?<!\p{L})(?:poems?|haiku|limerick|riddle|joke|quote|slogan|tagline|tweet|caption|headline|şiir\p{L}*|bilmece\p{L}*|fıkra\p{L}*|espri\p{L}*|slogan\p{L}*|tweet\p{L}*)(?!\p{L})/iu;
+function shortAsk(s, n, type, c) {
+  const big = c.c_essay || c.c_build || c.c_deep || c.items > 0 || type.startsWith("code");
+  const fact = !big && n < 25 && c.c_fact && !c.c_explain ? 1 : 0, calc = !big && !fact && n < 60 && CALC_RE.test(s) && !DERIVE_RE.test(s) && !c.c_explain ? 1 : 0;
+  return { s_fact: fact, s_calc: calc, s_mini: !big && !fact && !calc && n < 60 && MINI_RE.test(s) && !c.c_story ? 1 : 0 };
+}
 // Özellik vektörü (regresyonun girdisi). prev: bu sohbette önceki cevapların token sayıları (son 6).
 export function lengthFeatures(text, cls = {}, { promptTokens = null, prev = [] } = {}) {
   const s = String(text || ""), pt = promptTokens || estimateTokens(s), lp = Math.log(Math.max(4, Math.min(20000, pt.mid)));
-  const spec = lengthSpec(s), code = pt.mid > 0 && pt.lang ? Math.min(1, pt.lang.code / pt.mid) : 0;
+  const c = conceptFeatures(s), spec = lengthSpec(s), code = pt.mid > 0 && pt.lang ? Math.min(1, pt.lang.code / pt.mid) : 0;
   return withReplies({
     lp: lp - 4.5, lp2: (lp - 4.5) ** 2, code, terse: TERSE_RE.test(s.length > 1200 ? s.slice(0, 600) + s.slice(-600) : s) ? 1 : 0,
     q: /\?\s*$/.test(s.trim()) ? 1 : 0, list: Math.min(1, (s.match(LIST_RE) || []).length / 8),
@@ -94,7 +104,7 @@ export function lengthFeatures(text, cls = {}, { promptTokens = null, prev = [] 
     echo: cls.type === "translate" || cls.type === "rewrite" || HEAD_ECHO.test(headOf(s)) ? echoTokens(s, pt.mid) : 0,
     sum: cls.type === "summarize" || HEAD_SUM.test(headOf(s)) ? 1 : 0, search: SEARCH_RE.test(s.length > 1200 ? s.slice(0, 1200) : s) ? 1 : 0,
     specL: spec ? Math.log(spec) - 6 : 0, spec: spec ? 1 : 0, specBig: spec ? Math.max(0, Math.log(spec) - 5.1) : 0,
-    ...conceptFeatures(s),
+    ...c, ...shortAsk(s, pt.mid, cls.type || "", c),
     hasPrev: 0, prevL: 0, prevLast: 0
   }, prev);
 }

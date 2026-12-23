@@ -19,6 +19,16 @@
 
 Kavramların yerine bütün sözcükler (TF-IDF) kullanılsa sapma biraz daha küçülürdü (0,66'ya karşı 0,68) ama yalnızca İngilizcede çalışır ve eklentiyi büyütürdü.
 
+**Kısa cevaplı istekler (`s_fact`, `s_calc`, `s_mini`).** Tek bilgi sorusu ("Who wrote …?"), tek hesap ("denklemi çöz") ve tek küçük metin (şiir, fıkra) WildBench'te neredeyse yok (5 örnek), o yüzden regresyon bunları göremedi ve 2–2,6 kat uzun bekledi. AlpacaEval ile `tests/quality` (Claude 5.5) cevaplarında ölçüldü:
+
+| | cevap | %80 aralığın tutması: önce → sonra | tipik sapma: önce → sonra |
+|---|---|---|---|
+| tek bilgi | 32 | %56 → %94 | 2,3 → 1,5 kat |
+| tek hesap | 20 | %55 → %90 | 2,3 → 1,6 kat |
+| küçük metin | 24 | %33 → %88 | 3,0 → 1,9 kat |
+
+Ağırlıklar elle ve aynı cevaplara bakılarak seçildi (bağımsız bir sınama değil); farklı istem sayısı 40'ın altında. `tests/quality` cevaplarında "en fazla 400 kelime" sınırı var, bu yüzden uzun cevap yönünde bir düzeltme bilerek yapılmadı.
+
 **Denenip bırakılan: "Hızlı ayar".** Kullanıcının son sohbetlerini cihazda sayıp limiti ve cevap uzunluğunu ilk günden öğrenmek. Ağır kullanan 80 sanal kullanıcıda ilk 3 mesajın aralığı 6,5 → 5,7 kat, 4. mesajdan sonra fark ≈ 0. Buna karşılık claude.ai'den bir anda 100'den fazla sohbet çekmek gerekiyordu. Eklenmedi.
 
 **Eski ve yeni motor yarışı:** `ESKI=<0.14 eklenti klasörü> USERS=150 CAP=1 node yaris.mjs`. İstemler ve cevap uzunlukları gerçek, kullanıcılar ve limitler sanal.

@@ -29,8 +29,10 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 
 ## What's new in 0.16.0
 
-- **The free plan works.** For free accounts claude.ai sends the usage percentage only inside the reply, in a new stream format. The extension now reads it there, so the remaining limit, the "won't fit" warning and learning work after your first reply.
+- **Free plan support.** For free accounts claude.ai sends the usage percentage only inside the reply, in a new stream format. The extension now reads it there, so the remaining limit, the "won't fit" warning and learning work after your first reply. Tested on a mock page, not yet on a real free account: if yours shows no percentage, please open an issue.
 - **Narrower ranges for short questions.** The answer-length model now looks at what you ask for (an explanation, an essay, a label, code …) in English and Turkish, and the width of the range depends on the message. On real chats the length range went from 5.1× to 3.8× wide while still holding the truth 80% of the time.
+- **One fact, one sum, one poem.** For requests like "Who wrote …?" or "Solve this equation" the old model expected answers 2–2.6 times too long. On 76 real answers the range now contains the true length about 90% of the time, up from about half.
+- **"What fits in what's left"** now counts messages by their total, not by the worst case of each one, and uses a realistic example for each kind of task.
 - **"It will be full by 18:40."** When your pace would fill the 5-hour limit within the hour, you get one notification with the time.
 - What the weekly limit teaches now also helps the 5-hour forecast.
 

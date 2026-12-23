@@ -26,8 +26,10 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 
 ## 0.16.0'da yeni
 
-- **Ücretsiz plan çalışıyor.** Ücretsiz hesaplarda claude.ai kullanım yüzdesini yalnızca cevabın içinde, yeni bir akış biçimiyle yolluyor. Eklenti artık onu okuyor: kalan limit, "sığmaz" uyarısı ve öğrenme ilk cevaptan sonra çalışır.
+- **Ücretsiz plan desteği.** Ücretsiz hesaplarda claude.ai kullanım yüzdesini yalnızca cevabın içinde, yeni bir akış biçimiyle yolluyor. Eklenti artık onu okuyor: kalan limit, "sığmaz" uyarısı ve öğrenme ilk cevaptan sonra çalışır. Sahte sayfada denendi, gerçek bir ücretsiz hesapta henüz denenmedi: seninkinde yüzde çıkmıyorsa bize yaz.
 - **Kısa sorularda daha dar aralık.** Cevap uzunluğu modeli artık ne istediğine bakıyor (açıklama, makale, sınıflandırma, kod …; Türkçe ve İngilizce) ve aralığın genişliği mesaja göre değişiyor. Gerçek sohbetlerde uzunluk aralığı 5,1 kattan 3,8 kata indi, tutma oranı %80'de kaldı.
+- **Tek bilgi, tek hesap, tek şiir.** "… kim yazdı?" ya da "şu denklemi çöz" gibi isteklerde eski model 2–2,6 kat uzun cevap bekliyordu. 76 gerçek cevapta aralık gerçek uzunluğu artık yaklaşık %90 oranında içeriyor; önceden yarısıydı.
+- **"Kalan limitinle" listesi** artık her mesajın en kötü hâlini değil, toplamı hesaplıyor ve her iş için gerçekçi bir örnek kullanıyor.
 - **"18:40'ta dolacak."** Bu hızla 5 saatlik limit bir saat içinde dolacaksa saatiyle birlikte tek bir bildirim gelir.
 - Haftalık limitten öğrenilen, 5 saatlik tahmine de yarıyor.
 
