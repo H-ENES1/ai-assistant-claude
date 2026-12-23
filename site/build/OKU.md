@@ -39,6 +39,8 @@ Hepsi tarayıcıda kare kare çizilir, hazır video ya da ses malzemesi yoktur. 
 - `nokta.html` — yatay tanıtım (`yt`, 70 sn) ve LinkedIn (`li`, 4:5, 50 sn); durum tutmaz. Müzik `muzik.py`.
 - `kisa.html` — üç dikey Shorts (1080×1920, 60 kare/sn): `limit` (100 top), `gecmis` (limit neden çabuk biter), `tiko`. Toplar gerçek bir benzetimle düşer ve çarpar;
   her çarpmanın anı `window.SES`'e yazılır, `kisa-ses.py` o anlarda tahta top sesi, patlama ve nota çalar.
+- `reklam.html` — dört hikâyeli reklam (1080×1920, 60 kare/sn, TR + EN): `pil` (yarıda kalan itiraf), `kablo` (12 saniye), `menu` (fiyatı yazmayan restoran), `bardak` (topu takip et).
+  Sayılar `reklam-veri.mjs` → `reklam-veri.js` (motor). Müzik ve sesler `reklam-ses.py`. Lokantanın yazı tipi Playfair Display (`fonts/`, SIL OFL).
 - `kaydet.cjs` — `onizle`, `ses`, `sure`, `kaydet`. `kapak.cjs` — YouTube kapağı (1280×720). `../qr.py` → `../qr.js` — son karedeki QR.
 
 ```

@@ -3,11 +3,12 @@
 //   node site/build/video/kaydet.cjs kaydet <video> <dil> <genişlik> <yükseklik> <çıktı.mp4> [müzik.wav]
 //   node site/build/video/kaydet.cjs sure   <video> <dil> <genişlik> <yükseklik> -
 //   node site/build/video/nokta/kaydet.cjs ses    <limit|gecmis|tiko> <dil> 1080 1920 <olaylar.json>   (kisa.html: çarpma ve patlama anları → kisa-ses.py)
+// pil, kablo, menu, bardak: hikâyeli reklamlar (reklam.html + reklam-ses.py, dikey, 60 kare/sn).
 // limit, gecmis, tiko adları kisa.html'i (dikey Shorts, 60 kare/sn), ötekiler nokta.html'i açar.
 // Ortam: FFMPEG = ffmpeg yolu (yoksa PATH'teki "ffmpeg"). Playwright depo kökündeki node_modules'tan gelir.
 const path = require("path"), fs = require("fs"), { spawn } = require("child_process"), { pathToFileURL } = require("url");
 const { chromium } = require(path.join(__dirname, "../../../../node_modules/playwright"));
-const KISA = ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ? 60 : 30;
+const REKLAM = ["pil", "kablo", "menu", "bardak"].includes(process.argv[3]), KISA = REKLAM || ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ? 60 : 30;
 
 (async () => {
   const [mode, v, lang, w, h, out, extra] = process.argv.slice(2);
@@ -16,7 +17,7 @@ const KISA = ["limit", "gecmis", "tiko"].includes(process.argv[3]), FPS = KISA ?
   const b = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-  await p.goto(pathToFileURL(path.join(__dirname, KISA ? "kisa.html" : "nokta.html")).href + `?v=${v}&lang=${lang}&w=${W}&h=${H}`);
+  await p.goto(pathToFileURL(path.join(__dirname, REKLAM ? "reklam.html" : KISA ? "kisa.html" : "nokta.html")).href + `?v=${v}&lang=${lang}&w=${W}&h=${H}`);
   await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => window.READY === true);
   const DUR = await p.evaluate(() => window.DUR);
   if (errs.length || !DUR) { console.error("sayfa hatası:", errs.join("\n")); await b.close(); process.exit(1); }
