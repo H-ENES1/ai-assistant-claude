@@ -381,6 +381,15 @@
   "capSub": {
     "message": "Roughly one of these, in a new chat with $1 (cautious estimate)."
   },
+  "capMine": {
+    "message": "more messages like your recent ones"
+  },
+  "capMineSub": {
+    "message": "Over the last $1 days you used about $2 per message ($3; includes use on other devices)."
+  },
+  "capPlenty": {
+    "message": "Short questions, explanations and emails in a new chat with $1 barely touch your limit: more than 100 of each would fit."
+  },
   "cap_short_qa": {
     "message": "short questions"
   },
@@ -408,7 +417,9 @@
   "calFew": {
     "message": "$1 measurements so far; a few more and estimates sharpen."
   },
-  "calSmall": {"message": "$1 measurements. Most of your messages use less than 1% of the limit, so how often the range holds can't be told yet."},
+  "calSmall": {
+    "message": "$1 measurements. Most of your messages use less than 1% of the limit, so how often the range holds can't be told yet."
+  },
   "calSome": {
     "message": "$1 measurements · $2% of actual values fell inside the forecast range."
   },
@@ -1617,6 +1628,9 @@
   },
   "tikoCap": {
     "message": "You can ask ≈ $1 more short questions with what's left"
+  },
+  "tikoMine": {
+    "message": "About $1 more messages like your recent ones fit"
   },
   "tikoReset": {
     "message": "Your 5-hour limit has reset!"

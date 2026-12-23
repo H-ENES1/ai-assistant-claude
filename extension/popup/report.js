@@ -11,7 +11,7 @@ const FAM = { haiku: "Haiku", sonnet: "Sonnet", opus: "Opus", fable: "Fable", un
 let I = null;
 
 async function render() {
-  const { settings, sends = [], eco = null } = await chrome.storage.local.get(["settings", "sends", "eco"]);
+  const { settings, sends = [], eco = null, usageHist = [] } = await chrome.storage.local.get(["settings", "sends", "eco", "usageHist"]);
   I = await makeI18n(settings?.language || "auto");
   const t = I.t;
   document.documentElement.lang = I.lang;
@@ -20,7 +20,7 @@ async function render() {
   $("csv").textContent = t("rpCsv");
   $("back").textContent = t("rpBack");
   const now = Date.now();
-  const r = weeklyReport(sends, now);
+  const r = weeklyReport(sends, now, usageHist);
   const day = (ms) => new Date(ms).toLocaleDateString(I.locale, { day: "numeric", month: "short" });
   $("range").textContent = t("rpRange", [day(r.from), day(r.to)]);
   $("csv").disabled = !sends.length;

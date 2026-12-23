@@ -8,7 +8,7 @@ import { makeCalib, migrateCalib } from "../lib/calibrate.js";
 import { SUPPORT_URL, CONTRIB_URL, FEEDBACK_URL } from "../lib/config.js";
 import { isConsented } from "../lib/consent.js";
 import { buildContribution, contributionText } from "../lib/contrib.js";
-import { weeklyReport, burnRate } from "../lib/report.js";
+import { weeklyReport, burnRate, similarLeft } from "../lib/report.js";
 
 const PLAN_NAME = { claude_free: "Free", claude_pro: "Pro", claude_team: "Team", claude_max_5x: "Max 5x", claude_max_20x: "Ultra" };
 
@@ -167,23 +167,32 @@ async function render() {
   if (usage && (d.tier || ctx.tier)) {
     const memoryOn = d.settings.memory !== false;
     const rows = capacity(usage, { model: ctx.model || "Sonnet 5.6", effort: ctx.effort, tier: d.tier || ctx.tier, calib, memoryOn });
-    const list = $("capList"); list.replaceChildren();
+    // Önce kendi ortalaması (okunan gerçek kullanımdan), sonra örnek işler. Hepsinden 100'den fazla sığıyorsa sayı listesi bir şey
+    // söylemez (küçük mesajlar limiti neredeyse hiç etkilemez): yerine tek cümle.
+    const mine = similarLeft(d.usageHist, d.sends, usage, d.tier || ctx.tier), plenty = rows.length > 0 && rows.every((r) => r.count >= 100);
+    $("capMine").hidden = !mine;
+    if (mine) {
+      $("capMineN").textContent = mine.left >= 500 ? "500+" : `≈ ${I.num(mine.left)}`;
+      $("capMineT").textContent = I.t("capMine");
+      $("capMineS").textContent = I.t("capMineSub", [String(mine.days), I.pct(mine.per), I.t(mine.window === "weekly" ? "weeklyLimit" : "sessionLimit")]);
+    }
+    const list = $("capList"); list.replaceChildren(); list.hidden = plenty;
     for (const r of rows) {
       const li = document.createElement("li");
       const n = document.createElement("strong");
-      n.textContent = r.count >= 500 ? "500+" : I.num(r.count);
+      n.textContent = r.count >= 100 ? "100+" : I.num(r.count);
       const s = document.createElement("span");
       s.textContent = I.t(`cap_${r.key}`);
       li.append(n, " ", s);
       if (r.count === 0) li.className = "zero";
       list.append(li);
     }
-    $("capSub").textContent = I.t("capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
+    $("capSub").textContent = I.t(plenty ? "capPlenty" : "capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
     capSec.hidden = rows.length === 0;
   } else capSec.hidden = true;
 
   // Haftalık özet satırı
-  const wr = weeklyReport(d.sends || []);
+  const wr = weeklyReport(d.sends || [], Date.now(), d.usageHist || []);
   $("week").hidden = !(d.sends || []).length;
   $("weekLine").textContent = wr.sessionsEq >= 1
     ? I.t("rpWeekLine", [String(wr.n), (Math.round(wr.sessionsEq * 10) / 10).toLocaleString(I.locale)])

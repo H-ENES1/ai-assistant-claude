@@ -12,7 +12,7 @@ import { emptyState, migrateCalib, applyObservations } from "./lib/calibrate.js"
 import { makeI18n, clock } from "./lib/i18n.js";
 import { applyFeedback } from "./lib/advisor.js";
 import { applyEffortFeedback } from "./lib/effort.js";
-import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt, etaAlert } from "./lib/report.js";
+import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt, etaAlert, pushHist } from "./lib/report.js";
 import { ecoAccumulate } from "./lib/eco.js";
 import { personalStep, decodeModel } from "./lib/learn.js";
 import PACKED from "./lib/learn-weights.js";
@@ -97,7 +97,7 @@ async function adoptOrgNow(orgId, tier) {
 }
 
 async function saveUsageNow(usage, source, startedAt = null) {
-  const { usage: prev, usageHist = [], usageMeta: was } = await get(["usage", "usageHist", "usageMeta"]);
+  let { usage: prev, usageHist = [], usageMeta: was } = await get(["usage", "usageHist", "usageMeta"]);
   // Bu okuma başladıktan sonra cevap akışından daha yeni bir değer geldiyse, gecikmiş okuma onu eskisiyle ezmesin
   // (aynı pencerede kullanım yalnızca artar).
   if (startedAt && usage && was?.source === "stream" && was.fetchedAt >= startedAt) {
@@ -106,12 +106,11 @@ async function saveUsageNow(usage, source, startedAt = null) {
       if (o && w && o.pct > w.pct && Math.abs((o.resetsAt || 0) - (w.resetsAt || 0)) < 120000) { usage = { ...usage, [k]: o }; source = "stream"; }
     }
   }
-  // Harcama hızı için kısa geçmiş (yalnızca yüzdeler): son 3 gün, en fazla 800 nokta
+  // Harcama hızı ve haftalık toplam için geçmiş (yalnızca yüzdeler): son 8 gün, eski noktalar seyreltilir (report.js pushHist)
   const now = Date.now(), lastH = usageHist[usageHist.length - 1];
   const p5 = usage?.fiveHour?.pct ?? null;
   if (p5 !== null && (!lastH || lastH.p5 !== p5 || now - lastH.at > 4 * 60000)) {
-    usageHist.push({ at: now, p5, r5: usage.fiveHour.resetsAt || null, p7: usage?.sevenDay?.pct ?? null });
-    while (usageHist.length > 800 || (usageHist.length && usageHist[0].at < now - 3 * 864e5)) usageHist.shift();
+    usageHist = pushHist(usageHist, { at: now, p5, r5: usage.fiveHour.resetsAt || null, p7: usage?.sevenDay?.pct ?? null });
   }
   const usageMeta = { fetchedAt: now, source, error: null };
   await set({ usage, usageHist, usageMeta });
@@ -259,8 +258,8 @@ function scheduleWeekly() {
 async function weeklyNotify() {
   const s = await settings();
   if (!s.notifications || s.weeklyReport === false) return;
-  const { sends = [] } = await get("sends");
-  const r = weeklyReport(sends);
+  const { sends = [], usageHist = [] } = await get(["sends", "usageHist"]);
+  const r = weeklyReport(sends, Date.now(), usageHist);
   if (!r.enough) return;
   const i18n = await makeI18n(s.language);
   const parts = [i18n.t("wkNotifMsgs", [String(r.n)]), i18n.t("wkNotifSpent", [(Math.round(r.sessionsEq * 10) / 10).toLocaleString(i18n.locale)])];

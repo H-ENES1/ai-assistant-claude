@@ -10,7 +10,7 @@
 //   pred*: gönderim anındaki tahmin (5 saatlik limit yüzdesi; predW haftalık), d / dw: ölçülen fark.
 // Bütün fonksiyonlar saftır (yan etkisiz), birim testlerinde doğrudan denenir.
 
-import { isPeak, peakWindow } from "./forecast.js";
+import { isPeak, peakWindow, promoAt } from "./forecast.js";
 import { ecoCsvCells, ECO_CSV_COLS } from "./eco.js";
 
 export const SENDS_MAX = 2000;
@@ -116,12 +116,67 @@ export function etaAlert(hist, five, now = Date.now()) {
   return b && !b.idle && b.beforeReset && b.resetsAt && b.eta - now < 60 * 60000 && b.resetsAt - b.eta > 20 * 60000 ? b : null;
 }
 
+// ---------- Okunan kullanım geçmişi ----------
+// hist: arka planın her okumada yazdığı { at, p5, r5, p7 } noktaları (metin yok). 8 gün tutulur; 3 saatten eskiler seyreltilir:
+// yüzdesi iki komşusuyla aynı olan ara noktalar atılır (toplam harcama değişmez).
+export const HIST_DAYS = 8, HIST_MAX = 3000;
+const sameWin = (a, b) => (!a && !b) || Math.abs((a || 0) - (b || 0)) < 3 * 60000;
+export function pushHist(hist, point, now = point.at) {
+  const flat = (a, b) => a.p5 === b.p5 && a.p7 === b.p7 && sameWin(a.r5, b.r5);
+  const src = [...(hist || []).filter((x) => x && x.at > now - HIST_DAYS * DAY), point], out = [];
+  src.forEach((x, i) => { if (i === 0 || i === src.length - 1 || x.at > now - 3 * 3600e3 || !flat(src[i - 1], x) || !flat(x, src[i + 1])) out.push(x); });
+  return out.length > HIST_MAX ? out.slice(-HIST_MAX) : out;
+}
+// Gerçekten harcanan: okunan yüzdelerin artışları toplamı (5 saatlik limitin ve haftalığın yüzdesi). Yenilenen pencere sıfırdan başlar.
+// Eklenti kapalıyken biten pencereler görülmez: 5 saatlik toplam alt sınırdır; haftalık yüzde pencere yenilenmedikçe eksiksizdir.
+export function realSpend(hist, from = 0, to = Date.now()) {
+  const h = (hist || []).filter((x) => x && Number.isFinite(x.p5) && x.at >= from && x.at <= to);
+  if (h.length < 2) return null;
+  let s5 = 0, s7 = 0, m5 = h[0].p5, m7 = h[0].p7; // m: pencerede şimdiye dek görülen en yüksek yüzde (geç kalan eski okuma iki kez sayılmasın)
+  for (let i = 1; i < h.length; i++) {
+    const a = h[i - 1], b = h[i];
+    if (!sameWin(a.r5, b.r5) && b.r5) m5 = 0; // yeni pencere
+    s5 += Math.max(0, b.p5 - m5); m5 = Math.max(m5, b.p5);
+    if (!Number.isFinite(b.p7)) continue;
+    if (!Number.isFinite(m7)) m7 = b.p7;
+    if (m7 - b.p7 > 3) m7 = 0; // düşüş: hafta yenilendi
+    s7 += Math.max(0, b.p7 - m7); m7 = Math.max(m7, b.p7);
+  }
+  return { p5: s5, p7: s7, since: h[0].at, until: h[h.length - 1].at };
+}
+// "Son mesajların gibi kaç mesaj daha?": son 7 günde okunan harcama ÷ aynı sürede gönderilen mesaj sayısı. Başka cihazlardaki kullanım
+// da içindedir (limitten o da düşer). Süreli kampanyada harcanan yarı sayıldıysa bugünün katsayısına çevrilir. Veri azsa null.
+export function similarLeft(hist, sends, usage, tier, now = Date.now()) {
+  const r = realSpend(hist, now - 7 * DAY, now);
+  if (!r || !usage) return null;
+  const list = (sends || []).filter((x) => x && x.at >= r.since && x.at <= r.until), n = list.length;
+  if (n < 5) return null;
+  const mul = (at) => promoAt(tier, at)?.mul || 1, scale = mul(now) / (sum(list, (x) => mul(x.at)) / n);
+  let best = null;
+  for (const [key, total, win] of [["p5", r.p5, usage.fiveHour], ["p7", r.p7, usage.sevenDay]]) {
+    if (!win || !(total >= 2)) continue;
+    const per = (total / n) * scale, left = Math.max(0, Math.floor((100 - win.pct) / per));
+    if (!best || left < best.left) best = { left, per, window: key === "p5" ? "session" : "weekly" };
+  }
+  return best && { ...best, n, days: Math.max(1, Math.round((r.until - r.since) / DAY)) };
+}
+
 // Haftanın günü: Pazartesi = 0
 const dow = (d) => (d.getDay() + 6) % 7;
 
+// Ölçülmeyen mesajların tahminleri kaçla çarpılırsa okunan toplamı verir? (0–3 kat; karşılaştıracak veri azsa 1)
+function fitUnmeasured(list, real) {
+  if (!real || real.until - real.since < 6 * 3600e3) return 1;
+  const w = list.filter((x) => x.at >= real.since && x.at <= real.until), un = w.filter((x) => !Number.isFinite(x.d)), p = sum(un, (x) => x.pred || 0);
+  return un.length && p > 0 ? Math.min(3, Math.max(0, real.p5 - sum(w, (x) => (Number.isFinite(x.d) ? x.d : 0))) / p) : 1;
+}
+
 // Ana fonksiyon: son 7 günün özeti + önceki 7 günle karşılaştırma + son 28 günün saat haritası
-export function weeklyReport(sends, now = Date.now()) {
-  const all = (sends || []).filter((x) => x && Number.isFinite(x.at));
+// hist verilirse ölçülemeyen mesajların tahmini payı, okunan gerçek harcamaya göre düzeltilir: eski sürümlerin şişkin tahminleri ya da
+// ölçülemeyen uzun işler toplamı saptırmasın.
+export function weeklyReport(sends, now = Date.now(), hist = null) {
+  const raw = (sends || []).filter((x) => x && Number.isFinite(x.at)), real = realSpend(hist, now - 7 * DAY, now), fit = fitUnmeasured(raw, real);
+  const all = fit === 1 ? raw : raw.map((x) => (Number.isFinite(x.d) ? x : { ...x, pred: (x.pred || 0) * fit, predW: (x.predW || 0) * fit, save: (x.save || 0) * fit, effSave: (x.effSave || 0) * fit }));
   const wk = all.filter((x) => x.at > now - 7 * DAY && x.at <= now);
   const prev = all.filter((x) => x.at > now - 14 * DAY && x.at <= now - 7 * DAY);
   const heatSrc = all.filter((x) => x.at > now - 28 * DAY && x.at <= now);
@@ -216,6 +271,7 @@ export function weeklyReport(sends, now = Date.now()) {
     spent, spentPrev: sum(prev, spentOf), spentChange: change(spent, sum(prev, spentOf)),
     spentW, measuredShare: n ? measured.length / n : 0,
     sessionsEq: spent / 100, // kaç tam 5 saatlik limit
+    real, fitted: fit !== 1,
     chats: new Set(wk.map((x) => x.conv).filter(Boolean)).size,
     byFam: group("fam"), byType: group("type").slice(0, 6),
     byDomain: group("dom").slice(0, 8),

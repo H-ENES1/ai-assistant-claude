@@ -381,6 +381,15 @@
   "capSub": {
     "message": "Yeni bir sohbette $1 ile kabaca bunlardan biri (temkinli tahmin)."
   },
+  "capMine": {
+    "message": "mesaj daha, son mesajların gibi"
+  },
+  "capMineSub": {
+    "message": "Son $1 günde mesaj başına ortalama $2 harcadın ($3; başka cihazlardaki kullanım dahil)."
+  },
+  "capPlenty": {
+    "message": "Yeni bir sohbette $1 ile atılan kısa sorular, açıklamalar ve yazılar limitini neredeyse hiç etkilemez: her birinden 100'den fazla sığar."
+  },
   "cap_short_qa": {
     "message": "kısa soru"
   },
@@ -408,7 +417,9 @@
   "calFew": {
     "message": "Şimdiye kadar $1 ölçüm; birkaç tane daha olunca tahminler netleşir."
   },
-  "calSmall": {"message": "$1 ölçüm. Mesajların çoğu limitin %1'inden az harcadığı için aralığın ne sıklıkla tuttuğu henüz söylenemiyor."},
+  "calSmall": {
+    "message": "$1 ölçüm. Mesajların çoğu limitin %1'inden az harcadığı için aralığın ne sıklıkla tuttuğu henüz söylenemiyor."
+  },
   "calSome": {
     "message": "$1 ölçüm · gerçek değerlerin %$2'si tahmin aralığında kaldı."
   },
@@ -1617,6 +1628,9 @@
   },
   "tikoCap": {
     "message": "Kalan limitinle ≈ $1 kısa soru daha sorabilirsin"
+  },
+  "tikoMine": {
+    "message": "Son mesajların gibi ≈ $1 mesaj daha sığar"
   },
   "tikoReset": {
     "message": "5 saatlik limitin yenilendi!"

@@ -381,6 +381,15 @@
   "capSub": {
     "message": "Ungefähr eines davon, in einem neuen Chat mit $1 (vorsichtige Schätzung)."
   },
+  "capMine": {
+    "message": "weitere Nachrichten wie deine letzten"
+  },
+  "capMineSub": {
+    "message": "In den letzten $1 Tagen hast du im Schnitt $2 pro Nachricht verbraucht ($3; andere Geräte eingeschlossen)."
+  },
+  "capPlenty": {
+    "message": "Kurze Fragen, Erklärungen und Texte in einem neuen Chat mit $1 belasten dein Limit kaum: von jeder Art passen mehr als 100."
+  },
   "cap_short_qa": {
     "message": "kurze Fragen"
   },
@@ -408,7 +417,9 @@
   "calFew": {
     "message": "Bisher $1 Messungen; mit ein paar weiteren werden die Schätzungen genauer."
   },
-  "calSmall": {"message": "$1 Messungen. Die meisten deiner Nachrichten verbrauchen weniger als 1 % des Limits, daher lässt sich noch nicht sagen, wie oft der Bereich stimmt."},
+  "calSmall": {
+    "message": "$1 Messungen. Die meisten deiner Nachrichten verbrauchen weniger als 1 % des Limits, daher lässt sich noch nicht sagen, wie oft der Bereich stimmt."
+  },
   "calSome": {
     "message": "$1 Messungen · $2 % der tatsächlichen Werte lagen im Vorhersagebereich."
   },
@@ -1617,6 +1628,9 @@
   },
   "tikoCap": {
     "message": "Mit dem Rest kannst du noch ≈ $1 kurze Fragen stellen"
+  },
+  "tikoMine": {
+    "message": "Noch etwa $1 Nachrichten wie deine letzten"
   },
   "tikoReset": {
     "message": "Dein 5-Stunden-Limit ist zurückgesetzt!"

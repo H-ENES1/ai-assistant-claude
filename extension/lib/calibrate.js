@@ -318,7 +318,7 @@ export function observe(state, obs) {
       if (obs.window === "session") {
         st.stats.n++;
         // Yuvarlama payı ±1 ile aralıkta mı?
-        if (obs.delta >= Math.floor((pred.low || 0)) - 1 && obs.delta <= Math.ceil(pred.high || 0) + 1) st.stats.inRange++;
+        if (obs.predicted && obs.delta >= Math.floor((pred.low || 0)) - 1 && obs.delta <= Math.ceil(pred.high || 0) + 1) st.stats.inRange++;
         // Uyarlamalı aralık: gösterilen aralık (yuvarlama payı ±1 ile) ölçümü kaçırdı mı?
         if (Number.isFinite(pred.low) && Number.isFinite(pred.high)) {
           const miss = obs.delta + 1 < pred.low || obs.delta - 1 > pred.high;

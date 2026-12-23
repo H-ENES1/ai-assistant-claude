@@ -381,6 +381,15 @@
   "capSub": {
     "message": "Circa uno di questi, in una nuova chat con $1 (stima prudente)."
   },
+  "capMine": {
+    "message": "altri messaggi come gli ultimi"
+  },
+  "capMineSub": {
+    "message": "Negli ultimi $1 giorni hai usato in media $2 per messaggio ($3; inclusi gli altri dispositivi)."
+  },
+  "capPlenty": {
+    "message": "In una nuova chat con $1, domande brevi, spiegazioni e testi incidono pochissimo sul limite: ce ne stanno più di 100 per tipo."
+  },
   "cap_short_qa": {
     "message": "domande brevi"
   },
@@ -408,7 +417,9 @@
   "calFew": {
     "message": "$1 misure finora; con qualcuna in più le stime saranno più precise."
   },
-  "calSmall": {"message": "$1 misure. La maggior parte dei tuoi messaggi usa meno dell’1% del limite, quindi non si può ancora dire quanto spesso l’intervallo sia giusto."},
+  "calSmall": {
+    "message": "$1 misure. La maggior parte dei tuoi messaggi usa meno dell’1% del limite, quindi non si può ancora dire quanto spesso l’intervallo sia giusto."
+  },
   "calSome": {
     "message": "$1 misure · il $2% dei valori reali era dentro l'intervallo previsto."
   },
@@ -1617,6 +1628,9 @@
   },
   "tikoCap": {
     "message": "Con quello che resta puoi fare ≈ $1 domande brevi"
+  },
+  "tikoMine": {
+    "message": "Ci stanno circa $1 altri messaggi come gli ultimi"
   },
   "tikoReset": {
     "message": "Il tuo limite di 5 ore si è azzerato!"

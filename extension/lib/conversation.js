@@ -77,7 +77,9 @@ function textOfContent(content) {
   return parts.join("\n");
 }
 
-function fileTokens(f) {
+// Görsel ve belge boyutları gerçek tokendır; geçmişin geri kalanı tahmini token (forecast.js tokenFactor, yeni modellerde ×1,22)
+function fileTokens(f) { const r = realFileTokens(f), s = (x) => Math.round(x / 1.22); return { low: s(r.low), mid: s(r.mid), high: s(r.high) }; }
+function realFileTokens(f) {
   const kind = f?.file_kind;
   if (kind === "image") {
     const a = f.preview_asset || f.thumbnail_asset || {};

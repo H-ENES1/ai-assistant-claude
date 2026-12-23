@@ -77,14 +77,14 @@
   const store = chrome.storage.local;
 
   async function loadState() {
-    const r = await store.get(["settings", "usage", "usageMeta", "tier", "orgId", "calib", "convActivity", "recPrefs", "lastSurprise", "learnPersonal", "pillOffset", "tikoPark", "tikoHintSeen"]);
+    const r = await store.get(["settings", "usage", "usageMeta", "tier", "orgId", "calib", "convActivity", "recPrefs", "lastSurprise", "learnPersonal", "pillOffset", "tikoPark", "tikoHintSeen", "usageHist", "sends"]);
     S.pillOffset = r.pillOffset || null;
     S.tikoPark = r.tikoPark || null; S.tikoHintSeen = !!r.tikoHintSeen;
     S.learnPersonal = r.learnPersonal || null;
     S.recPrefs = r.recPrefs || null;
     S.surprise = r.lastSurprise || null;
     S.settings = { ...S.settings, ...(r.settings || {}) };
-    S.usage = r.usage || null; S.usageMeta = r.usageMeta || null; S.tier = r.tier || null; S.orgId = r.orgId || null;
+    S.usageHist = r.usageHist || []; S.sends = r.sends || []; S.usage = r.usage || null; S.usageMeta = r.usageMeta || null; S.tier = r.tier || null; S.orgId = r.orgId || null;
     S.calib = L.cal.makeCalib(r.calib);
     S.activity = r.convActivity || {};
     S.i18n = await L.i18n.makeI18n(S.settings.language);
@@ -94,6 +94,8 @@
     if (area !== "local") return;
     await loading;
     if (ch.usage) S.usage = ch.usage.newValue || null;
+    if (ch.usageHist) S.usageHist = ch.usageHist.newValue || [];
+    if (ch.sends) S.sends = ch.sends.newValue || [];
     if (ch.usageMeta) S.usageMeta = ch.usageMeta.newValue || null;
     if (ch.tier) S.tier = ch.tier.newValue || null;
     if (ch.orgId) S.orgId = ch.orgId.newValue || null;
@@ -292,7 +294,6 @@
       memo.len = L.len.lengthFeatures(prompt.text, cls0, { promptTokens: memo.pt });
     }
     const pt = memo.pt, cls = memo.cls, dom = memo.dom;
-    const att = L.tokens.sumRanges(...S.pending);
     const analyzing = S.pending.some((x) => x.status === "analyzing");
     let hist = historyInput();
     // Model: önce sayfadaki seçici; okunamazsa sohbetin kendi modeli (API). İkisi de yoksa bir model VARSAYILMAZ:
@@ -300,6 +301,8 @@
     const pageModel = L.page.detectModel();
     const convModel = !pageModel && hist.model && L.fc.resolveModel(hist.model).info ? hist.model : null;
     const model = pageModel || convModel;
+    // Görsel ve PDF boyutu gerçek tokendır (belgedeki formül); motor tahmini token bekler ve modelin katsayısıyla çarpar (forecast.js tokenFactor)
+    const tf = L.fc.tokenFactor(L.fc.resolveModel(model).info), att = L.tokens.sumRanges(...S.pending.map((x) => (x.kind === "image" || x.kind === "pdf" ? { low: x.low / tf, mid: x.mid / tf, high: x.high / tf } : x)));
     const modelSeen = pageModel; // su/enerji taslak izi yalnızca sayfadan okunan modelle tutulur
     const effort = L.page.detectEffort();
     // Plan henüz hiç denenmediyse (sayfa yeni açıldı) bekle; denendi ve yoksa "okunamadı"
@@ -599,7 +602,9 @@
       if (r && !r.unread?.length && S.usage) {
         const memoryOn = S.settings.memory === "auto" ? true : !!S.settings.memory;
         const row = L.fc.capacity(S.usage, { model: r.fc.model, effort: r.fc.effort, tier: S.tier || "claude_pro", calib: S.calib, memoryOn }).find((x) => x.key === "short_qa");
-        if (row) out.push(t("tikoCap", [String(row.count)]));
+        const mine = L.rep.similarLeft(S.usageHist, S.sends, S.usage, S.tier);
+        if (mine) out.push(t("tikoMine", [mine.left >= 500 ? "500+" : String(mine.left)]));
+        else if (row) out.push(t("tikoCap", [row.count >= 100 ? "100+" : String(row.count)]));
       }
       const u = [Number.isFinite(used) ? t("pillUsed", [pct(used)]) : "", Number.isFinite(week) ? `${t("weeklyLimit")}: ${pct(week)}` : ""].filter(Boolean).join(" · ");
       if (u && u !== status) out.push(u);
@@ -830,7 +835,7 @@
       newInput: r.pt.mid + r.att.mid, attTokens: r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
       cacheKnown: r.fc.cache !== "unknown", histPartial: !!(r.hist.partial || r.hist.capped), attPartial: !!r.analyzing, toolMedian: base.tool ? base.tool.median * (base.tool.p ?? 1) : 0,
       prevTurnAt: S.conv.id === conv ? S.conv.summary?.lastTurn?.at || S.conv.summary?.lastActivityAt || 0 : 0,
-      predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
+      carry: d.carry || null, predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
     };
     S.snapshots.set(d.id, snap);
     // Haftalık rapor için gönderim kaydı (metin yok; yalnızca tahmin, model, tip, öneri)
@@ -898,38 +903,46 @@
     if (!turn) refreshConversation(1500);
     if (snap?.prePromise) await snap.prePromise.catch(() => null);
     if (!snap || !post || d.error || d.aborted) { trace("done:skip", { reason: !snap ? "no-snapshot" : !post ? "no-usage-after" : d.error ? "http-error" : "aborted" }); return; }
+    // Bu mesajdan önce, cevabı bitmeden gönderilmiş mesajlar varsa hepsi birlikte ölçülür: "önce" değeri ilkinin, maliyet toplamın
+    const first = snap.carry?.snaps[0] || snap, group = snap.carry ? [...snap.carry.snaps, snap] : [snap];
+    if (snap.carry) {
+      await first.prePromise?.catch(() => null);
+      const bad = snap.carry.broken ? "no-estimate" : !turn ? "chat-unread" : group.some((x) => x.weight !== snap.weight || x.effort !== snap.effort || x.peak !== snap.peak || x.promoMul !== snap.promoMul || x.attPartial || (!x.cacheKnown && x.history > 5000)) ? "mixed" : null;
+      if (bad) { trace("done:skip", { reason: "superseded", why: bad }); return; }
+    }
     if (!snap.cacheKnown && snap.history > 5000) { trace("done:skip", { reason: "cache-unknown", history: snap.history }); return; } // önbellek durumu bilinmiyorsa maliyet belirsiz → öğrenme
     if (snap.histPartial && snap.cold) { trace("done:skip", { reason: "history-partial" }); return; } // geçmiş eksik sayıldı ve soğuk okundu: maliyet düşük hesaplanır → öğrenme
 
-    const seen = L.tokens.estimateTokens(d.text || "", opts()).mid, outTokens = Math.max(seen, turn?.out || 0), toolTokens = turn ? turn.tool : snap.toolMedian;
+    const since = snap.carry ? (S.conv.summary?.turns || []).filter((x) => x.at > (first.prevTurnAt || 0)) : null, sumOf = (k) => since.reduce((a, x) => a + (x[k] || 0), 0);
+    const seen = L.tokens.estimateTokens(d.text || "", opts()).mid, outTokens = Math.max(seen, since ? sumOf("out") : turn?.out || 0), toolTokens = since ? sumOf("tool") : turn ? turn.tool : snap.toolMedian;
     // Limit katsayısı yalnızca maliyeti gerçekten görülen mesajdan öğrenilir. Görülmeyenler: araç beklenip sohbet okunamadıysa araç payı,
     // web aramasının okuduğu sayfalar (sohbet verisinde yalnızca başlık ve adres var), incelemesi bitmeden gönderilen ek.
     // Cevap uzunluğu bunlarda da öğrenilir.
-    const unseen = !turn && snap.toolMedian > 0 ? "tools-unread" : turn?.web > 0 ? "web-pages" : snap.attPartial ? "attachment" : null;
-    trace("done:turn", { seen, out: turn?.out ?? null, tool: turn?.tool ?? null, calls: turn?.calls ?? null, unseen });
-    const parts = { weight: snap.weight, newInput: snap.newInput, attachment: snap.attTokens, history: snap.history, cold: snap.cold, outTokens, effort: snap.effort, toolMedian: toolTokens, model: snap.model };
+    const unseen = !turn && snap.toolMedian > 0 ? "tools-unread" : (since ? sumOf("web") : turn?.web) > 0 ? "web-pages" : snap.attPartial ? "attachment" : null;
+    trace("done:turn", { seen, out: turn?.out ?? null, tool: turn?.tool ?? null, calls: turn?.calls ?? null, unseen, merged: group.length });
+    const parts = { weight: snap.weight, newInput: group.reduce((a, x) => a + x.newInput, 0), attachment: group.reduce((a, x) => a + (x.attTokens || 0), 0), history: first.history, cold: first.cold, outTokens, effort: snap.effort, toolMedian: toolTokens, model: snap.model };
     const cost = L.fc.realizedCost(parts), sd = L.fc.costNoise(parts);
     const list = [];
     for (const [win, key] of [["session", "fiveHour"], ["weekly", "sevenDay"]]) {
-      const a = snap.pre?.usage?.[key], b = post[key];
+      const a = first.pre?.usage?.[key], b = post[key];
       if (!a || !b) { trace("done:window", { win, reason: !a ? "no-before" : "no-after" }); continue; }
       // Yeni başlayan 5 saatlik pencere: gerçekten bu mesajla mı başladı? (yenilenme − 5 saat ≈ gönderim anı; başlangıç 10 dk'ya yuvarlanabilir)
-      if (a.fresh && !(b.resetsAt && Math.abs(b.resetsAt - 5 * 3600e3 - snap.at) < 12 * 60000)) { trace("done:window", { win, reason: "fresh-mismatch" }); continue; }
+      if (a.fresh && !(b.resetsAt && Math.abs(b.resetsAt - 5 * 3600e3 - first.at) < 12 * 60000)) { trace("done:window", { win, reason: "fresh-mismatch" }); continue; }
       if (a.resetsAt && b.resetsAt && Math.abs(a.resetsAt - b.resetsAt) > 2 * 60000) { trace("done:window", { win, reason: "reset-mismatch", diffMin: Math.round(Math.abs(a.resetsAt - b.resetsAt) / 60000) }); continue; } // pencere yenilendi
-      if (Math.abs(snap.at - snap.pre.at) > 15 * 60000) { trace("done:window", { win, reason: "before-too-old" }); continue; }
+      if (Math.abs(first.at - first.pre.at) > 15 * 60000) { trace("done:window", { win, reason: "before-too-old" }); continue; }
       list.push({
         at: Date.now(), tier: snap.tier, window: win, delta: Math.round((b.pct - a.pct) * 100) / 100, p0: a.pct, p1: b.pct, r: b.resetsAt || null, zero: a.pct === 0 && (!a.resetsAt || !!a.fresh), cost, sd,
         peakMul: snap.promoMul, peak: win === "session" && !!snap.peak,
-        predicted: snap.predicted[win], type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model
+        predicted: snap.carry ? null : snap.predicted[win], type: snap.carry ? null : snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model
       });
     }
     const learn = unseen ? [] : list;
-    if (!learn.length && outTokens > 0) {
+    if (!learn.length && outTokens > 0 && !snap.carry) {
       // Kullanım farkı ölçülemedi ama cevap uzunluğu yine de öğrenilebilir
       learn.push({ at: Date.now(), tier: snap.tier, window: null, type: snap.cls.type, outTokens, outMuNoAdj: snap.outMuNoAdj, outSdNoAdj: snap.outSdNoAdj, model: snap.model });
     }
     // Gönderim kaydını ölçülen değerlerle tamamla; beklenenden çok fazlaysa açıklama üret
-    if (snap.log) {
+    if (snap.log && !snap.carry) {
       const sess = list.find((x) => x.window === "session"), week = list.find((x) => x.window === "weekly");
       const patch = { out: outTokens || null, d: sess ? sess.delta : null, dw: week ? week.delta : null, t1: d.t1 ?? null, t2: d.t2 ?? null };
       send({ type: "log:done", id: snap.logId, patch });
@@ -991,17 +1004,24 @@
     if (u.el && u.el !== DOMW.lastEl) DOMW.lastEl = u.el; // aynı mesaj yeniden çizildiyse yalnızca öğeyi güncelle
     if (isNew) {
       DOMW.lastKey = u.key;
-      if (DOMW.pending) { trace("done:skip", { reason: "superseded" }); S.snapshots.delete(DOMW.pending.id); DOMW.pending = null; }
+      // Claude cevap yazarken yeni mesaj: önceki mesajın harcaması yeni mesajın ölçümüne karışır. İkisi TEK ölçüm sayılır (onDone).
+      let carry = null;
+      if (DOMW.pending) {
+        const old = S.snapshots.get(DOMW.pending.id);
+        carry = { snaps: [...(old?.carry?.snaps || []), ...(old ? [old] : [])].slice(-6), broken: !old || !!old.carry?.broken || (old.carry?.snaps.length || 0) >= 5 };
+        trace("done:merge", { n: carry.snaps.length, broken: carry.broken });
+        S.snapshots.delete(DOMW.pending.id); DOMW.pending = null;
+      }
       const hookCaught = (S.hookSends || 0) > (DOMW.consumed || 0) && Date.now() - (S.hookSendAt || 0) < 15000;
       DOMW.consumed = S.hookSends || 0;
-      if (hookCaught) return; // kanca zaten yakaladı
+      if (hookCaught) { const cur = [...S.snapshots.values()].at(-1); if (carry && cur) cur.carry = carry; return; } // kanca zaten yakaladı
       const armed = DOMW.armed && Date.now() - DOMW.armed.at < 20000 ? DOMW.armed : null;
       const pre = armed ? armed.r : (S.lastFull && Date.now() - S.lastFull.at < 120000 ? S.lastFull : null);
       DOMW.armed = null;
       const id = `dom-${Date.now()}-${++DOMW.seq}`;
       const a0 = L.page.lastAssistant();
       DOMW.pending = { id, at: Date.now(), activeAt: Date.now(), stableSince: 0, lastText: "", startText: a0.text, startEl: a0.el, userEl: u.el, userKey: u.key };
-      onSend({ kind: "send", via: "dom", id, conv: convId, retry: false, at: Date.now(), estimate: pre, prePromise: armed?.pre || null });
+      onSend({ kind: "send", via: "dom", id, conv: convId, retry: false, at: Date.now(), estimate: pre, prePromise: armed?.pre || null, carry });
       if (!pre) trace("send:no-estimate");
       return;
     }

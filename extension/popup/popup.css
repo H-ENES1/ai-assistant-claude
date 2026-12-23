@@ -38,6 +38,12 @@ main { padding: 24px 20px 6px; display: grid; grid-template-columns: minmax(0, 1
 main h2 { font-size: 15px; }
 #capSub, #weekLine, #calText { margin-top: 5px; }
 #capList { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); hyphens: auto; gap: 14px 16px; }
+#capList[hidden] { display: none; }
+#capMine { margin: 12px 0 14px; }
+#capMine p { margin: 0; line-height: 1.35; }
+#capMine strong { font: 650 34px/1.05 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+#capMine span { font-weight: 600; }
+#capMineS { margin-top: 5px !important; }
 #capList li { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--muted); line-height: 1.3; }
 #capList strong { font: 650 25px/1 var(--display); letter-spacing: -.05em; color: var(--fg); font-variant-numeric: tabular-nums; }
 #capList li.zero strong { opacity: .35; }
