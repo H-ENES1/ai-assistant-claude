@@ -199,7 +199,12 @@
    "nH": "Neredeyse bitti: önce önemli işini tamamla.",
    "nR": "$1 yenilendi",
    "nC": "Kaldığın yerden devam edebilirsin.",
-   "now": "şimdi"
+   "now": "şimdi",
+   "mob": [
+    "Bilgisayarıma gönder",
+    "Eklenti bilgisayardaki Chrome, Edge, Brave ve Opera'da çalışır, telefona kurulmaz.",
+    "Bağlantı kopyalandı"
+   ]
   },
   "ft4": "Sürüm __VER__",
   "tKart": "Kart",
@@ -418,7 +423,12 @@
    "nH": "Almost out: finish what's important first.",
    "nR": "$1 has reset",
    "nC": "You can continue where you left off.",
-   "now": "now"
+   "now": "now",
+   "mob": [
+    "Send to my computer",
+    "The extension runs in Chrome, Edge, Brave and Opera on a computer. It can't be installed on a phone.",
+    "Link copied"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Card",
@@ -637,7 +647,12 @@
    "nH": "Fast aufgebraucht: Erledige zuerst das Wichtige.",
    "nR": "$1 wurde zurückgesetzt",
    "nC": "Du kannst dort weitermachen, wo du aufgehört hast.",
-   "now": "jetzt"
+   "now": "jetzt",
+   "mob": [
+    "An meinen Computer senden",
+    "Die Erweiterung läuft in Chrome, Edge, Brave und Opera am Computer. Auf dem Handy lässt sie sich nicht installieren.",
+    "Link kopiert"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Karte",
@@ -856,7 +871,12 @@
    "nH": "Presque épuisé : faites d'abord l'essentiel.",
    "nR": "$1 a été réinitialisé",
    "nC": "Vous pouvez reprendre là où vous vous étiez arrêté.",
-   "now": "maintenant"
+   "now": "maintenant",
+   "mob": [
+    "Envoyer vers mon ordinateur",
+    "L’extension fonctionne dans Chrome, Edge, Brave et Opera sur ordinateur. Elle ne s’installe pas sur un téléphone.",
+    "Lien copié"
+   ]
   },
   "ft4": "Version __VER__",
   "tKart": "Carte",
@@ -1075,7 +1095,12 @@
    "nH": "Casi agotado: haz primero lo importante.",
    "nR": "$1 se ha restablecido",
    "nC": "Puedes seguir donde lo dejaste.",
-   "now": "ahora"
+   "now": "ahora",
+   "mob": [
+    "Enviar a mi ordenador",
+    "La extensión funciona en Chrome, Edge, Brave y Opera en un ordenador. No se puede instalar en el móvil.",
+    "Enlace copiado"
+   ]
   },
   "ft4": "Versión __VER__",
   "tKart": "Tarjeta",
@@ -1294,7 +1319,12 @@
    "nH": "Quasi esaurito: fai prima ciò che conta.",
    "nR": "$1 è stato azzerato",
    "nC": "Puoi riprendere da dove avevi lasciato.",
-   "now": "ora"
+   "now": "ora",
+   "mob": [
+    "Invia al mio computer",
+    "L’estensione funziona in Chrome, Edge, Brave e Opera su computer. Non si installa sul telefono.",
+    "Link copiato"
+   ]
   },
   "ft4": "Versione __VER__",
   "tKart": "Scheda",
@@ -1513,7 +1543,12 @@
    "nH": "Quase esgotado: faça primeiro o que importa.",
    "nR": "$1 foi reiniciado",
    "nC": "Você pode continuar de onde parou.",
-   "now": "agora"
+   "now": "agora",
+   "mob": [
+    "Enviar para o meu computador",
+    "A extensão funciona no Chrome, Edge, Brave e Opera no computador. Não dá para instalar no celular.",
+    "Link copiado"
+   ]
   },
   "ft4": "Versão __VER__",
   "tKart": "Cartão",
@@ -1732,7 +1767,12 @@
    "nH": "Почти исчерпано: сначала сделайте самое важное.",
    "nR": "$1 сброшен",
    "nC": "Можно продолжать с того места, где вы остановились.",
-   "now": "сейчас"
+   "now": "сейчас",
+   "mob": [
+    "Отправить на компьютер",
+    "Расширение работает в Chrome, Edge, Brave и Opera на компьютере. На телефон его установить нельзя.",
+    "Ссылка скопирована"
+   ]
   },
   "ft4": "Версия __VER__",
   "tKart": "Карточка",
@@ -1951,7 +1991,12 @@
    "nH": "ほぼ使い切りました。大事なことから先に済ませましょう。",
    "nR": "$1 がリセットされました",
    "nC": "中断したところから再開できます。",
-   "now": "現在"
+   "now": "現在",
+   "mob": [
+    "パソコンに送る",
+    "拡張機能はパソコンの Chrome、Edge、Brave、Opera で動作します。スマートフォンにはインストールできません。",
+    "リンクをコピーしました"
+   ]
   },
   "ft4": "バージョン __VER__",
   "tKart": "カード",
@@ -2170,7 +2215,12 @@
    "nH": "快用完了：先做最重要的事。",
    "nR": "$1 已重置",
    "nC": "你可以从上次中断的地方继续。",
-   "now": "现在"
+   "now": "现在",
+   "mob": [
+    "发送到我的电脑",
+    "扩展可在电脑上的 Chrome、Edge、Brave 和 Opera 中使用，无法安装到手机上。",
+    "链接已复制"
+   ]
   },
   "ft4": "版本 __VER__",
   "tKart": "卡片",
