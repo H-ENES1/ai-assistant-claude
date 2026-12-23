@@ -333,3 +333,14 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - Testler: `ucretsiz.e2e.cjs`.
 - **Site, telefon:** Chrome, taşan bir yazı yüzünden sayfayı uzaklaştırıyor, `innerHeight` 2,5 kat okunuyor ve noktalar eziliyordu (883a07e'de vardı). Çözüm: `main { overflow-x: clip }` + `viewH()`. Telefonda "Chrome'a ekle" yerine "Bilgisayarıma gönder" (`U().mob`, paylaşım menüsü ya da kopyalama). `site-test.cjs` ikisini de denetler.
 - **Videolar** (`site/build/video/nokta/`): sayılar elle yazılmaz; motor değişince `node site/build/video/nokta/veri.mjs`, sonra `kaydet.cjs` ve `kapak.cjs`.
+
+## 0.17.0 (23.12.2026) — Limit filtresi, gerçek düşünme payları, yüzsüz Tiko
+- **Limit filtresi** (`lib/limit-filter.js`, saf): ln k için 161 adaylı ızgara; her aday, tam sayı yüzdenin ardındaki kesri (ortalama, varyans) izler. Kova artık `{ n, at, f }` (`a`, `b`, `ch` yok). Önsel filtrede durmaz, `posteriorOf` çarpar (Student t, kalın kuyruk). `lose()`: aykırı ya da negatif ölçümde öğrenilen kalır, konum sıfırlanır. `calib.round`: claude.ai yüzdeyi aşağı mı, yakına mı, yukarı mı yuvarlıyor (boş pencerenin ilk mesajlarından öğrenilir; gerçekte hangisi olduğu BİLİNMİYOR).
+- **Maliyet birimi değişti:** `tokenFactor` (yeni sözcükleyici ×1,22, eski ×0,9) `modelWeight`'in içinde; `tokens.js` değişmedi. Görsel, PDF ve belge boyutu gerçek tokendır, motora verilmeden katsayıya bölünür. Ekranda gösterilen token = tahmin × `fc.tokenFactor`.
+- **Düşünme payları** (`MODELS[].think`, `EFFORT`): dayanağı `tests/length/OKU.md`. Sözcükleyici ve düşünme payını BİRLİKTE değiştir; varsayılan effort'ta hataları birbirini götürüyor.
+- **Kalibrasyon şeması 3:** eski toplamlar günlükten bulunan oranla (`unitRatio`) yeni birime çevrilip filtreye aktarılır; asılları ve `iv` `v2` altında. `fixPromo` yalnızca 2 → 3 taşımasında çalışır.
+- **Üst üste gönderilen mesajlar:** Claude yazarken gönderilen mesajda önceki anlık görüntü `carry` olur, hepsi tek ölçüm sayılır (`merged`); cevap uzunluğu bundan öğrenilmez. Sohbet okunamazsa ya da model/effort değiştiyse `superseded` diye atlanır.
+- **Okunan kullanım geçmişi** (`report.js` pushHist, realSpend): 8 gün, seyreltilmiş. `similarLeft` ("son mesajların gibi ≈ N mesaj daha") ve haftalık toplam buradan; `weeklyReport(sends, now, hist)` ölçülmeyen mesajların tahminini okunan harcamaya ölçekler.
+- **Tiko:** 11 top (`TIKO_BALLS`, sitedekiyle aynı; test karşılaştırır). YÜZÜ YOK (kullanıcı kararı): göz, ağız, kol, ayak ekleme. Duruş = diziliş (`FORMS`) + ritim (CSS). Renk nokta dilinde: mavi, sarı (zorlanma, endişe), kırmızı (sığmaz).
+- **Ölçüm:** `gercek.mjs` (4.154 gerçek cevap: %66 → %80), `yaris.mjs` (0.16 ile yarış; `DUNYA=eski` yeni motorun kendi varsayımıyla kayrılmadığı koşu), `limit-filter.test.mjs`, `ust-uste.e2e.cjs`. Önsel çok yanlışsa ilk 5 mesajda filtre hâlâ fazla emin (kapsama %30–50).
+- **Doğrulanmadı:** gerçek claude.ai'de 0.17 denemesi, gerçek ücretsiz hesap.

@@ -25,8 +25,7 @@ document.querySelector("#send").addEventListener("click", () => {
 </script></body></html>`;
 
 (async () => {
-  const ext = extCopy(), cj = path.join(ext, "content/content.js"), src = fs.readFileSync(cj, "utf8");
-  const cut = src.replace("TURN_IDLE_MS = 10 * 60000", "TURN_IDLE_MS = 6000"); if (cut === src) throw new Error("TURN_IDLE_MS bulunamadı"); fs.writeFileSync(cj, cut);
+  const ext = extCopy();
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
   let done = 0, sentAt = 0, second = 0;
   await ctx.route("https://claude.ai/**", (route) => {
