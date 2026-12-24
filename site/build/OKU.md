@@ -13,10 +13,27 @@ göre iki sahne arasında karışır. Kitaplık yok, hepsi `index.src.html` içi
 - **Sayılar gerçek.** Mesaj, cevap ve düşünme sahnelerinde nokta sayısı = token sayısı (Sonnet 5.5, Free; motor derlemede çalışır, `#story`'ye yazılır).
   Limit sahnesinde 1000 nokta = 5 saatlik limit. Modellerde alan = göreli maliyet. Öğrenmede huninin genişliği `sim.json`'daki medyan hata.
   58 istemlik ölçüm (`tests/quality/RAPOR.md`) "Bilinen sınırlar"ın üstünde metin olarak durur. Su sahnesinde küpün hacmi `calc()`'ın orta
-  tahminine eşittir (katsayılar `lib/eco.js`), yanındaki insan (1,7 m) ve bina (30 m) aynı ölçektedir; nokta aralığı sabit olduğu için su arttıkça nokta da artar.
+  tahminine eşittir (katsayılar `lib/eco.js`), yanındaki insan (1,7 m) ve bina (30 m) aynı ölçektedir. Kamera suyla birlikte uzaklaşır (görünen yükseklik
+  4,4 m + 1,49 × kenar): küp ekranda **her zaman** büyür (test denetler; "kullanıcı artınca su azalıyor" şikâyeti vardı), az suda insan büyük görünür, bina sonradan kadraja girer.
   Başlıktaki kırmızı noktalar, bir sonraki sahnede mesajın tokenları olan aynı parçacıklardır.
-- **Geçiş:** yeni sahnenin rengi, noktaların toplandığı yerden büyüyen bir daire olarak açılır (`#wipe`).
-- Az hareket tercihinde noktalar kıpırdamaz. JS yoksa metinler ve sahne renkleri yine görünür.
+- **Geçiş (24.12.2026): sahneler yerinde değişir.** Kaydırma yalnızca ilerlemeyi belirler; gelen ve giden sahnenin yazısı ekranda sabit kalır, noktaların üstünden geçmez,
+  eksen yazıları ve balon çerçevesi noktalarla hep hizalıdır. Karşı kaydırma CSS kaydırma zaman çizelgesiyle yapılır (`@keyframes hold`, `view-timeline`): JS ile yapılsaydı bir kare
+  geriden gelir, yazı titrerdi (ölçüldü: gerçek zamanlı kaydırmada 0 px oynama). Desteklemeyen tarayıcıda yazı sayfayla gelir ve ancak son düzlükte görünür (`@supports not`).
+  - Zemin rengi **yarı ton noktalarla** açılır (`WF` gölgelendiricisi): öndeki noktalar küçük, arkadakiler birleşip zemin olur. WebGL yoksa düz daire (`#wipe`).
+  - Noktalar rastgele değil **şeklin sırasıyla** gelir: `L.order(f, yayılım, karışıklık)`. Grafik soldan sağa çizilir, kap alttan dolar, cevap satır satır yazılır, Tiko alttan kurulur. Yeni sahnede `L.rest(…)`'ten sonra çağır.
+  - Renk hiçbir zaman iki rengin ortasında beklemez (yarı yolda A'dan B'ye geçer, noktadan noktaya farklı hızda): mavi–sarı arası gri, turuncu–beyaz arası çamur olmaz.
+  - `L.move(tm, lt)`: `lt` sahne yerine oturduğundan beri geçen süre (−1: henüz değil). Zil ve bildirim kartları, Tiko'nun hâlleri buna bağlı.
+  - **Yarıda duran kaydırma** (`settle`, `lead`): 0,4 sn hareketsizlikten sonra sahne kendi kendine tamamlanır (yarıdan önce geri, sonra ileri). Sayfa KAYMAZ, yalnızca görünen ilerleme gider;
+    kullanıcı aynı yöne sürdürürse geri sarmadan bekler. Testler ara durumu ölçerken `__dots.auto = false` yapar. Sayfada arama da bu sayede hep okunur bir sahneye iner; `hold` canlandırmasında
+    dolgu (`fill`) yok ki uzaktaki sahne aramada ve sekme tuşunda doğal yerinde bulunsun.
+  - Uzak bir sahneye bağlantı (`jump`): aradaki sahneler geçilmez, noktalar doğrudan yeni şekle uçar; beyaz sayfaya kısa geçiş (View Transitions).
+  - Uzun sahnede (telefon) sayfa kayınca noktalar yazıyla aynı anda kayar (`cam`); yaya bırakılırsa 0,2–0,3 sn geriden gelir.
+- **Tuzak:** `.top.solid` tam örtücü olmamalı (%97). Tam örtücü olunca Chrome altındaki WebGL tuvalinin örtülen üst kısmı yerine **alt** kısmını kırpıyor; telefonda grafiklerin alt 62 pikseli kayboluyordu.
+- **Açılış:** yazı göz kırpmadan noktaya dönüşür (noktalar harflerin üstünde tam boyda başlar), sonra soldan sağa bir dalga geçer. Ekran kartı bağlamı düşerse yazının kendisi görünür, bağlam gelince noktalar döner.
+- **Az hareket:** `html.calm`. Geçiş yok; her sahne kendi renginde sıradan bir sayfa, noktaları yazıyla birlikte kayar (`drawStill`). JS yoksa metinler ve sahne renkleri yine görünür. Yazdırmada şekiller gizlenir.
+- **Telefon:** `html.phone` ilk boyamadan önce konur (gövdenin başındaki küçük betik); düğme yazısı ve notu `.np`/`.nd` ile seçilir, sonradan gelip sayfayı oynatmaz.
+- **Yer ayırma** (`reserveAll`): oynatılınca değişen yazılara en uzun hâlleri kadar yer ayrılır; kaydırıcı oynarken başlık ve şekil yerinden oynamaz. Yeni bir değişken metin eklersen buraya da ekle.
+- Özelliklerin resimleri 7 × 7 nokta (`data-g`: x mürekkep, b mavi, y sarı, r kırmızı, . boş); JS çizer, HTML'e yazılmaz.
 - Yazı: Unbounded ve Onest (`fonts/`, SIL OFL, alt küme), siteyle birlikte sunulur; Google Fonts'a istek yok.
 
 ## Derleme
@@ -28,7 +45,7 @@ göre iki sahne arasında karışır. Kitaplık yok, hepsi `index.src.html` içi
     paylaşım görselleri (sayfanın ilk ekranından çekilir), `sitemap.xml`. Metin `prerender.cjs` ile HTML'e yazılır.
   - `site/index.html` — claude.ai artifact sürümü (tek parça, dil JS ile değişir).
   - `site/standalone.html` — görseller ve video gömülü tek dosya (git'e girmez).
-- Testler: `node site/build/site-test.cjs` ve `node site/build/multilang-test.cjs`; `node site/build/shot.cjs` her sahnenin ekran görüntüsünü alır.
+- Testler: `node site/build/site-test.cjs` (sonunda "hareket" bölümü: hizalama, sıra, atlama, bağlam düşmesi, telefonda kırpılma) ve `node site/build/multilang-test.cjs`; `node site/build/shot.cjs` her sahnenin ekran görüntüsünü alır.
 - Metin değiştirmek için yalnızca `text.json` düzenlenir. `|` satır sonu (yalnız `h1`), `$1` yer tutucu, `__VER__` manifest sürümüdür.
 
 ## Videolar (`site/build/video/nokta/`)

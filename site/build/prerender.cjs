@@ -34,7 +34,7 @@ const FIXED_TIME = new Date("2026-11-15T12:00:00Z");
       window.__dots.stop();
       document.getElementById("langHint").hidden = true;
       const cv = document.getElementById("dots"); cv.removeAttribute("width"); cv.removeAttribute("height");
-      document.querySelectorAll(".pin").forEach((x) => x.removeAttribute("style")); document.getElementById("hdr").className = "top"; document.getElementById("rail").className = "rail"; for (const q of ["#wipe", "#hdr", "#rail", ".brand"]) document.querySelector(q).removeAttribute("style");
+      document.querySelectorAll(".pin").forEach((x) => x.removeAttribute("style")); document.getElementById("hdr").className = "top"; document.getElementById("rail").className = "rail"; for (const q of ["#wipe", "#hdr", "#rail", ".brand", "#ccW", "#ccWx", "#etaT", "#modO"]) document.querySelector(q)?.removeAttribute("style"); // ölçüler 1280 px içindi, ziyaretçide yeniden hesaplanır
       for (const id of ["presets", "bub"]) document.getElementById(id).textContent = ""; // düğmeleri sayfa kodu kurar
       document.querySelectorAll(".gl").forEach((x) => { x.textContent = ""; }); // süs resimleri: 588 daire, HTML'i şişirmesin
       // form durumunu özniteliğe yaz (innerHTML yalnızca öznitelikleri taşır)
@@ -63,9 +63,9 @@ const FIXED_TIME = new Date("2026-11-15T12:00:00Z");
     const page = await ctx.newPage();
     await page.goto(base + (cl === "tr" ? "" : "en/")); await page.waitForFunction(() => document.documentElement.classList.contains("dotsOn"));
     await page.addStyleTag({ content: "html{background:#ffd02f!important}#langSel,.top .pill,.top .opt,.cue,.acts,.rail,.langhint{display:none!important}.brand{font-size:1.5rem!important}" });
-    await page.evaluate(() => window.__dots.measure()); await page.waitForTimeout(2600); // dokunma benzetimi (6 sn'de bir) arasına denk gelir
+    await page.mouse.move(1150, 610); // fare köşede: başlığın üstünden kendi kendine geçen "görünmez parmak" devreye girmez
+    await page.evaluate(() => window.__dots.measure()); await page.waitForTimeout(3600); // açılış dalgası geçsin, noktalar yerine otursun
     fs.mkdirSync(path.join(DOCS, "img"), { recursive: true });
-    await page.waitForTimeout(1500);
     await page.screenshot({ path: path.join(DOCS, "img", `og-${cl}.png`) });
     await ctx.close();
   }

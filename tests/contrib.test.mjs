@@ -18,6 +18,7 @@ t("katkı: kullanım karışımı oran olarak", c.mix.types.explain === 1 && c.m
 t("katkı: düzeltmeler ve oylar", c.fixes["translate>rewrite"] === 2 && c.advice.translate.votes.down_bad === 1);
 const back = parseContribution("Merhaba, katkım:\n" + contributionText(c) + "\nteşekkürler");
 t("form metninden geri okunuyor", back && back.k.session.mu === c.k.session.mu);
+t("eski ölçekteki katkı (v2, 0.17 öncesi) karıştırılmaz", back?.v === 3 && parseContribution(contributionText({ ...c, v: 2 })) === null);
 t("bozuk metin reddedilir", parseContribution("{\"kind\":\"baska\"}") === null && parseContribution("çöp") === null);
 
 // Birleştirme: 5 Pro kullanıcı, biri aykırı

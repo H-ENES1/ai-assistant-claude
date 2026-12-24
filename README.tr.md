@@ -34,6 +34,12 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 - **"Kalan limitinle"** önce senin ortalamanı söylüyor: "≈ 14 mesaj daha, son mesajların gibi". Her şeye "500+" yazan liste kalktı.
 - **Haftalık rapordaki toplam** okunan gerçek kullanımdan geliyor; eski sürümlerin şişkin tahminleri toplamı büyütmüyor.
 - **Yeni Tiko.** Artık noktalardan oluşuyor ve renkleri aynı dili konuşuyor: mavi her şey yolunda, sarı dikkat, kırmızı sığmaz.
+- **Ekler doğru okunuyor.** LaTeX ile hazırlanan PDF'ler sıfır sayfa sayılıyordu, iPhone fotoğrafı (HEIC) yüz binlerce token görünebiliyordu. İkisi de düzeldi; çok uzun metin yapıştırınca yazı da artık takılmıyor.
+- **Daha oturaklı sayı.** Bir kelime eklemek tahmini %9'a kadar oynatabiliyordu; şimdi yaklaşık %0,2 oynuyor.
+- **Silinen taslak gönderilmiş sayılmıyor.** Mesaj ancak yazın sohbette görününce ya da cevap başlayınca kaydediliyor.
+- **Güncellemeden sonra** açık claude.ai sekmesinde eski sayılarla duran hap yerine küçük bir "sayfayı yenile" notu çıkıyor.
+- **Sıfırlama artık soruyor.** Penceredeki tek bir basış, görünür bir soru olmadan öğrenilenleri silebiliyordu.
+- **Her yerde daha yumuşak.** Hap, kart, öneri, pencere ve rapor bir değerden ötekine atlamadan geçiyor; sayılar yenilenirken açık liste ya da yarım yazılmış ayar kaybolmuyor. Sisteminde animasyonları kapattıysan hiçbir şey kıpırdamaz.
 - Öğrendiklerin korunuyor: eski ölçümler yeni birime çevrilir, asılları da saklanır.
 
 ## 0.16.0'da yeni
@@ -194,7 +200,7 @@ Ayarlar → **Görünüm**: "Tam" (tahmin + tüm öneriler) ya da "Sade" (yalnı
 ```bash
 npm install     # esbuild + playwright
 npm test        # birim, öğrenme, rapor, katkı, öneri, effort, konu, tuzak ve dil testleri
-npm run e2e     # sahte claude.ai'ye karşı Playwright (60 kontrol)
+npm run e2e     # sahte claude.ai'ye karşı Playwright (254 kontrol)
 npm run proof   # sanal kullanıcılarla öğrenme kanıtı
 npm run build   # dist/ içinde küçültülmüş mağaza paketi
 ```

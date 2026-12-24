@@ -255,10 +255,12 @@ for f in os.listdir(os.path.join(HERE, 'static')):
     shutil.copy(os.path.join(HERE, 'static', f), os.path.join(DOCS, f))
 open(os.path.join(DOCS, '.nojekyll'), 'w').write('')
 today = datetime.date.today().isoformat()
+# gizlilik sayfasının tarihi metnin kendisinden (İngilizce bölümdeki "Last updated: …")
+PRIV = datetime.datetime.strptime(re.search(r'Last updated: (\d+ \w+ \d{4})', rd(os.path.join(HERE, 'static', 'privacy.html'))).group(1), '%d %B %Y').date().isoformat()
 alts = ''.join(f'    <xhtml:link rel="alternate" hreflang="{x}" href="{URL[x]}"/>\n' for x in LANGS) + f'    <xhtml:link rel="alternate" hreflang="x-default" href="{URL["en"]}"/>\n'
 sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
       + ''.join(f'  <url>\n    <loc>{URL[l]}</loc>\n    <lastmod>{today}</lastmod>\n{alts}  </url>\n' for l in LANGS)
-      + f'  <url>\n    <loc>{BASE}privacy.html</loc>\n    <lastmod>2026-10-23</lastmod>\n  </url>\n</urlset>\n')
+      + f'  <url>\n    <loc>{BASE}privacy.html</loc>\n    <lastmod>{PRIV}</lastmod>\n  </url>\n</urlset>\n')
 wr(os.path.join(DOCS, 'sitemap.xml'), sm)
 
 # 3d. metni HTML'e yaz (JS'siz okunur), SSS yapısal verisi, paylaşım görselleri

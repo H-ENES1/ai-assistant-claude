@@ -37,6 +37,12 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 - **"With what's left"** now starts with your own average: "≈ 14 more messages like your recent ones". The list that said "500+" for everything is gone.
 - **The weekly report total** comes from the usage that was actually read, so inflated forecasts from older versions no longer blow it up.
 - **A new Tiko.** Now made of dots, in the same colour language: blue is fine, yellow means careful, red means it won't fit.
+- **Attachments are read properly.** PDFs made with LaTeX counted as zero pages, and an iPhone photo (HEIC) could count as hundreds of thousands of tokens. Both are fixed, and very long pasted text no longer freezes typing.
+- **A steadier number.** One extra word could move the forecast by up to 9%. Now it moves by about 0.2%.
+- **A cleared draft is not a sent message.** The extension now records a message only when your text appears in the chat or a reply starts.
+- **After an update**, an open claude.ai tab shows a small "reload the page" note instead of an old pill with stale numbers.
+- **Safer reset.** One click in the window could erase what the extension had learned without a visible question. It now asks first.
+- **Smoother everywhere.** The pill, card, suggestion, window and report move from one value to the next instead of jumping, and an open list or a half-typed setting is no longer lost when numbers refresh. If you have turned animations off in your system, nothing moves.
 - What it has learned is kept: old measurements are converted to the new unit and the originals are stored too.
 
 ## What's new in 0.16.0
@@ -275,7 +281,7 @@ Permissions: storage, alarms, notifications, and only the `claude.ai` site. Full
 ```bash
 npm install            # esbuild + playwright
 npm test               # unit, learning, report, contribution, advisor, effort, domain, traps, language tests
-npm run e2e            # Playwright against a mock claude.ai (60 checks)
+npm run e2e            # Playwright against a mock claude.ai (254 checks)
 npm run proof          # learning proof with simulated users
 npm run build          # minified store package in dist/ (also adds the license headers)
 node tests/ml/train.mjs  # retrain the task classifier

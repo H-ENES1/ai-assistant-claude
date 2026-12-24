@@ -11,7 +11,9 @@
 
 import { makeCalib } from "./calibrate.js";
 
-export const CONTRIB_VERSION = 2; // 2 (0.15.0): outBias yeni uzunluk modeline göre; eski katkılarla karıştırılmaz
+// 2 (0.15.0): outBias yeni uzunluk modeline göre. 3 (0.17.0): maliyet birimi değişti (sözcükleyici katsayısı ağırlığın içinde),
+// yani k başka bir ölçekte; eski katkılarla karıştırılmaz.
+export const CONTRIB_VERSION = 3;
 const r3 = (x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null);
 const OBS_SD = 0.9;
 

@@ -100,7 +100,12 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     d = await dots(); const w = await p.evaluate(() => ({ warn: !!document.querySelector("#adv .warn"), v: document.getElementById("usedV").textContent }));
     ok(`${T} demo: limit %98 iken uyarı çıkıyor, sığmayan noktalar taşıyor`, w.warn && /98/.test(w.v) && d.n > 1010 && d.r > 40, JSON.stringify({ ...w, ...d }));
     await go("modeller", 600); await p.click("#bub button >> nth=1"); const mo = await p.textContent("#modO"); ok(`${T} modeller: ikinci istekte öneri değişiyor`, mo === st.mod[1].t && st.mod[0].k === 0 && st.mod[1].k >= 1, mo);
-    await go("deniz", 1500); const y1 = (await dots()).y, w1 = await p.textContent("#ccW"); await p.fill("#ccR", "7"); await p.waitForTimeout(1500); const y2 = (await dots()).y; ok(`${T} deniz: kullanıcı artınca su yükseliyor`, y2 < y1 - 15 && (await p.textContent("#ccW")) !== w1, `${y1} → ${y2}`);
+    // Su küpü: kullanıcı arttıkça ekranda da büyümeli (kamera uzaklaşsa bile) ve altındaki kenar uzunluğu tonun küpkökü olmalı
+    await go("deniz", 1500);
+    const cube = () => p.evaluate(() => { const { P, C } = window.__dots, near = (i, r, g, b) => Math.abs(C[i * 4] * 255 - r) + Math.abs(C[i * 4 + 1] * 255 - g) + Math.abs(C[i * 4 + 2] * 255 - b) < 12; let a = 1e9, z = -1e9, n = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 2 && (near(i, 219, 228, 255) || near(i, 169, 189, 255) || near(i, 255, 255, 255))) { a = Math.min(a, P[i * 3 + 1]); z = Math.max(z, P[i * 3 + 1]); n++; } return Math.round(z - a); });
+    const hs = []; let edges = true;
+    for (const v of [3, 4, 5, 6, 7]) { await p.fill("#ccR", String(v)); await p.waitForTimeout(1300); hs.push(await cube()); const m = await p.evaluate(() => parseFloat(document.querySelectorAll("#deniz .ol")[1].textContent.replace(",", "."))), ton = (10 ** v * 5200 * 400 * 0.4 * 1.3 * 4.2) / 1e9; if (Math.abs(m / Math.cbrt(ton) - 1) > 0.06) edges = false; }
+    ok(`${T} deniz: kullanıcı artınca küp ekranda da büyüyor, kenarı = ∛ton`, hs.every((h, i) => !i || h > hs[i - 1]) && hs[4] > hs[0] * 2 && edges, hs.join(" < "));
     await go("gizlilik", 1500);
     const fr = await p.locator(".win").boundingBox(); await p.mouse.move(fr.x + 60, fr.y + 200); await p.mouse.move(fr.x + fr.width - 20, fr.y + fr.height - 60, { steps: 10 }); await p.waitForTimeout(200);
     const out = await p.evaluate(([x, y, r, b]) => { const { P } = window.__dots; let k = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 3 && (P[i * 3] < x || P[i * 3] > r || P[i * 3 + 1] < y || P[i * 3 + 1] > b)) k++; return k; }, [fr.x, fr.y, fr.x + fr.width, fr.y + fr.height]);
@@ -146,6 +151,58 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     ok("şerit: bağlantı Japonca sayfaya götürüyor, orada şerit yok", (await q.evaluate(() => document.getElementById("langHint").hidden)) && (await q.evaluate(() => document.documentElement.lang)) === "ja");
     await c2.close();
   }
+  // ---- hareket: sahneler yerinde değişir ----
+  {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: "tr-TR" }); const p = await ctx.newPage(); watch(p, "hareket"); await p.goto(srv.base); await p.waitForTimeout(1800);
+    await p.evaluate(() => { window.__dots.auto = false; }); // ara durumlar ölçülecek: kendi kendine tamamlanma kapalı
+    const at = async (id, q, t = 700) => { await p.evaluate(([id, q]) => { const e = document.getElementById(id); scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight * (1 - q), behavior: "instant" }); }, [id, q]); await p.waitForTimeout(t); };
+    const tops = []; for (const [id, q] of [["dolum", 0.6], ["dolum", 0.8], ["mesaj", 0.7], ["mesaj", 0.93], ["tiko", 0.85]]) { await at(id, q, 200); tops.push(await p.evaluate((id) => Math.abs(Math.round(document.querySelector(`#${id} .pin`).getBoundingClientRect().top)), id)); }
+    ok("hareket: geçiş boyunca gelen sahnenin yazısı ekranda sabit", tops.every((x) => x <= 1), tops.join());
+    await at("mesaj", 0.97, 1200);
+    const bal = await p.evaluate(() => { const r = document.querySelector("#mesaj .bal").getBoundingClientRect(), { P, C } = window.__dots; let out = 0, n = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 3 && C[i * 4 + 3] > 0.5) { n++; if (P[i * 3] < r.left || P[i * 3] > r.right || P[i * 3 + 1] < r.top || P[i * 3 + 1] > r.bottom) out++; } return { n, out }; });
+    ok("hareket: balon çerçevesi noktalarla hizalı (sahne daha oturmadan)", bal.n > 20 && bal.out === 0, JSON.stringify(bal));
+    // cevap satır satır gelir: yarı yolda üst satırlar yerinde, alt satırlar yolda
+    await at("cevap", 0.62, 900); const ord = await p.evaluate(() => { const L = window.__dots.pose().B.L, { P } = window.__dots; let t = 0, tn = 0, u = 0, un = 0; const ys = [...L.Y.slice(0, L.n)].sort((a, b) => a - b), lo = ys[Math.floor(L.n * 0.3)], hi = ys[Math.floor(L.n * 0.8)]; for (let i = 0; i < L.n; i++) { const d = Math.hypot(P[i * 3] - L.X[i], P[i * 3 + 1] - L.Y[i]); if (L.Y[i] < lo) { t += d; tn++; } else if (L.Y[i] > hi) { u += d; un++; } } return [t / tn, u / un]; });
+    ok("hareket: cevap satır satır yazılıyor (üst satırlar önce)", ord[0] * 3 < ord[1], ord.map((x) => x.toFixed(0)).join(" px, ") + " px uzakta");
+    // yeni renk noktalar hâlinde açılır: önde iki renk birden, merkezde tek renk
+    await at("bildirim", 0.4, 500); const pix = await p.evaluate(() => { const s = window.__dots.pose().B; return s.c; }); const shot = await p.screenshot(); 
+    const col = await p.evaluate(async ([b64, c]) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const v = document.createElement("canvas"); v.width = im.width; v.height = im.height; const g = v.getContext("2d"); g.drawImage(im, 0, 0); let y = 0, k = 0, n = 0; const D = g.getImageData(0, 90, 1200, 600).data; for (let i = 0; i < D.length; i += 4) { n++; if (Math.abs(D[i] - 255) + Math.abs(D[i + 1] - 208) + Math.abs(D[i + 2] - 47) < 20) y++; else if (Math.abs(D[i] - 13) + Math.abs(D[i + 1] - 14) + Math.abs(D[i + 2] - 22) < 20) k++; } return [y / n, k / n]; }, [shot.toString("base64"), pix]);
+    ok("hareket: geçişte iki zemin rengi birden görünüyor", col[0] > 0.15 && col[1] > 0.1, col.map((x) => (x * 100).toFixed(0) + "%").join(" sarı, ") + " siyah");
+    // zil ve bildirimler: sahne gelince boş, sonra birer birer
+    await at("dolum", 1.05, 300); await at("bildirim", 1.05, 350); const n1 = await p.evaluate(() => document.querySelector(".ntf").dataset.n); await p.waitForTimeout(3600); const n3 = await p.evaluate(() => document.querySelector(".ntf").dataset.n);
+    ok("hareket: bildirimler zille birlikte sırayla düşüyor", +n1 <= 1 && n3 === "3", `${n1} → ${n3}`);
+    // yarıda bırakılan kaydırma: sayfa kaymadan sahne kendi kendine tamamlanır (yarıdan önce geri, sonra ileri)
+    await p.evaluate(() => { window.__dots.auto = true; }); const half = []; for (const [q, want] of [[0.65, "bildirim"], [0.3, "dolum"]]) { await at("bildirim", q, 100); const y0 = await p.evaluate(() => scrollY); await p.waitForTimeout(1900); half.push(await p.evaluate(([want, y0]) => { const r = window.__dots.pose(); return r.same && r.B.el.id === want && Math.abs(scrollY - y0) < 1 && +getComputedStyle(document.querySelector(`#${want} h2`)).opacity > 0.98; }, [want, y0])); }
+    ok("hareket: kaydırma yarıda kalınca sahne kendi kendine tamamlanıyor, sayfa kaymıyor", half.every(Boolean), half.join());
+    // sayfada arama ve sekme tuşu: bulunan yazı / odaktaki düğme soluk kalmaz
+    await p.evaluate(() => { scrollTo({ top: 0, behavior: "instant" }); getSelection().removeAllRanges(); }); await p.waitForTimeout(400); await p.evaluate(() => window.find("görmediğin")); await p.waitForTimeout(3400);
+    const fnd = await p.evaluate(() => { const e = document.querySelector("#dusunme h2"), r = e.getBoundingClientRect(); return { o: +getComputedStyle(e).opacity, y: Math.round(r.top) }; }); ok("sayfada arama: bulunan başlık tam görünür", fnd.o > 0.98 && fnd.y > 0 && fnd.y < 700, JSON.stringify(fnd));
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500); await p.focus('#bas .acts a[href="#dene"]'); await p.keyboard.press("Tab"); await p.waitForTimeout(1600);
+    const tab = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(); let o = 1; for (let x = e; x && x !== document.body; x = x.parentElement) o *= +getComputedStyle(x).opacity; return { id: e.id, o, y: Math.round(r.top) }; }); ok("sekme tuşu: odaktaki kaydırıcı tam görünür", tab.id === "rate" && tab.o > 0.98 && tab.y > 60 && tab.y < 780, JSON.stringify(tab));
+    // uzak sahneye bağlantı: aradaki sahneler yanıp sönmez
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__bg = new Set(); const f = () => { window.__bg.add(document.documentElement.style.getPropertyValue("--ba")); window.__id = requestAnimationFrame(f); }; f(); });
+    await p.click('#bas .acts a[href="#dene"]'); await p.waitForTimeout(3200); const jp = await p.evaluate(() => { cancelAnimationFrame(window.__id); return { bg: [...window.__bg], top: Math.round(document.getElementById("dene").getBoundingClientRect().top), hash: location.hash, act: document.activeElement.id }; });
+    ok("hareket: 'kendi mesajınla dene' doğrudan demoya uçuyor (siyah ve sarı sahneler araya girmiyor)", jp.bg.every((x) => x === "#ffffff" || x === "#dfe6f8") && Math.abs(jp.top) < 6 && jp.hash === "#dene" && jp.act === "dene", JSON.stringify(jp));
+    // pencere boyutu değişince aynı sahnede kal
+    await at("hafta", 1.1, 600); await p.setViewportSize({ width: 1000, height: 640 }); await p.waitForTimeout(900); const cur = await p.evaluate(() => { const q = window.__dots.pose(); return q.B.el.id + (q.same ? "" : " geçişte"); }); ok("pencere küçülünce aynı sahnede kalıyor", cur === "hafta", cur);
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(700);
+    // ekran kartı bağlamı düşerse başlık boş kalmaz
+    await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500);
+    const col1 = () => p.evaluate(() => getComputedStyle(document.getElementById("h1")).color); await p.evaluate(() => { window.__lc = document.getElementById("dots").getContext("webgl")?.getExtension("WEBGL_lose_context"); window.__lc?.loseContext(); }); await p.waitForTimeout(900); const k1 = await col1(); await p.evaluate(() => window.__lc?.restoreContext()); await p.waitForTimeout(1200); const k2 = await col1(), kd = await p.evaluate(() => { const { P } = window.__dots; let n = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 1.5) n++; return n; });
+    ok("ekran kartı bağlamı düşünce başlık yazı olarak görünüyor, gelince noktalara dönüyor", k1 === "rgb(13, 14, 22)" && k2 === "rgba(0, 0, 0, 0)" && kd > 1200, `${k1} → ${k2}`);
+    await ctx.close();
+    // telefonda uzun sahne: noktalar yazıyla birlikte, gecikmeden kayar; üst satır tuvali kırpmaz (Chrome tam örtücü öğenin altındaki WebGL tuvalini yanlış uçtan kırpıyor)
+    const c2 = await b.newContext({ viewport: { width: 360, height: 640 }, locale: "tr-TR", isMobile: true, hasTouch: true }), q = await c2.newPage(); watch(q, "hareket-tel"); await q.goto(srv.base); await q.waitForTimeout(1500);
+    await q.evaluate(() => { const e = document.getElementById("dene"); scrollTo({ top: e.getBoundingClientRect().top + scrollY + 30, behavior: "instant" }); }); await q.waitForTimeout(1500);
+    const mean = () => q.evaluate(() => { const L = window.__dots.pose().B.L, { P } = window.__dots; let y = 0; for (let i = 0; i < 900; i++) y += P[i * 3 + 1]; return { y: y / 900, f: document.querySelector("#dene .fig").getBoundingClientRect().top }; });
+    const m0 = await mean(); await q.evaluate(() => scrollBy({ top: 180, behavior: "instant" })); await q.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); const m1 = await mean();
+    ok("telefon: uzun sahnede noktalar yazıyla birlikte kayıyor (gecikme yok)", Math.abs(m1.f - m0.f + 180) < 3 && Math.abs(m1.y - m0.y - (m1.f - m0.f)) < 4, `yazı ${(m1.f - m0.f).toFixed(0)} px, noktalar ${(m1.y - m0.y).toFixed(0)} px`);
+    await q.evaluate(() => { const e = document.getElementById("dolum"); scrollTo({ top: e.getBoundingClientRect().top + scrollY + 4, behavior: "instant" }); }); await q.waitForTimeout(1600);
+    const low = await q.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const v = document.createElement("canvas"); v.width = im.width; v.height = im.height; const g = v.getContext("2d"); g.drawImage(im, 0, 0); const D = g.getImageData(0, im.height - 50, im.width, 48).data; let n = 0; for (let i = 0; i < D.length; i += 4) if (D[i] > 200) n++; return n; }, (await q.screenshot()).toString("base64"));
+    ok("telefon: üst satır doluyken grafiğin altı kırpılmıyor", (await q.evaluate(() => document.getElementById("hdr").classList.contains("solid"))) && low > 400, `alt 48 pikselde ${low} parlak piksel`);
+    await c2.close();
+  }
   // ---- az hareket tercihi: noktalar kıpırdamaz, sahneler yine kurulur ----
   {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: "tr-TR", reducedMotion: "reduce" });
@@ -154,6 +211,8 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     await p.evaluate(() => scrollTo(0, document.getElementById("cevap").offsetTop + 4)); await p.waitForTimeout(500);
     const r = await p.evaluate(async () => { const a = window.__dots.P.slice(0, 900); await new Promise((r) => setTimeout(r, 500)); return { same: a.every((v, i) => v === window.__dots.P[i]), n: a[2] }; });
     ok("az hareket: noktalar yerinde ve hareketsiz", r.same && r.n > 1, JSON.stringify(r));
+    const y2 = await p.evaluate(async () => { const f = () => [window.__dots.P[1], document.querySelector("#cevap .fig").getBoundingClientRect().top]; scrollTo(0, document.getElementById("cevap").offsetTop - 200); await new Promise((r) => setTimeout(r, 300)); const a = f(); scrollBy(0, 90); await new Promise((r) => setTimeout(r, 300)); const b = f(); return { nokta: a[0] - b[0], yazi: a[1] - b[1], bg: getComputedStyle(document.getElementById("cevap")).backgroundColor, v: getComputedStyle(document.querySelector("#cevap h2")).opacity }; });
+    ok("az hareket: her sahne kendi renginde durağan sayfa, noktalar yazıyla birlikte kayıyor", Math.abs(y2.nokta - 90) < 1.5 && Math.abs(y2.yazi - 90) < 1.5 && y2.bg === "rgb(255, 208, 47)" && y2.v === "1", JSON.stringify(y2));
     await ctx.close();
     // 0.13 öncesi app.js 299.340 bayttı (site-seo); yeni sahne, hikâye ve ölçüm kodu 100 KB'ı geçmemeli
     const added = fs.statSync(path.join(DOCS, "app.js")).size - 299340;
