@@ -88,6 +88,11 @@ const png = (w, h) => { const ch = (t, d) => { const l = Buffer.alloc(4), x = Bu
     const s2 = await until(async () => { const s = await store(); return s.usage?.fiveHour ? s : null; });
     check("arka plan kullanımı okudu; istek oturum çereziyle gitti", s2?.usage.fiveHour.pct === 20 && s2.tier === "claude_pro" && log.some((x) => x.p.endsWith("/usage") && /sessionKey=oturum/.test(x.cookie)), `%${s2?.usage?.fiveHour?.pct}, ${s2?.tier}`);
 
+    // Tiko: hareket önceden hesaplanıp Element.animate ile verilir; Firefox içerik betiğinin nesnelerini kabul ediyor mu, toplar gerçekten kıpırdıyor mu
+    const balls = () => b.js(() => { const r = document.querySelector("[data-token-forecast-tiko]")?.shadowRoot; return r ? { n: r.getAnimations().filter((a) => a.playState === "running").length, p: [...r.querySelectorAll(".b")].map((e) => { const q = e.getBoundingClientRect(); return [q.left, q.top]; }) } : null; });
+    let far = 0, last = await balls(); for (let k = 0; k < 20 && last; k++) { await sleep(100); const q = await balls(); q.p.forEach((a, i) => { far += Math.hypot(a[0] - last.p[i][0], a[1] - last.p[i][1]); }); last = q; }
+    check("Tiko kıpırdıyor (11 top, animasyonla)", last?.n >= 11 && far / 11 > 2, `${last?.n} animasyon, top başına ${(far / 11).toFixed(1)} px`);
+
     // 3) Tahmin, öneri, ekler
     await b.click(".ProseMirror"); await b.type(".ProseMirror", "Şu metni İngilizceye çevir: Bugün hava çok güzel, dışarı çıkalım.");
     const v2 = await until(async () => { const v = await view(); return v.head.startsWith("≈") && v.banner ? v : null; });

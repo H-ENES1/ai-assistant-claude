@@ -165,15 +165,16 @@ t("tiko.js metin OKUMAZ (innerText, textContent, value, toString… yok)", reads
 t("tiko-state.js DOM'a dokunmaz", !/\b(document|window|chrome|requestAnimationFrame|setTimeout)\b/.test(state.replace(/\/\/.*$/gm, "")));
 t("tiko.js ağ ve depo kullanmaz, yeni izin gerektirmez", !/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|chrome\.|localStorage|sessionStorage|navigator\.)/.test(code));
 t("Shadow DOM, kapsayıcı pointer-events:none, yalnız gövde tıklanabilir", /attachShadow/.test(code) && /^\.mv \{.*pointer-events: none/m.test(code) && /^\.hit \{.*pointer-events: auto/m.test(code) && /^\.bub \{[\s\S]{0,400}?pointer-events: none/m.test(code) && (code.match(/pointer-events: auto/g) || []).length === 1);
-t("setInterval yok; kare yalnızca istenince", !/setInterval/.test(code) && /if \(moving\)/.test(code));
-t("sekme gizliyken kare ve zamanlayıcı kurulmaz", /document\.hidden/.test(code) && /animation-play-state: paused/.test(code));
+const fn = (name) => (code.match(new RegExp(`\\n  function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n  \\}\\n`)) || [])[1] || "";
+t("kendi kendine dönen kare döngüsü yok (setInterval yok, kare yalnızca bir olaydan sonra bir kez istenir)", !/setInterval/.test(code) && (code.match(/requestAnimationFrame\(/g) || []).length === 1 && fn("frame").length > 100 && !/requestAnimationFrame|kick\(\)/.test(fn("frame")) && !/requestAnimationFrame|kick\(\)/.test(fn("perform")));
+t("hareket yalnızca birleştiricinin çizebildiği özelliklerle (translate, scale, opacity)", (() => { const P = [...code.matchAll(/\brun\(\w+, "(\w+)"/g)].map((x) => x[1]); return P.length >= 4 && P.every((x) => ["translate", "scale", "opacity"].includes(x)) && (code.match(/\.animate\(/g) || []).length === 1; })());
+t("sekme gizliyken hesap, zamanlayıcı ve animasyon yok", /if \(document\.hidden\) \{[^}]*freeze\(\)/.test(code) && /if \(dead \|\| document\.hidden\) return;/.test(fn("frame")) && /animation-play-state: paused/.test(code));
 t("hareket azaltma: animasyon ve geçiş kapalı", /\.rm, \.rm \*[^{]*\{ animation: none !important; transition: none !important; \}/.test(code));
-t("sitedeki Tiko ile aynı toplar (diziliş, yarıçap, renkler)", (() => {
-  const site = readFileSync(new URL("../site/build/index.src.html", import.meta.url), "utf8");
-  const grab = (text) => (text.match(/const TIKO_BALLS = (\[\[.*?\]\]);/) || [])[1] || null;
-  return grab(site) && grab(site) === grab(src) && ["const TIKO_R = 1.66;", "#1d4dff", "#ffd02f"].every((x) => site.includes(x) && src.includes(x));
+t("sitedeki Tiko aynı beden: aynı dosyadan gelir, ikinci kopya yok", (() => {
+  const site = readFileSync(new URL("../site/build/index.src.html", import.meta.url), "utf8"), entry = readFileSync(new URL("../site/build/entry.js", import.meta.url), "utf8");
+  return /createBody[^;]*from "\.\.\/\.\.\/extension\/lib\/tiko-body\.js"/.test(entry) && /const \{[^}]*TIKO_BALLS[^}]*\} = TF/.test(site) && !/TIKO_BALLS = \[/.test(site) && !/TIKO_BALLS = \[/.test(src) && ["#1d4dff", "#ffd02f"].every((x) => site.includes(x) && src.includes(x));
 })());
-t("Tiko'nun yüzü yok: yalnızca 11 top", (src.match(/<circle/g) || []).length === 1 && !/pupil|\.lid|happy"|mouth/.test(code));
+t("Tiko'nun yüzü yok: yalnızca 11 top", (src.match(/<i class="b /g) || []).length === 1 && !/<circle|<path|pupil|\.lid|happy"|mouth/.test(code));
 t("renkler nokta diliyle aynı anlamda: zorlanınca/endişelenince sarı, sığmayınca kırmızı", /\.f-strain, \.f-worry \{ --c: #ffd02f/.test(src) && /\.f-alarm \{ --c: #ff4b2b/.test(src));
 const en = JSON.parse(readFileSync(new URL("../extension/_locales/en/messages.json", import.meta.url), "utf8"));
 const tr = JSON.parse(readFileSync(new URL("../extension/_locales/tr/messages.json", import.meta.url), "utf8"));
