@@ -105,6 +105,9 @@ function limitRow(w, isBottleneck, label = null, main = false) {
   return el;
 }
 
+// İlk çizim gecikirse ya da veri okunamazsa pencere boş kalmasın (popup.css .boot)
+setTimeout(() => document.body.classList.remove("boot"), 700);
+
 let renderSeq = 0;
 async function render() {
   const my = ++renderSeq, d = await data(), i18n = await makeI18n(d.settings.language);
@@ -170,6 +173,7 @@ async function render() {
     }
   }
 
+  if (document.body.classList.contains("boot")) { void $("top").offsetWidth; document.body.classList.remove("boot"); }
   showLimits(limits);
 
   // Kalan limitle yapılabilecekler

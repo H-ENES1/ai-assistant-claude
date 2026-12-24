@@ -30,8 +30,8 @@ const FORMS = {
   sleep: [[14.6, 12.6], [1.75, 12.3], [5.25, 12.3], [8.75, 12.3], [-1.75, 15.3], [1.75, 15.3], [5.25, 15.3], [8.75, 15.3], [12.25, 15.3], [15.75, 15.3], [12, 12.3]],
   // gönder: sarı top önde, gerisi kuyruk
   fly: [[7, -3], [5.3, 0], [8.7, 0], [7, 3], [5.3, 6], [8.7, 6], [7, 9], [5.6, 11.6], [8.4, 11.6], [7, 14], [7, 16.4]],
-  // sevilme: kalp
-  pet: [[7, 1], [3.4, 5.6], [10.6, 5.6], [1.6, 8.6], [5.2, 8.6], [8.8, 8.6], [12.4, 8.6], [3.4, 11.6], [7, 11.6], [10.6, 11.6], [7, 14.8]],
+  // sevilme: kalp (2 + 5 + 3 + 1 top, sarı ortada)
+  pet: [[7, 8.4], [3.6, 5], [10.4, 5], [0.2, 8.4], [3.6, 8.4], [10.4, 8.4], [13.8, 8.4], [3.6, 11.8], [7, 11.8], [10.4, 11.8], [7, 15.2]],
   // sığmayacak: toplar açılır, yol keser
   stop: spread(1.3, 13.5),
   dizzy: ring(5.4), dance: ring(5), party: ring(6.4, 8.6),
@@ -70,7 +70,8 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shad
 .f-alarm { --c: #ff4b2b; }
 .p-sleep { --c: #6f8bff; }
 .b { transition: transform .5s cubic-bezier(.3, 1.45, .5, 1); transition-delay: calc(var(--i) * 12ms); }
-.b circle { fill: var(--c); transition: fill .35s; transform-box: fill-box; transform-origin: 50% 50%; }
+/* Renk, toptan topa atlayarak değişir: iki renk arasında geçiş yapmak (mavi → sarı) araya kirli bir gri sokuyordu */
+.b circle { fill: var(--c); transition: fill .01s linear calc(var(--i) * 32ms); transform-box: fill-box; transform-origin: 50% 50%; }
 .b0 circle { fill: var(--a); }
 ${FORM_CSS}
 
@@ -99,9 +100,19 @@ ${FORM_CSS}
 @keyframes rdg { 0%, 55%, 100% { translate: 0 0; } 25% { translate: 0 -1.5px; } }
 .p-sit.up .grp { transform: scale(.95, 1.14); }
 /* Gönder: sarı top önde, gerisi kuyruk olup yukarı uçar */
-.p-fly .sp { animation: fly .85s cubic-bezier(.45, 0, .85, .45) forwards; }
-@keyframes fly { 0% { transform: translateY(0) scale(1, 1); opacity: 1; } 16% { transform: translateY(1px) scale(1.16, .8); opacity: 1; } 38% { transform: translateY(-12px) scale(.9, 1.16); opacity: 1; } 100% { transform: translateY(-84px) scale(.9, 1.16); opacity: 0; } }
-.p-fly .b { transition-duration: .22s; transition-delay: calc(var(--i) * 9ms); }
+/* Önce çöker (güç toplar), sonra hızlanarak çıkar; yolun sonuna kadar belirgin kalır */
+.p-fly .sp { animation: fly .85s linear forwards; }
+@keyframes fly {
+  0% { transform: translateY(0) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  24% { transform: translateY(2px) scale(1.2, .74); opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  46% { transform: translateY(-16px) scale(.88, 1.2); opacity: 1; animation-timing-function: linear; }
+  76% { transform: translateY(-112px) scale(.86, 1.26); opacity: 1; animation-timing-function: linear; }
+  100% { transform: translateY(-210px) scale(.84, 1.3); opacity: 0; }
+}
+.p-fly .b { transition-duration: .26s; transition-delay: calc(60ms + var(--i) * 10ms); }
+/* Kuyruktaki toplar geride kalır: iz bırakır */
+.p-fly .b circle { animation: tail .85s ease-in forwards; animation-delay: 0s; }
+@keyframes tail { 0%, 40% { translate: 0 0; } 100% { translate: 0 calc(var(--i) * .55px); } }
 .p-fly .sh { opacity: 0; }
 /* Cevap bitti: sevinçle açılıp kapanır / gerinir / "oh be" diye yayılır */
 .p-clap .sp { animation: hop .45s ease-out infinite; }
@@ -303,6 +314,11 @@ export function createTiko(opt = {}) {
         x = clamp(cx - W / 2, cr.left + EDGE, Math.max(cr.left + EDGE, cr.right - W - EDGE)); // yuvarlak köşelerden taşmasın
         // İmlecin biraz üstü; yazının üstüne inmez. Kutunun içinde yazıdan önce başka bir şey varsa (ekler) kutunun üstüne çıkar.
         let b = ir.top - cr.top > 30 ? aTop - 3 : Math.min(ir.top - 1, c ? c.top - 5 : Infinity);
+        // Açık kart ya da açık öneri gibi yüksek bir engelin üstüne çıkmak ekranın tepesinden taşmak demektir: yanına geçer
+        for (const o of obs) if (o.bottom - o.top > 120 && hits({ left: x, right: x + W, top: b - H, bottom: b }, o, 2)) {
+          const l = o.left - W - 8, r = o.right + 8;
+          if (l >= cr.left + EDGE) x = l; else if (r <= cr.right - W - EDGE) x = r;
+        }
         for (let pass = 0; pass < 3; pass++) for (const o of obs) if (hits({ left: x, right: x + W, top: b - H, bottom: b }, o, 2)) b = o.top - 3; // hapın/bildirimin üstüne çık
         top = b - H;
         homeTgt = { x, y: top };

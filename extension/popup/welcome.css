@@ -8,7 +8,12 @@ main { display: grid; grid-template-columns: minmax(340px, 44vw) minmax(0, 1fr);
 .side select { color: #fff; background: rgba(255,255,255,.17); } .side option { color: #0d0e16; background: #fff; }
 .logo { --used: #fff; --msg: var(--yellow); --free: rgba(255,255,255,.26); display: grid; margin: auto 0 32px; max-width: 460px; }
 .logo .dots { --n: 10; aspect-ratio: 10 / 1; }
+/* Sayfa açılınca noktalar sırayla dolar, sarı (senin mesajın) en son */
+.logo .dots { transition: none; }
 .logo .dots:nth-child(1), .logo .dots:nth-child(2) { --u: 100; } .logo .dots:nth-child(3) { --u: 40; --e: 60; }
+.logo .dots:nth-child(1) { animation: wl-u .5s linear backwards .25s; } .logo .dots:nth-child(2) { animation: wl-u .5s linear backwards .75s; }
+.logo .dots:nth-child(3) { animation: wl-u .2s linear backwards 1.25s, wl-e .35s cubic-bezier(.3, 0, .2, 1) backwards 1.55s; }
+@keyframes wl-u { from { --u: 0; } } @keyframes wl-e { from { --e: 0; } }
 h1 { font-size: clamp(30px, 3.9vw, 58px); font-weight: 700; letter-spacing: -.055em; line-height: 1.06; }
 .lead { font-size: 18px; line-height: 1.5; margin-top: 16px; max-width: 40ch; }
 .read { padding: clamp(28px, 5vh, 72px) clamp(24px, 5vw, 80px) 40px; max-width: 780px; align-self: center; }
@@ -24,7 +29,9 @@ li::before { content: ""; width: 14px; height: 14px; margin-top: 6px; border-rad
 .actions button.primary { background: var(--accent); color: var(--accent-ink); }
 .actions button.primary:hover { background: var(--fg); color: var(--bg); }
 .result { margin-top: 26px; font-weight: 650; background: var(--soft); border-radius: 24px; padding: 18px 22px; }
-.result.ok { background: var(--accent); color: var(--accent-ink); }
+.result.ok { background: var(--accent); color: var(--accent-ink); animation: wl-up .32s cubic-bezier(.2, .9, .3, 1.15); }
+@keyframes wl-up { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .logo .dots, .result.ok { animation: none !important; } }
 .result button { margin-top: 16px; min-height: 46px; padding: 8px 24px; font-size: 15px; background: var(--bg); color: var(--fg); }
 .result button:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
 .result.ok :focus-visible { outline-color: var(--accent-ink); }

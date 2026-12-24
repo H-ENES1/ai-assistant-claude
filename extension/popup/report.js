@@ -7,8 +7,49 @@ import { renderEco } from "./report-eco.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return true; } };
+// Bölüm ekrana girince bir kez oynar: aşağıdaki grafikler görünmeden dolup bitmesin. Hareket azaltmada ve veri yenilenince oynamaz.
+const played = new Set();
+function onView(box, cls = "play") {
+  if (played.has(box) || still() || !("IntersectionObserver" in window)) { box.classList.remove("wait"); return; }
+  played.add(box);
+  box.classList.add("wait");
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    requestAnimationFrame(() => { box.classList.add(cls); box.classList.remove("wait"); });
+    setTimeout(() => box.classList.remove(cls), 3000); // sonraki yeniden çizimde (pencere boyu, yeni veri) baştan oynamasın
+  }, { threshold: 0.25 });
+  io.observe(box);
+}
 const FAM = { haiku: "Haiku", sonnet: "Sonnet", opus: "Opus", fable: "Fable", unknown: "?" };
-let I = null;
+let I = null, weekOf = null;
+
+function drawWeek(wd, r) {
+  wd.replaceChildren();
+  const maxC = Math.max(1e-9, ...r.days.flatMap((x) => x.msgs.map((m) => m.spent)));
+  // En kalabalık gün sütuna sığacak en büyük ölçek (alan ∝ harcama; çok küçükler görünsün diye en az sml piksel)
+  const colW = Math.max(34, (wd.clientWidth || 900) / r.days.length - 18), colH = 150, sml = 5;
+  const size = (m, k) => Math.max(sml, Math.round(k * Math.sqrt(m.spent / maxC)));
+  let big = Math.min(72, colW);
+  while (big > 8 && r.days.some((x) => x.msgs.reduce((s, m) => s + (size(m, big) + 3) ** 2, 0) > 0.62 * colW * colH)) big -= 2;
+  for (const [d, x] of r.days.entries()) {
+    const col = el("div", "wday"), st = el("div", "st");
+    col.style.setProperty("--d", String(d));
+    for (const [i, m] of [...x.msgs].sort((a, b) => b.spent - a.spent).entries()) {
+      const dot = el("i", m.top ? "hi" : ""), px = size(m, big);
+      dot.style.setProperty("--i", String(Math.min(i, 24)));
+      dot.style.width = dot.style.height = `${px}px`;
+      dot.title = `${new Date(m.at).toLocaleTimeString(I.locale, { hour: "2-digit", minute: "2-digit" })} · ${I.pct(m.spent)}`;
+      st.append(dot);
+    }
+    col.append(st, el("div", "nm", new Date(x.at).toLocaleDateString(I.locale, { weekday: "short", day: "numeric" })));
+    wd.append(col);
+  }
+}
+// Pencere boyu değişince noktalar yeni sütun enine göre yeniden ölçeklenir
+let sizeT = 0;
+window.addEventListener("resize", () => { clearTimeout(sizeT); sizeT = setTimeout(() => { if (weekOf?.enough) drawWeek($("wdots"), weekOf); }, 150); });
 
 async function render() {
   const { settings, sends = [], eco = null, usageHist = [] } = await chrome.storage.local.get(["settings", "sends", "eco", "usageHist"]);
@@ -45,24 +86,10 @@ async function render() {
   tile(t("rpSave"), r.advice.savePot > 0 ? I.pct(r.advice.savePot) : "–", r.advice.save ? t("rpSaveSub", [String(r.advice.save)]) : t("rpSaveNone"), r.advice.savePot >= 2);
 
   // Haftanın noktaları: her nokta bir mesaj, alanı harcadığı limitle orantılı; listedeki en pahalı üçü sarı
-  const wd = $("wdots"); wd.replaceChildren();
-  const maxC = Math.max(1e-9, ...r.days.flatMap((x) => x.msgs.map((m) => m.spent)));
-  // En kalabalık gün sütuna sığacak en büyük ölçek (alan ∝ harcama; çok küçükler görünsün diye en az sml piksel)
-  const colW = Math.max(34, (wd.clientWidth || 900) / r.days.length - 18), colH = 150, sml = 5;
-  const size = (m, k) => Math.max(sml, Math.round(k * Math.sqrt(m.spent / maxC)));
-  let big = Math.min(72, colW);
-  while (big > 8 && r.days.some((x) => x.msgs.reduce((s, m) => s + (size(m, big) + 3) ** 2, 0) > 0.62 * colW * colH)) big -= 2;
-  for (const x of r.days) {
-    const col = el("div", "wday"), st = el("div", "st");
-    for (const m of [...x.msgs].sort((a, b) => b.spent - a.spent)) {
-      const dot = el("i", m.top ? "hi" : ""), px = size(m, big);
-      dot.style.width = dot.style.height = `${px}px`;
-      dot.title = `${new Date(m.at).toLocaleTimeString(I.locale, { hour: "2-digit", minute: "2-digit" })} · ${I.pct(m.spent)}`;
-      st.append(dot);
-    }
-    col.append(st, el("div", "nm", new Date(x.at).toLocaleDateString(I.locale, { weekday: "short", day: "numeric" })));
-    wd.append(col);
-  }
+  const wd = $("wdots");
+  weekOf = r;
+  drawWeek(wd, r);
+  onView(wd);
   wd.setAttribute("aria-label", t("rpDots")); $("wdNote").textContent = t("rpDots");
 
   // Bu hafta kurtarılan su ve enerji (tahmin) + kurulumdan beri toplam
@@ -88,11 +115,13 @@ async function render() {
     box.replaceChildren();
     for (const x of rows) {
       const row = el("div", "brow");
+      row.style.setProperty("--i", String(box.childElementCount));
       const tr = el("i", "track dots"); tr.style.setProperty("--u", (100 * x.share).toFixed(1));
       row.append(el("span", "name", name(x)), tr, el("span", "v", pctN(x.share)));
       row.title = `${name(x)}: ${x.n} · ${pctN(x.share)}`;
       box.append(row);
     }
+    onView(box);
   };
   $("famTitle").textContent = t("rpByModel");
   bars($("fam"), r.byFam, (x) => FAM[x.key] || x.key);
@@ -131,11 +160,13 @@ async function render() {
       const c = el("span", "c" + (v > 0 ? " on" : "") + (pk ? " pk" : ""));
       // Yoğun saat alanının köşeleri yuvarlak
       if (pk && (d === 0 || d === 4)) { const l = h === 0 || !inPeak(h - 1), rr = h === 23 || !inPeak(h + 1); if (l) c.classList.add(d ? "p2" : "p0"); if (rr) c.classList.add(d ? "p3" : "p1"); }
+      c.style.setProperty("--i", String(h));
       if (v > 0) c.style.setProperty("--s", (0.92 * Math.sqrt(v / Math.max(1, r.heatMax))).toFixed(3));
       c.title = `${days[d]} ${String(h).padStart(2, "0")}:00 · ${v}`;
       heat.append(c);
     }
   }
+  onView(heat);
   heat.setAttribute("aria-label", t("rpHeat"));
   $("heatNote").textContent = t("rpHeatPeak");
 
@@ -154,12 +185,14 @@ async function render() {
     const bars = ln.curve.slice(-24);
     for (const [i, x] of bars.entries()) {
       const b = el("div", "lb");
+      b.style.setProperty("--i", String(i));
       const h = Math.round(78 * (Math.log(x.factor) / Math.log(maxF)));
       const bar = el("i"); bar.style.height = Math.max(4, h) + "%";
       b.title = t("rpLearnBar", [String(x.from), String(x.to), fx(x.factor)]);
       b.append(el("span", "", fx(x.factor)), bar);
       lc.append(b);
     }
+    onView(lc);
     lc.setAttribute("aria-label", t("rpLearn"));
     $("learnNote").textContent = t("rpLearnNote");
   }

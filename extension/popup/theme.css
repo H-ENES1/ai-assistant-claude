@@ -49,4 +49,4 @@ select, input[type="number"] { font: 600 13.5px/1.2 var(--text); color: var(--fg
   mask: radial-gradient(circle closest-side, #000 86%, transparent 92%) 0 0 / calc(100% / var(--n, 20)) 100%;
   transition: --u .45s cubic-bezier(.3, 0, .2, 1), --e .45s cubic-bezier(.3, 0, .2, 1); }
 @media (forced-colors: active) { .dots { forced-color-adjust: none; } button { border: 1px solid ButtonText; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::details-content { transition: none !important; } }

@@ -91,7 +91,7 @@ t("hook.js: onay gelene kadar uykuda (enabled = false, sarmalayıcının ilk sat
 // 7) HTML basma noktaları: yalnızca bilinen dosyalarda, bilinen sayıda (yenisi eklenirse kaçış denetimini gözden geçir)
 const sinks = hits(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
 const sinkCount = sinks.reduce((m, loc) => { const f = loc.split(":")[0]; m[f] = (m[f] || 0) + 1; return m; }, {});
-t("innerHTML yalnızca panel.js (3), content.js (1, sabit metin) ve tiko.js (1, sabit şablon)", JSON.stringify(sinkCount) === JSON.stringify({ "content/content.js": 1, "lib/panel.js": 3, "lib/tiko.js": 1 }), JSON.stringify(sinkCount));
+t("innerHTML yalnızca panel.js (2: sabit kabuk ve fill() şablonu), content.js (1, sabit metin) ve tiko.js (1, sabit şablon)", JSON.stringify(sinkCount) === JSON.stringify({ "content/content.js": 1, "lib/panel.js": 2, "lib/tiko.js": 1 }), JSON.stringify(sinkCount));
 // tiko.js: Shadow DOM kökü yalnızca modülün kendi sabitleriyle (CSS, SVG) doldurulur; sayfadan veri girmez
 t("tiko.js: innerHTML yalnızca CSS ve SVG sabitlerini kullanır", /root\.innerHTML = `<style>\$\{CSS\}<\/style>[^`$]*\$\{SVG\}[^`$]*`;/.test(src["lib/tiko.js"]));
 // panel.js: şablon içindeki her ${…} ya esc(…) ile kaçışlanır ya da sayı/sabit üretir

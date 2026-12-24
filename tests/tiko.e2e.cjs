@@ -495,6 +495,7 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   // 14) Popup'tan kapat / aç
   await other.bringToFront();
   await other.evaluate(() => (document.getElementById("settings").open = true));
+  await other.waitForTimeout(400); // bölüm açılırken büyüyor; açılışın ilk anında yazısı henüz çizilmemiş olur
   const label = await other.locator("#lblTiko").innerText();
   const wasOn = await other.locator("#tiko").isChecked();
   await other.setViewportSize({ width: 340, height: 720 });

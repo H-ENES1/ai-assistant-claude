@@ -614,10 +614,12 @@
     // Şu an / öneri karşılaştırması (nokta satırları). Yalnızca iki sayı da biliniyorsa.
     let compare = null;
     const nowPct = a.curPct;
-    if (target === "model" && a.kind !== "save_next" && nowPct > 0 && a.sugPct > 0) compare = [{ label: a.current, pct: nowPct, text: pct(nowPct) }, { label: a.suggested, pct: a.sugPct, text: pct(a.sugPct) }];
+    // İki yüzde yuvarlanınca aynı yazıyorsa ("%0,2 ↔ %0,2") fark görünsün diye bir basamak daha
+    const pair = (x, y) => (pct(x) !== pct(y) ? [pct(x), pct(y)] : [x, y].map((v) => t("pct", [v.toLocaleString(S.i18n.locale, { maximumSignificantDigits: v < 10 ? 2 : 3 })])));
+    if (target === "model" && a.kind !== "save_next" && nowPct > 0 && a.sugPct > 0) { const [x, y] = pair(nowPct, a.sugPct); compare = [{ label: a.current, pct: nowPct, text: x }, { label: a.suggested, pct: a.sugPct, text: y }]; }
     else if (target === "effort" && nowPct > 0) {
       const to = ef.kind === "lower" ? nowPct - (ef.savedPct || 0) : nowPct + (ef.extraPct || 0);
-      if (to > 0 && to !== nowPct) compare = [{ label: effName(ef.from), pct: nowPct, text: pct(nowPct) }, { label: effName(ef.to), pct: to, text: pct(to) }];
+      if (to > 0 && to !== nowPct) { const [x, y] = pair(nowPct, to); compare = [{ label: effName(ef.from), pct: nowPct, text: x }, { label: effName(ef.to), pct: to, text: y }]; }
     }
     return {
       key: advKey(a), tone, icon, title, detail, sections, compare,
@@ -703,6 +705,7 @@
       getAnchor: () => L.page.getComposer(),
       getAnchorTop: () => L.page.composerTop(),
       onMore: () => send({ type: "open:details" }),
+      onToggle: () => syncTiko(tikoLastR),
       initialOffset: S.pillOffset,
       onMoved: (o) => { S.pillOffset = o; store.set({ pillOffset: o }); trace("pill:moved", o ? { dx: o.dx, dy: o.dy } : { reset: true }); },
       onBannerFeedback: (b, good) => { S.fbDone = b?.key || null; if (b?.adv) { send({ type: "advisor:feedback", adv: b.adv, good }); trace("advisor:feedback", { ...b.adv, good }); } },
@@ -847,7 +850,7 @@
 
   async function onSend(d) {
     await loading;
-    tiko?.send();
+    if (Date.now() - flewAt > 4000) tiko?.send();
     if (d.via !== "dom") {
       S.hookSends = (S.hookSends || 0) + 1; S.hookSendAt = Date.now(); S.hookConv = d.conv;
       // Sayfa yolu bu gönderimi bir an önce yakaladıysa onu iptal et: kanca daha ayrıntılı veri verir
@@ -1019,8 +1022,16 @@
       const pre = preUsage().catch(() => null);
       // r: kutu bu anda boşsa null. (Kutudaki model seçiciye basmak da buraya gelir; taslak yoksa gönderilen bir şey de yoktur.)
       DOMW.armed = { r: r && !r.empty ? r : null, at: Date.now(), pre };
+      if (DOMW.armed.r && tiko) for (const ms of [80, 200, 420]) setTimeout(flyIfSent, ms);
     } catch (_) {}
   };
+  // Tiko gönderimle birlikte uçsun: basıştan hemen sonra kutu boşaldıysa mesaj gitmiştir. (Asıl algılama sayfadaki mesajı bekler ve
+  // yarım saniye geriden gelir; bu yalnızca harekettir, hiçbir şey kaydedilmez.)
+  let flewAt = 0;
+  function flyIfSent() {
+    if (gone || !tiko || Date.now() - flewAt < 4000) return;
+    try { if (!L.page.readPrompt().text) { flewAt = Date.now(); tiko.send(); } } catch (_) {}
+  }
   // Sayfada görünen mesaj, az önce kutuda duran metin mi? Sayfa biçimlendirmeyi değiştirebildiği için yalnızca harf ve rakamlar,
   // uzun metinde ilk 80'i karşılaştırılır.
   const plain = (x) => String(x || "").slice(0, 2000).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80);
