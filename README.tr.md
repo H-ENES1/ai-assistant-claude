@@ -33,7 +33,7 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 - **Claude yazarken gönderdiğin ikinci mesaj** artık ölçümü bozmuyor: iki mesaj birlikte ölçülüyor. Önceden ilki atılıyor, harcaması ikincinin üstüne kalıyordu.
 - **"Kalan limitinle"** önce senin ortalamanı söylüyor: "≈ 14 mesaj daha, son mesajların gibi". Her şeye "500+" yazan liste kalktı.
 - **Haftalık rapordaki toplam** okunan gerçek kullanımdan geliyor; eski sürümlerin şişkin tahminleri toplamı büyütmüyor.
-- **Yeni Tiko.** Artık noktalardan oluşuyor ve renkleri aynı dili konuşuyor: mavi her şey yolunda, sarı dikkat, kırmızı sığmaz.
+- **Canlı bir Tiko.** On bir top, aynı renk diliyle: mavi her şey yolunda, sarı dikkat, kırmızı sığmaz. Her tuşta biri zıplıyor, cevap yazılırken sarı top satır boyunca yuvarlanıyor. claude.ai meşgulken de takılmadan akıyor.
 - **Ekler doğru okunuyor.** LaTeX ile hazırlanan PDF'ler sıfır sayfa sayılıyordu, iPhone fotoğrafı (HEIC) yüz binlerce token görünebiliyordu. İkisi de düzeldi; çok uzun metin yapıştırınca yazı da artık takılmıyor.
 - **Daha oturaklı sayı.** Bir kelime eklemek tahmini %9'a kadar oynatabiliyordu; şimdi yaklaşık %0,2 oynuyor.
 - **Silinen taslak gönderilmiş sayılmıyor.** Mesaj ancak yazın sohbette görününce ya da cevap başlayınca kaydediliyor.

@@ -27,6 +27,7 @@ const EDGE = 12;                  // mesaj kutusunun yan kenarlarından pay
 const DEEP_MS = 300000;           // uykuya dalalı beş dakika olunca nefesi de durur (boş yere pil harcamasın)
 const MENU_SEL = '[role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [data-radix-menu-content], [role="dialog"]';
 const D = Math.round(TIKO_R * 2 * U * 100) / 100;
+const BALLS = TIKO_BALLS.map((_, i) => `<i class="b b${i}" style="--i:${i}"></i>`).reverse().join(""); // sarı top (0) en üstte çizilir
 const spot = (x, y) => `${Math.round(x * 100) / 100}px ${Math.round(y * 100) / 100}px`;
 
 const CSS = `
@@ -98,9 +99,9 @@ export function createTiko(opt = {}) {
   host.setAttribute("data-token-forecast-tiko", "");
   host.setAttribute("aria-hidden", "true"); // süs: gösterdiği her şey hapta ve popup'ta metin olarak var
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${CSS}</style><div class="mv gone"><div class="tk"><div class="sp"><div class="sh"></div>${TIKO_BALLS.map((_, i) => `<i class="b b${i}" style="--i:${i}"></i>`).reverse().join("")}</div><span class="zz">z</span><div class="hit"></div></div><div class="bub"></div></div>`;
+  root.innerHTML = `<style>${CSS}</style><div class="mv gone"><div class="tk"><div class="sp"><div class="sh"></div>${BALLS}</div><span class="zz">z</span><div class="hit"></div></div><div class="bub"></div></div>`;
   const mv = root.querySelector(".mv"), tk = root.querySelector(".tk"), sp = root.querySelector(".sp"), sh = root.querySelector(".sh"), hit = root.querySelector(".hit"), bub = root.querySelector(".bub");
-  const balls = TIKO_BALLS.map((_, i) => root.querySelector(".b" + i)); // sarı top (0) en üstte çizilir
+  const balls = TIKO_BALLS.map((_, i) => root.querySelector(".b" + i));
   const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   let st = initial(Date.now()), vw = view(st), vkey = "";
@@ -108,13 +109,13 @@ export function createTiko(opt = {}) {
   let parkPos = opt.park && Number.isFinite(opt.park.rx) && Number.isFinite(opt.park.ry) ? { rx: opt.park.rx, ry: opt.park.ry } : null;
   let hintSeen = opt.hintSeen !== false;
   let dead = false, gone = true, placed = false;
-  let homeTgt = null, lastX = null, wander = 0, strollAt = 0;
+  let homeTgt = null, lastX = null, wander = 0, strollAt = 0, sleptAt = 0;
   let raf = 0, needMeasure = false, needMenus = true, menuHit = false, busyHit = false, ghost = false, stick = false, dropNext = false;
   let timer = 0, menuT = 0, sayT = 0, sayKind = "", replyEl = null, drag = null, suppressClick = false, lastNote = 0;
-  let lookAt = [0, 0], lookT = 0, perkAt = 0, petX = null, petDir = 0, petSw = [], petCool = 0, lineIdx = 0;
+  let lookAt = [0, 0], lookT = 0, nearT = 0, perkAt = 0, petX = null, petDir = 0, petSw = [], petCool = 0, lineIdx = 0;
   // Beden ve hareket: rec süren kayıt, todo sıradaki karede bedene uygulanacaklar, restAt yer değiştirmenin bittiği an
   const body = createBody();
-  let rec = null, anims = [], todo = [], restAt = 0, renewT = 0, moveT = 0;
+  let rec = null, anims = [], todo = [], restAt = 0, renewT = 0, moveT = 0, cut = false;
   const getLines = opt.getLines;
   const stats = { plans: 0, ms: 0, frames: 0 };
 
@@ -141,12 +142,13 @@ export function createTiko(opt = {}) {
     if (key !== vkey) {
       if (vw.pose === "fly" && v.pose !== "fly") dropNext = true; // uçup gitti: yeni yerine yukarıdan iner
       if (v.mode !== "idle") { wander = 0; strollAt = 0; }
+      if (v.mode === "sleep" && vw.mode !== "sleep") sleptAt = Date.now();
       vkey = key; vw = v;
       tk.className = `tk m-${v.mode} p-${v.pose} f-${v.face}${st.reduced ? " rm" : ""}`;
       mv.classList.toggle("rmv", st.reduced);
       host.dataset.state = v.mode; host.dataset.pose = v.pose; host.dataset.face = v.face; host.dataset.place = v.place;
       if (!v.visible) { setGone(true); placed = false; mv.classList.remove("say"); freeze(); }
-      else act(() => body.set(v.pose === "stand" && v.face === "strain" ? "strain" : v.pose, v.face === "worry"));
+      else act(() => body.set(v.place === "drag" ? "drag" : v.pose === "stand" && v.face === "strain" ? "strain" : v.pose, v.face === "worry"));
       needMeasure = true; needMenus = true;
     }
     arm();
@@ -244,7 +246,7 @@ export function createTiko(opt = {}) {
     // Nasıl gider: ilk kez ya da gönderimden sonra yukarıdan iner · sayfa kayınca kenara yapışık kalır · uzağa zıplar · yazıyı kayarak izler
     const how = st.reduced ? "snap" : !placed || dropNext || d > FAR ? "drop" : stick && (d < 90 || place === "park") ? "stick" : d > 30 ? "jump" : "walk";
     placed = true; stick = false; dropNext = false;
-    if (d > 0.2 || how === "drop") { host.dataset.go = how; todo.push(() => body.go(x, top, how)); }
+    if (d > 0.2 || how === "drop") { host.dataset.go = how; todo.push(() => { body.go(x, top, how); if (how !== "walk" && how !== "jump") cut = true; }); }
     if (!hintSeen && !gone && texts.hint) { hintSeen = true; say(texts.hint, 9000, "hint"); onHintShown?.(); }
   }
 
@@ -281,6 +283,7 @@ export function createTiko(opt = {}) {
     const quiet = (Date.now() - st.lastAct) / 1000, sec = idle ? 7 : asleep ? 9.6 : vw.mode === "typing" ? 2 : 4;
     if (idle && vw.face !== "strain") body.fill(sec, clamp((quiet - 12) / 30, 0, 1));
     const R = body.record(sec, HZ, rec, LEAD), n = R.n, D = R.rows, L = FIELD.REC, dur = ((n - 1) / HZ) * 1000, old = anims;
+    if (cut) { cut = false; for (let k = 0; k < LEAD; k++) D.copyWithin(k * L, LEAD * L, LEAD * L + L); } // sayfa kaydı ya da yeni yerinde belirdi: devralma payı yok, hemen orada
     rec = R; anims = [];
     // Sütunları az kareyle anlat; hiç oynamıyorsa animasyon kurma
     const run = (el, prop, get, txt, eps) => {
@@ -306,7 +309,7 @@ export function createTiko(opt = {}) {
     host.dataset.move = last > LEAD ? "1" : "0";
     if (last > LEAD) moveT = setTimeout(() => { host.dataset.move = "0"; }, (restAt - now) * 1000 + 20);
     // Kayıt bitmeden yenisini hazırla (uykunun derininde bırak: son yerinde kalır)
-    if (!(asleep && Date.now() - st.now > DEEP_MS)) renewT = setTimeout(guard(renew), Math.max(200, dur - 700));
+    if (!(asleep && Date.now() - sleptAt > DEEP_MS)) renewT = setTimeout(guard(renew), Math.max(200, dur - 700));
   }
   function renew() {
     if (vw.pose === "stand" && vw.mode === "idle" && vw.place === "home") {
@@ -358,7 +361,8 @@ export function createTiko(opt = {}) {
     if (far < 0.5 && t - lookT < 70 && (x || y)) return; // saniyede en çok 14 kez: yayı zaten yumuşatır
     lookAt = [x, y]; host.dataset.look = `${x.toFixed(1)},${y.toFixed(1)}`;
     // Birden yaklaşınca dikkat kesilir
-    const perk = was < 0.3 && Math.hypot(x, y) > 0.75 && t - lookT < 400 && t > perkAt && ["stand", "sit"].includes(vw.pose);
+    if (!was) nearT = t;
+    const perk = Math.hypot(x, y) > 0.7 && t - nearT < 300 && t > perkAt && ["stand", "sit"].includes(vw.pose);
     if (perk) perkAt = t + 6000;
     lookT = t;
     act(() => { body.look(x, y); if (perk) body.act("perk"); });

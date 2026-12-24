@@ -14,7 +14,7 @@ extension/              ← tarayıcıya yüklenen klasör (manifest.json burada
                         attachments, context, page, i18n, panel, advisor (model önerisi), config (bağlantılar),
                         report (haftalık rapor, harcama hızı, "neden bu kadar"), learn + learn-weights (öğrenen model),
                         contrib (topluluk katkısı + birleştirme), community-priors (topluluk önselleri; aggregate üretir),
-                        tiko-state (maskotun durum makinesi, saf) + tiko (çizim ve hareket, Shadow DOM)
+                        tiko-state (maskotun durum makinesi, saf) + tiko-body (yaylı beden, saf; site de kullanır) + tiko (ölçüm ve çizim, Shadow DOM)
   popup/report.*        haftalık rapor sayfası
   lib/eco.js            kurtarılan su ve enerji: kaçınılan işlem → token → Wh → mL, birim seçimi (rapor-su)
   _locales/{en,tr}/     tüm kullanıcı metinleri
@@ -42,10 +42,10 @@ npm run test   # birim + öğrenme + rapor + katkı + model önerisi (72 prompt:
 node tests/ml/train.mjs   # sınıflandırıcıyı eğit ve karşılaştır; ağırlık YAZMAZ. Yazmak için --write (test2'de doğruluk düşmemeli,
                           # tehlikeli hata artmamalı) VE yazılan ağırlık yeni bir kör setle ölçülmeden yayımlanmaz (aşağıda kör set 5 notu)
 npm run blind5            # kör set 5 ölçümü; sonuca bakarak ayar yapılırsa set 5 yanar
-npm run e2e    # Playwright, sahte claude.ai: e2e.cjs (96 kontrol) + tiko.e2e.cjs (53) + rapor-su.e2e.cjs (33) + models56.e2e.cjs (16).
+npm run e2e    # Playwright, sahte claude.ai: e2e.cjs (96 kontrol) + tiko.e2e.cjs (56) + rapor-su.e2e.cjs (33) + models56.e2e.cjs (16).
                # PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS=1 şart (0.12.2'den beri e2e.cjs kendisi ayarlar);
                # yoksa arka plan servisinin istekleri sahte sunucuya gitmez ve 4-5 kontrol yanlışlıkla kırmızı olur.
-               # Tiko uykusu 2 dk bekleyiş ister, varsayılan koşuda atlanır: cd tests && TIKO_SLEEP=1 node tiko.e2e.cjs (50 kontrol).
+               # Tiko uykusu 2 dk bekleyiş ister, varsayılan koşuda atlanır: cd tests && TIKO_SLEEP=1 node tiko.e2e.cjs (58 kontrol).
 npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve tuş başına sayfa maliyeti
 ```
 
@@ -341,7 +341,7 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Kalibrasyon şeması 3:** eski toplamlar günlükten bulunan oranla (`unitRatio`) yeni birime çevrilip filtreye aktarılır; asılları ve `iv` `v2` altında. `fixPromo` yalnızca 2 → 3 taşımasında çalışır.
 - **Üst üste gönderilen mesajlar:** Claude yazarken gönderilen mesajda önceki anlık görüntü `carry` olur, hepsi tek ölçüm sayılır (`merged`); cevap uzunluğu bundan öğrenilmez. Sohbet okunamazsa ya da model/effort değiştiyse `superseded` diye atlanır.
 - **Okunan kullanım geçmişi** (`report.js` pushHist, realSpend): 8 gün, seyreltilmiş. `similarLeft` ("son mesajların gibi ≈ N mesaj daha") ve haftalık toplam buradan; `weeklyReport(sends, now, hist)` ölçülmeyen mesajların tahminini okunan harcamaya ölçekler.
-- **Tiko:** 11 top (`TIKO_BALLS`, sitedekiyle aynı; test karşılaştırır). YÜZÜ YOK (kullanıcı kararı): göz, ağız, kol, ayak ekleme. Duruş = diziliş (`FORMS`) + ritim (CSS). Renk nokta dilinde: mavi, sarı (zorlanma, endişe), kırmızı (sığmaz).
+- **Tiko:** 11 top. YÜZÜ YOK (kullanıcı kararı): göz, ağız, kol, ayak ekleme. Renk nokta dilinde: mavi, sarı (zorlanma, endişe), kırmızı (sığmaz). Hareketi için aşağıdaki "Tiko'nun bedeni" notuna bak.
 - **Ölçüm:** `gercek.mjs` (4.154 gerçek cevap: %66 → %80), `yaris.mjs` (0.16 ile yarış; `DUNYA=eski` yeni motorun kendi varsayımıyla kayrılmadığı koşu), `limit-filter.test.mjs`, `ust-uste.e2e.cjs`. Önsel çok yanlışsa ilk 5 mesajda filtre hâlâ fazla emin (kapsama %30–50).
 - **Doğrulanmadı:** gerçek claude.ai'de 0.17 denemesi, gerçek ücretsiz hesap.
 - **Videolar:** piksel dönemi sahneleri (`anim4`–`anim7`, `rec*`, `render4`, `data.mjs`, `music.py`, `video/fonts/`) silindi; yukarıdaki eski video notları artık geçerli değil. Güncel hat `site/build/video/nokta/` (`site/build/OKU.md`): `nokta.html` (YouTube, LinkedIn) ve `kisa.html` (üç Shorts, top benzetimi + anında ses). YouTube afişi ve profili `tools/youtube/` → `store/youtube/`.
@@ -359,8 +359,17 @@ npm run perf   # ölçüm (test değil): 60 ve 600 mesajlık sohbette boşta ve 
 - **Arka plan:** alarmlar her açılışta denetlenir (`ensureAlarms`), haftalık rapor alarmı her seferinde yeniden kurulur (yaz saati), yenilenme zamanı olmayan ya da oynayan pencerede aynı eşik iki kez bildirilmez, içe aktarma ve sıfırlama kuyruktan geçer.
 - **`CONTRIB_VERSION` 3:** maliyet birimi 0.17'de değişti; eski katkılar yeni ölçekle karıştırılmaz.
 - **Testler:** `algilama.e2e.cjs` (gönderim ve güncelleme), `pencere.e2e.cjs` (açılır pencere), `arkaplan.test.mjs`, `ekler.test.mjs`. Bütün tarayıcı testleri ölü bir vekille açılır (`--proxy-server=127.0.0.1:9`): eklentinin açtığı sekme gerçek claude.ai'ye gidemez. `pencere.e2e` ve diğerleri `LANGUAGE=tr` ister.
-- **Firefox ilk kez gerçekten denendi** (162, sahte claude.ai): `npm run e2e:firefox` (`tests/firefox.e2e.mjs` 19 kontrol + `tests/webdriver.mjs`; `FIREFOX_BIN` ve `GECKODRIVER` ister, yoksa atlanır; `npm run e2e`'ye dahil değil). Bulunan iki hata: (1) içerik betiğinde `file.arrayBuffer()` sayfanın bölmesinden gelir, üstünde `subarray`/`TextDecoder` "Permission denied" verir → bayt okuyan her yer `attachments.js ownBytes` kullanır; (2) Firefox güncellemeden sonra yeni betiği açık sekmelere kendisi koyar, eskisini öldürür → `content.js` başında kalan hap ve Tiko silinir. Çerezler, site izni, MAIN kanca, bildirim ve alarmlar çalışıyor. conda-forge'daki `firefox` ve `geckodriver` paketleri kurulum istemeden açılıp kullanılabilir.
+- **Firefox ilk kez gerçekten denendi** (162, sahte claude.ai): `npm run e2e:firefox` (`tests/firefox.e2e.mjs` 20 kontrol + `tests/webdriver.mjs`; `FIREFOX_BIN` ve `GECKODRIVER` ister, yoksa atlanır; `npm run e2e`'ye dahil değil). Bulunan iki hata: (1) içerik betiğinde `file.arrayBuffer()` sayfanın bölmesinden gelir, üstünde `subarray`/`TextDecoder` "Permission denied" verir → bayt okuyan her yer `attachments.js ownBytes` kullanır; (2) Firefox güncellemeden sonra yeni betiği açık sekmelere kendisi koyar, eskisini öldürür → `content.js` başında kalan hap ve Tiko silinir. Çerezler, site izni, MAIN kanca, bildirim ve alarmlar çalışıyor. conda-forge'daki `firefox` ve `geckodriver` paketleri kurulum istemeden açılıp kullanılabilir.
 - **Paket testi:** tarayıcı testlerinin hepsi küçültülmüş mağaza paketinde de çalışır: `TF_EXT=$PWD/dist/unpacked node tests/<ad>.e2e.cjs`. Yayından önce bir kez koş.
 - **Mağaza metinleri:** açıklamaların tek kaynağı `store/descriptions/` (10 dil), yükleme adımları `store/LISTING.md`. `store/tx-store.py` kaldırıldı (bir kerelikti, çalışmıyordu). Yeni bir bildirim türü eklersen `notifications` izninin gerekçesini de yenile.
 - **Site Safari motorunda ve Firefox'ta da bakıldı** (WebKitGTK 2.52, Firefox 162): sahneler 0 px sapmayla yerinde. Açılır listeler kendi okumuzla çizilir (`select { appearance: none }`), yoksa WebKit koyu sahnede beyaz kutuda beyaz yazı gösteriyordu. Gerçek Safari ve iPhone'da bakılmadı.
 - **Site:** sahneler artık yerinde değişiyor, yarıda kalan kaydırma kendi kendine tamamlanıyor, renkler yarı ton noktalarla açılıyor. Tasarım kuralları ve tuzaklar `site/build/OKU.md`'de; sahnelere dokunmadan önce oku. Sayfada bir şey değişince `site-test.cjs`'in "hareket" bölümü de geçmeli.
+
+## Tiko'nun bedeni (24.12.2026, 0.17.0'a dahil) — "kasıyor, cansız" şikâyeti
+- **Neden kasıyordu (ölçüldü):** topların CSS animasyonları SVG çocuklarındaydı; Chrome bunları ana iş parçacığında çiziyor (iz kaydında `compositeFailed`). claude.ai yazarken ve cevap akarken meşgul olunca toplar ve imleç takibi donuyordu. Duruş değişince döngüler yarıda kesildiği için toplar tek karede 9 px ışınlanıyordu. Boşta toplar saniyede yalnızca 1,8 px yol alıyordu.
+- **`lib/tiko-body.js` (saf):** 11 topun yayları, yerçekimi, yer ve birbirini itmesi. Duruş = `POSES` (diziliş + ritim), boşta kendiliğinden yaptıkları = `ACTS`. Yeni hareket eklemek: bir `ACTS` satırı + `IDLE_ACTS`. Hareket her zaman o anki yerden VE hızdan sürer; `tests/tiko-beden.test.mjs` bütün duruş çiftlerinde ışınlanma olmadığını denetler.
+- **`lib/tiko.js`:** rAF döngüsü yok. Bir olaydan sonra tek karede ölçer, önündeki 2–10 saniyeyi hesaplatır (`record`), en az kareyle anlatır (`thin`) ve `Element.animate` ile birleştiriciye verir. Yalnızca `translate`, `scale`, `opacity` kullan: başka özellik ana iş parçacığına düşer (e2e iz kaydıyla denetler). Yeni hareket iki kare sonrasından devralır (`LEAD`); sayfa kayınca pay yok (`cut`). `dataset.move` = yer değiştiriyor mu, `dataset.go` = nasıl gitti, `dataset.us` = olay başına ortalama maliyet.
+- **Ölçüm (aynı makine):** boşta ana iş parçacığı %5,4 → %0,9; yazarken ≈ aynı (%9–10). Sayfa bilerek yorulunca (her 130 ms'nin 105'i kilitli) yazıyı izlerken eskisi karelerin %54'ünde duruyor, tek karede 37 px'e kadar sıçrıyordu; yenisi %1'inde duruyor, en çok 11 px.
+- **Davranış:** yazarken her tuşta bir top zıplar (hangi tuş olduğuna bakılmaz) · uzağa çöküp sıçrayarak gider · cevabın üstünde sarı top satır satır yuvarlanır · gönderimden sonra yukarıdan iner · boşta atıp tutma, bakınma, yuvarlanma, kule, tekerlek… (12 sn'den sonra seyrekleşir) · ara ara mesaj kutusunun üstünde birkaç adım gezinir · imlece doğru uzanır · tıklamaya üç ayrı karşılık · uykuya dalalı 5 dakika olunca nefesi de durur (pil).
+- **Site:** Tiko sahnesi (`LAY.tik`) aynı bedeni kare kare yürütür; tıklanır, fareyle tutulup savrulur. Üst satırdaki logo da aynı beden (`logo()`).
+- Doğrulanmadı: gerçek claude.ai'de 0.17 denemesi.

@@ -130,7 +130,7 @@ const png = (w, h) => { const ch = (t, d) => { const l = Buffer.alloc(4), x = Bu
     if (process.env.SHOT) { await b.shot(path.join(process.env.SHOT, "firefox-rapor.png")); await b.to(P0); await b.type(".ProseMirror", "Kuantum tünelleme nedir?"); await sleep(1500); await b.shot(path.join(process.env.SHOT, "firefox-sayfa.png")); }
 
     // 7) Hata ve ağ
-    const errs = await b.chrome((u) => Services.console.getMessageArray().map((m) => { try { m = m.QueryInterface(Ci.nsIScriptError); return m.flags & 1 ? "" : `${m.errorMessage} @${m.sourceName}:${m.lineNumber}`; } catch (_) { return String(m.message || ""); } }).filter((x) => x.includes(u)), uuid);
+    const errs = await b.chrome((u) => Services.console.getMessageArray().map((m) => { try { m = m.QueryInterface(Ci.nsIScriptError); return m.flags & 1 ? "" : `${m.errorMessage} @${m.sourceName}:${m.lineNumber}`; } catch (_) { return String(m.message || ""); } }).filter((x) => x.includes(u) && !/^Promise re(solved|jected) (after context unloaded|while context is inactive)/.test(x)), uuid); // son koşul: sayfa kapanırken yanıt bekleyen çağrı için Firefox'un kendi notu, hata değil
     check("eklenti konsola hata yazmadı", !errs.length, errs.slice(0, 3).join(" | "));
     const out = [...blocked].filter((h) => !/(^|\.)(mozilla\.(org|com|net)|firefox\.com|mozgcp\.net|digicert\.com|lencr\.org)(:|$)/.test(h));
     check("claude.ai dışında hiçbir adrese istek yok (Firefox'un kendi istekleri hariç)", !out.length, out.join(", ")); check("sunucuya yalnızca okuma isteği gitti", log.every((x) => x.m === "GET"));

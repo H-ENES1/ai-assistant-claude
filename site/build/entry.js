@@ -13,3 +13,5 @@ export { ecoFromUnits, E_TOKEN_MWH, WUE_L_PER_KWH } from "../../extension/lib/ec
 export { warmRegexes } from "../../extension/lib/warm.js";
 export { warmList as classifyWarmList } from "../../extension/lib/classify.js";
 export { warmList as domainWarmList } from "../../extension/lib/domain.js";
+// Sahnedeki Tiko, eklentideki Tiko'nun ta kendisi
+export { createBody, TIKO_BALLS, TIKO_R } from "../../extension/lib/tiko-body.js";

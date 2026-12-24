@@ -55,6 +55,7 @@ const arc = (t, H) => { const T = flight(H); return t <= 0 || t >= T ? 0 : 4 * H
 // each(o, t, i, x, h, v): tek topa özel kayma. jumps: [an, yükseklik] listesi (önceden çöker, sonra gerçekten zıplar)
 const POSES = {
   stand: { life: 1 },
+  rest: { life: 0 },   // kıpırtısız durur; yalnızca istenen hareketi yapar (sitenin üst satırındaki küçük Tiko)
   // Yazarken: imlecin üstünde süzülür; tuş vuruşları toplardan geçer (key)
   hover: { life: 0.75, f: (B, t, v, ph) => { B.lift = 1.9 + 1 * sin(ph); B.sx -= 0.02 * sin(ph); B.sy += 0.05 * sin(ph + 0.9); } },
   // Cevabın üstünde: sarı top okur gibi satır boyunca yuvarlanır, sona gelince başa zıplar; altından geçtiği toplar çöker
@@ -149,8 +150,8 @@ const ACTS = {
   reach: { d: 1.6, f: (B, t) => { const q = hold(t, 0, 0.45, 0.95, 1.15); B.sy += 0.26 * q; B.sx -= 0.14 * q; }, each: (o, t, i) => { if (!i) o.y -= 2.6 * hold(t, 0.1, 0.5, 0.95, 1.15); } },
   // Kule olur, sallanır, dağılıp toplanır
   tower: { d: 2, f: (B, t, s) => { const q = hold(t, 0.1, 0.5, 1.2, 1.35); if (t > 0.08 && t < 1.3) B.form = "column"; B.lean += s * 2.2 * sin((t - 0.4) * 5.2) * q; B.sy -= 0.2 * bump((t - 1.42) / 0.3); } },
-  // Tekerlek olur, bir yana yuvarlanır, geri gelir
-  wheel: { d: 2.5, f: (B, t, s) => { const q = sm((t - 0.3) / 0.7) - sm((t - 1.25) / 0.75); if (t > 0.05 && t < 2.1) B.form = "ring"; B.dx = s * 11 * q; B.rot = s * 2 * q; } },
+  // Tekerlek olur, bir yana yuvarlanır, geri gelir (yanındaki boşluk kadar)
+  wheel: { d: 2.5, f: (B, t, s) => { const q = s * min(11, B.room) * (sm((t - 0.3) / 0.7) - sm((t - 1.25) / 0.75)); if (t > 0.05 && t < 2.1) B.form = "ring"; B.dx = q; B.rot = q / 5.5; } },
   shiver: { d: 0.8, f: (B, t) => { B.lean += 9 * sin(t * 40) * hold(t, 0, 0.06, 0.22, 0.6); B.sx += 0.08 * bump(t / 0.8); } },
   // Dikkat kesilir: imleç birden yaklaşınca
   perk: { d: 0.7, jumps: [[0.05, 1.6]], f: (B, t) => { B.sy += 0.12 * hold(t, 0, 0.12, 0.35, 0.7); } }
@@ -172,7 +173,7 @@ function at_(R, time, out, o) {
 export function createBody({ rand = Math.random } = {}) {
   const s = new Float64Array(REC);
   let t = 0, pose = "stand", worried = false, at = 0, v = 0, acts = [], tx = 0, ty = 0, cx = 0, cy = 0, heat = 0, heatT = 0, keyN = 0, lastAct = "", leap = null;
-  const W = { sx: 1, sy: 1, lean: 0, rot: 0, dx: 0, lift: 0, grip: 1, k: 1, a: 1, shake: 0, form: null }, o = { x: 0, y: 0 }, T = new Float64Array(N * 2);
+  const W = { sx: 1, sy: 1, lean: 0, rot: 0, dx: 0, lift: 0, grip: 1, k: 1, a: 1, shake: 0, form: null, room: 11 }, o = { x: 0, y: 0 }, T = new Float64Array(N * 2);
   for (let i = 0; i < N; i++) { s[i * 4] = TIKO_BALLS[i][0]; s[i * 4 + 1] = TIKO_BALLS[i][1]; s[SLOT + i] = i; }
   s[A] = 1;
 
@@ -268,7 +269,9 @@ export function createBody({ rand = Math.random } = {}) {
   const api = {
     s, step,
     get t() { return t; }, get pose() { return pose; }, get acts() { return acts; }, get target() { return [tx, ty]; },
+    get x() { return s[X]; }, get y() { return s[Y]; }, get vx() { return s[VX]; }, get vy() { return s[VY]; },
     setTime(x) { t = x; },
+    set room(x) { W.room = max(0, x); }, // iki yanında kaç birim boş yer var
     // Duruş (ve endişe hâli). Aynı duruşta yeniden çağrılırsa baştan başlamaz; again ile başlar (üst üste tıklama)
     set(p, w = false, again = false) {
       worried = !!w;
@@ -303,6 +306,8 @@ export function createBody({ rand = Math.random } = {}) {
       if (j >= 0) s[j * 4 + 3] -= 62 + 26 * heat;
       if (keyN % 7 === 0) { const g = s.indexOf(0, SLOT) - SLOT; s[g * 4 + 3] -= 58; }
     },
+    // Katı bir şey (sitede fare) topların arasına girdi: r yakınındakiler kenara itilir
+    push(x, y, r, dt) { for (let j = 0; j < B0; j += 4) { const dx = s[j] - x, dy = s[j + 1] - y, d = Math.hypot(dx, dy) || 1; if (d < r) { s[j + 2] += (dx / d) * (r - d) * 900 * dt; s[j + 3] += (dy / d) * (r - d) * 900 * dt; } } },
     // Dürtme: verilen noktadan (birim) uzağa saçılır
     poke(x, y, f = 1) { for (let j = 0; j < B0; j += 4) { const dx = s[j] - x, dy = s[j + 1] - y, d = Math.hypot(dx, dy) || 1, w = max(0, 1 - d / 9) * f; s[j + 2] += (dx / d) * w * 90; s[j + 3] += (dy / d) * w * 90; } },
     act(n, delay = 0, side = rand() < 0.5 ? -1 : 1) {

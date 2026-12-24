@@ -189,6 +189,20 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     // pencere boyutu değişince aynı sahnede kal
     await at("hafta", 1.1, 600); await p.setViewportSize({ width: 1000, height: 640 }); await p.waitForTimeout(900); const cur = await p.evaluate(() => { const q = window.__dots.pose(); return q.B.el.id + (q.same ? "" : " geçişte"); }); ok("pencere küçülünce aynı sahnede kalıyor", cur === "hafta", cur);
     await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(700);
+    // Tiko: eklentideki beden. Boşta da yaşar, tıklayınca karşılık verir, fareyle tutulup savrulur ve yerine döner
+    {
+      const ball = (k) => p.evaluate((k) => { const { P } = window.__dots, L = window.__dots.pose().B.L; let x = 0, y = 0, n = 0; for (let i = 0; i < L.n; i++) if (Math.abs(L.C[i * 4] - 0.557) > 0.01 && (k < 0 || (i >= k * 400 && i < k * 400 + 60))) { x += P[i * 3]; y += P[i * 3 + 1]; n++; } return [x / n, y / n]; }, k);
+      const watchMove = (ms) => p.evaluate(async (ms) => { const { P } = window.__dots, at = () => [0, 5, 10].map((k) => [P[k * 1200 + 30], P[k * 1200 + 31]]), a = at(), t0 = performance.now(); let far = 0, path = 0, b = a; while (performance.now() - t0 < ms) { await new Promise(requestAnimationFrame); const c = at(); c.forEach((q, i) => { far = Math.max(far, Math.hypot(q[0] - a[i][0], q[1] - a[i][1])); path += Math.hypot(q[0] - b[i][0], q[1] - b[i][1]) / 3; }); b = c; } return [Math.round(far), Math.round(path)]; }, ms);
+      await at("hafta", 1.1, 900); await p.mouse.move(20, 700); await at("tiko", 1.1, 60); const logo = await p.evaluate(() => document.querySelector(".brand").getAnimations({ subtree: true }).length);
+      ok("Tiko: sahne değişince üst satırdaki küçük Tiko da kıpırdıyor", logo === 11, `${logo} top`);
+      await p.waitForTimeout(2600); const life = await watchMove(3000); ok("Tiko: boşta yaşıyor (3 sn'de her top yol alıyor)", life[1] > 25, `${life[1]} px`);
+      const c0 = await ball(5); await p.mouse.move(c0[0], c0[1]); await p.waitForTimeout(80); const cur = await p.evaluate(() => document.documentElement.style.cursor); await p.mouse.down(); await p.mouse.up(); const hop = await watchMove(900);
+      ok("Tiko: üstüne gelince el imleci, tıklayınca karşılık veriyor", cur === "grab" && hop[0] > 45, `${cur}, ${hop[0]} px`);
+      await p.evaluate(() => getSelection().removeAllRanges()); // önceki arama denemesinin seçtiği yazı kalmasın
+      await p.waitForTimeout(1500); const m0 = await ball(-1), g = await ball(1); await p.mouse.move(g[0], g[1]); await p.mouse.down(); await p.mouse.move(g[0] - 80, g[1] - 60, { steps: 6 }); await p.mouse.move(g[0] - 190, g[1] - 110, { steps: 8 }); await p.waitForTimeout(500); const m1 = await ball(-1), sel = await p.evaluate(() => String(getSelection()));
+      await p.mouse.up(); await p.mouse.move(20, 700); await p.waitForTimeout(2200); const m2 = await ball(-1);
+      ok("Tiko: fareyle tutulup taşınıyor, bırakınca yerine dönüyor, yazı seçilmiyor", Math.abs(m1[0] - m0[0] + 190) < 60 && m1[1] < m0[1] - 50 && Math.abs(m2[0] - m0[0]) < 60 && !sel, [m0, m1, m2].map((x) => x.map(Math.round).join()).join(" → ") + (sel ? ` · seçili: ${sel}` : ""));
+    }
     // ekran kartı bağlamı düşerse başlık boş kalmaz
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500);
     const col1 = () => p.evaluate(() => getComputedStyle(document.getElementById("h1")).color); await p.evaluate(() => { window.__lc = document.getElementById("dots").getContext("webgl")?.getExtension("WEBGL_lose_context"); window.__lc?.loseContext(); }); await p.waitForTimeout(900); const k1 = await col1();

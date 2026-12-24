@@ -36,7 +36,7 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 - **A second message sent while Claude is still writing** no longer spoils the measurement: both are measured together. Before, the first one was dropped and its cost landed on the second.
 - **"With what's left"** now starts with your own average: "≈ 14 more messages like your recent ones". The list that said "500+" for everything is gone.
 - **The weekly report total** comes from the usage that was actually read, so inflated forecasts from older versions no longer blow it up.
-- **A new Tiko.** Now made of dots, in the same colour language: blue is fine, yellow means careful, red means it won't fit.
+- **A Tiko that feels alive.** Eleven balls in the same colour language: blue is fine, yellow means careful, red means it won't fit. Every key you press makes one of them hop, and the yellow one rolls along the lines while the answer is being written. It keeps moving smoothly even when claude.ai is busy.
 - **Attachments are read properly.** PDFs made with LaTeX counted as zero pages, and an iPhone photo (HEIC) could count as hundreds of thousands of tokens. Both are fixed, and very long pasted text no longer freezes typing.
 - **A steadier number.** One extra word could move the forecast by up to 9%. Now it moves by about 0.2%.
 - **A cleared draft is not a sent message.** The extension now records a message only when your text appears in the chat or a reply starts.

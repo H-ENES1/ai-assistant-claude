@@ -28,6 +28,8 @@ göre iki sahne arasında karışır. Kitaplık yok, hepsi `index.src.html` içi
     dolgu (`fill`) yok ki uzaktaki sahne aramada ve sekme tuşunda doğal yerinde bulunsun.
   - Uzak bir sahneye bağlantı (`jump`): aradaki sahneler geçilmez, noktalar doğrudan yeni şekle uçar; beyaz sayfaya kısa geçiş (View Transitions).
   - Uzun sahnede (telefon) sayfa kayınca noktalar yazıyla aynı anda kayar (`cam`); yaya bırakılırsa 0,2–0,3 sn geriden gelir.
+- **Tiko** (24.12.2026): sahnedeki ve üst satırdaki Tiko, eklentidekiyle aynı bedendir (`extension/lib/tiko-body.js`, `entry.js` dışarı verir). Burada ikinci bir kopya ya da ayrı bir hareket yazma.
+  Sahnede `L.k` noktaları toplara sıkı bağlar (yoksa zıplayış yumuşayıp kaybolur), `SHOW` yazıda anlattığı hâlleri sırayla gösterir. `L.hit/tap/grab`: tıklama, tutup savurma (yalnızca fare; dokunmada kaydırma bozulmasın diye yalnızca dokunuş).
 - **Tuzak:** `.top.solid` tam örtücü olmamalı (%97). Tam örtücü olunca Chrome altındaki WebGL tuvalinin örtülen üst kısmı yerine **alt** kısmını kırpıyor; telefonda grafiklerin alt 62 pikseli kayboluyordu.
 - **Açılış:** yazı göz kırpmadan noktaya dönüşür (noktalar harflerin üstünde tam boyda başlar), sonra soldan sağa bir dalga geçer. Ekran kartı bağlamı düşerse geçişler kapanır, bütün sahneler JS'siz sayfadaki gibi okunur; bağlam gelince noktalar döner.
 - **Dil önerisi şeridi** (`HINT_JS`, build.py) yalnızca sayfanın başındayken görünür: kaydırınca aşağı çekilir, başa dönünce geri gelir. Yoksa telefonda her sahnenin altını örtüyordu.

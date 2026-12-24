@@ -47,7 +47,7 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .top, .rail, .brand { color: var(--fg); transition: color .15s; }
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 22px; padding: 14px var(--pad); }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.02rem/1 var(--h); letter-spacing: -.02em; text-decoration: none; margin-inline-end: auto; }
-.brand svg { width: 30px; height: 28px; }
+.brand svg { width: 30px; height: 28px; overflow: visible; }
 .top a:not(.brand, .pill) { text-decoration: none; font-weight: 550; font-size: 1rem; }
 .top a:not(.brand, .pill):hover { text-decoration: underline; }
 .top .pill { min-height: 42px; padding: 4px 20px; font-size: .98rem; }
@@ -440,9 +440,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (x) => x * x * (3 - 2 * x);
 function pct(x) { const v = !(x > 0) ? 0 : x < 0.1 ? Math.max(0.01, Math.round(x * 100) / 100) : x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return t("pct", [nf().format(v)]); }
 
-// ---- Tiko: 11 top (on mavi, bir sarı), 14 × 17 birimlik kutuda; eklentideki lib/tiko.js ile aynı. Yüzü yok, hareketiyle canlı. ----
-const TIKO_R = 1.66;
-const TIKO_BALLS = [[7, 6.1], [3.5, 9.15], [7, 9.15], [10.5, 9.15], [1.75, 12.2], [5.25, 12.2], [8.75, 12.2], [12.25, 12.2], [3.5, 15.25], [7, 15.25], [10.5, 15.25]];
+// ---- Tiko: 11 top (on mavi, bir sarı), 14 × 17 birimlik kutuda. Dizilişi ve bedeni eklentidekiyle aynı dosyadan gelir (extension/lib/tiko-body.js) ----
+const { TIKO_BALLS, TIKO_R } = TF;
 const TIKO_SVG = `<svg viewBox="0 4 14 13" focusable="false">${TIKO_BALLS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${TIKO_R}" fill="${i ? "var(--tk, #1d4dff)" : "#ffd02f"}"/>`).join("")}</svg>`;
 
 // ---- Hikâyenin sayıları: eklentinin tahmin motoru (statik sayfada derlemede hesaplanıp #story'ye yazılır) ----
@@ -743,28 +742,40 @@ const LAY = {
     L.move(0);
   },
   tik(L, f) {
-    // Her top yüzlerce küçük noktadan bir daire. Toplar yaya bağlı: kendi ritminde nefes alır, fareye doğru uzanır, yaklaşınca kaçar.
-    const g = Math.min(f.w / 15, f.h / 14.6), x0 = f.cx - 7 * g, y0 = f.cy - 10.4 * g, B = TIKO_BALLS.length, own = [], blue = hex("#1d4dff"), yel = hex("#ffd02f"); let i = 0;
-    const sp = Math.max(0.16, Math.sqrt((B * Math.PI * TIKO_R ** 2) / (0.866 * Math.min(N * 0.97, 4600)))), d = sp * g * 1.02, m = Math.ceil(TIKO_R / sp) + 1;
+    // Eklentideki Tiko'nun kendisi: aynı beden, her topu yüzlerce küçük noktadan. Boşta kendi kendine oynar; sırayla yazıda anlattığı hâllere girer.
+    const g = Math.min(f.w / 18.5, f.h / 15.5), x0 = f.cx - 7 * g, y0 = f.cy - 9.5 * g, n = TIKO_BALLS.length, own = [], blue = hex("#1d4dff"), yel = hex("#ffd02f"); let i = 0;
+    const sp = Math.max(0.16, Math.sqrt((n * Math.PI * TIKO_R ** 2) / (0.866 * Math.min(N * 0.9, 4500)))), d = sp * g * 1.02, m = Math.ceil(TIKO_R / sp) + 1;
     TIKO_BALLS.forEach(([cx, cy], k) => { for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) { const x = (a + (b & 1) / 2) * sp, y = b * sp * 0.866; if (Math.hypot(x, y) > TIKO_R - sp * 0.4 || i >= N) continue; own.push(k); L.put(i++, x0 + (cx + x) * g, y0 + (cy + y) * g, d, k ? blue : yel); } });
-    L.rest(i, f.cx, f.cy, g * 5); L.order((x, y, j) => -TIKO_BALLS[own[j]][1] + R1[j] * 2, 0.8, 0); // önce alt sıra, en son sarı top
-    const S = TIKO_BALLS.map(([x, y], k) => ({ x: x0 + x * g, y: y0 + y * g, h: (15.25 - y) / 9.15, ph: k * 1.7, ox: 0, oy: 0, vx: 0, vy: 0, z: 1 })); let last = 0, mood = 0, turn = 9;
-    const tone = (j, md) => (own[j] ? [blue, yel, RED][md] : md === 1 ? blue : yel);
+    // yerdeki gölge, aynı noktalardan: o yükselince küçülür
+    const nb = i, gy = y0 + 17.45 * g, q0 = Math.max(sp, Math.sqrt(12 / (0.866 * Math.max(60, Math.min(N - i, 460))))), rz = []; for (let b = -4; b <= 4; b++) for (let a = -60; a <= 60; a++) { const x = (a + (b & 1) / 2) * q0, y = b * q0 * 0.866, r = Math.hypot(x / 7, y / 0.52); if (r >= 1 || i >= N) continue; own.push(-1); rz.push(q0 * g * (1.12 - 0.72 * r * r)); L.put(i++, f.cx + x * g, gy + y * g, rz[rz.length - 1], hex("#8eaef2")); }
+    L.rest(i, f.cx, f.cy, g * 5); L.order((x, y, j) => (own[j] < 0 ? -18 : -TIKO_BALLS[own[j]][1]) + R1[j] * 2, 0.8, 0); // önce yer, sonra alt sıra, en son sarı top
+    L.k = 5; // noktalar bu sahnede toplara sıkı tutunur: zıplayışı yumuşayıp kaybolmasın
+    const B = TF.createBody(), S = TIKO_BALLS.map(([x, y]) => ({ x0: x0 + x * g, y0: y0 + y * g, x: 0, y: 0, a: 1, b: 0, c: 1 })), at = (px, py) => [(px - x0) / g - B.x / 2, (py - y0) / g - B.y / 2]; B.room = f.w / 2 / g - 6; B.settle();
+    let last = 0, mood = 0, turn = 9, hi = false, held = null; const SHOW = [["stand", 9], ["strain", 4.2], ["stop", 4.2], ["party", 2.6]], LOOP = SHOW.reduce((a, x) => a + x[1], 0);
+    const tone = (j, md) => { const k = own[j]; return md === 3 ? (k % 3 === 1 ? RED : k % 3 === 0 ? yel : blue) : k ? [blue, yel, RED][md] : md === 1 ? blue : yel; };
+    L.hit = (px, py) => { const [x, y] = at(px, py); for (let k = 0; k < n; k++) if (Math.hypot(B.s[k * 4] - x, B.s[k * 4 + 1] - y) < TIKO_R * 1.5) return true; return false; };
+    let taps = []; L.tap = () => { const t = performance.now(); taps = [...taps.filter((q) => t - q < 2500), t]; if (taps.length > 4) { taps = []; B.set("dizzy", false, true); } else B.set("wave", false, true); L.free = tm0 + (taps.length ? 1.2 : 2.6); };
+    let tm0 = 0; L.grab = (px, py) => { held = px === undefined ? null : { x: px, y: py, ox: held ? held.ox : px - B.x * g / 2, oy: held ? held.oy : py - B.y * g / 2 }; if (held) { L.free = 1e9; if (B.pose !== "drag") B.set("drag"); } else if (L.free === 1e9) { L.free = tm0 + 0.9; B.set("stand"); B.go(0, 0, "jump"); } };
     L.move = (tm, lt) => {
-      const dt = clamp(tm - last, 0, 0.05); last = tm;
-      // Yazıda anlattığı hâller, sahneye geldikten sonra: 6 sn mavi, 3,5 sn sarı (sıkışır, titrer), 3,5 sn kırmızı (açılır)
-      const c = lt < 0 ? 0 : lt % 13, md = c < 6 ? 0 : c < 9.5 ? 1 : 2, k0 = [0, -0.1, 0.2][md], mid = y0 + 10.4 * g;
+      const dt = clamp(tm - last, 0, 0.05); last = tm0 = tm;
+      let c = lt < 0 ? 0 : lt % LOOP, md = 0; while (c >= SHOW[md][1]) c -= SHOW[md++][1];
+      if (tm < (L.free || 0)) md = mood; else if (B.pose !== SHOW[md][0]) B.set(SHOW[md][0]); // tıklamaya karşılık verirken ya da elde taşınırken gösteri bekler
       if (md !== mood) { mood = md; turn = 0; }
+      if (lt < 0) hi = false; else if (!hi) { hi = true; B.act("toss", 0.25); } // gelir gelmez sarı topunu havaya atar: merhaba
+      if (B.pose === "stand" && lt > 0) B.fill(4);
       // renk her topta yukarıdan aşağı akar: noktalar tek tek döner, araya bulanık bir renk girmez
-      if (turn < 1.2) { const w0 = turn, w1 = (turn += dt); for (let j = 0; j < own.length; j++) { const at = ((L.by[j] - y0 - 4 * g) / (13 * g)) * 0.62 + R2[j] * 0.16; if (at < w0 || at >= w1) continue; const q = tone(j, md); for (let a = 0; a < 3; a++) L.C[j * 4 + a] = q[a]; } }
-      const lx = ptr.on ? clamp((ptr.x - f.cx) / 260, -1, 1) : Math.sin(tm * 0.7) * 0.5, ly = ptr.on ? clamp((ptr.y - f.cy) / 300, -1, 1) : 0, hop = Math.max(0, Math.sin(tm * 2.2)) ** 3 * (Math.sin(tm * 0.55) > 0.2 ? 1 : 0.15);
-      S.forEach((s, k) => {
-        let tx = lx * g * (0.35 + s.h * 1.3) + Math.sin(tm * 1.5 + s.ph) * g * 0.16, ty = ly * g * (0.2 + s.h * 0.6) + Math.cos(tm * 1.9 + s.ph) * g * 0.16 - (k || md ? 0 : hop * g * 2.1);
-        tx += (s.x - f.cx) * k0 + (md === 1 ? Math.sin(tm * 38 + s.ph) * g * 0.13 : 0); ty += (s.y - mid) * k0;
-        if (ptr.on) { const dx = s.x + s.ox - ptr.x, dy = s.y + s.oy - ptr.y, q = Math.hypot(dx, dy) || 1, w = Math.max(0, 1 - q / (3.4 * g)); tx += (dx / q) * w * g * 2.2; ty += (dy / q) * w * g * 2.2; }
-        s.vx += ((tx - s.ox) * 90 - s.vx * 10) * dt; s.vy += ((ty - s.oy) * 90 - s.vy * 10) * dt; s.ox += s.vx * dt; s.oy += s.vy * dt; s.z = 0.96 + 0.06 * Math.sin(tm * 2.3 + s.ph);
-      });
-      for (let j = 0; j < L.n; j++) { const s = S[own[j]]; if (!s) continue; L.X[j] = s.x + s.ox + (L.bx[j] - s.x) * s.z; L.Y[j] = s.y + s.oy + (L.by[j] - s.y) * s.z; }
+      if (turn < 1.2) { const w0 = turn, w1 = (turn += dt); for (let j = 0; j < nb; j++) { const q0 = ((L.by[j] - y0 - 4 * g) / (13 * g)) * 0.62 + R2[j] * 0.16; if (q0 < w0 || q0 >= w1) continue; const q = tone(j, md); for (let a = 0; a < 3; a++) L.C[j * 4 + a] = q[a]; } }
+      if (held) { const X = ((ptr.x - held.ox) / g) * 2, Y = Math.min(0, ((ptr.y - held.oy) / g) * 2), k = dt ? 1 / dt : 0; B.carry(X, Y, B.vx * 0.7 + (X - B.x) * k * 0.3, B.vy * 0.7 + (Y - B.y) * k * 0.3); }
+      B.look(ptr.on && !held ? clamp((ptr.x - f.cx) / (11 * g), -1, 1) : 0, ptr.on && !held ? clamp((ptr.y - y0 - 9 * g) / (11 * g), -1, 1) : 0);
+      if (ptr.on && !held) { const [x, y] = at(ptr.x, ptr.y); B.push(x, y, 2.6, dt); }
+      B.step(dt * 0.92);
+      const ox = (B.x / 2) * g, oy = (B.y / 2) * g; let low = -99, l = 99, r = -99;
+      for (let k = 0; k < n; k++) {
+        const x = B.s[k * 4], y = B.s[k * 4 + 1], vx = B.s[k * 4 + 2], vy = B.s[k * 4 + 3], v = Math.hypot(vx, vy) || 1, e = Math.min(0.24, v * 0.003), ux = vx / v, uy = vy / v, q = S[k], z = 1 - e * 0.5;
+        q.x = x0 + x * g + ox; q.y = y0 + y * g + oy; q.a = z + ux * ux * e * 1.5; q.b = ux * uy * e * 1.5; q.c = z + uy * uy * e * 1.5; low = Math.max(low, y + (B.y / 2)); l = Math.min(l, x); r = Math.max(r, x); // hızlanan top uzar
+      }
+      for (let j = 0; j < nb; j++) { const q = S[own[j]], dx = L.bx[j] - q.x0, dy = L.by[j] - q.y0; L.X[j] = q.x + q.a * dx + q.b * dy; L.Y[j] = q.y + q.b * dx + q.c * dy; }
+      const gap = clamp((15.25 - low) / 14, 0, 1), w = clamp((r - l) / 10.5, 0.7, 1.7) * (1 - 0.5 * gap), mx = x0 + ((l + r) / 2) * g + ox; for (let j = nb; j < i; j++) { L.X[j] = mx + (L.bx[j] - f.cx) * w; L.S[j] = rz[j - nb] * (1 - 0.8 * gap); }
     };
   }
 };
@@ -850,6 +861,14 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     else if (lead * way > 0) lead = way > 0 ? Math.max(0, lead - d) : Math.min(0, lead - d);
     else if (Math.abs(lead *= Math.exp(-dt * 11)) < 0.002) lead = 0;
   }
+  // Üst satırdaki küçük Tiko da aynı beden: sahne değişince içinden bir dalga geçer, üstüne gelince zıplar. Hareket bir kez hesaplanıp oynatılır.
+  const MB = TF.createBody(), MC = $$("circle", brand).slice(0, TIKO_BALLS.length); let logoT = -1e9; MB.set("rest");
+  function logo(what, side = 1) {
+    const now = performance.now(); if (calm.matches || document.hidden || now - logoT < 1000 || !MC[0]?.animate) return; logoT = now;
+    MB.settle(); for (const a of MB.acts) a.d = 0; MB.act(what, 0, side); const n = 44, F = MC.map(() => []); for (let k = 0; k < n; k++) { MC.forEach((c, i) => F[i].push(`translate(${(MB.s[i * 4] - TIKO_BALLS[i][0]).toFixed(2)}px, ${(MB.s[i * 4 + 1] - TIKO_BALLS[i][1]).toFixed(2)}px)`)); MB.step(1 / 30); }
+    MC.forEach((c, i) => c.animate({ transform: F[i] }, 1450));
+  }
+  brand.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") logo("hop"); });
   // Mavi zeminde logonun mavi topları görünmez olur: orada beyazdırlar
   const paintTop = (el, S) => { el.style.setProperty("--fg", S.fg); el.style.setProperty("--bg", S.bg); if (el === brand) el.style.setProperty("--tk", S.bg === "#1d4dff" ? "#fff" : "#1d4dff"); };
   function theme(q) {
@@ -863,7 +882,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     hdr.classList.toggle("solid", same && B.tall > 0 && sr.top > 60);
     cover = sr.top <= 0 && sr.bottom >= H; hdr.classList.toggle("over", sr.top < 60 && sr.bottom > 60); rail.classList.toggle("off", sr.top < H * 0.7 && sr.bottom > H * 0.5);
     for (const s of SC) { const v = s === B ? (same ? 1 : q.p) : s === A ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", s === A && !same ? -0.4 : 1); s.pin.classList.toggle("on", v >= 0.5); } }
-    const now = (q.p > 0.5 ? B : A).n; if (now !== cur) { cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
+    const now = (q.p > 0.5 ? B : A).n; if (now !== cur) { if (cur >= 0) logo("ripple", now > cur ? 1 : -1); cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
     // sayaçlar: cevap ve düşünme noktalar geldikçe sayar
     const of = (k) => { const n = SC.findIndex((s) => s.k === k); return n === B.n && !same ? ease(clamp(q.p * 1.2 - 0.2, 0, 1)) : n <= B.n ? 1 : 0; };
     if (B.n <= THK + 1) counts(of("msg"), of("rep"), of("thk"));
@@ -888,10 +907,11 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     // dokunmatik ekranda ve fare gelmeden önce: başlığın üstünden kendi kendine geçen görünmez bir parmak
     let mx = ptr.x, my = ptr.y, on = ptr.on, R = clamp(W * 0.085, 54, 120);
     if (!on && B.n === 0 && born > 3.4) { const c = (born - 3.4) % 6; if (c < 1.9) { const r = $("h1").getBoundingClientRect(); mx = r.left + ((c / 1.9) * 1.2 - 0.1) * r.width; my = r.top + r.height * (0.5 + 0.3 * Math.sin(c * 4)); R = clamp(r.height * 0.42, 24, 110); on = true; } }
+    if (grip && grip.on) on = false; // Tiko elde: parmak noktaları dağıtmasın
     if (shock) { shock.t += dt; if (shock.t > 0.7) shock = null; }
     // açılışta başlığın üstünden soldan sağa bir dalga geçer: yazının noktalardan oluştuğu o anda görünür
     if (same && !B.n && born > 0.35 && born < 1.9) { const x1 = ((born - 0.35) / 1.1) * W, x0 = x1 - (dt / 1.1) * W; for (let i = 0; i < LB.n; i++) if (LB.bx[i] >= x0 && LB.bx[i] < x1) { V[i * 2] += (R1[i] - 0.3) * 520; V[i * 2 + 1] -= 260 + R2[i] * 820; } }
-    const wall = same ? LB.wall : null, tele = same && LB.tele;
+    const wall = same ? LB.wall : null, tele = same && LB.tele, tight = same && LB.k && B.at >= 0 ? 1 + (LB.k - 1) * ease(clamp((tm - B.at) / 0.8, 0, 1)) : 1, loose = tight > 1 ? 1.4 / (0.4 + tight) : 1; // sıkıyken noktalar birbirinden az ayrılır
     for (let i = 0; i < N; i++) {
       const i2 = i * 2, i3 = i * 3, i4 = i * 4; let tx, ty, ts, K = LB.C;
       if (same) { tx = LB.X[i]; ty = LB.Y[i] + ob; ts = LB.S[i]; }
@@ -901,7 +921,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
       }
       let x = P[i3], y = P[i3 + 1];
       if (tele && Math.abs(tx - x) > W * 0.5) { x = tx; y = ty; V[i2] = V[i2 + 1] = 0; }
-      const k = 62 + 70 * R3[i], d = 1.45 * Math.sqrt(k); let fx = (tx - x) * k - V[i2] * d, fy = (ty - y) * k - V[i2 + 1] * d;
+      const k = (97 + 70 * (R3[i] - 0.5) * loose) * tight, d = 1.45 * Math.sqrt(k); let fx = (tx - x) * k - V[i2] * d, fy = (ty - y) * k - V[i2 + 1] * d;
       if (on) { const dx = x - mx, dy = y - my, r2 = dx * dx + dy * dy; if (r2 < R * R) { const r = Math.sqrt(r2) || 1, f = (1 - r / R) * 9000; fx += (dx / r) * f; fy += (dy / r) * f; } }
       if (shock) { const dx = x - shock.x, dy = y - shock.y, r = Math.hypot(dx, dy) || 1, w = Math.abs(r - shock.t * 1100); if (w < 70) { const f = (1 - w / 70) * 16000 * (1 - shock.t / 0.7); fx += (dx / r) * f; fy += (dy / r) * f; } }
       V[i2] += fx * dt; V[i2 + 1] += fy * dt; x += V[i2] * dt; y += V[i2 + 1] * dt;
@@ -973,8 +993,18 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   addEventListener("resize", re); new ResizeObserver(re).observe(document.querySelector("main"));
   addEventListener("scroll", wake, { passive: true }); document.addEventListener("visibilitychange", wake);
   addEventListener("wheel", stopJump, { passive: true }); addEventListener("touchstart", stopJump, { passive: true });
-  addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; wake(); }, { passive: true });
-  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; if (e.target.closest("a,button,input,select,textarea,summary,video,.sheet")) return; shock = { x: e.clientX, y: e.clientY, t: 0 }; wake(); }, { passive: true });
+  // Tiko: tıklanınca karşılık verir, fareyle tutulup savrulur
+  let grip = null; const onTiko = (e) => { if (!ready || calm.matches || lost || cover || J) return null; const q = pose(), L = q.B.L; return q.same && q.B.k === "tik" && L.hit && L.hit(e.clientX, e.clientY) ? L : null; };
+  const letGo = (e) => { if (!grip) return; if (grip.on) grip.L.grab(); else if (e.type === "pointerup") grip.L.tap(); grip = null; root.style.cursor = ""; wake(); };
+  addEventListener("pointermove", (e) => {
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
+    if (grip && grip.mouse && (grip.on || Math.hypot(e.clientX - grip.x, e.clientY - grip.y) > 5)) { grip.on = true; grip.L.grab(e.clientX, e.clientY); }
+    if (e.pointerType === "mouse") { const c = grip ? "grabbing" : onTiko(e) ? "grab" : ""; if (root.style.cursor !== c) root.style.cursor = c; }
+    wake();
+  }, { passive: true });
+  addEventListener("mousedown", (e) => { if (!e.target.closest("a,button") && onTiko(e)) e.preventDefault(); }); // tutarken yazı seçilmesin
+  addEventListener("pointerup", letGo, { passive: true }); addEventListener("pointercancel", letGo, { passive: true });
+  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; if (e.target.closest("a,button,input,select,textarea,summary,video,.sheet")) return; const T = onTiko(e); if (T) { grip = { L: T, x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse", on: false }; wake(); return; } shock = { x: e.clientX, y: e.clientY, t: 0 }; wake(); }, { passive: true });
   for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, (e) => { if (e.pointerType === "touch") ptr.on = false; }, { passive: true });
   document.addEventListener("pointerleave", () => { ptr.on = false; });
   // Sekme tuşuyla bir sahnenin düğmesine gelinince sahne tam otursun: yarı yolda kalırsa odaktaki düğme soluk olurdu
