@@ -36,6 +36,7 @@ const FIXED_TIME = new Date("2026-11-15T12:00:00Z");
       const cv = document.getElementById("dots"); cv.removeAttribute("width"); cv.removeAttribute("height");
       document.querySelectorAll(".pin").forEach((x) => x.removeAttribute("style")); document.getElementById("hdr").className = "top"; document.getElementById("rail").className = "rail"; for (const q of ["#wipe", "#hdr", "#rail", ".brand"]) document.querySelector(q).removeAttribute("style");
       for (const id of ["presets", "bub"]) document.getElementById(id).textContent = ""; // düğmeleri sayfa kodu kurar
+      document.querySelectorAll(".gl").forEach((x) => { x.textContent = ""; }); // süs resimleri: 588 daire, HTML'i şişirmesin
       // form durumunu özniteliğe yaz (innerHTML yalnızca öznitelikleri taşır)
       document.querySelectorAll("textarea").forEach((t) => { t.textContent = t.value; });
       document.querySelectorAll("select").forEach((s) => [...s.options].forEach((o) => o.toggleAttribute("selected", o.selected)));
