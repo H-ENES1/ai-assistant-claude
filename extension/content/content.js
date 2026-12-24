@@ -187,7 +187,8 @@
       try {
         const orgId = await ensureOrg();
         const json = await L.conv.fetchConversation(orgId, id);
-        if (L.conv.conversationIdFromPath() !== id) return; // bu arada sayfa değişti
+        await L.conv.warmConversation(json, opts());
+        if (L.conv.conversationIdFromPath() !== id || gone) return; // bu arada sayfa değişti
         S.conv = { id, summary: L.conv.summarizeConversation(json, opts()), fetchedAt: Date.now(), error: null };
       } catch (e) {
         if (L.conv.conversationIdFromPath() !== id) return;
@@ -211,7 +212,9 @@
     const id = snap?.conv;
     if (!id || L.conv.conversationIdFromPath() !== id) return null;
     try {
-      const json = await L.conv.fetchConversation(await ensureOrg(), id), summary = L.conv.summarizeConversation(json, opts());
+      const json = await L.conv.fetchConversation(await ensureOrg(), id);
+      await L.conv.warmConversation(json, opts());
+      const summary = L.conv.summarizeConversation(json, opts());
       if (L.conv.conversationIdFromPath() === id) { S.conv = { id, summary, fetchedAt: Date.now(), error: null }; schedule(0); }
       const x = summary.lastTurn; // cevabın bütün parçaları (araç adımları dahil)
       return x && x.out > 0 && x.at && x.at > (snap.prevTurnAt || 0) ? x : null;

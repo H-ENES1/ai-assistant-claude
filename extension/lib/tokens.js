@@ -149,9 +149,26 @@ function splitLines(chunk) {
 
 const geo = (low, high) => Math.round(Math.sqrt(Math.max(low, 1) * Math.max(high, 1)));
 
+// Büyük metin (dev dosya, uzun yapıştırma) baştan sona sayılmaz, eşit aralıklı parçalardan ölçeklenir: 5 MB metin ana iş
+// parçacığını 1,1 sn kilitliyordu. Aynı türden metinde sonuç %1'den az oynar, tahmin aralığı zaten ±%12–22'dir.
+const SAMPLE_OVER = 200_000, SAMPLE_PIECES = 24, SAMPLE_CHARS = 5000;
+function sampledTokens(text, opts) {
+  const step = (text.length - SAMPLE_CHARS) / (SAMPLE_PIECES - 1), sum = { low: 0, mid: 0, high: 0, lang: { tr: 0, en: 0, code: 0 } };
+  let tr = 0;
+  for (let i = 0; i < SAMPLE_PIECES; i++) {
+    const at = Math.round(i * step), e = estimateTokens(text.slice(at, at + SAMPLE_CHARS), opts);
+    sum.low += e.low; sum.mid += e.mid; sum.high += e.high; tr += e.trShare;
+    for (const k of ["tr", "en", "code"]) sum.lang[k] += e.lang[k];
+  }
+  const f = text.length / (SAMPLE_PIECES * SAMPLE_CHARS);
+  for (const k of ["tr", "en", "code"]) sum.lang[k] *= f;
+  return { low: Math.floor(sum.low * f), mid: Math.round(sum.mid * f), high: Math.ceil(sum.high * f), lang: sum.lang, trShare: tr / SAMPLE_PIECES };
+}
+
 // Ana fonksiyon: { low, mid, high, lang: {tr, en, code} (merkezi token payları), trShare }
 export function estimateTokens(text, { fallbackTr = 0 } = {}) {
   if (!text) return { low: 0, mid: 0, high: 0, lang: { tr: 0, en: 0, code: 0 }, trShare: fallbackTr };
+  if (text.length > SAMPLE_OVER) return sampledTokens(text, { fallbackTr });
   const docTr = turkishShare(text, fallbackTr);
   const lang = { tr: 0, en: 0, code: 0 };
   let low = 0, high = 0;

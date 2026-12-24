@@ -74,6 +74,7 @@
         const { value, done } = await reader.read();
         if (done) break;
         buf += dec.decode(value, { stream: true });
+        if (buf.includes("\r")) buf = buf.replace(/\r\n/g, "\n"); // SSE satır sonu CRLF de olabilir
         let idx;
         while ((idx = buf.indexOf("\n\n")) >= 0) {
           handle(buf.slice(0, idx));
@@ -89,7 +90,9 @@
 
   // ---------- Yeni arayüzün akışı ----------
   const TIMELINE_RE = /\/claudeai-rpc\/[\w.]*ConversationService\/StreamTimeline(?:[?#]|$)/;
-  const STREAM_MAX = 8 * 1024 * 1024, FRAME_MAX = 16 * 1024, LINE_MAX = 32 * 1024;
+  // STREAM_MAX: akış saklanmaz, yalnızca içinden geçilir; sınır sonsuz akışa karşıdır. (8 MB'ta uzun bir sohbet günü sınıra dayanıp ücretsiz
+  // planın tek kullanım kaynağını sayfa yenilenene kadar kesiyordu.)
+  const STREAM_MAX = 256 * 1024 * 1024, FRAME_MAX = 16 * 1024, LINE_MAX = 32 * 1024;
   const varint = (b, i, end) => {
     let v = 0;
     for (let k = 0, m = 1; k < 10 && i < end; k++, m *= 128) { const x = b[i++]; v += (x & 127) * m; if (x < 128) return [v, i]; }
@@ -198,9 +201,9 @@
   try {
     const OW = window.Worker;
     if (OW) window.Worker = new Proxy(OW, {
-      construct(t, args) {
+      construct(t, args, target) {
         try { if (enabled) post({ kind: "worker", path: new URL(String(args[0]), location.href).pathname.slice(0, 120) }); } catch (_) {}
-        return Reflect.construct(t, args);
+        return Reflect.construct(t, args, target); // target: sayfa Worker'dan türetilmiş bir sınıf kuruyorsa o sınıf bozulmasın
       }
     });
   } catch (_) {}

@@ -119,6 +119,36 @@ function compactionIndex(branch) {
   return -1;
 }
 
+// Mesaj metni değişmez; sayımı bir kez yapılıp saklanır. Eskiden bütün sohbet her cevaptan sonra baştan sayılıyordu (0,8 MB'lık
+// sohbette ≈ 0,35 sn, 4 MB'lıkta 1,3 sn boyunca sayfa kilitleniyordu). Anahtar: mesaj kimliği + uzunluk + birkaç harf (metin saklanmaz).
+const counted = new Map(), COUNTED_MAX = 6000;
+function countTokens(m, text, opts) {
+  if (!text) return { low: 0, mid: 0, high: 0 };
+  const n = text.length, key = m?.uuid ? `${m.uuid}|${n}|${text.charCodeAt(0)}|${text.charCodeAt(n >> 1)}|${text.charCodeAt(n - 1)}|${opts?.fallbackTr || 0}` : null;
+  const had = key && counted.get(key);
+  if (had) return had;
+  const e = estimateTokens(text, opts), out = { low: e.low, mid: e.mid, high: e.high };
+  if (key) { if (counted.size >= COUNTED_MAX) counted.clear(); counted.set(key, out); }
+  return out;
+}
+// Sohbeti parça parça sayar: her ≈ 12 ms'de bir sıra tarayıcıya verilir (yazarken ve kaydırırken takılma olmaz). Ardından gelen
+// summarizeConversation saklanan sayıları kullanır.
+export async function warmConversation(conv, opts = {}, { budget = 12, pause = yieldToPage } = {}) {
+  let t0 = performance.now();
+  for (const m of activeBranch(conv)) {
+    const sp = splitContent(m.content);
+    for (const x of [textOfContent(m.content) || (typeof m.text === "string" ? m.text : ""), sp.own, sp.tool, ...(m.attachments || []).map((a) => a?.extracted_content)]) {
+      if (typeof x === "string" && x) countTokens(m, x, opts);
+      if (performance.now() - t0 > budget) { await pause(); t0 = performance.now(); }
+    }
+  }
+}
+// setTimeout arka plandaki sekmede saniyede bire düşer; ileti kanalı düşmez
+function yieldToPage() {
+  if (globalThis.scheduler?.yield) return globalThis.scheduler.yield();
+  return new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+}
+
 // Döner: { messages, tokens{low,mid,high}, lastActivityAt, model, lastAssistantText, lastHumanText, oversize, compacted,
 //   replies: son 6 cevabın token sayısı, turns: son 6 cevap turu, lastTurn: sohbet Claude'un cevabıyla bitiyorsa o tur, değilse null }
 //   tur = iki kullanıcı mesajı arasındaki bütün asistan mesajları: { at, out, tool, calls, web } (token / çağrı sayısı)
@@ -137,19 +167,19 @@ export function summarizeConversation(conv, opts = {}) {
   branch.forEach((m, i) => {
     const inContext = i > cut;
     const t = textOfContent(m.content) || (typeof m.text === "string" ? m.text : "");
-    if (inContext) add(estimateTokens(t, opts));
+    if (inContext) add(countTokens(m, t, opts));
     if (m.sender === "assistant") {
       if (t) lastAssistantText = t;
-      const sp = splitContent(m.content), out = estimateTokens(sp.own || (sp.tool ? "" : t), opts).mid, at = Date.parse(m.created_at || m.updated_at || "");
+      const sp = splitContent(m.content), out = countTokens(m, sp.own || (sp.tool ? "" : t), opts).mid, at = Date.parse(m.created_at || m.updated_at || "");
       if (!turn) turns.push(turn = { at: null, out: 0, tool: 0, calls: 0, web: 0 });
       if (Number.isFinite(at)) turn.at = Math.max(turn.at || 0, at);
-      const tool = sp.tool ? estimateTokens(sp.tool, opts).mid : 0;
+      const tool = sp.tool ? countTokens(m, sp.tool, opts).mid : 0;
       turn.out += out; turn.calls += sp.calls; turn.web += sp.web;
       if (tool <= MAX_PIECE_TOKENS) turn.tool += tool;
     } else { lastHumanText = t; turn = null; }
     if (inContext) {
       for (const a of m.attachments || []) {
-        if (typeof a?.extracted_content === "string") { add(estimateTokens(a.extracted_content, opts)); files++; }
+        if (typeof a?.extracted_content === "string") { add(countTokens(m, a.extracted_content, opts)); files++; }
       }
       for (const f of [...(m.files_v2 || m.files || [])]) {
         const ft = fileTokens(f);

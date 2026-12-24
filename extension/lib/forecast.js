@@ -259,7 +259,10 @@ export function modelWeight(info, promptTokens) {
   return (info.longWeight && promptTokens > info.longAbove ? info.longWeight : info.weight) * tokenFactor(info);
 }
 
-// ---------- Rastgele sayılar (tekrarlanabilir: aynı girdi → aynı sonuç, ekranda titreme yok) ----------
+// ---------- Örnekler ----------
+// Bütün tahminler aynı dengeli örnek kümesini kullanır (Latin hiperküp): her belirsizlik kaynağı kendi dağılımının eşit olasılıklı
+// dilimlerinden birer değer alır, kaynaklar birbirinden bağımsız karıştırılır. Eskiden tohum token sayısına bağlıydı; yazarken tek harf
+// eklemek sayıyı rastgele %10'a kadar oynatıyor, bazen metin uzarken tahmin küçülüyordu. Artık sayı yalnızca girdi değiştiği kadar değişir.
 function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
@@ -270,17 +273,32 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-function normals(rand) {
-  let spare = null;
-  return () => {
-    if (spare !== null) { const s = spare; spare = null; return s; }
-    let u = 0, v = 0;
-    while (u === 0) u = rand();
-    v = rand();
-    const r = Math.sqrt(-2 * Math.log(u));
-    spare = r * Math.sin(2 * Math.PI * v);
-    return r * Math.cos(2 * Math.PI * v);
-  };
+// Standart normal dağılımın ters birikimlisi (P. J. Acklam'ın kesirli yaklaşımı, bağıl hata < 1,2e-9)
+function probit(p) {
+  const A = [-39.69683028665376, 220.9460984245205, -275.9285104469687, 138.357751867269, -30.66479806614716, 2.506628277459239];
+  const B = [-54.47609879822406, 161.5858368580409, -155.6989798598866, 66.80131188771972, -13.28068155288572];
+  const C = [-0.007784894002430293, -0.3223964580411365, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const D = [0.007784695709041462, 0.3224671290700398, 2.445134137142996, 3.754408661907416];
+  if (p < 0.02425 || p > 0.97575) {
+    const q = Math.sqrt(-2 * Math.log(Math.min(p, 1 - p)));
+    return (p < 0.5 ? 1 : -1) * (((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]) / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1);
+  }
+  const q = p - 0.5, r = q * q;
+  return (((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) * q / (((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1);
+}
+// Boyutlar: cevap, düşünme, girdi, geçmiş, araç miktarı, limit katsayısı (normal) + araç kullanılır mı (düzgün, 0–1)
+const grids = new Map();
+function sampleGrid(n) {
+  let g = grids.get(n);
+  if (g) return g;
+  const rand = mulberry32(20261224);
+  g = Array.from({ length: 7 }, (_, d) => {
+    const p = Float64Array.from({ length: n }, (_, i) => (i + 0.5) / n);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const x = p[i]; p[i] = p[j]; p[j] = x; }
+    return d < 6 ? p.map(probit) : p;
+  });
+  grids.set(n, g);
+  return g;
 }
 const quantile = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(q * (sorted.length - 1))))];
 const logRange = (r) => {
@@ -407,25 +425,23 @@ export function forecastMessage(input, { samples = 1200 } = {}) {
   const kW = calib?.kPosterior?.(tier, "weekly") || kPrior(tier, "weekly");
   const promo = input.promo === false ? null : promoAt(tier, now), promoMul = promo ? promo.mul : 1; // süreli kampanya (yoğun saat etkisi ise kS içinde)
 
-  const seed = Math.round(prompt.mid * 7 + att.mid * 13 + histT.mid * 3 + (cls.type.length * 101)) || 1;
-  const rand = mulberry32(seed), N = normals(rand);
+  const [zOut, zThink, zIn, zHist, zTool, zK, uTool] = sampleGrid(samples);
+  const histMax = Math.max(1, ((m.info?.ctx || 200_000) - contextBase) / tf); // geçmişin uzun kuyruğu bağlam penceresini aşamaz
   const S = { out: [], cost: [], sess: [], week: [], think: [] };
   const B = { input: 0, history: 0, tool: 0, output: 0, thinking: 0 }; // harcama dökümü (ortalama pay)
   for (let i = 0; i < samples; i++) {
-    const zOut = N();
-    const visible = Math.exp(out.mu + out.sd * zOut);
-    const think = eff.m > 0 ? visible * eff.m * Math.exp(eff.sd * N() - eff.sd * eff.sd / 2) : 0;
-    const newIn = (prompt.mid + att.mid) > 0 ? Math.exp(pIn.mu + pIn.sd * N()) : 0;
-    const hist = hasHistory ? Math.exp(pHist.mu + pHist.sd * N()) : 0;
+    const visible = Math.exp(out.mu + out.sd * zOut[i]);
+    const think = eff.m > 0 ? visible * eff.m * Math.exp(eff.sd * zThink[i] - eff.sd * eff.sd / 2) : 0;
+    const newIn = (prompt.mid + att.mid) > 0 ? Math.exp(pIn.mu + pIn.sd * zIn[i]) : 0;
+    const hist = hasHistory ? Math.min(histMax, Math.exp(pHist.mu + pHist.sd * zHist[i])) : 0;
     const cold = pCold >= 1 || (pCold > 0 && (i % 2 === 0));
     const histCost = hist * (cold ? 1 : CACHE_READ_WEIGHT);
-    const toolIn = out.tool && rand() < (out.tool.p ?? 1) ? Math.exp(Math.log(out.tool.median) + out.tool.sd * N()) : 0;
+    const toolIn = out.tool && uTool[i] < (out.tool.p ?? 1) ? Math.exp(Math.log(out.tool.median) + out.tool.sd * zTool[i]) : 0;
     const cost = w * (newIn + histCost + toolIn + OUTPUT_PRICE_RATIO * (visible + think));
-    const zk = N();
     S.out.push(visible); S.think.push(think); S.cost.push(cost);
     B.input += newIn; B.history += histCost; B.tool += toolIn; B.output += OUTPUT_PRICE_RATIO * visible; B.thinking += OUTPUT_PRICE_RATIO * think;
-    S.sess.push(cost * Math.exp(kS.mu + kS.sd * zk) * promoMul);
-    S.week.push(cost * Math.exp(kW.mu + kW.sd * zk) * promoMul); // aynı z: iki pencere birlikte yanılır
+    S.sess.push(cost * Math.exp(kS.mu + kS.sd * zK[i]) * promoMul);
+    S.week.push(cost * Math.exp(kW.mu + kW.sd * zK[i]) * promoMul); // aynı z: iki pencere birlikte yanılır
   }
   const q = (arr) => { const s = [...arr].sort((a, b) => a - b); return { low: quantile(s, 0.1), mid: quantile(s, 0.5), high: quantile(s, 0.9), p80: quantile(s, 0.8) }; };
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Var olan öğeleri koruyarak içerik günceller. innerHTML ile baştan yazmak odağı, açık seçim listesini, kaydırmayı, metin
+// Var olan öğeleri koruyarak içerik günceller. İçeriği baştan yazmak odağı, açık seçim listesini, kaydırmayı, metin
 // seçimini ve süren geçişleri siler, ekran okuyucuya da her şeyi yeniden okutur. Burada değişmeyen hiçbir şeye dokunulmaz;
 // değişen sayı aynı öğede kaldığı için nokta satırları eski değerinden yenisine yumuşak geçer.
 export function morph(el, next) {

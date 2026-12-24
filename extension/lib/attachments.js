@@ -47,13 +47,18 @@ export function pdfTokens(pages) {
   return { low: pages * per.low, high: pages * per.high, textOnly: pages > PDF_VISUAL_MAX_PAGES, tooLarge: pages > PDF_MAX_PAGES };
 }
 
-const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|cjs|ts|tsx|jsx|py|ipynb|java|c|h|cpp|hpp|cs|go|rs|rb|php|sh|bat|ps1|sql|yaml|yml|toml|ini|cfg|log|tex|bib|r|m|swift|kt|lua|pl|srt|vtt)$/i;
-const OFFICE_EXT = /\.(docx|xlsx|pptx|odt|ods|odp)$/i;
+const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|cjs|ts|tsx|jsx|py|ipynb|java|c|h|cpp|hpp|cs|go|rs|rb|php|sh|bat|ps1|sql|yaml|yml|toml|ini|cfg|log|tex|bib|r|m|swift|kt|lua|pl|srt|vtt|svg|rtf)$/i;
+const OFFICE_EXT = /\.(docx|xlsx|pptx|odt|ods|odp|epub)$/i;
+// Boyutu okunamayan görsel (ör. iPhone'un HEIC'i: tarayıcı açamaz): dosya boyutu token hakkında bir şey söylemez, görselin
+// tavanı bellidir. Tanınmayan ikili dosya (zip, video…): içeriği bağlama metin olarak girmez, yalnızca adı ve kısa bir not girer.
+const IMAGE_UNKNOWN = { low: 800, mid: 1500, high: IMAGE_TIERS.highRes.tokens };
+const BINARY_FILE = { low: 60, mid: 250, high: 1500 };
 
 export function classify(file) {
   const name = file.name || "";
   const type = file.type || "";
-  if (type.startsWith("image/")) return "image";
+  if (type.startsWith("image/svg")) return "text"; // SVG görsel olarak kabul edilmez, kod olarak okunur
+  if (type.startsWith("image/") || /\.(hei[cf]|avif)$/i.test(name)) return "image";
   if (type === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
   if (OFFICE_EXT.test(name)) return "office";
   if (type.startsWith("text/") || TEXT_EXT.test(name) || type === "application/json") return "text";
@@ -70,21 +75,58 @@ async function imageSize(file) {
   return null;
 }
 
-export function countPdfPages(bytes) {
-  const s = new TextDecoder("latin1").decode(bytes);
-  const pages = (s.match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
-  if (pages > 0) return pages;
-  let max = 0;
-  for (const m of s.matchAll(/\/Count\s+(\d+)/g)) max = Math.max(max, Number(m[1]));
-  return max;
-}
-
-// --- Office dosyaları (zip içindeki XML'lerden metni çıkarır) ---
-async function inflateRaw(data) {
-  const ds = new DecompressionStream("deflate-raw");
+async function inflate(data, format) {
+  const ds = new DecompressionStream(format);
   const buf = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
   return new Uint8Array(buf);
 }
+
+// Bir PDF parçasındaki sayfalar. tree: sayfa ağacının (/Type /Pages) kök /Count değeri; pages: tek tek /Type /Page nesneleri.
+function pdfCounts(s) {
+  let tree = 0;
+  for (const m of s.matchAll(/\/Type\s*\/Pages(?![A-Za-z])/g)) {
+    // Aynı sözlüğün sınırları: geriye ve ileriye doğru dengeli << >>
+    let a = m.index, depth = 0;
+    for (let i = m.index; i > 0 && i > m.index - 400_000; i--) {
+      if (s[i] === ">" && s[i - 1] === ">") { depth++; i--; } else if (s[i] === "<" && s[i - 1] === "<") { if (!depth) { a = i + 1; break; } depth--; i--; }
+    }
+    let z = m.index; depth = 0;
+    for (let i = m.index; i < s.length && i < m.index + 400_000; i++) {
+      if (s[i] === "<" && s[i + 1] === "<") { depth++; i++; } else if (s[i] === ">" && s[i + 1] === ">") { if (!depth) { z = i; break; } depth--; i++; }
+    }
+    const c = /\/Count\s+(\d+)/.exec(s.slice(a, z));
+    if (c) tree = Math.max(tree, Number(c[1]));
+  }
+  return { tree, pages: (s.match(/\/Type\s*\/Page(?![A-Za-z])/g) || []).length };
+}
+
+// Sayfa sayısı. LaTeX ve yeni Word çıktıları sayfa sözlüklerini sıkıştırılmış nesne akışlarında (/ObjStm) saklar: onlar açılır.
+// Önce ağacın /Count değeri (artımlı kaydedilmiş dosyada aynı sayfa iki kez geçebilir), sonra doğrusal PDF'in /N'i, sonra nesne sayımı.
+export async function countPdfPages(bytes) {
+  const s = new TextDecoder("latin1").decode(bytes);
+  let { tree, pages } = pdfCounts(s);
+  if (!tree) {
+    const t0 = Date.now();
+    for (const m of s.matchAll(/\/Type\s*\/ObjStm(?![A-Za-z])/g)) {
+      const at = s.indexOf("stream", m.index), end = s.indexOf("endstream", at + 6);
+      if (at < 0 || end < 0 || Date.now() - t0 > 1500) break;
+      let from = at + 6; if (s[from] === "\r") from++; if (s[from] === "\n") from++;
+      const head = s.slice(Math.max(0, s.lastIndexOf("obj", m.index)), at), len = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(head);
+      let to = len ? from + Number(len[1]) : end;
+      if (to > end || to <= from) to = end;
+      if (!len || to === end) { if (s[to - 1] === "\n") to--; if (s[to - 1] === "\r") to--; }
+      try {
+        const c = pdfCounts(new TextDecoder("latin1").decode(await inflate(bytes.subarray(from, to), "deflate")));
+        tree = Math.max(tree, c.tree); pages += c.pages;
+      } catch (_) {} // şifreli ya da başka süzgeçle sıkıştırılmış: atla
+    }
+  }
+  const lin = /\/Linearized\s[^>]{0,400}?\/N\s+(\d+)/.exec(s.slice(0, 4096));
+  return tree || (lin ? Number(lin[1]) : 0) || pages;
+}
+
+// --- Office dosyaları (zip içindeki XML'lerden metni çıkarır) ---
+const inflateRaw = (data) => inflate(data, "deflate-raw");
 
 export async function readZipEntries(bytes, wanted) {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -124,10 +166,16 @@ export function xmlText(xml) {
   for (const m of xml.matchAll(/<(?:w:t|a:t|t|v|text:p|text:span)(?:\s[^>]*)?>([^<]*)</g)) {
     if (m[1]) parts.push(m[1]);
   }
-  return parts.join(" ").replace(/&(\w+);/g, (_, e) => XML_ENTITIES[e] ?? " ");
+  return unescapeXml(parts.join(" "));
 }
+const unescapeXml = (t) => t.replace(/&(\w+);/g, (_, e) => XML_ENTITIES[e] ?? " ");
+const htmlText = (h) => unescapeXml(h.replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/[ \t]+/g, " "));
+// RTF biçim komutları (\par, \fs24, {\fonttbl …}) modele gitmez
+const rtfText = (r) => r.replace(/\{\\(?:fonttbl|colortbl|stylesheet|info|\*)[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, "").replace(/\\par[d]?\b ?/g, "\n")
+  .replace(/\\u(-?\d+) ?\??/g, (_, c) => String.fromCharCode((Number(c) + 65536) % 65536)).replace(/\\'[0-9a-f]{2}/gi, "ç").replace(/\\[a-z]+-?\d* ?|[{}]/gi, "");
 
-async function officeText(bytes) {
+async function officeText(bytes, name = "") {
+  if (/\.epub$/i.test(name)) return (await readZipEntries(bytes, /\.x?html?$/i)).map((f) => htmlText(f.text)).join("\n");
   const files = await readZipEntries(
     bytes,
     /^(word\/document\.xml|word\/(header|footer|footnotes)\d*\.xml|ppt\/slides\/slide\d+\.xml|xl\/sharedStrings\.xml|xl\/worksheets\/sheet\d+\.xml|content\.xml)$/
@@ -135,15 +183,31 @@ async function officeText(bytes) {
   return files.map((f) => xmlText(f.text)).join("\n");
 }
 
+// Dosyanın başı metne benziyor mu? (sıfır bayt ya da çok sayıda denetim karakteri → ikili)
+async function looksTextual(file) {
+  const b = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+  if ((b[0] === 0xff && b[1] === 0xfe) || (b[0] === 0xfe && b[1] === 0xff)) return true; // UTF-16
+  let odd = 0;
+  for (const c of b) { if (c === 0) return false; if (c < 9 || (c > 13 && c < 32 && c !== 27)) odd++; }
+  if (odd > b.length * 0.01) return false;
+  const s = new TextDecoder().decode(b.subarray(0, Math.max(0, b.length - 3))); // sondaki harf yarım kalmış olabilir
+  return (s.match(/\ufffd/g) || []).length <= s.length * 0.02;
+}
+
+async function textOf(file, name) {
+  const text = await file.slice(0, MAX_TEXT_BYTES).text();
+  return /\.rtf$/i.test(name) ? rtfText(text) : text;
+}
+
 // --- Ana fonksiyon ---
-// Dönüş: { kind, name, low, high, detail, confidence }
+// Dönüş: { kind, name, low, mid?, high, detail, confidence }
 export async function analyzeFile(file, { fallbackTr = 0 } = {}) {
-  const kind = classify(file);
-  const base = { kind, name: file.name || "", size: file.size };
+  const kind = classify(file), name = file.name || "";
+  const base = { kind, name, size: file.size };
   try {
     if (kind === "image") {
-      const sz = await imageSize(file);
-      if (!sz) throw new Error("no image size");
+      const sz = await imageSize(file).catch(() => null);
+      if (!sz) return { ...base, ...IMAGE_UNKNOWN, detail: {}, confidence: "low" };
       return {
         ...base,
         low: imageTokens(sz.w, sz.h, IMAGE_TIERS.standard),
@@ -154,29 +218,30 @@ export async function analyzeFile(file, { fallbackTr = 0 } = {}) {
     }
     if (kind === "pdf") {
       const bytes = new Uint8Array(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
-      let pages = countPdfPages(bytes);
+      let pages = await countPdfPages(bytes);
       let confidence = "medium";
-      if (!pages) { pages = Math.max(1, Math.round(file.size / 60000)); confidence = "low"; }
+      if (!pages) { pages = Math.max(1, Math.min(PDF_MAX_PAGES, Math.round(file.size / 60000))); confidence = "low"; }
       const pt = pdfTokens(pages);
       return { ...base, low: pt.low, high: pt.high, detail: { pages, textOnly: pt.textOnly, tooLarge: pt.tooLarge }, confidence };
     }
     if (kind === "office") {
       const bytes = new Uint8Array(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
-      const text = await officeText(bytes);
+      const text = await officeText(bytes, name);
       const e = estimateTokens(text, { fallbackTr });
       return { ...base, low: e.low, high: Math.ceil(e.high * 1.15), detail: { chars: text.length }, confidence: "medium" };
     }
-    if (kind === "text") {
-      const text = await file.slice(0, MAX_TEXT_BYTES).text();
+    if (kind === "text" || await looksTextual(file)) {
+      const text = await textOf(file, name);
       const e = estimateTokens(text, { fallbackTr });
       const scale = file.size > MAX_TEXT_BYTES ? file.size / MAX_TEXT_BYTES : 1;
-      return { ...base, low: Math.round(e.low * scale), high: Math.round(e.high * scale), detail: { chars: text.length }, confidence: "high" };
+      return { ...base, kind: "text", low: Math.round(e.low * scale), high: Math.round(e.high * scale), detail: { chars: text.length }, confidence: "high" };
     }
+    return { ...base, ...BINARY_FILE, detail: { binary: true }, confidence: "low" };
   } catch (e) {
-    console.debug("[Token Forecast] ek incelenemedi:", file.name, e?.message || e);
+    console.debug("[Token Forecast] ek incelenemedi:", e?.message || e);
   }
-  // Bilinmeyen tür ya da hata: boyuttan kaba tahmin
-  return { ...base, kind: "other", low: Math.round(file.size / 8), high: Math.round(file.size / 2.5), detail: {}, confidence: "low" };
+  // Açılamayan belge (parolalı, bozuk): sıkıştırılmış dosyanın çoğu metin değildir; boyut yalnızca kaba bir üst sınır verir
+  return { ...base, kind: "other", low: Math.max(100, Math.min(2000, Math.round(file.size / 100))), high: Math.max(500, Math.min(50_000, Math.round(file.size / 10))), detail: {}, confidence: "low" };
 }
 
 export function analyzePastedText(text, { fallbackTr = 0 } = {}) {
