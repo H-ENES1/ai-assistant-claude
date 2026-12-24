@@ -1501,7 +1501,10 @@
     "message": "以后再说"
   },
   "welDone": {
-    "message": "设置完成。回到 claude.ai 标签页开始输入吧。"
+    "message": "设置完成。如果 claude.ai 已经打开，请先刷新一次该标签页，然后开始输入。"
+  },
+  "welOpen": {
+    "message": "打开 claude.ai"
   },
   "welLaterNote": {
     "message": "在你同意之前，扩展会保持关闭。你也可以稍后在扩展窗口中同意。"

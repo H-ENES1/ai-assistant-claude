@@ -39,7 +39,7 @@ draw();
 
 (async () => {
   const ext = extCopy();
-  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"] });
+  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--proxy-server=127.0.0.1:9", "--no-sandbox"] });
   let sent = 0, done = 0, convCalls = 0, convFail = 1;
   await ctx.route("https://claude.ai/**", (route) => {
     const u = new URL(route.request().url()), json = (o, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(o) });

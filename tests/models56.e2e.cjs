@@ -13,7 +13,7 @@ const check = (name, ok, info = "") => { n++; if (!ok) fail++; console.log(`${ok
 const page$ = (model, effort) => `<!doctype html><html><head><meta charset="utf-8"><title>Claude</title><style>body{margin:0;background:#faf9f5;font-family:sans-serif}fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:720px;border:1px solid #ccc;border-radius:16px;background:#fff;padding:12px}.ProseMirror{min-height:48px;outline:none}.bar{display:flex;gap:8px;margin-top:8px}</style></head><body><main></main><fieldset><div class="ProseMirror" contenteditable="true" role="textbox"></div><div class="bar"><button type="button">${model}</button><button type="button">${effort}</button><button type="button" id="send">Gönder</button></div></fieldset></body></html>`;
 
 async function run({ ext, org, usage, shots = {} }) {
-  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--lang=tr-TR"] });
+  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"] });
   const errors = []; let cur = ["Opus 5.6", "Orta"];
   await ctx.route("https://claude.ai/**", (route) => {
     const u = new URL(route.request().url()), json = (o) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });

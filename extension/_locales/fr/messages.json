@@ -1501,7 +1501,10 @@
     "message": "Pas maintenant"
   },
   "welDone": {
-    "message": "C’est prêt. Revenez à votre onglet claude.ai et commencez à écrire."
+    "message": "C’est prêt. Si claude.ai est déjà ouvert, rechargez cet onglet une fois, puis commencez à écrire."
+  },
+  "welOpen": {
+    "message": "Ouvrir claude.ai"
   },
   "welLaterNote": {
     "message": "L’extension reste désactivée tant que vous n’avez pas accepté. Vous pourrez le faire plus tard depuis la fenêtre de l’extension."

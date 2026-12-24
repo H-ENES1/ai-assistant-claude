@@ -25,6 +25,9 @@ li::before { content: ""; width: 14px; height: 14px; margin-top: 6px; border-rad
 .actions button.primary:hover { background: var(--fg); color: var(--bg); }
 .result { margin-top: 26px; font-weight: 650; background: var(--soft); border-radius: 24px; padding: 18px 22px; }
 .result.ok { background: var(--accent); color: var(--accent-ink); }
+.result button { margin-top: 16px; min-height: 46px; padding: 8px 24px; font-size: 15px; background: var(--bg); color: var(--fg); }
+.result button:hover:not(:disabled) { background: var(--fg); color: var(--bg); }
+.result.ok :focus-visible { outline-color: var(--accent-ink); }
 @media (max-width: 860px) {
   main { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; height: auto; min-height: 0; border-radius: 0 0 32px 32px; padding-block: 22px 32px; }

@@ -1501,7 +1501,10 @@
     "message": "Non ora"
   },
   "welDone": {
-    "message": "Fatto. Torna alla scheda di claude.ai e inizia a scrivere."
+    "message": "Fatto. Se claude.ai è già aperto, ricarica quella scheda una volta e poi inizia a scrivere."
+  },
+  "welOpen": {
+    "message": "Apri claude.ai"
   },
   "welLaterNote": {
     "message": "L’estensione resta disattivata finché non accetti. Puoi farlo più tardi dalla finestra dell’estensione."

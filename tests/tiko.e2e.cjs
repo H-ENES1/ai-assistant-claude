@@ -62,7 +62,7 @@ const hitsBox = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bott
   const userDataDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tf-tiko-"));
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--lang=tr-TR"]
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"]
   });
   const errors = [], netLog = [];
   ctx.on("request", (r) => netLog.push({ m: r.method(), u: r.url() }));

@@ -74,7 +74,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   const userDataDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tf-"));
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 },
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--lang=tr-TR"]
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"]
   });
   const errors = [];
   const netLog = []; // gizlilik denetimi: tüm istekler (yöntem + adres)

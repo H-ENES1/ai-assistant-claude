@@ -1501,7 +1501,10 @@
     "message": "今はしない"
   },
   "welDone": {
-    "message": "準備完了です。claude.ai のタブに戻って入力を始めてください。"
+    "message": "準備完了です。claude.ai をすでに開いている場合は、そのタブを一度再読み込みしてから入力を始めてください。"
+  },
+  "welOpen": {
+    "message": "claude.ai を開く"
   },
   "welLaterNote": {
     "message": "同意するまで拡張機能はオフのままです。あとで拡張機能のウィンドウから同意することもできます。"

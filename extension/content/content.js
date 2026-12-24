@@ -17,6 +17,9 @@
   const BASE = chrome.runtime.getURL("");
   const alive = () => { try { return !!chrome.runtime?.id; } catch (_) { return false; } };
 
+  // Karşılama sayfası sorar: eklenti bu sekmede çalışıyor mu? (kurulumdan önce açılmış sekmede çalışmaz)
+  chrome.runtime.onMessage.addListener((m, _s, reply) => { if (m?.type === "tab:ping") reply({ ok: true }); return false; });
+
   // Sağ altta duran küçük düğme (onay bekleniyor / eklenti güncellendi, sayfayı yenile)
   function chipButton(id, text, onClick) {
     const host = document.createElement("div");

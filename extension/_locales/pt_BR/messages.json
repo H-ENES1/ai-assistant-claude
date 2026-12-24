@@ -1501,7 +1501,10 @@
     "message": "Agora não"
   },
   "welDone": {
-    "message": "Pronto. Volte para a aba do claude.ai e comece a digitar."
+    "message": "Pronto. Se o claude.ai já estiver aberto, recarregue essa aba uma vez e comece a digitar."
+  },
+  "welOpen": {
+    "message": "Abrir claude.ai"
   },
   "welLaterNote": {
     "message": "A extensão fica desligada até você aceitar. Você pode fazer isso depois pela janela da extensão."

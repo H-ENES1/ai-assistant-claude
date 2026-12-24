@@ -1501,7 +1501,10 @@
     "message": "Şimdi değil"
   },
   "welDone": {
-    "message": "Hazır. claude.ai sekmene dön ve yazmaya başla."
+    "message": "Hazır. claude.ai zaten açıksa o sekmeyi bir kez yenile, sonra yazmaya başla."
+  },
+  "welOpen": {
+    "message": "claude.ai'yi aç"
   },
   "welLaterNote": {
     "message": "Onay verene kadar eklenti kapalı kalır. Bunu daha sonra eklenti penceresinden yapabilirsin."

@@ -1501,7 +1501,10 @@
     "message": "Not now"
   },
   "welDone": {
-    "message": "All set. Go back to your claude.ai tab and start typing."
+    "message": "All set. If claude.ai is already open, reload that tab once, then start typing."
+  },
+  "welOpen": {
+    "message": "Open claude.ai"
   },
   "welLaterNote": {
     "message": "The extension stays off until you agree. You can do this later from the extension window."

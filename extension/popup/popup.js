@@ -9,6 +9,7 @@ import { SUPPORT_URL, CONTRIB_URL, FEEDBACK_URL } from "../lib/config.js";
 import { isConsented } from "../lib/consent.js";
 import { buildContribution, contributionText } from "../lib/contrib.js";
 import { weeklyReport, burnRate, similarLeft } from "../lib/report.js";
+import { morph } from "../lib/morph.js";
 
 const PLAN_NAME = { claude_free: "Free", claude_pro: "Pro", claude_team: "Team", claude_max_5x: "Max 5x", claude_max_20x: "Ultra" };
 
@@ -50,13 +51,22 @@ function staticTexts() {
   $("lblMem").textContent = t("setMemory"); $("memAuto").textContent = t("memAuto"); $("memOn").textContent = t("memOn"); $("memOff").textContent = t("memOff");
   $("testNotif").textContent = t("btnTestNotif");
   $("export").textContent = t("btnExport");
-  $("import").textContent = t("btnImport");
   if (SUPPORT_URL) { $("support").href = SUPPORT_URL; $("support").textContent = t("supportLink"); $("supportRow").hidden = false; }
-  $("resetCal").textContent = t("btnResetCal");
+  confirmTexts();
   $("comTitle").textContent = t("comTitle"); $("comText").textContent = t("comText");
   $("comBuild").textContent = t("comBuild"); $("comCopy").textContent = CONTRIB_URL ? t("comCopy") : t("comCopyOnly");
   if (FEEDBACK_URL) { $("feedback").href = FEEDBACK_URL; $("feedback").textContent = t("feedbackLink"); $("feedbackRow").hidden = false; }
   $("privacy").textContent = t("privacyNote");
+}
+
+// İki basışlık düğmeler (sıfırla, yedeği yükle): düğmenin yazısı her zaman bir sonraki basışın ne yapacağını söyler. Yazı bu
+// durumdan üretilir; sayfa araya giren bir olayla yenilense de "onay bekliyor" durumu ile yazı ayrı düşmez.
+let resetArmed = 0, pendingImport = null;
+function confirmTexts() {
+  $("resetCal").textContent = I.t(resetArmed ? "btnResetConfirm" : "btnResetCal");
+  $("resetCal").classList.toggle("armed", !!resetArmed);
+  $("import").textContent = I.t(pendingImport ? "btnImportConfirm" : "btnImport");
+  $("import").classList.toggle("armed", !!pendingImport);
 }
 
 const levelClass = (p) => (p >= 90 ? "crit" : p >= 75 ? "warn" : "ok");
@@ -95,15 +105,16 @@ function limitRow(w, isBottleneck, label = null, main = false) {
   return el;
 }
 
+let renderSeq = 0;
 async function render() {
-  const d = await data();
-  I = await makeI18n(d.settings.language);
+  const my = ++renderSeq, d = await data(), i18n = await makeI18n(d.settings.language);
+  if (my !== renderSeq) return; // bu arada daha yeni veriyle bir çizim başladı
+  I = i18n;
   staticTexts();
   const { usageMeta } = d;
   // Yalnızca gösterilebilir kullanım: yenilenme zamanı geçmiş pencere ya da bayat veri sayı olarak gösterilmez
   const usage = liveUsage(d.usage, usageMeta);
-  const limits = $("limits");
-  limits.replaceChildren();
+  const limits = document.createElement("section"); // önce yanda kurulur, sonunda yalnızca değişen yerler aktarılır (lib/morph.js)
 
   if (!usage) {
     const p = document.createElement("p"); p.className = "muted";
@@ -159,6 +170,8 @@ async function render() {
     }
   }
 
+  showLimits(limits);
+
   // Kalan limitle yapılabilecekler
   const calib = makeCalib(d.calib);
   const ctx = d.lastContext || {};
@@ -176,7 +189,7 @@ async function render() {
       $("capMineT").textContent = I.t("capMine");
       $("capMineS").textContent = I.t("capMineSub", [String(mine.days), I.pct(mine.per), I.t(mine.window === "weekly" ? "weeklyLimit" : "sessionLimit")]);
     }
-    const list = $("capList"); list.replaceChildren(); list.hidden = plenty;
+    const list = document.createElement("ul"); $("capList").hidden = plenty;
     for (const r of rows) {
       const li = document.createElement("li");
       const n = document.createElement("strong");
@@ -187,6 +200,7 @@ async function render() {
       if (r.count === 0) li.className = "zero";
       list.append(li);
     }
+    morph($("capList"), list);
     $("capSub").textContent = I.t(plenty ? "capPlenty" : "capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
     capSec.hidden = rows.length === 0;
   } else capSec.hidden = true;
@@ -209,7 +223,7 @@ async function render() {
 
   // Ayarlar
   $("lang").value = d.settings.language;
-  d.settings.thresholds.forEach((v, i) => { const el = $(`th${i}`); if (el) el.value = v; });
+  for (let i = 0; i < 3; i++) { const el = $(`th${i}`); if (el !== document.activeElement) el.value = d.settings.thresholds[i] ?? ""; } // yazılmakta olan alana dokunma
   $("notif").checked = !!d.settings.notifications;
   $("panel").checked = !!d.settings.panel;
   $("pillAuto").checked = !!d.settings.pillAuto; $("pillAuto").disabled = !d.settings.panel;
@@ -229,6 +243,24 @@ async function render() {
     meta.textContent = ago < 60000 ? I.t("updatedJustNow") : I.t("updatedAgo", [duration(I.t, ago)]);
     if (usageMeta.error && usageMeta.errorAt > usageMeta.fetchedAt) meta.textContent += " · " + I.t("staleWarning");
   } else meta.textContent = "";
+}
+
+// Nokta alanları ilk açılışta soldan dolar; sonraki değişiklikler eski değerden yenisine geçer (theme.css --u geçişi)
+let limitsShown = false;
+function showLimits(box) {
+  const el = $("limits");
+  if (!limitsShown && box.querySelector(".dots")) {
+    limitsShown = true;
+    const rows = [...box.querySelectorAll(".fd")].map((fd) => [...fd.children].map((x) => [x, x.style.getPropertyValue("--u")]));
+    rows.flat().forEach(([x]) => x.style.setProperty("--u", "0"));
+    morph(el, box);
+    const now = [...el.querySelectorAll(".fd")];
+    void el.offsetWidth; // başlangıç durumu çizime girsin
+    rows.forEach((r, i) => r.forEach(([, u], j) => { const x = now[i]?.children[j]; if (!x) return; x.style.setProperty("--i", String(j)); x.style.setProperty("--u", u); }));
+    return;
+  }
+  box.querySelectorAll(".fd").forEach((fd) => [...fd.children].forEach((x, j) => x.style.setProperty("--i", String(j))));
+  morph(el, box);
 }
 
 const fmtTime = (at) => new Date(at).toLocaleTimeString(I.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -300,13 +332,13 @@ $("openReport").addEventListener("click", () => chrome.runtime.sendMessage({ typ
 $("memory").addEventListener("change", (e) => saveSettings({ memory: e.target.value === "on" ? true : e.target.value === "off" ? false : "auto" }));
 $("testNotif").addEventListener("click", () => chrome.runtime.sendMessage({ type: "notify:test" }));
 $("resetCal").addEventListener("click", async () => {
-  if ($("resetCal").dataset.confirm !== "1") {
-    $("resetCal").dataset.confirm = "1";
-    $("resetCal").textContent = I.t("btnResetConfirm");
-    return;
-  }
+  const armed = resetArmed;
+  clearTimeout(resetArmed);
+  // Onay 6 saniye geçerlidir: sonradan yanlışlıkla basılan düğme öğrenileni silemez
+  resetArmed = armed ? 0 : setTimeout(() => { resetArmed = 0; confirmTexts(); }, 6000);
+  confirmTexts();
+  if (!armed) return;
   await chrome.runtime.sendMessage({ type: "calib:reset" });
-  $("resetCal").dataset.confirm = "";
   render();
 });
 $("export").addEventListener("click", async () => {
@@ -319,12 +351,11 @@ $("export").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 // İçe aktarma: dışa aktarılan yedeği geri yükler (eklentiyi kaldırıp kurunca öğrenilenler kaybolmasın)
-let pendingImport = null;
 const importMsg = (text, ok) => { const p = $("importMsg"); p.hidden = false; p.textContent = text; p.className = "small " + (ok ? "note-ok" : "note-bad"); };
 $("import").addEventListener("click", () => {
   if (pendingImport) {
     chrome.runtime.sendMessage({ type: "data:import", data: pendingImport }, (r) => {
-      pendingImport = null; $("import").textContent = I.t("btnImport");
+      pendingImport = null; confirmTexts();
       importMsg(r?.ok ? I.t("importDone", [String(r.measurements ?? 0)]) : I.t("importBad"), !!r?.ok);
       render();
     });
@@ -343,9 +374,9 @@ $("importFile").addEventListener("change", async (e) => {
     if (!mig || !mig.state) throw new Error("format");
     pendingImport = { calib: j.calib, settings: j.settings || null, recPrefs: j.recPrefs || null, sends: Array.isArray(j.sends) ? j.sends : null, learnPersonal: j.learnPersonal || null, eco: j.eco || null };
     const n = mig.state.stats?.n || 0;
-    $("import").textContent = I.t("btnImportConfirm");
+    confirmTexts();
     importMsg(I.t("importReady", [String(n), j.exportedAt ? new Date(j.exportedAt).toLocaleDateString(I.locale) : "?"]), true);
-  } catch (_) { pendingImport = null; importMsg(I.t("importBad"), false); }
+  } catch (_) { pendingImport = null; confirmTexts(); importMsg(I.t("importBad"), false); }
 });
 
 // Topluluk katkısı: önce göster, sonra kullanıcı isterse kopyala (otomatik gönderim yok)
@@ -377,8 +408,10 @@ $("refresh").addEventListener("click", async (e) => {
 });
 
 chrome.storage.onChanged.addListener((ch, area) => {
-  if (area === "local" && (ch.usage || ch.usageMeta || ch.settings || ch.calib || ch.trace || ch.hookHello || ch.pageHealth || ch.sends)) render();
+  if (area === "local" && (ch.usage || ch.usageMeta || ch.settings || ch.calib || ch.tier || ch.trace || ch.hookHello || ch.pageHealth || ch.sends)) render();
 });
+// Sayfa açık kalırsa "2 sa 10 dk sonra", "az önce güncellendi" gibi yazılar eskimesin
+setInterval(() => { if (!document.hidden) render(); }, 30_000);
 
 async function renderConsent() {
   const { consent } = await store.get("consent");

@@ -25,6 +25,8 @@ button.icon:hover:not(:disabled) { background: var(--on); color: var(--blk); }
 .limit.minor { margin-top: 20px; }
 .limit.minor .fd { margin-top: 9px; }
 .limit.minor .fd .dots { --n: 50; aspect-ratio: 50 / 1; }
+/* Satırlar sırayla dolar: limit tek bir sıra gibi, soldan sağa ve yukarıdan aşağı */
+.fd .dots { transition-duration: .3s; transition-delay: calc(var(--i, 0) * .09s); }
 .limit p { margin-top: 9px; }
 .limit .note { font-weight: 650; margin-top: 4px; }
 .limit .burn { margin-top: 4px; }
@@ -86,7 +88,8 @@ details h2 { font-size: 13px; margin-top: 18px; }
 #viewNote { margin: 0 0 8px; } #privacy { margin-top: 16px; }
 details button { background: var(--soft-h); }
 details button.danger { color: var(--bad); }
-details button.danger:hover { background: var(--red); color: var(--ink); }
+details button.danger:hover, details button.armed { background: var(--red); color: var(--ink); }
+#import.armed { background: var(--accent); color: var(--accent-ink); }
 @media (forced-colors: active) { .check input { appearance: auto; -webkit-appearance: auto; } .check input::before { content: none; } }
 footer { padding: 10px 20px 20px; }
 

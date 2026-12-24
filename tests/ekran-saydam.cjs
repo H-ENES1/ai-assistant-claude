@@ -115,7 +115,7 @@ async function seed(sw, lang) {
     const userDataDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tfs-"));
     const ctx = await chromium.launchPersistentContext(userDataDir, {
       channel: "chromium", headless: true, locale: lang === "tr" ? "tr-TR" : "en-US", viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2,
-      args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, `--lang=${lang === "tr" ? "tr-TR" : "en-US"}`]
+      args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9", `--lang=${lang === "tr" ? "tr-TR" : "en-US"}`]
     });
     state.usage5h = 64; state.usage7d = 17;
   await ctx.route("https://claude.ai/**", async (route) => {

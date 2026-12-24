@@ -1501,7 +1501,10 @@
     "message": "Ahora no"
   },
   "welDone": {
-    "message": "Listo. Vuelve a tu pestaña de claude.ai y empieza a escribir."
+    "message": "Listo. Si claude.ai ya está abierto, recarga esa pestaña una vez y empieza a escribir."
+  },
+  "welOpen": {
+    "message": "Abrir claude.ai"
   },
   "welLaterNote": {
     "message": "La extensión permanece desactivada hasta que aceptes. Puedes hacerlo más tarde desde la ventana de la extensión."
