@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Uçtan uca test: eklentiyi Chromium'a yükler, claude.ai'yi taklit eden sahte bir sayfa ve
-// sahte API ile çalıştırır. Çalıştır: node e2e.cjs
+// Mağaza ve tanıtım için saydam zeminli gerçek ekranlar (sahte claude.ai) → site/ekran/{tr,en}/*.png.
+// Çalıştır: node tests/ekran-saydam.cjs && python3 tools/webp.py && node tools/store-images/render.cjs
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ||= "1"; // yoksa arka plan servisinin istekleri sahte sunucuya gitmez
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 const zlib = require("zlib");
 
-const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya: görüntüler olağan sayıları gösterir
+const EXT = require("./ext-copy.cjs").offPeak(); // kampanyasız, yoğun saatsiz kopya: görüntüler her saatte aynı, olağan sayıları gösterir
 const OUT = path.resolve(__dirname, "shots");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";
@@ -183,7 +183,8 @@ async function seed(sw, lang) {
     await type(tx.trap); await click(".pill"); await page.waitForTimeout(600); await vis(".banner", false);
     await page.screenshot({ path: path.join(dir, "kart.png"), clip: await box([".card", ".pill"], 64), omitBackground: true });
     await sw.evaluate(() => chrome.storage.local.get("usage").then(({ usage }) => { usage.fiveHour.pct = 99; return chrome.storage.local.set({ usage }); }));
-    await click(".pill"); await page.evaluate(() => { const b = [...document.querySelectorAll("fieldset button")]; b[0].textContent = "Opus 5.6"; });
+    // "Sığmayacaksa baştan söyler" görseli: kalan %1'e gerçekten sığmayan bir iş (Opus, Maksimum effort)
+    await click(".pill"); await page.evaluate((m) => { const b = [...document.querySelectorAll("fieldset button")]; b[0].textContent = "Opus 5.6"; b[1].textContent = m; }, tx.eff.max);
     await type(lang === "tr" ? "Hidrojen atomu için radyal dalga fonksiyonlarını adım adım türet ve Laguerre polinomlarıyla ilişkisini kanıtla." : "Derive the radial wave functions of the hydrogen atom step by step and prove their relation to the Laguerre polynomials.");
     await page.waitForTimeout(700); await click(".pill"); await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(dir, "uyari.png"), clip: await box([".card", ".pill"], 64), omitBackground: true });

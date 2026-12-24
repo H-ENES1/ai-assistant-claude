@@ -4,7 +4,7 @@ Token Forecast mostra, accanto alla casella di messaggio di claude.ai, quanto de
 
 PRIMA DELL’INVIO
 • Avvisa se non ci sta: quale limite finisce per primo e quando si azzera. Aspetta, dividi il lavoro o apri una nuova chat; niente si interrompe a metà.
-• Cosa ci sta in ciò che resta: quante domande brevi, spiegazioni, correzioni di codice o riassunti di documenti.
+• Cosa ci sta in ciò che resta: circa quanti altri messaggi come gli ultimi, e quante domande brevi, spiegazioni, correzioni di codice o riassunti di documenti.
 • Stima con un intervallo all’80%, basata sul prompt, sugli allegati (immagini, PDF, Word, Excel, testo), sulla cronologia della chat, sul modello, sullo sforzo e sullo stato della cache.
 • Suggerimento di modello motivato: quale modello basta, su cosa si basa e quanto risparmieresti. Se non è sicura, non suggerisce mai un modello più leggero.
 • Suggerimento di sforzo da Basso a Massimo, con il risparmio quando la tua impostazione è più alta del necessario.
@@ -12,7 +12,7 @@ PRIMA DELL’INVIO
 • Ripartizione del costo, conto alla rovescia della cache e delle ore di punta.
 
 MENTRE LAVORI
-• «Con questo ritmo, quando si esaurisce?» per il tuo limite di 5 ore.
+• «Con questo ritmo, quando si esaurisce?» per il tuo limite di 5 ore, con una notifica se manca meno di un'ora.
 • Prompt di riassunto di passaggio per le chat lunghe.
 • Notifiche di soglia (50/75/90%), di azzeramento del limite e badge nella barra degli strumenti.
 

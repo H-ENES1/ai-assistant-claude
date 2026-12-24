@@ -138,6 +138,8 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     await p.goto(srv.base); await p.waitForTimeout(800);
     const h = await p.evaluate(() => { const e = document.getElementById("langHint"); return { hidden: e.hidden, txt: e.innerText, href: document.getElementById("lhA").getAttribute("href"), lang: e.lang, top: e.getBoundingClientRect().top }; });
     ok("şerit: tarayıcı İngilizce, sayfa Türkçe → altta İngilizce öneri, yönlendirme yok", !h.hidden && /available in English/.test(h.txt) && h.href === "en/" && h.lang === "en" && h.top > 400 && p.url() === srv.base, JSON.stringify(h));
+    const see = () => p.evaluate(() => { const e = document.getElementById("langHint"), r = e.getBoundingClientRect(); return getComputedStyle(e).visibility === "visible" && r.top < innerHeight; }), v0 = await see(); await p.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" })); await p.waitForTimeout(900); const v1 = await see(); await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(900);
+    ok("şerit: kaydırınca çekiliyor (sahnenin altını örtmüyor), başa dönünce geri geliyor", v0 && !v1 && (await see()), `${v0}, ${v1}`);
     await p.click("#lhX");
     await p.reload(); await p.waitForTimeout(500);
     ok("şerit: kapatınca bir daha çıkmıyor", await p.evaluate(() => document.getElementById("langHint").hidden));
@@ -189,8 +191,10 @@ const file = (l) => path.join(DOCS, l === "tr" ? "index.html" : l + "/index.html
     await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(700);
     // ekran kartı bağlamı düşerse başlık boş kalmaz
     await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(500);
-    const col1 = () => p.evaluate(() => getComputedStyle(document.getElementById("h1")).color); await p.evaluate(() => { window.__lc = document.getElementById("dots").getContext("webgl")?.getExtension("WEBGL_lose_context"); window.__lc?.loseContext(); }); await p.waitForTimeout(900); const k1 = await col1(); await p.evaluate(() => window.__lc?.restoreContext()); await p.waitForTimeout(1200); const k2 = await col1(), kd = await p.evaluate(() => { const { P } = window.__dots; let n = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 1.5) n++; return n; });
+    const col1 = () => p.evaluate(() => getComputedStyle(document.getElementById("h1")).color); await p.evaluate(() => { window.__lc = document.getElementById("dots").getContext("webgl")?.getExtension("WEBGL_lose_context"); window.__lc?.loseContext(); }); await p.waitForTimeout(900); const k1 = await col1();
+    await at("hafta", 1.1, 500); const kt = await p.evaluate(() => { const e = document.querySelector("#hafta h2"), s = document.getElementById("hafta"); return { o: getComputedStyle(e).opacity, bg: getComputedStyle(s).backgroundColor, on: document.documentElement.classList.contains("anim") }; }); await p.evaluate(() => scrollTo({ top: 0, behavior: "instant" })); await p.waitForTimeout(200); await p.evaluate(() => window.__lc?.restoreContext()); await p.waitForTimeout(1200); const k2 = await col1(), kd = await p.evaluate(() => { const { P } = window.__dots; let n = 0; for (let i = 0; i < P.length / 3; i++) if (P[i * 3 + 2] > 1.5) n++; return n; });
     ok("ekran kartı bağlamı düşünce başlık yazı olarak görünüyor, gelince noktalara dönüyor", k1 === "rgb(13, 14, 22)" && k2 === "rgba(0, 0, 0, 0)" && kd > 1200, `${k1} → ${k2}`);
+    ok("ekran kartı bağlamı yokken öbür sahneler de okunuyor (kendi renginde, soluk değil)", kt.o === "1" && kt.bg === "rgb(255, 255, 255)" && !kt.on, JSON.stringify(kt));
     await ctx.close();
     // telefonda uzun sahne: noktalar yazıyla birlikte, gecikmeden kayar; üst satır tuvali kırpmaz (Chrome tam örtücü öğenin altındaki WebGL tuvalini yanlış uçtan kırpıyor)
     const c2 = await b.newContext({ viewport: { width: 360, height: 640 }, locale: "tr-TR", isMobile: true, hasTouch: true }), q = await c2.newPage(); watch(q, "hareket-tel"); await q.goto(srv.base); await q.waitForTimeout(1500);

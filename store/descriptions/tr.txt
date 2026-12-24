@@ -4,7 +4,7 @@ Token Tahmini, claude.ai mesaj kutusunun hemen yanında, yazdığın mesajın 5 
 
 GÖNDERMEDEN ÖNCE
 • Sığmayacaksa önceden uyarır: hangi limitin önce dolacağını ve ne zaman yenileneceğini söyler. Bekle, işi böl ya da yeni sohbete geç; iş yarıda kalmaz.
-• Kalan limitinle ne yapabilirsin: kaç kısa soru, açıklama, kod düzeltmesi ya da belge özeti sığar.
+• Kalan limitinle ne yapabilirsin: son mesajların gibi yaklaşık kaç mesaj daha gönderebileceğin ve kaç kısa soru, açıklama, kod düzeltmesi ya da belge özeti sığdığı.
 • %80 aralıklı tahmin: istem, ekler (görsel, PDF, Word, Excel, metin), sohbet geçmişi, model, effort ve önbellek durumuna göre.
 • Gerekçeli model önerisi: hangi modelin yettiği, neye baktığı ve ne kadar kazandıracağı. Emin değilse hafif model önermez.
 • Düşükten Maksimuma effort önerisi; ayarın gerekenden yüksekse kazancı.
@@ -12,7 +12,7 @@ GÖNDERMEDEN ÖNCE
 • Maliyet dökümü, önbellek ve yoğun saat geri sayımı.
 
 ÇALIŞIRKEN
-• 5 saatlik limit için "bu hızla ne zaman dolar?".
+• 5 saatlik limit için "bu hızla ne zaman dolar?"; bir saatten az kaldıysa saatiyle birlikte bildirim.
 • Uzun sohbetler için devir özeti istemi.
 • %50/75/90 eşik bildirimleri, "limit yenilendi" bildirimi ve araç çubuğu rozeti.
 

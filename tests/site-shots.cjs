@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Uçtan uca test: eklentiyi Chromium'a yükler, claude.ai'yi taklit eden sahte bir sayfa ve
-// sahte API ile çalıştırır. Çalıştır: node e2e.cjs
+// Sitenin ekran görüntüleri: eklentiyi Chromium'a yükler, claude.ai'yi taklit eden sahte sayfada çalıştırır ve
+// gerçek ekranlarını çeker → site/img/{tr,en}/*.png. Çalıştır: node tests/site-shots.cjs
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS ||= "1"; // yoksa arka plan servisinin istekleri sahte sunucuya gitmez
 const { chromium } = require("playwright");
 const path = require("path");
 const fs = require("fs");
 const zlib = require("zlib");
 
-const EXT = require("./ext-copy.cjs")(); // kampanyasız kopya: görüntüler olağan sayıları gösterir
+const EXT = require("./ext-copy.cjs").offPeak(); // kampanyasız, yoğun saatsiz kopya: görüntüler her saatte aynı, olağan sayıları gösterir
 const OUT = path.resolve(__dirname, "shots");
 fs.mkdirSync(OUT, { recursive: true });
 const CONV = "0b1c2d3e-0000-4000-8000-123456789abc";

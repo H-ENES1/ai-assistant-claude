@@ -43,6 +43,7 @@ A free browser extension for [claude.ai](https://claude.ai) that predicts how mu
 - **After an update**, an open claude.ai tab shows a small "reload the page" note instead of an old pill with stale numbers.
 - **Safer reset.** One click in the window could erase what the extension had learned without a visible question. It now asks first.
 - **Smoother everywhere.** The pill, card, suggestion, window and report move from one value to the next instead of jumping, and an open list or a half-typed setting is no longer lost when numbers refresh. If you have turned animations off in your system, nothing moves.
+- **The Firefox preview** was tested in real Firefox for the first time. Two bugs are fixed: Word, Excel and compressed PDF files could not be read, and after an update the old pill stayed frozen next to the new one.
 - What it has learned is kept: old measurements are converted to the new unit and the originals are stored too.
 
 ## What's new in 0.16.0
@@ -191,7 +192,7 @@ If you prefer, download the zip from [Releases](https://github.com/H-ENES1/ai-as
 
 ### Firefox (preview)
 
-A Firefox build (Firefox 128+) is in the repository but not yet on addons.mozilla.org and not yet tested on real claude.ai in Firefox. To try it: `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `dist/firefox/unpacked/manifest.json`.
+A Firefox build (Firefox 128+) is in the repository but not yet on addons.mozilla.org. It passes 19 checks in real Firefox 162 on a fake claude.ai page (`npm run e2e:firefox`: install, consent, forecast, attachments, measurement, update, network); it hasn't been tried with a real account yet. To try it: `npm run build:firefox`, then `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → `dist/firefox/unpacked/manifest.json`.
 
 **Updating without losing what it learned:** before removing the old version, open the extension window → Settings → **Export my data**; after installing the new one, use **Import my data**.
 

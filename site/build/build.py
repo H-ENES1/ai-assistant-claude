@@ -137,7 +137,7 @@ i0 = src.index(s_open)
 i1 = src.rindex('</script>')
 body_src = src[src.index('</style>') + len('</style>'):i0]
 head_src = src[:src.index('</style>') + len('</style>')]
-head_src = re.sub(r'<title>.*?</title>\n|<meta name="claude:viewport-fit-sides"[^>]*>\n|<meta name="description"[^>]*>\n', '', head_src)
+head_src = re.sub(r'<title>.*?</title>\n|<meta name="claude:viewport-fit-sides"[^>]*>\n|<meta name="claude:search"[^>]*>\n|<meta name="description"[^>]*>\n', '', head_src)
 main = src[i0 + len(s_open):i1]
 for k, v in (('/*MSGS*/', 'TFD.msg'), ('/*TEXT*/', 'TFD.tx'), ('/*SIM*/', SIM), ('/*ASSETS*/null', 'null')):
     assert k in main, k
@@ -202,7 +202,9 @@ HINT_JS = ('(function(){var P=%s,H=%s;var el=document.getElementById("langHint")
            'if(!w||w===P)return;var h=H[w],a=document.getElementById("lhA"),x=document.getElementById("lhX");'
            'el.lang=h.l;document.getElementById("lhT").textContent=h.a;a.textContent=h.g;a.href=h.u;x.setAttribute("aria-label",h.c);x.title=h.c;el.hidden=false;'
            'a.addEventListener("click",function(){try{localStorage.setItem("tf-lang",w);}catch(e){}});'
-           'x.addEventListener("click",function(){el.hidden=true;try{localStorage.setItem("tf-hint-off","1");}catch(e){}});})();')
+           'x.addEventListener("click",function(){el.hidden=true;try{localStorage.setItem("tf-hint-off","1");}catch(e){}});'
+           # sahnelerin altını örtmesin: kaydırınca çekilir, sayfanın başına dönünce geri gelir
+           'var r=0,go=function(){r=0;el.classList.toggle("away",scrollY>innerHeight*.4);};addEventListener("scroll",function(){if(!r)r=requestAnimationFrame(go);},{passive:true});go();})();')
 
 
 # Sayfa sonu: dil seçici app.js'i beklemeden çalışır. app.js, tarayıcı ilk içerikli boyamayı bildirdikten sonra yüklenir

@@ -4,7 +4,7 @@ Token Forecast zeigt direkt neben dem Nachrichtenfeld von claude.ai, wie viel de
 
 VOR DEM SENDEN
 • Warnt, wenn es nicht passt: welches Limit zuerst voll ist und wann es zurückgesetzt wird. Warten, Aufgabe teilen oder neuer Chat; nichts bricht mittendrin ab.
-• Was noch ins Restlimit passt: wie viele kurze Fragen, Erklärungen, Code-Korrekturen oder Dokumentzusammenfassungen.
+• Was noch ins Restlimit passt: ungefähr wie viele weitere Nachrichten wie deine letzten und wie viele kurze Fragen, Erklärungen, Code-Korrekturen oder Dokumentzusammenfassungen.
 • Prognose mit 80-%-Bereich, basierend auf deinem Prompt, Anhängen (Bilder, PDF, Word, Excel, Text), Chatverlauf, Modell, Aufwand und Cache-Zustand.
 • Begründete Modellempfehlung: welches Modell ausreicht, worauf sie sich stützt und wie viel du sparst. Ist sie sich nicht sicher, empfiehlt sie nie ein leichteres Modell.
 • Aufwandsempfehlung von Niedrig bis Maximal, mit der Ersparnis, wenn deine Einstellung höher als nötig ist.
@@ -12,7 +12,7 @@ VOR DEM SENDEN
 • Kostenaufschlüsselung, Cache-Countdown und Countdown für Stoßzeiten.
 
 WÄHREND DER ARBEIT
-• „Wann ist das Limit bei diesem Tempo aufgebraucht?“ für dein 5-Stunden-Limit.
+• „Wann ist das Limit bei diesem Tempo aufgebraucht?“ für dein 5-Stunden-Limit, mit Benachrichtigung, wenn es weniger als eine Stunde dauert.
 • Übergabe-Prompt für lange Chats.
 • Benachrichtigungen bei Schwellen (50/75/90 %), bei Limit-Zurücksetzung und ein Symbolleisten-Badge.
 

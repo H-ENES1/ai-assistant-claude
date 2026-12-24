@@ -373,7 +373,7 @@ let relayQ = new Set(), DOTS = null;
 function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
 
 (function () {
-  const cv = $("dots"), root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
+  let cv = $("dots"); const root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
   SC = secs.map((el, n) => { const bg = el.style.getPropertyValue("--bg"), fg = el.style.getPropertyValue("--fg"); return { el, n, k: el.dataset.k, bg, fg, rgb: hex(bg), pin: el.querySelector(".pin"), fig: el.querySelector(".fig"), L: new Lay(), top: 0, oy: 0, at: -1 }; });
   const THK = SC.findIndex((x) => x.k === "thk");
 
@@ -386,17 +386,18 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   const WF = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec3 r;uniform vec4 f;uniform vec4 k;float m(vec2 p,vec2 q){return clamp((f.z-distance(q,f.xy))/f.w,0.,1.)*k.w*.74-distance(p,q);}void main(){vec2 p=vec2(gl_FragCoord.x,r.y*r.z-gl_FragCoord.y)/r.z,o=(floor(p/k.w-.5)+.5)*k.w;float a=max(max(m(p,o),m(p,o+vec2(k.w,0.))),max(m(p,o+vec2(0.,k.w)),m(p,o+k.ww)));a=clamp(a*r.z+.5,0.,1.);gl_FragColor=vec4(k.rgb*a,a);}";
   function glInit() {
     const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    const pr = (v, f) => { const o = gl.createProgram(); gl.attachShader(o, sh(gl.VERTEX_SHADER, v)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(o, 0, "p"); if (v === VS) gl.bindAttribLocation(o, 1, "c"); gl.linkProgram(o); return { o, u: (n) => gl.getUniformLocation(o, n) }; };
+    const pr = (v, f) => { const o = gl.createProgram(); gl.attachShader(o, sh(gl.VERTEX_SHADER, v)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(o, 0, "p"); if (v === VS) gl.bindAttribLocation(o, 1, "c"); gl.linkProgram(o); if (!gl.getProgramParameter(o, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("gölgelendirici"); return { o, u: (n) => gl.getUniformLocation(o, n) }; };
     const buf = (d, use) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use); return b; };
     G = { D: pr(VS, FS), W: pr(WV, WF), P: buf(N * 12, gl.DYNAMIC_DRAW), C: buf(N * 16, gl.DYNAMIC_DRAW), Q: buf(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW) };
     G.Dr = G.D.u("r"); G.Wr = G.W.u("r"); G.Wf = G.W.u("f"); G.Wk = G.W.u("k");
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(0);
   }
-  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) glInit(); } catch (_) { gl = null; }
+  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) glInit(); } catch (_) { gl = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; } // bir kez WebGL istenen tuval 2B vermez: yenisi konur
   if (!gl) g2 = cv.getContext("2d");
-  // Ekran kartı bağlamı düşerse (telefonda arka planda olur) başlık boş kalmasın: yazının kendisi görünür, bağlam gelince noktalar döner
-  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ready = false; cancelAnimationFrame(raf); raf = 0; root.classList.remove("dotsOn"); });
-  cv.addEventListener("webglcontextrestored", () => { glInit(); measure(); root.classList.add("dotsOn"); wake(); });
+  // Ekran kartı bağlamı düşerse (telefonda arka planda olur) sayfa boş kalmasın: geçişler kapanır, yazılar ve sahne renkleri JS'siz sayfadaki gibi görünür; bağlam gelince noktalar döner
+  let lost = false;
+  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; J = null; root.classList.remove("dotsOn", "anim"); wake(); });
+  cv.addEventListener("webglcontextrestored", () => { lost = false; glInit(); start(); });
 
   const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
   let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false, cam = 0, J = null, W0 = null;
@@ -437,7 +438,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     const y = scrollY, d = (y - py) / H; py = y; let b = 0; for (let i = 1; i < SC.length; i++) if (y >= SC[i].top - H) b = i;
     const p = b ? (y - (SC[b].top - H)) / H : 1; if (!auto || J || p >= 1 || p <= 0 || Math.abs(d) > 0.7) { lead = 0; idle = 0; return; }
     if (d) { idle = 0; way = d; } else idle += dt;
-    if (idle > 0.32) lead = clamp(p + lead + (p >= 0.5 ? dt : -dt) * 1.5, 0, 1) - p;
+    if (idle > 0.4) lead = clamp(p + lead + (p >= 0.5 ? dt : -dt) * 1.5, 0, 1) - p;
     else if (lead * way > 0) lead = way > 0 ? Math.max(0, lead - d) : Math.min(0, lead - d);
     else if (Math.abs(lead *= Math.exp(-dt * 11)) < 0.002) lead = 0;
   }
@@ -464,7 +465,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016), still = calm.matches; lastT = now; tm += dt;
     if (relayQ.size) { for (const s of SC) if (relayQ.has(s.k)) s.dirty = true; relayQ.clear(); lazy(); }
     if (J) { J.t += dt / J.d; if (!J.moved && J.t > 0.46) { J.moved = true; scrollTo({ top: J.b.top + 2, behavior: "instant" }); } if (J.t >= 1) J = null; }
-    if (still) { themeStill(); drawStill(); return; }
+    if (still || lost) { themeStill(); if (!lost) drawStill(); return; }
     settle(dt); const q = pose(), { A, B, same, LA } = q, LB = B.L; if (!J) need(A); need(B); theme(q);
     if (cover && !J) { for (const s of SC) s.at = -1; return; }
     for (const s of SC) {
@@ -537,7 +538,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   const wake = () => { if (ready && !raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } };
   function start() {
     cur = -1; J = null; const still = calm.matches; root.classList.toggle("calm", still); root.classList.toggle("anim", !still);
-    if (still) { for (const s of SC) { s.v = null; s.pin.style.removeProperty("--v"); s.pin.style.removeProperty("--dir"); } for (const x of [brand, hdr, rail]) x._s = ""; wipe.style.clipPath = ""; }
+    if (still) { for (const s of SC) { s.v = null; s.pin.style.removeProperty("--v"); s.pin.style.removeProperty("--dir"); } wipe.style.clipPath = ""; } for (const x of [brand, hdr, rail]) x._s = "";
     measure(); const q = pose(); need(q.B); const L = q.B.L;
     // Yazı göz kırpmadan noktaya dönüşür: noktalar harflerin tam üstünde, tam boyda başlar; ardından soldan sağa bir dalga geçer
     for (let i = 0; i < N; i++) { P[i * 3] = L.X[i]; P[i * 3 + 1] = L.Y[i]; P[i * 3 + 2] = L.S[i]; } C.set(L.C); V.fill(0); born = 0;
@@ -578,7 +579,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const id = a.getAttribute("href").slice(1); if (!jump(id)) return;
-    e.preventDefault(); history.pushState(null, "", "#" + id); const el = $(id); el.tabIndex = -1; el.focus({ preventScroll: true });
+    e.preventDefault(); try { history.pushState(null, "", "#" + id); } catch (_) {} const el = $(id); el.tabIndex = -1; el.focus({ preventScroll: true });
   });
   DOTS.start = () => { const f = getComputedStyle($("h1")), go = () => { try { start(); } catch (e) { root.classList.remove("dotsOn", "anim"); throw e; } }; Promise.race([document.fonts.load(`${f.fontWeight} 60px Unbounded`, $("h1").textContent), new Promise((r) => setTimeout(r, 2500))]).then(go, go); };
 })();

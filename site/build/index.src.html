@@ -1,4 +1,5 @@
 <title>Token Tahmini</title>
+<meta name="claude:search" content="Token Tahmini (Token Forecast) tarayıcı eklentisinin tanıtım sitesi: kaydırdıkça başlık, grafik, zil, su küpü ve Tiko'ya dönüşen tek bir nokta bulutu. Claude limitinden ne kadar gideceğini mesaj göndermeden önce söyleyen eklentiyi anlatır; içinde çalışan bir tahmin denemesi, özellikler ve sık sorulan sorular var. 10 dil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <style>
@@ -9,16 +10,18 @@
 @view-transition { navigation: auto; }
 :root { --ba: #ffffff; --red: #ff4b2b; --blue: #1d4dff; --yel: #ffd02f; --ink: #0d0e16;
   --bg: #ffffff; --fg: #0d0e16;
-  --h: "Unbounded", "Unbounded fb", system-ui, sans-serif; --t: "Onest", "Segoe UI", system-ui, sans-serif; --pad: clamp(20px, 4.4vw, 76px); color-scheme: light; }
+  --h: "Unbounded", "Unbounded fb", system-ui, sans-serif; --t: "Onest", "Segoe UI", system-ui, sans-serif; --pad: max(clamp(20px, 4.4vw, 76px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); color-scheme: light; }
 @font-face { font-family: "Unbounded fb"; src: local("Arial Black"), local("Arial Bold"), local("Arial"); size-adjust: 116%; }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html { background: var(--ba); -webkit-text-size-adjust: 100%; }
-p, li, .chip, output, .ad { text-wrap: pretty; }
+p, li, .chip, output, .ad { text-wrap: balance; text-wrap: pretty; } /* Firefox pretty bilmiyor: satır sonunda tek kelime kalmasın diye orada balance */
 body { color: var(--fg); font: 400 18px/1.55 var(--t); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 [hidden] { display: none !important; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 button, select, textarea, input { font: inherit; color: inherit; }
+/* Ok da kendi çizimimiz: Safari'nin motoru tarayıcının kutusunu saydam yapmıyor, koyu sahnede beyaz kutuda beyaz yazı kalıyordu */
+select { -webkit-appearance: none; appearance: none; padding: 0 24px 0 4px; background: linear-gradient(45deg, #0000 calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)) calc(100% - 11px) 54%/6px 6px no-repeat, linear-gradient(-45deg, #0000 calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)) calc(100% - 6px) 54%/6px 6px no-repeat; }
 button { cursor: pointer; }
 ul, ol { padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -28,9 +31,11 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #wipe { position: fixed; inset: 0; z-index: 0; pointer-events: none; clip-path: circle(0); }
 #dots { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-.langhint { position: fixed; z-index: 12; bottom: 18px; left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: #fff; font-size: 15px; padding: 6px 10px 6px 24px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
+.langhint { position: fixed; z-index: 12; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: #fff; font-size: 15px; padding: 6px 10px 6px 24px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
 @media (prefers-reduced-motion: no-preference) { .langhint { animation: hintIn .6s .5s cubic-bezier(.2, 1.3, .4, 1) backwards; } @keyframes hintIn { from { translate: -50% calc(100% + 30px); } }
   #bas .cue span:first-child { padding-inline-start: 22px; position: relative; } #bas .cue span:first-child::before { content: ""; position: absolute; left: 2px; top: .42em; width: 9px; height: 9px; border-radius: 9px; background: var(--red); animation: cue 1.9s cubic-bezier(.5, 0, .6, 1) infinite; } @keyframes cue { 0% { translate: 0 -7px; scale: 0; } 25% { translate: 0 -7px; scale: 1; } 70% { translate: 0 9px; scale: 1; } 90%, 100% { translate: 0 9px; scale: 0; } } }
+.langhint.away { translate: -50% calc(100% + 30px); visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .langhint { transition: translate .5s cubic-bezier(.2, 1.3, .4, 1), visibility 0s; } .langhint.away { transition: translate .35s cubic-bezier(.5, 0, .8, .4), visibility 0s .35s; } }
 .langhint .wrap { display: flex; gap: 14px; justify-content: center; align-items: center; }
 .langhint button { border: 0; background: none; min-width: 32px; min-height: 32px; }
 
@@ -46,12 +51,12 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .top a:not(.brand, .pill) { text-decoration: none; font-weight: 550; font-size: 1rem; }
 .top a:not(.brand, .pill):hover { text-decoration: underline; }
 .top .pill { min-height: 42px; padding: 4px 20px; font-size: .98rem; }
-#langSel { border: 0; background: transparent; min-height: 42px; border-radius: 99px; font-size: .98rem; font-weight: 550; max-width: 118px; }
+#langSel { border: 0; min-height: 42px; border-radius: 99px; font-size: .98rem; font-weight: 550; max-width: 118px; }
 #langSel option { color: #0d0e16; background: #fff; }
 .top.over, .top.over .brand { --fg: #0d0e16 !important; --bg: #fff !important; --tk: #1d4dff !important; }
 .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; opacity: 0; transition: opacity .2s; }
 .top.over::before { opacity: .94; }
-.rail { position: fixed; z-index: 9; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 2px; transition: opacity .3s; }
+.rail { position: fixed; z-index: 9; right: max(14px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: grid; gap: 2px; transition: opacity .3s; }
 .rail a { display: grid; place-items: center; width: 28px; height: 28px; position: relative; }
 .rail a i { width: 8px; height: 8px; border-radius: 99px; background: var(--fg); opacity: .32; transition: height .35s cubic-bezier(.2, 1.4, .4, 1), opacity .2s; }
 .rail a[aria-current] i { height: 24px; opacity: 1; }
@@ -108,10 +113,12 @@ input[type=range]:active { cursor: grabbing; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, currentColor var(--at, 50%), color-mix(in srgb, currentColor 22%, transparent) var(--at, 50%)); }
 input[type=range]::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, currentColor var(--at, 50%), color-mix(in srgb, currentColor 22%, transparent) var(--at, 50%)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 99px; background: var(--red); border: 0; transition: scale .3s cubic-bezier(.2, 1.8, .4, 1); }
-input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 99px; background: var(--red); border: 0; }
+input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 99px; background: var(--red); border: 0; transition: scale .3s cubic-bezier(.2, 1.8, .4, 1); }
 input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
+input[type=range]:hover::-moz-range-thumb { scale: 1.18; }
 /* henüz dokunulmamış kaydırıcı, sahnesi gelince üç kez halka yayar: oynatılabildiği görünsün */
 .anim .on input[type=range]:not(.t)::-webkit-slider-thumb { animation: ping 1.7s 1s 3; }
+.anim .on input[type=range]:not(.t)::-moz-range-thumb { animation: ping 1.7s 1s 3; }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 17px color-mix(in srgb, var(--red) 0%, transparent); } }
 
 #bas h1 { font-size: min(calc((100vw - 2 * var(--pad)) * var(--k, .1)), 27vh); line-height: 1.02; white-space: nowrap; margin-inline-start: -.04em; }
@@ -134,7 +141,7 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 .chip { transition: background .18s, color .18s; border: 0; border-radius: 99px; min-height: 38px; padding: 4px 16px; background: rgba(13,14,22,.08); font-weight: 550; font-size: .98rem; text-align: start; }
 .chip:hover { background: rgba(13,14,22,.16); } .chip[aria-pressed=true], .chip[aria-selected=true] { background: var(--fg); color: var(--bg); }
 .sel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin-top: 16px; }
-.sel label { font-size: .92rem; } .sel select { display: block; width: 100%; min-height: 38px; border: 0; border-bottom: 2px solid currentColor; background: none; font-weight: 600; font-size: 1.02rem; text-overflow: ellipsis; border-radius: 0; }
+.sel label { font-size: .92rem; } .sel select { display: block; width: 100%; min-height: 38px; border: 0; border-bottom: 2px solid currentColor; font-weight: 600; font-size: 1.02rem; text-overflow: ellipsis; border-radius: 0; }
 #dene .rg { margin-top: 14px; max-width: none; }
 .out { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; align-items: center; min-height: 214px; align-content: start; margin-top: 16px; }
 .out .big { font-size: clamp(2.6rem, 1.6rem + 2.7vw, 4.4rem); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -353,10 +360,10 @@ html.vt .stage, html.vt .ft { view-transition-name: none; }
       <div class="tabs" role="tablist" data-tabs="shot"><button class="chip" role="tab" data-i="tKart"></button><button class="chip" role="tab" data-i="tOneri"></button><button class="chip" role="tab" data-i="tEffort"></button><button class="chip" role="tab" data-i="tPopup"></button><button class="chip" role="tab" data-i="tRapor"></button><button class="chip" role="tab" data-i="tVid"></button></div>
       <div class="stage tall" id="stage">
         <figure style="--w:380px" data-p="shot"><a class="zoom" data-img="kart" href="img/tr/kart.png" target="_blank" rel="noopener"><img data-img="kart" data-alt-i="alt3" src="img/tr/kart.png" alt="" width="380" height="694" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="754" height="517" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="754" height="517" loading="lazy"></a></figure>
-        <figure class="top0" style="--w:340px" data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="1176" loading="lazy"></a></figure>
-        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="3151" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="754" height="511" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="754" height="511" loading="lazy"></a></figure>
+        <figure class="top0" style="--w:340px" data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="1234" loading="lazy"></a></figure>
+        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="3121" loading="lazy"></a></figure>
         <figure id="vidBox" data-p="shot" hidden><video id="vid" controls playsinline preload="none" poster="video/kapak-tr.jpg"></video></figure>
       </div>
       <div class="cap"><p data-p="cap" data-i="sh5"></p><p data-p="cap" data-i="sh1" hidden></p><p data-p="cap" data-i="sh4" hidden></p><p data-p="cap" data-i="sh2" hidden></p><p data-p="cap" data-i="sh3" hidden></p><p data-p="cap" id="vidC" data-i="vidC" hidden></p><a id="ytA" href="#" target="_blank" rel="noopener noreferrer" data-i="yt"></a></div>
@@ -774,7 +781,7 @@ let relayQ = new Set(), DOTS = null;
 function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
 
 (function () {
-  const cv = $("dots"), root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
+  let cv = $("dots"); const root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
   SC = secs.map((el, n) => { const bg = el.style.getPropertyValue("--bg"), fg = el.style.getPropertyValue("--fg"); return { el, n, k: el.dataset.k, bg, fg, rgb: hex(bg), pin: el.querySelector(".pin"), fig: el.querySelector(".fig"), L: new Lay(), top: 0, oy: 0, at: -1 }; });
   const THK = SC.findIndex((x) => x.k === "thk");
 
@@ -787,17 +794,18 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   const WF = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec3 r;uniform vec4 f;uniform vec4 k;float m(vec2 p,vec2 q){return clamp((f.z-distance(q,f.xy))/f.w,0.,1.)*k.w*.74-distance(p,q);}void main(){vec2 p=vec2(gl_FragCoord.x,r.y*r.z-gl_FragCoord.y)/r.z,o=(floor(p/k.w-.5)+.5)*k.w;float a=max(max(m(p,o),m(p,o+vec2(k.w,0.))),max(m(p,o+vec2(0.,k.w)),m(p,o+k.ww)));a=clamp(a*r.z+.5,0.,1.);gl_FragColor=vec4(k.rgb*a,a);}";
   function glInit() {
     const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    const pr = (v, f) => { const o = gl.createProgram(); gl.attachShader(o, sh(gl.VERTEX_SHADER, v)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(o, 0, "p"); if (v === VS) gl.bindAttribLocation(o, 1, "c"); gl.linkProgram(o); return { o, u: (n) => gl.getUniformLocation(o, n) }; };
+    const pr = (v, f) => { const o = gl.createProgram(); gl.attachShader(o, sh(gl.VERTEX_SHADER, v)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(o, 0, "p"); if (v === VS) gl.bindAttribLocation(o, 1, "c"); gl.linkProgram(o); if (!gl.getProgramParameter(o, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("gölgelendirici"); return { o, u: (n) => gl.getUniformLocation(o, n) }; };
     const buf = (d, use) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use); return b; };
     G = { D: pr(VS, FS), W: pr(WV, WF), P: buf(N * 12, gl.DYNAMIC_DRAW), C: buf(N * 16, gl.DYNAMIC_DRAW), Q: buf(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW) };
     G.Dr = G.D.u("r"); G.Wr = G.W.u("r"); G.Wf = G.W.u("f"); G.Wk = G.W.u("k");
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(0);
   }
-  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) glInit(); } catch (_) { gl = null; }
+  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) glInit(); } catch (_) { gl = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; } // bir kez WebGL istenen tuval 2B vermez: yenisi konur
   if (!gl) g2 = cv.getContext("2d");
-  // Ekran kartı bağlamı düşerse (telefonda arka planda olur) başlık boş kalmasın: yazının kendisi görünür, bağlam gelince noktalar döner
-  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ready = false; cancelAnimationFrame(raf); raf = 0; root.classList.remove("dotsOn"); });
-  cv.addEventListener("webglcontextrestored", () => { glInit(); measure(); root.classList.add("dotsOn"); wake(); });
+  // Ekran kartı bağlamı düşerse (telefonda arka planda olur) sayfa boş kalmasın: geçişler kapanır, yazılar ve sahne renkleri JS'siz sayfadaki gibi görünür; bağlam gelince noktalar döner
+  let lost = false;
+  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; J = null; root.classList.remove("dotsOn", "anim"); wake(); });
+  cv.addEventListener("webglcontextrestored", () => { lost = false; glInit(); start(); });
 
   const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
   let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false, cam = 0, J = null, W0 = null;
@@ -865,7 +873,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
     const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016), still = calm.matches; lastT = now; tm += dt;
     if (relayQ.size) { for (const s of SC) if (relayQ.has(s.k)) s.dirty = true; relayQ.clear(); lazy(); }
     if (J) { J.t += dt / J.d; if (!J.moved && J.t > 0.46) { J.moved = true; scrollTo({ top: J.b.top + 2, behavior: "instant" }); } if (J.t >= 1) J = null; }
-    if (still) { themeStill(); drawStill(); return; }
+    if (still || lost) { themeStill(); if (!lost) drawStill(); return; }
     settle(dt); const q = pose(), { A, B, same, LA } = q, LB = B.L; if (!J) need(A); need(B); theme(q);
     if (cover && !J) { for (const s of SC) s.at = -1; return; }
     for (const s of SC) {
@@ -938,7 +946,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   const wake = () => { if (ready && !raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } };
   function start() {
     cur = -1; J = null; const still = calm.matches; root.classList.toggle("calm", still); root.classList.toggle("anim", !still);
-    if (still) { for (const s of SC) { s.v = null; s.pin.style.removeProperty("--v"); s.pin.style.removeProperty("--dir"); } for (const x of [brand, hdr, rail]) x._s = ""; wipe.style.clipPath = ""; }
+    if (still) { for (const s of SC) { s.v = null; s.pin.style.removeProperty("--v"); s.pin.style.removeProperty("--dir"); } wipe.style.clipPath = ""; } for (const x of [brand, hdr, rail]) x._s = "";
     measure(); const q = pose(); need(q.B); const L = q.B.L;
     // Yazı göz kırpmadan noktaya dönüşür: noktalar harflerin tam üstünde, tam boyda başlar; ardından soldan sağa bir dalga geçer
     for (let i = 0; i < N; i++) { P[i * 3] = L.X[i]; P[i * 3 + 1] = L.Y[i]; P[i * 3 + 2] = L.S[i]; } C.set(L.C); V.fill(0); born = 0;
@@ -979,7 +987,7 @@ function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const id = a.getAttribute("href").slice(1); if (!jump(id)) return;
-    e.preventDefault(); history.pushState(null, "", "#" + id); const el = $(id); el.tabIndex = -1; el.focus({ preventScroll: true });
+    e.preventDefault(); try { history.pushState(null, "", "#" + id); } catch (_) {} const el = $(id); el.tabIndex = -1; el.focus({ preventScroll: true });
   });
   DOTS.start = () => { const f = getComputedStyle($("h1")), go = () => { try { start(); } catch (e) { root.classList.remove("dotsOn", "anim"); throw e; } }; Promise.race([document.fonts.load(`${f.fontWeight} 60px Unbounded`, $("h1").textContent), new Promise((r) => setTimeout(r, 2500))]).then(go, go); };
 })();

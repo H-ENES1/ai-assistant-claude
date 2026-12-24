@@ -40,6 +40,7 @@ claude.ai'de bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını 
 - **Güncellemeden sonra** açık claude.ai sekmesinde eski sayılarla duran hap yerine küçük bir "sayfayı yenile" notu çıkıyor.
 - **Sıfırlama artık soruyor.** Penceredeki tek bir basış, görünür bir soru olmadan öğrenilenleri silebiliyordu.
 - **Her yerde daha yumuşak.** Hap, kart, öneri, pencere ve rapor bir değerden ötekine atlamadan geçiyor; sayılar yenilenirken açık liste ya da yarım yazılmış ayar kaybolmuyor. Sisteminde animasyonları kapattıysan hiçbir şey kıpırdamaz.
+- **Firefox deneme sürümü** ilk kez gerçek Firefox'ta sınandı. İki hata düzeldi: Word, Excel ve sıkıştırılmış PDF'ler okunamıyordu; güncellemeden sonra açık sayfada eski hap donmuş hâlde yeni hapın yanında kalıyordu.
 - Öğrendiklerin korunuyor: eski ölçümler yeni birime çevrilir, asılları da saklanır.
 
 ## 0.16.0'da yeni
@@ -124,7 +125,7 @@ Bu sürümün tek konusu var: daha dar ve daha sık tutan bir aralık.
 
 ### Firefox (önizleme)
 
-Firefox sürümü (Firefox 128+) depoda var; henüz addons.mozilla.org'da değil ve Firefox'ta gerçek claude.ai ile denenmedi. Denemek için: `npm run build:firefox`, sonra `about:debugging#/runtime/this-firefox` → **Geçici Eklenti Yükle…** → `dist/firefox/unpacked/manifest.json`.
+Firefox sürümü (Firefox 128+) depoda var; henüz addons.mozilla.org'da değil. Gerçek Firefox 162'de, sahte bir claude.ai sayfasıyla 19 kontrolden geçti (`npm run e2e:firefox`; kurulum, onay, tahmin, ekler, ölçüm, güncelleme, ağ); gerçek bir hesapla henüz denenmedi. Denemek için: `npm run build:firefox`, sonra `about:debugging#/runtime/this-firefox` → **Geçici Eklenti Yükle…** → `dist/firefox/unpacked/manifest.json`.
 
 Güncellerken öğrendiklerini kaybetmemek için eskisini kaldırmadan önce Ayarlar → **Verimi dışa aktar**, yenisini kurunca **Verimi içe aktar**.
 
