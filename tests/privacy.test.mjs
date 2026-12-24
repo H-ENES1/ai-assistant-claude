@@ -35,7 +35,9 @@ for (const [name, re] of FORBIDDEN) { const h = hits(js, re); t(`kaynakta yok: $
 const FETCH_SITES = {
   "lib/usage.js": [/fetchFn\(`\$\{BASE\}\/organizations`, \{ credentials: "include" \}\)/, /fetchFn\(`\$\{BASE\}\/organizations\/\$\{orgId\}\/usage`, \{ credentials: "include" \}\)/],
   "lib/conversation.js": [/fetchFn\(url, \{ credentials: "include" \}\)/],
-  "lib/i18n.js": [/await fetch\(url\)\)\.json\(\)/]
+  "lib/i18n.js": [/await fetch\(url\)\)\.json\(\)/],
+  // Eklenti güncellendi mi, kaldırıldı mı? Yalnızca kendi dosyası hâlâ okunabiliyor mu diye bakar (dışarı istek değil)
+  "content/content.js": [/fetch\(BASE \+ "lib\/consent\.js", \{ cache: "no-store" \}\)/]
 };
 const fetchCalls = hits(js, /\bfetch(Fn)?\s*\(/);
 const expected = Object.values(FETCH_SITES).reduce((n, a) => n + a.length, 0);
@@ -43,6 +45,7 @@ t(`ağ çağrısı sayısı beklenen (${expected})`, fetchCalls.length === expec
 for (const [f, res] of Object.entries(FETCH_SITES)) for (const re of res) t(`ağ çağrısı yerinde: ${f} ${String(re).slice(1, 46)}…`, re.test(src[f]));
 t("usage.js yalnızca https://claude.ai/api", /const BASE = "https:\/\/claude\.ai\/api";/.test(src["lib/usage.js"]));
 t("conversation.js adresi https://claude.ai/api/… ile başlar", /const url = `https:\/\/claude\.ai\/api\/organizations\/\$\{orgId\}\/chat_conversations\/\$\{convId\}`/.test(src["lib/conversation.js"]));
+t("content.js yalnızca eklentinin kendi dosyasını okur", /const BASE = chrome\.runtime\.getURL\(""\);/.test(src["content/content.js"]));
 t("i18n.js yalnızca eklentinin kendi dosyasını okur", /const url = chrome\.runtime\.getURL\(`_locales\//.test(src["lib/i18n.js"]));
 // Kanca yalnızca sayfanın kendi isteğini aynen iletir (kendi isteğini üretmez)
 t("hook.js kendi isteğini üretmez (yalnız apply ile iletir)", hits(["inject/hook.js"], /(origFetch|nativeFetch)\s*\(/).length === 0 && /origFetch\.apply\(window, args\)/.test(src["inject/hook.js"]));

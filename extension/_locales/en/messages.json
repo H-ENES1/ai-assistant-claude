@@ -1509,6 +1509,9 @@
   "consentChip": {
     "message": "Token Forecast is off · Turn on"
   },
+  "updatedChip": {
+    "message": "Token Forecast was updated · Reload page"
+  },
   "consentPopup": {
     "message": "Token Forecast needs your permission before it reads anything on claude.ai."
   },

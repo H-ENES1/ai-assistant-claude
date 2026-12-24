@@ -156,7 +156,7 @@ export function lastUserMessage() {
   const list = outermostMatches(USER_MSG_SELECTORS);
   const el = list[list.length - 1] || null;
   const text = el ? (el.innerText || "") : "";
-  return { el, key: el ? `${text.length}|${text.slice(0, 200)}` : "" };
+  return { el, text, key: el ? `${text.length}|${text.slice(0, 200)}` : "" };
 }
 
 // Tiko için: metne dokunmadan yalnızca öğe döndürür (Tiko bunların kutu koordinatını okur).

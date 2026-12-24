@@ -1509,6 +1509,9 @@
   "consentChip": {
     "message": "Token Forecast 已关闭 · 开启"
   },
+  "updatedChip": {
+    "message": "Token Forecast 已更新 · 刷新页面"
+  },
   "consentPopup": {
     "message": "Token Forecast 在读取 claude.ai 上的任何内容之前需要你的许可。"
   },

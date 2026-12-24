@@ -10,7 +10,7 @@ import { hasConsent, isConsented } from "./lib/consent.js";
 import { readUsage, normalizeUsage, normalizeSse, liveUsage } from "./lib/usage.js";
 import { emptyState, migrateCalib, applyObservations } from "./lib/calibrate.js";
 import { makeI18n, clock } from "./lib/i18n.js";
-import { applyFeedback } from "./lib/advisor.js";
+import { applyFeedback, cleanPrefs } from "./lib/advisor.js";
 import { applyEffortFeedback } from "./lib/effort.js";
 import { trimSends, cleanSend, cleanDonePatch, weeklyReport, nextWeeklyAt, etaAlert, pushHist } from "./lib/report.js";
 import { ecoAccumulate } from "./lib/eco.js";
@@ -22,7 +22,7 @@ const learnModel = () => (LMODEL ||= decodeModel(PACKED));
 const ALARM = "usage-refresh";
 const PERIOD_MIN = 5;
 const WEEKLY_ALARM = "weekly-report";
-const REPORT_URL = "popup/report.html";
+const REPORT_URL = "popup/report.html", DETAILS_URL = "popup/popup.html?view=tab";
 export const DEFAULT_SETTINGS = { language: "auto", thresholds: [50, 75, 90], notifications: true, panel: true, memory: "auto", advisor: true, effortAdvice: true, tips: true, explain: true, weeklyReport: true, tiko: true, pillAuto: false };
 
 const get = (k) => chrome.storage.local.get(k);
@@ -50,8 +50,7 @@ async function settings() {
 chrome.runtime.onInstalled.addListener(async (details) => {
   const { settings: s, calib, consent } = await get(["settings", "calib", "consent"]);
   await set({ settings: { ...DEFAULT_SETTINGS, ...(s || {}) }, ...(calib ? {} : { calib: emptyState() }) });
-  chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN });
-  scheduleWeekly();
+  ensureAlarms();
   // Onay yoksa (yeni kurulum ya da onay öncesi sürümden güncelleme) karşılama/onay sayfasını aç
   if (!isConsented(consent) && (details?.reason === "install" || details?.reason === "update")) openWelcome();
   refresh();
@@ -62,11 +61,13 @@ function openWelcome() {
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area === "local" && ch.consent && isConsented(ch.consent.newValue)) refresh();
 });
-chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN });
-  scheduleWeekly();
-  refresh();
-});
+chrome.runtime.onStartup.addListener(() => { ensureAlarms(); refresh(); });
+// Alarmlar tarayıcı güncellemesinde silinebilir; servis her uyanışında eksik olanı kurar (yoksa bildirimler sessizce kesilir)
+function ensureAlarms() {
+  chrome.alarms.get(ALARM, (a) => { if (!a) chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN }); });
+  chrome.alarms.get(WEEKLY_ALARM, (a) => { if (!a) scheduleWeekly(); });
+}
+ensureAlarms();
 async function syncBadge() {
   const { usage, usageMeta } = await get(["usage", "usageMeta"]);
   await updateBadge(usage, usageMeta);
@@ -74,7 +75,7 @@ async function syncBadge() {
 chrome.alarms.onAlarm.addListener((a) => {
   // Okuma başarısız olsa da rozet yeniden değerlendirilir (pencerenin yenilenme zamanı geçmiş olabilir)
   if (a.name === ALARM) refresh().then(syncBadge, syncBadge);
-  else if (a.name === WEEKLY_ALARM) weeklyNotify();
+  else if (a.name === WEEKLY_ALARM) { scheduleWeekly(); weeklyNotify(); }
   else if (a.name.startsWith("reset:")) onReset(a.name.slice(6));
 });
 
@@ -117,7 +118,8 @@ async function saveUsageNow(usage, source, startedAt = null) {
   await afterUsage(prev, usage, usageMeta);
 }
 
-async function saveError(message) {
+const saveError = (message) => inUsageQueue(() => saveErrorNow(message));
+async function saveErrorNow(message) {
   const { usageMeta, usage } = await get(["usageMeta", "usage"]);
   const meta = { ...(usageMeta || {}), error: String(message).slice(0, 200), errorAt: Date.now() };
   await set({ usageMeta: meta });
@@ -136,7 +138,7 @@ async function refresh() {
       const res = await readUsage({ orgId });
       await adoptOrg(res.orgId, res.tier);
       if (res.usage) await saveUsage(res.usage, "background", startedAt);
-      else await set({ usageMeta: { ...((await get("usageMeta")).usageMeta || {}), freePlanNoUsage: true, checkedAt: Date.now() } });
+      else await inUsageQueue(async () => set({ usageMeta: { ...((await get("usageMeta")).usageMeta || {}), freePlanNoUsage: true, checkedAt: Date.now() } }));
       return { ok: true };
     } catch (e) {
       await saveError(String(e?.message || e));
@@ -178,17 +180,21 @@ async function afterUsage(prev, next, meta = null) {
   await updateBadge(next, meta);
   const { notified = {} } = await get("notified");
   const now = Date.now();
-  // eski kayıtları temizle
-  for (const k of Object.keys(notified)) if (Number(k.split("@")[1]) < now - 864e5) delete notified[k];
+  // Eski kayıtları temizle. @0: yenilenme zamanı bilinmeyen pencere; zamana göre silinirse aynı eşik her okumada yeniden bildirilir.
+  const timeOf = (k) => Number(k.split("@")[1]) || 0;
+  for (const k of Object.keys(notified)) if (timeOf(k) > 0 && timeOf(k) < now - 864e5) delete notified[k];
+  // Aynı pencerenin yenilenme zamanı okumadan okumaya birkaç saniye oynayabilir: 5 dakikadan yakınsa aynı kayıt
+  const keyFor = (name, at) => (at ? Object.keys(notified).find((k) => k.startsWith(name + "@") && timeOf(k) > 0 && Math.abs(timeOf(k) - at) < 5 * 60000) || `${name}@${Math.round(at / 60000) * 60000}` : `${name}@0`);
 
   const i18n = await makeI18n(s.language);
   // Bu hızla ne zaman dolar? (pencere başına bir kez; eşik bildirimiyle aynı ana denk gelirse onun metnine eklenir)
   const eta = etaAlert((await get("usageHist")).usageHist || [], next?.fiveHour, now);
   const etaText = eta ? i18n.t("burnEta", [clock(eta.eta, i18n.locale), clock(eta.resetsAt, i18n.locale)]) : "";
-  const etaKey = eta ? `eta@${Math.round(eta.resetsAt / 60000) * 60000}` : null;
+  const etaKey = eta ? keyFor("eta", eta.resetsAt) : null;
   const ths = [...s.thresholds].filter((x) => x > 0 && x <= 100).sort((a, b) => a - b);
   for (const w of windowsOf(next)) {
-    const key = `${w.key}@${w.resetsAt ? Math.round(w.resetsAt / 60000) * 60000 : 0}`;
+    const key = keyFor(w.key, w.resetsAt);
+    if (!w.resetsAt && ths.length && w.pct < ths[0]) delete notified[key]; // yüzde ilk eşiğin altına indi: yeni pencere
     const crossed = ths.filter((th) => w.pct >= th).pop();
     if (crossed && (notified[key] || 0) < crossed) {
       notified[key] = crossed;
@@ -235,13 +241,13 @@ async function updateBadge(stored, meta = null) {
     // Doğrulanmış Ultra hesabında 5 saatlik pencere hiç yok: rozet haftalık limiti gösterir
     const w = u?.fiveHour || (stored && !stored.fiveHour ? u?.sevenDay : null);
     if (!w) {
-      const lost = !!stored?.fiveHour;
+      const lost = !!(stored?.fiveHour || stored?.sevenDay);
       await chrome.action.setBadgeText({ text: lost ? "?" : "" });
       if (lost) { await chrome.action.setBadgeBackgroundColor({ color: "#5a5f75" }); try { await chrome.action.setBadgeTextColor?.({ color: "#ffffff" }); } catch (_) {} }
       return;
     }
     const top = windowsOf(u).reduce((a, b) => (b.pct > a.pct ? b : a));
-    await chrome.action.setBadgeText({ text: String(Math.min(99, Math.round(w.pct))) });
+    await chrome.action.setBadgeText({ text: String(Math.min(100, Math.round(w.pct))) });
     const color = top.pct >= 90 ? "#ff4b2b" : top.pct >= 75 ? "#ffd02f" : "#1d4dff";
     await chrome.action.setBadgeBackgroundColor({ color });
     try { await chrome.action.setBadgeTextColor?.({ color: top.pct >= 75 ? "#0d0e16" : "#ffffff" }); } catch (_) {}
@@ -249,11 +255,8 @@ async function updateBadge(stored, meta = null) {
 }
 
 // ---------- Haftalık rapor ----------
-function scheduleWeekly() {
-  chrome.alarms.get(WEEKLY_ALARM, (a) => {
-    if (!a) chrome.alarms.create(WEEKLY_ALARM, { when: nextWeeklyAt(), periodInMinutes: 7 * 24 * 60 });
-  });
-}
+// Tek seferlik alarm: her pazartesi çalınca yerel saatle yeniden kurulur (sabit 7 günlük tekrar yaz/kış saatinde 1 saat kayar)
+function scheduleWeekly() { chrome.alarms.create(WEEKLY_ALARM, { when: nextWeeklyAt(Date.now() + 60_000) }); }
 
 async function weeklyNotify() {
   const s = await settings();
@@ -268,8 +271,23 @@ async function weeklyNotify() {
 }
 
 chrome.notifications?.onClicked?.addListener((id) => {
-  if (id.startsWith("weekly:")) chrome.tabs.create({ url: chrome.runtime.getURL(REPORT_URL) });
+  openPage(id.startsWith("weekly:") ? REPORT_URL : DETAILS_URL);
+  try { chrome.notifications.clear(id); } catch (_) {}
 });
+
+// Eklentinin bir sayfasını açar; zaten açıksa o sekmeye (ve penceresine) geçer
+async function openPage(path, index) {
+  const url = chrome.runtime.getURL(path);
+  // getContexts ek izin gerektirmeden eklentinin kendi açık sayfalarını bulur (Chrome 116+)
+  const ctxs = await chrome.runtime.getContexts?.({ contextTypes: ["TAB"], documentUrls: [url] }).catch(() => []) || [];
+  const open = ctxs.find((c) => c.tabId >= 0);
+  if (!open) await chrome.tabs.create({ url, index });
+  else {
+    await chrome.tabs.update(open.tabId, { active: true });
+    if (open.windowId >= 0) await chrome.windows.update(open.windowId, { focused: true }).catch(() => {});
+  }
+  return { ok: true };
+}
 
 // Gönderim kayıtları (metin yok): haftalık rapor ve "beklenenden fazla" açıklaması için
 let sendsQueue = Promise.resolve();
@@ -389,32 +407,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       reply(calibQueue); return true;
     }
     case "surprise": reply(set({ lastSurprise: msg.surprise || null }).then(() => ({ ok: true }))); return true;
-    case "open:report": {
-      const url = chrome.runtime.getURL(REPORT_URL);
-      reply((async () => {
-        const ctxs = await chrome.runtime.getContexts?.({ contextTypes: ["TAB"], documentUrls: [url] }).catch(() => []) || [];
-        const open = ctxs.find((c) => c.tabId >= 0);
-        if (open) await chrome.tabs.update(open.tabId, { active: true });
-        else await chrome.tabs.create({ url });
-        return { ok: true };
-      })());
-      return true;
-    }
-    case "open:details": {
-      // Ayrıntı sayfası zaten açıksa ona geç, değilse yeni sekmede aç
-      const url = chrome.runtime.getURL("popup/popup.html?view=tab");
-      reply((async () => {
-        // getContexts ek izin gerektirmeden eklentinin kendi açık sayfalarını bulur (Chrome 116+)
-        const ctxs = await chrome.runtime.getContexts?.({ contextTypes: ["TAB"], documentUrls: [url] }).catch(() => []) || [];
-        const open = ctxs.find((c) => c.tabId >= 0);
-        if (open) {
-          await chrome.tabs.update(open.tabId, { active: true });
-          if (open.windowId >= 0) await chrome.windows.update(open.windowId, { focused: true }).catch(() => {});
-        } else await chrome.tabs.create({ url, index: sender.tab ? sender.tab.index + 1 : undefined });
-        return { ok: true };
-      })());
-      return true;
-    }
+    case "open:report": reply(openPage(REPORT_URL)); return true;
+    case "open:details": reply(openPage(DETAILS_URL, sender.tab ? sender.tab.index + 1 : undefined)); return true;
     case "data:import": {
       // Yedeği geri yükle (tek yazıcı: kalibrasyon kuyruğundan geçer). Biçim popup'ta doğrulandı, burada yine kontrol edilir.
       calibQueue = calibQueue.then(async () => {
@@ -423,18 +417,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const mig = migrateCalib(d.calib);
         if (!d.calib || !mig.state) return { ok: false };
         const patch = { calib: mig.state };
-        if (d.recPrefs && typeof d.recPrefs === "object") patch.recPrefs = d.recPrefs;
+        if (d.recPrefs) patch.recPrefs = cleanPrefs(d.recPrefs);
         if (d.settings && typeof d.settings === "object") patch.settings = cleanSettings(d.settings);
-        if (d.learnPersonal && typeof d.learnPersonal === "object" && d.learnPersonal.w) patch.learnPersonal = d.learnPersonal;
-        if (Array.isArray(d.sends)) patch.sends = trimSends(d.sends.map(cleanSend).filter(Boolean));
-        const eco = cleanEco(d.eco);
-        if (eco) patch.eco = eco;
+        const lp = d.learnPersonal;
+        if (lp && lp.w && typeof lp.w === "object" && !Array.isArray(lp.w)) patch.learnPersonal = { w: Object.fromEntries(Object.entries(lp.w).filter(([k, v]) => /^\d+$/.test(k) && Array.isArray(v) && v.every(Number.isFinite)).slice(-6000)), n: Number(lp.n) || 0 };
         await set(patch);
+        // Gönderim kayıtları kendi kuyruğundan: yükleme sürerken gönderilen mesajın kaydı ezilmesin
+        const rows = Array.isArray(d.sends) ? d.sends.map(cleanSend).filter(Boolean) : null, eco = cleanEco(d.eco);
+        if (rows) await sendsUpdate((list) => { const ids = new Set(rows.map((x) => x.id)), extra = list.filter((x) => x.at > Date.now() - 10 * 60000 && !ids.has(x.id)); list.splice(0, list.length, ...rows, ...extra); list.sort((x, y) => x.at - y.at); });
+        if (eco) { sendsQueue = sendsQueue.then(() => set({ eco })).catch(() => {}); await sendsQueue; }
         return { ok: true, measurements: mig.state.stats?.n || 0 };
       }).catch((e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) })); // tek hata sıradaki işleri düşürmesin
       reply(calibQueue); return true;
     }
-    case "calib:reset": reply(set({ calib: emptyState(), recPrefs: null, learnPersonal: null, learnFixes: {} }).then(() => ({ ok: true }))); return true;
+    case "calib:reset": {
+      // Kuyruktan geçer: o sırada işlenen bir ölçüm, sıfırlanan veriyi geri yazamasın
+      calibQueue = calibQueue.then(() => set({ calib: emptyState(), recPrefs: null, learnPersonal: null, learnFixes: {} })).then(() => ({ ok: true }), (e) => ({ ok: false, error: String(e?.message || e).slice(0, 80) }));
+      reply(calibQueue); return true;
+    }
     case "advisor:feedback": {
       // Tek yazıcı: geri bildirim sırayla uygulanır
       calibQueue = calibQueue.then(async () => {

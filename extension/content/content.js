@@ -13,6 +13,24 @@
   if (window.__tokenForecastLoaded) return;
   window.__tokenForecastLoaded = true;
 
+  // Eklenti güncellenince ya da kaldırılınca açık sayfadaki bu betik yetim kalır: depoya ve arka plana ulaşamaz.
+  const BASE = chrome.runtime.getURL("");
+  const alive = () => { try { return !!chrome.runtime?.id; } catch (_) { return false; } };
+
+  // Sağ altta duran küçük düğme (onay bekleniyor / eklenti güncellendi, sayfayı yenile)
+  function chipButton(id, text, onClick) {
+    const host = document.createElement("div");
+    host.id = id;
+    host.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483646";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = '<style>button{font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#0d0e16;border:0;border-radius:99px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(13,14,22,.2);transition:background .15s;animation:in .32s cubic-bezier(.2,.9,.3,1.2)}button:hover{background:#1d4dff}button:focus-visible{outline:3px solid #7f9bff;outline-offset:2px}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7f9bff;margin-right:9px}@keyframes in{from{opacity:0;transform:translateY(8px) scale(.96)}}@media (prefers-reduced-motion:reduce){button{animation:none;transition:none}}</style><button type="button"><i></i></button>';
+    const b = root.querySelector("button");
+    b.append(text);
+    b.addEventListener("click", onClick);
+    (document.body || document.documentElement).append(host);
+    return host;
+  }
+
   // Onay kapısı: kullanıcı karşılama sayfasında onay vermeden sayfada hiçbir şey okunmaz (lib/consent.js).
   const gate = async (start) => {
     const { isConsented } = await import(chrome.runtime.getURL("lib/consent.js"));
@@ -22,16 +40,8 @@
     try {
       const { makeI18n } = await import(chrome.runtime.getURL("lib/i18n.js"));
       const I = await makeI18n(settings?.language || "auto");
-      const host = document.createElement("div");
-      host.id = "token-forecast-consent";
-      host.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483646";
-      const root = host.attachShadow({ mode: "open" });
-      root.innerHTML = '<style>button{font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:#0d0e16;border:0;border-radius:99px;padding:11px 18px;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 18px rgba(13,14,22,.2)}button:hover{background:#1d4dff}i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7f9bff;margin-right:9px}</style><button type="button"><i></i></button>';
-      const b = root.querySelector("button");
-      b.append(I.t("consentChip"));
-      b.addEventListener("click", () => { try { chrome.runtime.sendMessage({ type: "consent:open" }); } catch (_) {} });
-      (document.body || document.documentElement).append(host);
-      chip = host;
+      // Eklenti bu arada güncellendiyse düğme arka plana ulaşamaz: sayfayı yenilemek yeni sürümü yükler
+      chip = chipButton("token-forecast-consent", I.t("consentChip"), () => { if (!alive()) { location.reload(); return; } try { chrome.runtime.sendMessage({ type: "consent:open" }); } catch (_) {} });
     } catch (_) {}
     const onCh = (ch, area) => {
       if (area !== "local" || !ch.consent || !isConsented(ch.consent.newValue)) return;
@@ -49,6 +59,9 @@
   hookCmd("enable");
 
   const L = {};
+  // Düzenli işler: betik yetim kalınca (retire) hepsi durur
+  let gone = false;
+  const timers = [], every = (fn, ms) => timers.push(setInterval(() => { if (!gone) fn(); }, ms));
   const loading = (async () => {
     const mod = (p) => import(chrome.runtime.getURL(p));
     [L.usage, L.tokens, L.page, L.att, L.ctx, L.cls, L.fc, L.cal, L.conv, L.i18n, L.panel, L.adv, L.rep, L.learn, L.dom, L.eco, L.len] = await Promise.all([
@@ -91,7 +104,7 @@
   }
 
   chrome.storage.onChanged.addListener(async (ch, area) => {
-    if (area !== "local") return;
+    if (area !== "local" || gone) return;
     await loading;
     if (ch.usage) S.usage = ch.usage.newValue || null;
     if (ch.usageHist) S.usageHist = ch.usageHist.newValue || [];
@@ -156,12 +169,15 @@
   async function periodicUsage() {
     try { await loading; await readUsageNow(); } catch (e) { console.debug("[Token Forecast] kullanım:", e?.message || e); }
   }
-  setInterval(() => document.visibilityState === "visible" && periodicUsage(), 5 * 60 * 1000);
+  every(() => document.visibilityState === "visible" && periodicUsage(), 5 * 60 * 1000);
 
   // ---------- Sohbet verisi ----------
+  // Okunamazsa kendiliğinden yeniden denenir. Eskiden tek bir ağ hatası, bir sonraki mesaja kadar "geçmiş eksik" demekti.
+  const CONV_RETRY_MS = [12_000, 40_000, 120_000], CONV_STALE_MS = 5 * 60000;
   let convTimer = null;
-  function refreshConversation(delay = 0) {
+  function refreshConversation(delay = 0, tries = 0) {
     clearTimeout(convTimer);
+    if (gone) return;
     convTimer = setTimeout(async () => {
       const id = L.conv.conversationIdFromPath();
       if (!id) { S.conv = { id: null, summary: null, fetchedAt: 0, error: null }; schedule(0); return; }
@@ -171,11 +187,21 @@
         if (L.conv.conversationIdFromPath() !== id) return; // bu arada sayfa değişti
         S.conv = { id, summary: L.conv.summarizeConversation(json, opts()), fetchedAt: Date.now(), error: null };
       } catch (e) {
-        S.conv = { id, summary: null, fetchedAt: Date.now(), error: String(e?.message || e) };
+        if (L.conv.conversationIdFromPath() !== id) return;
+        // Bu sohbetin daha önce okunmuş özeti varsa silinmez: biraz eski bir geçmiş, hiç geçmiş olmamasından iyidir
+        S.conv = { id, summary: S.conv.id === id ? S.conv.summary : null, fetchedAt: Date.now(), error: String(e?.message || e) };
+        if (tries < CONV_RETRY_MS.length) refreshConversation(CONV_RETRY_MS[tries], tries + 1);
       }
       schedule(0);
     }, delay);
   }
+  // Sekmeye dönülünce: sohbet başka bir cihazda sürmüş olabilir ya da son okuma başarısızdı
+  function revisitConversation() {
+    if (gone || document.hidden || !L.conv || DOMW.pending) return;
+    const id = L.conv.conversationIdFromPath();
+    if (id && S.conv.id === id && (S.conv.error || Date.now() - S.conv.fetchedAt > CONV_STALE_MS)) refreshConversation(0);
+  }
+  document.addEventListener("visibilitychange", revisitConversation);
   // Az önce biten cevap (sohbet verisinden): gerçek uzunluğu (dosya/artifact içeriği dahil) ve araçların okuduğu miktar.
   // Sayfadaki metinde bunlar görünmez. Okunamazsa null: sayfadaki metin ve beklenen araç payı kullanılır.
   async function finishedTurn(snap) {
@@ -189,7 +215,7 @@
     } catch (_) { return null; }
   }
   let lastPath = location.pathname;
-  setInterval(() => {
+  every(() => {
     if (location.pathname !== lastPath) {
       lastPath = location.pathname;
       S.pending = []; S.limbo = null;
@@ -202,7 +228,7 @@
   // ---------- Ekler (adım 4) ----------
   const PASTE_ATTACH_CHARS = 2000;
   async function addFiles(files) {
-    if (!files?.length) return;
+    if (!files?.length || gone) return;
     await loading;
     for (const file of files) {
       const item = { id: S.nextId++, name: file.name || "", status: "analyzing", low: 0, mid: 0, high: 0, addedAt: Date.now() };
@@ -211,7 +237,7 @@
       L.att.analyzeFile(file, opts()).then((r) => {
         Object.assign(item, r, { status: "done", mid: r.mid ?? Math.round(Math.sqrt(Math.max(1, r.low) * Math.max(1, r.high))) });
         schedule(50);
-      });
+      }, () => { item.status = "done"; item.failed = true; schedule(50); }); // "inceleniyor…" sonsuza kadar kalmasın
     }
   }
   document.addEventListener("change", (e) => {
@@ -272,29 +298,34 @@
   }
 
   let memo = null;
-  function compute() {
+  // given: { text } → mesaj kutusu yerine bu metin (sayfada görünen, kutudan gelmeyen gönderim: düzenlenip yeniden gönderilen
+  // mesaj gibi). O zaman taslağa ait hiçbir şey (ekler, taslak izi, son tahmin) okunmaz ve değiştirilmez.
+  function compute(given = null) {
     if (!S.i18n || !S.calib) return null;
     if (!L.page.isConversationPage()) return null;
-    const prompt = L.page.readPrompt();
-    reconcileAttachments(L.page.readAttachments().count, prompt.text);
-    const attKey = S.pending.map((p) => `${p.id}:${p.status}`).join(",");
+    const prompt = given ? { found: true, text: String(given.text || "").trim() } : L.page.readPrompt();
+    if (!given) reconcileAttachments(L.page.readAttachments().count, prompt.text);
+    const pending = given ? [] : S.pending;
+    const attKey = pending.map((p) => `${p.id}:${p.status}`).join(",");
     // Metin ve ekler değişmediyse token sayımı ve sınıflandırma tekrarlanmaz
-    if (!memo || memo.text !== prompt.text || memo.attKey !== attKey || memo.lang !== S.i18n.lang) {
-      let cls0 = L.cls.classify(prompt.text, { attachments: S.pending, personal: S.learnPersonal });
+    let m = given ? null : memo;
+    if (!m || m.text !== prompt.text || m.attKey !== attKey || m.lang !== S.i18n.lang) {
+      let cls0 = L.cls.classify(prompt.text, { attachments: pending, personal: S.learnPersonal });
       // Mesaj Türkçe ya da İngilizce değilse iş türü ve alan tespiti güvenilmez: nötr varsayım kullan, öneri gösterme
       const langLimited = ["other", "cyrillic", "cjk"].includes(L.tokens.textLanguage(prompt.text));
       let dom0 = L.dom.detectDomain(prompt.text, cls0);
       if (langLimited) { cls0 = { ...cls0, type: "explain", confidence: "low", complexity: Math.min(cls0.complexity || 0, 0.15), langLimited: true }; dom0 = { domain: "general" }; }
-      memo = {
+      m = {
         text: prompt.text, attKey, lang: S.i18n.lang,
         pt: L.tokens.estimateTokens(prompt.text, opts()),
         cls: cls0,
         dom: dom0
       };
-      memo.len = L.len.lengthFeatures(prompt.text, cls0, { promptTokens: memo.pt });
+      m.len = L.len.lengthFeatures(prompt.text, cls0, { promptTokens: m.pt });
+      if (!given) memo = m;
     }
-    const pt = memo.pt, cls = memo.cls, dom = memo.dom;
-    const analyzing = S.pending.some((x) => x.status === "analyzing");
+    const pt = m.pt, cls = m.cls, dom = m.dom;
+    const analyzing = pending.some((x) => x.status === "analyzing");
     let hist = historyInput();
     // Model: önce sayfadaki seçici; okunamazsa sohbetin kendi modeli (API). İkisi de yoksa bir model VARSAYILMAZ:
     // yanlış ağırlıkla hesaplanmış sayı göstermek (ve kalibrasyona yazmak) hiç göstermemekten kötüdür.
@@ -302,7 +333,7 @@
     const convModel = !pageModel && hist.model && L.fc.resolveModel(hist.model).info ? hist.model : null;
     const model = pageModel || convModel;
     // Görsel ve PDF boyutu gerçek tokendır (belgedeki formül); motor tahmini token bekler ve modelin katsayısıyla çarpar (forecast.js tokenFactor)
-    const tf = L.fc.tokenFactor(L.fc.resolveModel(model).info), att = L.tokens.sumRanges(...S.pending.map((x) => (x.kind === "image" || x.kind === "pdf" ? { low: x.low / tf, mid: x.mid / tf, high: x.high / tf } : x)));
+    const tf = L.fc.tokenFactor(L.fc.resolveModel(model).info), att = L.tokens.sumRanges(...pending.map((x) => (x.kind === "image" || x.kind === "pdf" ? { low: x.low / tf, mid: x.mid / tf, high: x.high / tf } : x)));
     const modelSeen = pageModel; // su/enerji taslak izi yalnızca sayfadan okunan modelle tutulur
     const effort = L.page.detectEffort();
     // Plan henüz hiç denenmediyse (sayfa yeni açıldı) bekle; denendi ve yoksa "okunamadı"
@@ -317,7 +348,7 @@
     const memoryOn = S.settings.memory === "auto" ? true : !!S.settings.memory;
     const cap = L.fc.capHistory(hist.tokens, model, memoryOn);
     hist = { ...hist, tokens: cap.tokens, capped: cap.capped };
-    const input = { promptTokens: pt, attachmentTokens: att, history: hist, model, effort, tier, cls, calib: S.calib, memoryOn, len: L.len.withReplies(memo.len, hist.replies) };
+    const input = { promptTokens: pt, attachmentTokens: att, history: hist, model, effort, tier, cls, calib: S.calib, memoryOn, len: L.len.withReplies(m.len, hist.replies) };
     const fc = L.fc.forecastMessage(input);
     const fit = L.fc.fitCheck(fc, usage);
     // Yalnızca haftalık limiti olan hesap (doğrulanmış Ultra): gösterilen yüzdeler haftalık limite göre. Ölçüm r.fc'yi kullanır.
@@ -326,7 +357,7 @@
     const rec = L.fc.recommendModel(fc, L.cls.recommendTier(cls), input);
     // Pencereye indirilmiş geçmiş (claude.ai eskiyi özetler) tek başına "sığmaz" dedirtmez: alt sınıra katılmaz
     const ctxLevel = L.ctx.contextLevel({ low: fc.context.usedLow - (hist.capped ? hist.tokens.low * fc.tokenFactor : 0), high: fc.context.used }, fc.context.window);
-    const empty = !prompt.text && !S.pending.length;
+    const empty = !prompt.text && !pending.length;
     let adv = null;
     try {
       adv = L.adv.advise({ cls, dom, fc: view, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed,
@@ -341,7 +372,8 @@
     const fableShare = fw ? { pct: fw.pct, resetsAt: fw.resetsAt, near: fw.pct >= L.usage.FAMILY_SHARE_WARN_PCT } : null;
     // Taslak izi ("kurtarılan su ve enerji" için, lib/eco.js): mesaj kutusu doluyken sayfadan ilk okunan ayar
     // (model + effort) ve bu taslakta "daha hafif model / daha düşük effort" önerisi gösterildi mi. Metin tutulmaz.
-    if (empty) S.draft = null;
+    if (given) { /* taslak değil */ }
+    else if (empty) S.draft = null;
     else if (modelSeen && fam) {
       const d0 = (S.draft ||= { model, tier: fam, effort: fc.effort, effRead: !fc.effortAssumed, save: false, lower: false });
       const ef = adv?.effort;
@@ -349,11 +381,11 @@
       if (adv?.kind === "save" && modelAdv) d0.save = true;
       if (shown && (ef?.kind === "lower" || (ef?.kind === "with_switch" && modelAdv && L.eco.effortBelow(ef.to, d0.effort)))) d0.lower = true;
     }
-    const draft = S.draft && modelSeen ? { ...S.draft } : null;
+    const draft = !given && S.draft && modelSeen ? { ...S.draft } : null;
     const r = { at: Date.now(), prompt, pt, att, analyzing, hist, cls, dom, input, fc, view, weeklyOnly, fit, rec, ctxLevel, adv, empty, langLimited: !!cls.langLimited, fableShare,
       unread, usage, usageLost, modelFrom: pageModel ? "page" : convModel ? "chat" : null, draft };
+    if (given) return r;
     S.last = r;
-    if (!r.empty && !unread.length) S.lastFull = r;
     window.__tokenForecastLast = r;
     if (!unread.length) rememberContext(model, effort, tier);
     return r;
@@ -598,11 +630,11 @@
   function tikoLines(status) {
     const { t, pct } = S.i18n, out = [status];
     try {
-      const r = tikoLastR, used = S.usage?.fiveHour?.pct, week = S.usage?.sevenDay?.pct;
-      if (r && !r.unread?.length && S.usage) {
+      const r = tikoLastR, U = L.usage.liveUsage(S.usage, S.usageMeta), used = U?.fiveHour?.pct, week = U?.sevenDay?.pct;
+      if (r && !r.unread?.length && U) {
         const memoryOn = S.settings.memory === "auto" ? true : !!S.settings.memory;
-        const row = L.fc.capacity(S.usage, { model: r.fc.model, effort: r.fc.effort, tier: S.tier || "claude_pro", calib: S.calib, memoryOn }).find((x) => x.key === "short_qa");
-        const mine = L.rep.similarLeft(S.usageHist, S.sends, S.usage, S.tier);
+        const row = L.fc.capacity(U, { model: r.fc.model, effort: r.fc.effort, tier: S.tier || "claude_pro", calib: S.calib, memoryOn }).find((x) => x.key === "short_qa");
+        const mine = L.rep.similarLeft(S.usageHist, S.sends, U, S.tier);
         if (mine) out.push(t("tikoMine", [mine.left >= 500 ? "500+" : String(mine.left)]));
         else if (row) out.push(t("tikoCap", [row.count >= 100 ? "100+" : String(row.count)]));
       }
@@ -633,8 +665,8 @@
           getLines: () => tikoLines(tikoStatus)
         });
       }
-      const used = S.usage?.fiveHour?.pct ?? null, week = S.usage?.sevenDay?.pct ?? null;
-      const sess = r && !r.empty ? r.view.pct.session : null;
+      const U = L.usage.liveUsage(S.usage, S.usageMeta), used = U?.fiveHour?.pct ?? null, week = U?.sevenDay?.pct ?? null;
+      const sess = r && !r.empty && !r.unread.length ? r.view.pct.session : null;
       const heavy = !!sess && (sess.mid >= L.tikoState.TIKO.HEAVY_PCT || r.fit.windows.some((w) => w.status !== "ok"));
       const light = !!sess && S.settings.advisor !== false && r.adv?.kind === "save";
       const status = sess ? `≈ ${pct(sess.mid)} ${t(r.weeklyOnly ? "pillSubW" : "pillSub")}` + (light ? ` · ${t("advSave", [r.adv.suggested])}` : "")
@@ -683,7 +715,8 @@
     const vm = viewModel(r);
     if (S.settings.pillAuto && L.pill && !r.unread.length) {
       const sess = r.empty ? null : r.fc.pct.session;
-      vm.hidden = !L.pill.pillNeeded({ auto: true, open: !!panel.isOpen?.(), empty: !!r.empty, sessMid: sess?.mid ?? 0, warnings: vm.warnings, usedPct: S.usage?.fiveHour?.pct ?? null });
+      const full = [r.usage?.fiveHour?.pct, r.usage?.sevenDay?.pct].filter(Number.isFinite); // yalnızca haftalık limiti olan hesapta da çalışsın
+      vm.hidden = !L.pill.pillNeeded({ auto: true, open: !!panel.isOpen?.(), empty: !!r.empty, sessMid: sess?.mid ?? 0, warnings: vm.warnings, usedPct: full.length ? Math.max(...full) : null });
     }
     panel.update(vm);
     panel.updateBanner(bannerVM(r));
@@ -739,7 +772,7 @@
     return null;
   }
   window.addEventListener("message", (e) => {
-    if (e.source !== window || e.origin !== location.origin) return;
+    if (gone || e.source !== window || e.origin !== location.origin) return;
     const d = cleanHookMessage(e.data);
     if (!d) return;
     if (d.kind === "limits") onLimits(d);
@@ -810,12 +843,13 @@
     await loading;
     tiko?.send();
     if (d.via !== "dom") {
-      S.hookSends = (S.hookSends || 0) + 1; S.hookSendAt = Date.now();
+      S.hookSends = (S.hookSends || 0) + 1; S.hookSendAt = Date.now(); S.hookConv = d.conv;
       // Sayfa yolu bu gönderimi bir an önce yakaladıysa onu iptal et: kanca daha ayrıntılı veri verir
       if (DOMW.pending && Date.now() - DOMW.pending.at < 10000) { S.snapshots.delete(DOMW.pending.id); DOMW.pending = null; DOMW.consumed = S.hookSends; }
     }
     // DOM yolunda mesaj kutusu çoktan boşalmış olur: gönderimden hemen önceki tahmini kullan
-    const r = d.estimate || compute() || S.last;
+    let r = d.estimate || compute();
+    if (!r || r.empty) r = (d.via !== "dom" && DOMW.armed?.r && Date.now() - DOMW.armed.at < ARM_MS ? DOMW.armed.r : null) || r || S.last;
     const conv = d.conv;
     trace("send:seen", { via: d.via || "hook", estimate: !!r, retry: !!d.retry, bodyKeys: d.body ? d.body.keys : null });
     if (typeof conv === "string" && conv) {
@@ -833,7 +867,8 @@
       at: d.at, conv, retry: d.retry, cls: r.cls, tier: S.tier || "claude_pro",
       model: r.fc.model, weight: r.fc.weight, effort: r.fc.effort, peak: r.fc.peak, promoMul: r.fc.promo?.mul || 1,
       newInput: r.pt.mid + r.att.mid, attTokens: r.att.mid, history: r.hist.tokens.mid || 0, cold: r.fc.cache === "cold",
-      cacheKnown: r.fc.cache !== "unknown", histPartial: !!(r.hist.partial || r.hist.capped), attPartial: !!r.analyzing, toolMedian: base.tool ? base.tool.median * (base.tool.p ?? 1) : 0,
+      cacheKnown: r.fc.cache !== "unknown", histPartial: !!(r.hist.partial || r.hist.capped), attPartial: !!r.analyzing || !!d.guess, // guess: metin sayfadan okundu, ekleri bilinmiyor
+      toolMedian: base.tool ? base.tool.median * (base.tool.p ?? 1) : 0,
       prevTurnAt: S.conv.id === conv ? S.conv.summary?.lastTurn?.at || S.conv.summary?.lastActivityAt || 0 : 0,
       carry: d.carry || null, predicted: r.fc.pct, outMuNoAdj: base.mu, outSdNoAdj: base.sd, pre: null, logId: `${d.at}-${d.id}`
     };
@@ -861,7 +896,7 @@
     S.pending = [];
     // Önceki değeri hemen iste; cevap bundan önce biterse onDone bu sözü bekler
     // "Önce" değeri: gönderim tuşuna basıldığı an alınmış okuma varsa o (istek sunucuya ulaşmadan önce), yoksa şimdi oku
-    const armedPre = DOMW.armed && Date.now() - DOMW.armed.at < 20000 ? DOMW.armed.pre : null;
+    const armedPre = DOMW.armed && Date.now() - DOMW.armed.at < ARM_MS ? DOMW.armed.pre : null;
     snap.prePromise = (d.prePromise || armedPre || preUsage()).then((p) => { snap.pre = p; trace("send:pre", p ? { five: p.usage?.fiveHour?.pct ?? null } : { usage: "none" }); return p; });
     // Çok eski anlık görüntüleri temizle
     for (const [k, v] of S.snapshots) if (Date.now() - v.at > TURN_MAX_MS + 10 * 60000) S.snapshots.delete(k);
@@ -968,16 +1003,24 @@
   // claude.ai gönderimi bir Web Worker içinden yapabiliyor (completionGzipWorker); o zaman sayfadaki fetch kancası
   // isteği hiç görmez. Bu yedek yol, kullanıcı mesajı sayısının artmasından gönderimi, son asistan mesajının
   // yazılmasının bitmesinden cevabı anlar. Kanca çalışırsa bu yol devreye girmez (çift sayım yok).
-  const DOMW = { conv: undefined, lastEl: null, lastKey: "", armed: null, seq: 0, pending: null, consumed: 0 };
+  const DOMW = { conv: undefined, since: 0, first: false, lastEl: null, lastKey: "", armed: null, seq: 0, pending: null, consumed: 0 };
+  const ARM_MS = 20_000; // gönderim tuşuna basmak bu süre boyunca "az önce" sayılır
   const grabPre = () => {
     try {
-      if (DOMW.armed && Date.now() - DOMW.armed.at < 1500) return; // aynı gönderim için ikinci olay
+      if (gone || (DOMW.armed && Date.now() - DOMW.armed.at < 1500)) return; // aynı gönderim için ikinci olay
       const r = compute();
       // Kullanımın "önce" değerini gönderim anında iste (cevap başladıktan sonra okumak farkı küçültür)
       const pre = preUsage().catch(() => null);
-      DOMW.armed = { r: r && !r.empty ? r : S.lastFull, at: Date.now(), pre };
+      // r: kutu bu anda boşsa null. (Kutudaki model seçiciye basmak da buraya gelir; taslak yoksa gönderilen bir şey de yoktur.)
+      DOMW.armed = { r: r && !r.empty ? r : null, at: Date.now(), pre };
     } catch (_) {}
   };
+  // Sayfada görünen mesaj, az önce kutuda duran metin mi? Sayfa biçimlendirmeyi değiştirebildiği için yalnızca harf ve rakamlar,
+  // uzun metinde ilk 80'i karşılaştırılır.
+  const plain = (x) => String(x || "").slice(0, 2000).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 80);
+  const sameText = (x, y) => { const a = plain(x), b = plain(y); return a === b || (Math.min(a.length, b.length) >= 20 && (a.startsWith(b) || b.startsWith(a))); };
+  const alike = (x, y) => { const a = String(x || "").trim().length, b = String(y || "").trim().length; return Math.min(a, b) >= 0.7 * Math.max(a, b); };
+  const follows = (a, b) => !!(a?.isConnected && b && a !== b && a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing && L.page?.getInputElement?.()?.contains(e.target)) grabPre();
   }, true);
@@ -992,18 +1035,37 @@
   function domTick() {
     if (!L.page?.lastUserMessage) return;
     const convId = (location.pathname.match(/\/chat\/([^/?#]+)/) || [])[1] || null;
-    const u = L.page.lastUserMessage();
-    const armedRecent = !!(DOMW.armed && Date.now() - DOMW.armed.at < 20000);
+    const u = L.page.lastUserMessage(), now = Date.now();
+    const armed = DOMW.armed && now - DOMW.armed.at < ARM_MS ? DOMW.armed : null;
     if (DOMW.conv !== convId) {
-      // Sohbet değişti. Yeni sohbetin ilk mesajıysa (az önce Enter'a basıldı) mevcut mesaj "yeni" sayılsın.
-      DOMW.conv = convId; DOMW.consumed = S.hookSends || 0; DOMW.pending = null;
-      if (armedRecent) { DOMW.lastEl = null; DOMW.lastKey = ""; } else { DOMW.lastEl = u.el; DOMW.lastKey = u.key; return; }
+      // first: adresi olmayan yeni sohbetten geliniyor (/new → /chat/…). Kanca bu sohbetin gönderimini az önce gördüyse onu tüketme.
+      DOMW.first = DOMW.conv === null && !!convId; DOMW.conv = convId; DOMW.since = now; DOMW.pending = null; DOMW.lastEl = null; DOMW.lastKey = "";
+      DOMW.consumed = (S.hookSends || 0) - (S.hookConv === convId && now - (S.hookSendAt || 0) < 15000 ? 1 : 0);
     }
-    // Sayfa yüklenirken mesajlar sonradan çizilir: daha önce hiç mesaj görmediysek yalnızca gönderim tuşuyla yeni say
-    const isNew = u.el && u.el !== DOMW.lastEl && u.key && u.key !== DOMW.lastKey && (DOMW.lastKey !== "" || armedRecent);
-    if (u.el && u.el !== DOMW.lastEl) DOMW.lastEl = u.el; // aynı mesaj yeniden çizildiyse yalnızca öğeyi güncelle
+    // Yeni bir mesaj mı? Son mesajın değişmesi tek başına gönderim demek DEĞİLDİR: eski bir sohbet açılmış, yukarı kaydırılmış
+    // (claude.ai uzun sohbette görünmeyen mesajları sayfadan kaldırır), mesaj başka bir cihazdan gönderilmiş olabilir. Kanıt aranır:
+    //   sent      görünen metin, az önce gönderim tuşuna basılırken kutuda duran metin
+    //   answered  bu mesaja şu an cevap yazılıyor (düzenlenip yeniden gönderilen mesajda kutudan hiçbir şey geçmez)
+    let isNew = false;
+    const sent = !!(armed?.r && u.el && u.el !== DOMW.lastEl && sameText(armed.r.prompt.text, u.text));
+    if (u.el && u.el !== DOMW.lastEl) {
+      const rep = L.page.streamingReply();
+      const answered = rep.streaming && !DOMW.pending && !S.snapshots.size && follows(u.el, rep.el);
+      if (DOMW.lastKey === "") {
+        // Bu sohbette ilk kez mesaj görülüyor
+        const only = DOMW.first && !!armed?.r && L.page.countUserMessages() === 1; // yeni sohbetin tek mesajı, metni sayfada farklı görünüyor olabilir
+        isNew = sent || (only && answered);
+        if (!isNew && !only) { DOMW.lastEl = u.el; DOMW.lastKey = u.key; }
+      } else if (u.key === DOMW.lastKey) {
+        // Aynı metin: ya aynı mesaj yeniden çizildi ya da art arda iki kez gönderildi ("devam et", "devam et")
+        isNew = sent && follows(DOMW.lastEl, u.el);
+        if (!isNew) DOMW.lastEl = u.el;
+      } else isNew = sent || (now - DOMW.since > 4000 && (answered || (!!armed?.r && follows(DOMW.lastEl, u.el))));
+    }
     if (isNew) {
-      DOMW.lastKey = u.key;
+      DOMW.lastEl = u.el; DOMW.lastKey = u.key; DOMW.first = false;
+      // Bu basış kullanıldı: 20 sn içinde açılan başka bir sohbet ikinci bir gönderim sanılmasın
+      DOMW.armed = null;
       // Claude cevap yazarken yeni mesaj: önceki mesajın harcaması yeni mesajın ölçümüne karışır. İkisi TEK ölçüm sayılır (onDone).
       let carry = null;
       if (DOMW.pending) {
@@ -1012,17 +1074,17 @@
         trace("done:merge", { n: carry.snaps.length, broken: carry.broken });
         S.snapshots.delete(DOMW.pending.id); DOMW.pending = null;
       }
-      const hookCaught = (S.hookSends || 0) > (DOMW.consumed || 0) && Date.now() - (S.hookSendAt || 0) < 15000;
+      const hookCaught = (S.hookSends || 0) > (DOMW.consumed || 0) && now - (S.hookSendAt || 0) < 15000;
       DOMW.consumed = S.hookSends || 0;
       if (hookCaught) { const cur = [...S.snapshots.values()].at(-1); if (carry && cur) cur.carry = carry; return; } // kanca zaten yakaladı
-      const armed = DOMW.armed && Date.now() - DOMW.armed.at < 20000 ? DOMW.armed : null;
-      const pre = armed ? armed.r : (S.lastFull && Date.now() - S.lastFull.at < 120000 ? S.lastFull : null);
-      DOMW.armed = null;
-      const id = `dom-${Date.now()}-${++DOMW.seq}`;
+      // Tahmin: gönderilen metin taslaksa taslağınki (ekler dahil), değilse sayfada görünen metinden hesaplanır
+      const own = armed?.r && (sent || alike(armed.r.prompt.text, u.text)) ? armed.r : null;
+      const est = own || compute({ text: u.text });
+      const id = `dom-${now}-${++DOMW.seq}`;
       const a0 = L.page.lastAssistant();
-      DOMW.pending = { id, at: Date.now(), activeAt: Date.now(), stableSince: 0, lastText: "", startText: a0.text, startEl: a0.el, userEl: u.el, userKey: u.key };
-      onSend({ kind: "send", via: "dom", id, conv: convId, retry: false, at: Date.now(), estimate: pre, prePromise: armed?.pre || null, carry });
-      if (!pre) trace("send:no-estimate");
+      DOMW.pending = { id, at: now, activeAt: now, stableSince: 0, lastText: "", startText: a0.text, startEl: a0.el, userEl: u.el, userKey: u.key };
+      onSend({ kind: "send", via: "dom", id, conv: convId, retry: false, at: now, estimate: est, guess: !own, prePromise: armed?.pre || null, carry });
+      if (!est) trace("send:no-estimate");
       return;
     }
     const p = DOMW.pending;
@@ -1044,13 +1106,14 @@
       onDone({ kind: "done", via: "dom", id: p.id, text: a.text, messageLimit: null, at: Date.now(), t1: p.firstAt ? (p.firstAt - p.at) / 1000 : null, t2: (p.stableSince - p.at) / 1000 });
     }
   }
-  setInterval(() => { try { domTick(); } catch (_) {} try { tikoTick(); } catch (_) {} }, 700);
+  every(() => { if (!alive()) { retire(); return; } try { domTick(); } catch (_) {} try { tikoTick(); } catch (_) {} }, 700);
 
   // ---------- Tetikleyiciler ----------
   // Yazarken her tuş hesabı geri iter (yazma bitince hesapla) ama en çok 1 sn; sayfa değişiklikleri ise (keep) bekleyen daha erken
   // bir hesabı ASLA geri itmez. Eskiden Claude yazarken her satır sayacı sıfırlıyor, yeni mesajın tahmini cevap bitene kadar gelmiyordu.
   let timer = null, due = 0, asked = 0;
   function schedule(ms = 300, keep = false) {
+    if (gone) return;
     const now = Date.now();
     if (timer && keep && due <= now + ms) return;
     if (!timer) asked = now;
@@ -1058,16 +1121,32 @@
     clearTimeout(timer);
     timer = setTimeout(async () => {
       timer = null;
-      try { await loading; if (!S.i18n) await loadState(); render(compute()); } catch (e) { console.debug("[Token Forecast]", e); }
+      try { await loading; if (!S.i18n) await loadState(); if (!gone) render(compute()); } catch (e) { console.debug("[Token Forecast]", e); }
     }, due - now);
   }
   document.addEventListener("input", () => schedule(250), true);
   document.addEventListener("keyup", (e) => { if (e.key === "Backspace" || e.key === "Delete") schedule(250); }, true);
-  new MutationObserver((muts) => {
+  const mo = new MutationObserver((muts) => {
     if (panel && muts.every((m) => panel.host.contains(m.target))) return;
     schedule(900, true);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-  setInterval(() => { if (S.pending.length) schedule(0); }, 3000);
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  every(() => { if (S.pending.length) schedule(0); }, 3000);
+
+  // Yetim betik: hap son bildiği sayıda donar, düğmeleri çalışmaz. Bayat sayı göstermek yerine her şey kaldırılır; eklenti hâlâ
+  // kuruluysa (yani güncellendiyse) sayfayı yenilemesi söylenir. Kaldırıldıysa ya da kapatıldıysa sessizce yok olur.
+  function retire() {
+    if (gone) return;
+    gone = true;
+    timers.forEach(clearInterval); clearTimeout(timer); clearTimeout(convTimer); mo.disconnect(); hookCmd("disable");
+    try { panel?.destroy(); } catch (_) {}
+    try { tiko?.destroy(); } catch (_) {}
+    panel = tiko = null;
+    const text = S.i18n?.t("updatedChip");
+    const look = (tries) => fetch(BASE + "lib/consent.js", { cache: "no-store" }).then((r) => { if (r.ok && text) chipButton("token-forecast-updated", text, () => location.reload()); else throw 0; })
+      .catch(() => { if (tries > 0) setTimeout(look, 2500, tries - 1); });
+    look(4);
+  }
 
   (async () => {
     await loading;

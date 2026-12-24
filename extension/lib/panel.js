@@ -242,7 +242,8 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     if (e.target.closest("button.more")) { onMore?.(); toggle(false); }
     e.stopPropagation();
   });
-  document.addEventListener("click", () => open && toggle(false));
+  const away = () => { if (open) toggle(false); };
+  document.addEventListener("click", away);
 
   // Konum: mesaj kutusunun sağ üst köşesi
   const anchorBox = () => {
@@ -345,10 +346,11 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   document.addEventListener("pointerdown", soon, true);
   // Mesaj kutusuna harf yazmak menü açmaz: her tuşta yerleşimi zorlayan denetimi çalıştırma (tests/perf.cjs).
   // Kısayollar (Ctrl/Alt/Meta), Enter/Escape/ok tuşları ve odak düğmedeyken yine denetlenir; body'ye eklenen menüleri ayrıca MutationObserver yakalar.
-  document.addEventListener("keydown", (e) => {
+  const onKey = (e) => {
     if (e.target?.isContentEditable && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) return;
     soon();
-  }, true);
+  };
+  document.addEventListener("keydown", onKey, true);
   const mo = new MutationObserver(soon);
   try { mo.observe(document.body, { childList: true }); } catch (_) {}
   const timer = setInterval(() => { applyTheme(); schedulePlace(); checkYield(); }, 500);
@@ -465,7 +467,12 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   return {
     update,
     updateBanner,
-    destroy() { clearInterval(timer); mo.disconnect(); document.removeEventListener("pointerdown", soon, true); document.removeEventListener("keydown", soon, true); host.remove(); },
+    destroy() {
+      clearInterval(timer); mo.disconnect(); cancelAnimationFrame(raf);
+      document.removeEventListener("click", away); document.removeEventListener("pointerdown", soon, true); document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("resize", schedulePlace); window.removeEventListener("scroll", schedulePlace, true);
+      host.remove();
+    },
     isOpen: () => open,
     getOffset: () => offset,
     setOffset: (o) => setOffset(o, false),

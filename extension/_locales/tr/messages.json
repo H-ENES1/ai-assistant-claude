@@ -1509,6 +1509,9 @@
   "consentChip": {
     "message": "Token Tahmini kapalı · Aç"
   },
+  "updatedChip": {
+    "message": "Token Tahmini güncellendi · Sayfayı yenile"
+  },
   "consentPopup": {
     "message": "Token Tahmini, claude.ai'de bir şey okumadan önce iznini istiyor."
   },
