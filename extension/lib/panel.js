@@ -443,7 +443,7 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onToggle = null, 
     const changedTask = !bvm || bvm.key !== next.key, entering = !banner.classList.contains("show");
     bvm = next;
     if (changedTask) { bannerOpen = false; banner.classList.remove("open"); }
-    const fix = (f) => f?.done ? `<div class="fix">${esc(f.thanks || "✓")}</div>` : f ? `<div class="fix"><span>${esc(f.label)}</span><select data-act="relabel" aria-label="${esc(f.label)}"><option value=""></option>${f.options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select></div>` : "";
+    const fix = (f) => f?.done ? `<div class="fix">${esc(f.thanks || "✓")}</div>` : f ? `<div class="fix"><span>${esc(f.label)}</span><select data-act="relabel" aria-label="${esc(f.label)}"><option value="">${esc(f.now || "")}</option>${f.options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select></div>` : "";
     const sec = (x) => `<div class="sec2"><div class="lbl">${esc(x.label)}</div>${x.text ? `<div>${esc(x.text)}</div>` : ""}${x.chips ? `<div class="chips">${x.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}${x.fix ? fix(x.fix) : ""}</div>`;
     // Şu an / öneri: en pahalısı tam satır, diğeri ona oranlı
     const cmp = (c) => { const max = Math.max(1e-9, ...c.map((x) => x.pct));

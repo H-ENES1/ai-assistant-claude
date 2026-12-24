@@ -62,7 +62,7 @@ document.querySelector("#send").addEventListener("click", () => {
   const { calib, sends, trace } = await store(["calib", "sends", "trace"]), e = calib?.log?.[0];
   check("iki mesaj tek ölçüm oldu (%30 → %41)", calib?.log?.length === 1 && e?.accepted === true && e.delta === 11, JSON.stringify(e || trace?.slice(-4)));
   check("maliyet iki cevabın ve araç girdisinin toplamı", e?.out > 2 * 2500 && e?.cost > 4 * (5 * e?.out + 2 * 15000), `${e?.out} token, ${Math.round(e?.cost || 0)} birim`);
-  check("limit katsayısı bir ölçüm öğrendi", calib?.k?.claude_team?.session?.n === 1 && calib?.k?.claude_team?.weekly?.n === 1);
+  check("limit katsayısı bir ölçüm öğrendi", extCopy.kn(calib, "claude_team") === 1 && calib?.k?.claude_team?.weekly?.n === 1);
   check("birleşik ölçümden cevap uzunluğu öğrenilmedi (kesilen cevap kısa görünür)", Object.keys(calib?.out?.types || {}).length === 0);
   check("iki gönderim de kayıtta, ölçülen fark hiçbirine tek başına yazılmadı", sends?.length === 2 && sends.every((x) => !Number.isFinite(x.d)), JSON.stringify(sends?.map((x) => x.d ?? null)));
   check("'superseded' diye atlanan ölçüm yok", !(trace || []).some((x) => x.info?.reason === "superseded"));

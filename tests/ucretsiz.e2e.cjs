@@ -69,7 +69,7 @@ document.querySelector("#send").addEventListener("click", async () => {
   await say("Peki neden gemiler batmaz");
   s = await waitLog(2); e = s.calib?.log?.[1];
   check("ikinci mesaj %4 → %9 (base64 SSE çerçevesi)", s.usage?.fiveHour?.pct === 9 && e?.delta === 5, JSON.stringify(e || s.trace?.slice(-4)));
-  check("limit katsayısı Ücretsiz plana yazıldı", s.calib?.k?.claude_free?.session?.n === 2);
+  check("limit katsayısı Ücretsiz plana yazıldı", extCopy.kn(s.calib, "claude_free") === 2);
   await say("Teşekkürler");
   await p.waitForTimeout(9000); s = await store(["usage", "usageMeta"]);
   check("yeniden oynatılan eski değer yenisini geri almaz", s.usage?.fiveHour?.pct === 9, String(s.usage?.fiveHour?.pct));

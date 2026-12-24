@@ -12,6 +12,8 @@
 (() => {
   if (window.__tokenForecastLoaded) return;
   window.__tokenForecastLoaded = true;
+  // Firefox, eklenti güncellenince yeni betiği açık sekmelere kendisi koyar: ölen betiğin hapı ve Tiko'su donmuş hâlde yanında kalırdı
+  for (const e of document.querySelectorAll("[data-token-forecast], [data-token-forecast-tiko], #token-forecast-updated, #token-forecast-consent")) e.remove();
 
   // Eklenti güncellenince ya da kaldırılınca açık sayfadaki bu betik yetim kalır: depoya ve arka plana ulaşamaz.
   const BASE = chrome.runtime.getURL("");
@@ -599,7 +601,7 @@
     const conf = t(a.confidence === "high" ? "confidenceHigh" : a.confidence === "medium" ? "confidenceMedium" : "confidenceLow");
     const fixOpts = L.cls.TYPES.filter((x) => x !== a.type).map((x) => ({ value: x, label: t(`type_${x}`) }));
     const sections = [
-      { label: t("advDetected"), text: t("advDetectedVal", [t(`type_${a.type}`), t(`level_${a.level}`), conf]), fix: S.fixDone === advKey(a) ? { done: true, thanks: t("advRelabelThanks") } : { label: t("advRelabel"), options: fixOpts, thanks: t("advRelabelThanks") } }
+      { label: t("advDetected"), text: t("advDetectedVal", [t(`type_${a.type}`), t(`level_${a.level}`), conf]), fix: S.fixDone === advKey(a) ? { done: true, thanks: t("advRelabelThanks") } : { label: t("advRelabel"), now: t(`type_${a.type}`), options: fixOpts, thanks: t("advRelabelThanks") } }
     ];
     if (a.domain && a.domain.domain !== "general") sections.push({ label: t("advDomain"), text: domainLabel(a.domain) + ". " + t(`dbasis_${a.domain.domain}`) });
     sections.push({ label: t("advSignals"), chips: a.evidence.map((e) => t(e.key, e.params.map((x) => (typeof x === "number" ? num(x) : x)))) });

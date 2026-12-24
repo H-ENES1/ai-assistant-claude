@@ -75,10 +75,16 @@ async function imageSize(file) {
   return null;
 }
 
+// Firefox'ta içerik betiğine gelen ArrayBuffer sayfanın bölmesine aittir: üstüne kurulan dizide subarray ve TextDecoder
+// "Permission denied" verir (sıkıştırılmış PDF, Word, Excel okunamıyordu). O durumda baytlar kendi dizimize kopyalanır.
+function ownBytes(buf) {
+  const a = new Uint8Array(buf);
+  try { a.subarray(0, 0); return a; } catch (_) { const b = new Uint8Array(a.length); b.set(a); return b; }
+}
+
 async function inflate(data, format) {
   const ds = new DecompressionStream(format);
-  const buf = await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();
-  return new Uint8Array(buf);
+  return ownBytes(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer());
 }
 
 // Bir PDF parçasındaki sayfalar. tree: sayfa ağacının (/Type /Pages) kök /Count değeri; pages: tek tek /Type /Page nesneleri.
@@ -185,7 +191,7 @@ async function officeText(bytes, name = "") {
 
 // Dosyanın başı metne benziyor mu? (sıfır bayt ya da çok sayıda denetim karakteri → ikili)
 async function looksTextual(file) {
-  const b = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+  const b = ownBytes(await file.slice(0, 8192).arrayBuffer());
   if ((b[0] === 0xff && b[1] === 0xfe) || (b[0] === 0xfe && b[1] === 0xff)) return true; // UTF-16
   let odd = 0;
   for (const c of b) { if (c === 0) return false; if (c < 9 || (c > 13 && c < 32 && c !== 27)) odd++; }
@@ -217,7 +223,7 @@ export async function analyzeFile(file, { fallbackTr = 0 } = {}) {
       };
     }
     if (kind === "pdf") {
-      const bytes = new Uint8Array(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
+      const bytes = ownBytes(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
       let pages = await countPdfPages(bytes);
       let confidence = "medium";
       if (!pages) { pages = Math.max(1, Math.min(PDF_MAX_PAGES, Math.round(file.size / 60000))); confidence = "low"; }
@@ -225,7 +231,7 @@ export async function analyzeFile(file, { fallbackTr = 0 } = {}) {
       return { ...base, low: pt.low, high: pt.high, detail: { pages, textOnly: pt.textOnly, tooLarge: pt.tooLarge }, confidence };
     }
     if (kind === "office") {
-      const bytes = new Uint8Array(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
+      const bytes = ownBytes(await file.slice(0, MAX_READ_BYTES).arrayBuffer());
       const text = await officeText(bytes, name);
       const e = estimateTokens(text, { fallbackTr });
       return { ...base, low: e.low, high: Math.ceil(e.high * 1.15), detail: { chars: text.length }, confidence: "medium" };

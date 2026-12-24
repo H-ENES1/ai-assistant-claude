@@ -11,6 +11,7 @@
     "blind5": "node tests/blind5.mjs",
     "aggregate": "node tools/aggregate.mjs",
     "e2e": "cd tests && node e2e.cjs && node tiko.e2e.cjs && node rapor-su.e2e.cjs && node models56.e2e.cjs && node uzun-is.e2e.cjs && node ucretsiz.e2e.cjs && node ust-uste.e2e.cjs && node algilama.e2e.cjs && node pencere.e2e.cjs",
+    "e2e:firefox": "node tools/build-firefox.mjs && node tests/firefox.e2e.mjs",
     "perf": "cd tests && node perf.cjs 60 600",
     "build": "node tools/build-release.mjs",
     "proof": "node tests/learning-proof.mjs",

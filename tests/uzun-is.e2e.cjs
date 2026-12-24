@@ -30,7 +30,7 @@ document.querySelector("#send").addEventListener("click", () => {
 
 (async () => {
   const ext = extCopy(), cj = path.join(ext, "content/content.js"), src = fs.readFileSync(cj, "utf8");
-  const cut = src.replace("TURN_IDLE_MS = 10 * 60000", "TURN_IDLE_MS = 6000"); if (cut === src) throw new Error("TURN_IDLE_MS bulunamadı"); fs.writeFileSync(cj, cut);
+  const cut = src.replace(/(= ?)10 ?\* ?(?:60000|6e4)(, ?[\w$]+ ?= ?3 ?\* ?(?:3600e3|36e5))/, (_, a, b) => a + "6000" + b); if (cut === src) throw new Error("TURN_IDLE_MS bulunamadı"); fs.writeFileSync(cj, cut); // kaynakta da küçültülmüş pakette de bulunur
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--proxy-server=127.0.0.1:9", "--no-sandbox"] });
   let done = false, sentAt = 0;
   await ctx.route("https://claude.ai/**", (route) => {
@@ -73,7 +73,7 @@ document.querySelector("#send").addEventListener("click", () => {
   check("uzun cevap ölçüldü (%30 → %41)", e?.accepted === true && e.delta === 11 && s?.d === 11 && s?.dw === 2, JSON.stringify(e || trace?.slice(-3)));
   check("cevap uzunluğuna araca yazdırılan kod da girdi", e?.out > 2500, String(e?.out));
   check("araçların okuttuğu metin maliyete girdi", e?.cost > 4 * (5 * e?.out + 15000), String(Math.round(e?.cost || 0)));
-  check("limit katsayısı Team planına yazıldı", calib?.k?.claude_team?.session?.n === 1);
+  check("limit katsayısı Team planına yazıldı", extCopy.kn(calib, "claude_team") === 1);
 
   await p.goto("https://claude.ai/code/session_x"); await p.waitForTimeout(2500);
   check("Claude Code sayfasında tahmin gösterilmez", !/^≈/.test(await head()));
