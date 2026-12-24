@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "$1 altı"
   },
+  "upTo": {
+    "message": "en çok $1"
+  },
   "warnNoFit": {
     "message": "Bu mesaj büyük ihtimalle $1 limitine sığmaz (kalan $2)."
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "Yeni bir sohbette $1 ile kabaca bunlardan biri (temkinli tahmin)."
   },
+  "capMine": {
+    "message": "mesaj daha, son mesajların gibi"
+  },
+  "capMineSub": {
+    "message": "Son $1 günde mesaj başına ortalama $2 harcadın ($3; başka cihazlardaki kullanım dahil)."
+  },
+  "capPlenty": {
+    "message": "Yeni bir sohbette $1 ile atılan kısa sorular, açıklamalar ve yazılar limitini neredeyse hiç etkilemez: her birinden 100'den fazla sığar."
+  },
   "cap_short_qa": {
     "message": "kısa soru"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "Şimdiye kadar $1 ölçüm; birkaç tane daha olunca tahminler netleşir."
+  },
+  "calSmall": {
+    "message": "$1 ölçüm. Mesajların çoğu limitin %1'inden az harcadığı için aralığın ne sıklıkla tuttuğu henüz söylenemiyor."
   },
   "calSome": {
     "message": "$1 ölçüm · gerçek değerlerin %$2'si tahmin aralığında kaldı."
@@ -907,7 +922,7 @@
     "message": "Pazartesi sabahı haftalık rapor bildirimi"
   },
   "burnEta": {
-    "message": "Son saatteki hızla ~$1'de dolar (yenilenme $2)."
+    "message": "Son saatteki hızla dolma saati ≈ $1 (yenilenme $2)."
   },
   "burnSafe": {
     "message": "Bu hızla yenilenmeden önce dolmaz."
@@ -1486,13 +1501,19 @@
     "message": "Şimdi değil"
   },
   "welDone": {
-    "message": "Hazır. claude.ai sekmene dön ve yazmaya başla."
+    "message": "Hazır. claude.ai zaten açıksa o sekmeyi bir kez yenile, sonra yazmaya başla."
+  },
+  "welOpen": {
+    "message": "claude.ai'yi aç"
   },
   "welLaterNote": {
     "message": "Onay verene kadar eklenti kapalı kalır. Bunu daha sonra eklenti penceresinden yapabilirsin."
   },
   "consentChip": {
     "message": "Token Tahmini kapalı · Aç"
+  },
+  "updatedChip": {
+    "message": "Token Tahmini güncellendi · Sayfayı yenile"
   },
   "consentPopup": {
     "message": "Token Tahmini, claude.ai'de bir şey okumadan önce iznini istiyor."
@@ -1606,13 +1627,16 @@
     "message": "Kaynaklar. Token başına enerji: Epoch AI, 2025 (GPT-4o, 500 çıktı tokenı ≈ 0,3 Wh); Jegham ve ark., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 çıktı tokenı 0,95 Wh). kWh başına su, soğutma + elektrik üretimi: Li ve ark., 2023, arXiv:2304.03271 (ABD ortalaması 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (yerinde 1,15 L/kWh); Jegham ve ark. (AWS 0,18 + 5,11 L/kWh). Karşılıklar: metrik damla 0,05 mL; çay kaşığı 5 mL (ABD 21 CFR 101.9); dolu küvet 136 L (USGS); telefon şarjı 19 Wh (US EPA); 9 W LED ≈ 800 lümen (US FTC); 1 L suyu 20 °C'den 100 °C'ye ısıtmak 93 Wh (c = 4,186 kJ/kg·K). Bardak, şişe ve kova anma boyutlarıdır."
   },
   "setTiko": {
-    "message": "Tiko'yu göster (mesaj kutusundaki minik bot)"
+    "message": "Tiko'yu göster (mesaj kutusundaki canlı toplar)"
   },
   "tikoHint": {
     "message": "Selam, ben Tiko! Rahatsız edersem beni eklenti penceresindeki Ayarlar'dan kapatabilirsin."
   },
   "tikoCap": {
     "message": "Kalan limitinle ≈ $1 kısa soru daha sorabilirsin"
+  },
+  "tikoMine": {
+    "message": "Son mesajların gibi ≈ $1 mesaj daha sığar"
   },
   "tikoReset": {
     "message": "5 saatlik limitin yenilendi!"

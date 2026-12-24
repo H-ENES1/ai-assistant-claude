@@ -33,7 +33,7 @@ const MIN_TIER = {
 
 // Bildirimde gösterilen tasarrufun anlamlı sayılması için alt sınırlar
 export const MIN_SAVING_FRAC = 0.3;      // bu mesajın maliyetinin en az %30'u
-export const MIN_SAVING_PCT = 0.02;      // ve 5 saatlik limitin en az %0,02'si
+export const MIN_SAVING_PCT = 0.004;     // ve 5 saatlik limitin en az %0,004'ü (0.15: plan önseli 4,7 kat büyüdü; Pro'da eskisi gibi ≈ 600 birim)
 
 const idx = (t) => TIERS.indexOf(t);
 
@@ -192,6 +192,21 @@ function cap(key) { return key.replace(/\b\w/g, (c) => c.toUpperCase()); }
 // ---------- 👍/👎 geri bildirimi → kişisel sınırlar ----------
 // prefs: { types: { [type]: { floor?, ceil?, votes: { down_bad, down_good, up_bad, up_good } } } }
 // "down" = daha hafif model önerisi, "up" = daha güçlü model önerisi.
+// Yedekten gelen tercihler: yalnızca bilinen alanlar, bilinen değerlerle (serbest metin depoya giremez)
+const VOTES = ["down_bad", "down_good", "up_bad", "up_good", "edown_bad", "edown_good", "eup_bad", "eup_good"];
+export function cleanPrefs(prefs) {
+  const out = { types: {} };
+  for (const [type, v] of Object.entries((prefs && typeof prefs === "object" && prefs.types) || {})) {
+    if (!/^[a-z_]{1,24}$/.test(type) || !v || typeof v !== "object") continue;
+    const t = (out.types[type] = { votes: {} });
+    for (const k of VOTES) if (Number.isFinite(v.votes?.[k])) t.votes[k] = Math.max(0, Math.min(99, Math.round(v.votes[k])));
+    if (TIERS.includes(v.floor)) t.floor = v.floor;
+    if (TIERS.includes(v.ceil)) t.ceil = v.ceil;
+    if (Number.isFinite(v.effOff)) t.effOff = Math.max(-1, Math.min(1, Math.round(v.effOff)));
+  }
+  return out;
+}
+
 export function applyFeedback(prefs, { type, kind, tier, curTier, good }) {
   const p = structuredClone(prefs || { types: {} });
   p.types ||= {};

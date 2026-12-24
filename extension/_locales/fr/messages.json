@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "moins de $1"
   },
+  "upTo": {
+    "message": "au plus $1"
+  },
   "warnNoFit": {
     "message": "Cela ne tiendra probablement pas dans votre $1 ($2 restants)."
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "Environ l'une de ces tâches, dans un nouveau chat avec $1 (estimation prudente)."
   },
+  "capMine": {
+    "message": "messages de plus, comme tes derniers"
+  },
+  "capMineSub": {
+    "message": "Sur les $1 derniers jours, tu as utilisé en moyenne $2 par message ($3 ; autres appareils compris)."
+  },
+  "capPlenty": {
+    "message": "Dans une nouvelle conversation avec $1, les questions courtes, explications et textes n'entament presque pas ta limite : il en tient plus de 100 de chaque."
+  },
   "cap_short_qa": {
     "message": "questions courtes"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "$1 mesures pour l'instant ; quelques-unes de plus et les estimations seront plus précises."
+  },
+  "calSmall": {
+    "message": "$1 mesures. La plupart de vos messages utilisent moins de 1 % de la limite : on ne peut pas encore dire à quelle fréquence la fourchette est juste."
   },
   "calSome": {
     "message": "$1 mesures · $2 % des valeurs réelles étaient dans la fourchette prédite."
@@ -1486,13 +1501,19 @@
     "message": "Pas maintenant"
   },
   "welDone": {
-    "message": "C’est prêt. Revenez à votre onglet claude.ai et commencez à écrire."
+    "message": "C’est prêt. Si claude.ai est déjà ouvert, rechargez cet onglet une fois, puis commencez à écrire."
+  },
+  "welOpen": {
+    "message": "Ouvrir claude.ai"
   },
   "welLaterNote": {
     "message": "L’extension reste désactivée tant que vous n’avez pas accepté. Vous pourrez le faire plus tard depuis la fenêtre de l’extension."
   },
   "consentChip": {
     "message": "Token Forecast est désactivé · Activer"
+  },
+  "updatedChip": {
+    "message": "Token Forecast a été mis à jour · Recharger la page"
   },
   "consentPopup": {
     "message": "Token Forecast a besoin de votre autorisation avant de lire quoi que ce soit sur claude.ai."
@@ -1606,13 +1627,16 @@
     "message": "Sources. Énergie par token : Epoch AI, 2025 (GPT-4o, 500 tokens de sortie ≈ 0,3 Wh) ; Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 tokens de sortie 0,95 Wh). Eau par kWh, refroidissement + production d'électricité : Li et al., 2023, arXiv:2304.03271 (moyenne des États-Unis 0,55 + 3,14 L/kWh) ; Google, 2025, arXiv:2508.15734 (sur site 1,15 L/kWh) ; Jegham et al. (AWS 0,18 + 5,11 L/kWh). Comparaisons : goutte métrique 0,05 mL ; cuillère à café 5 mL (US 21 CFR 101.9) ; baignoire pleine 136 L (USGS) ; recharge de téléphone 19 Wh (US EPA) ; LED de 9 W ≈ 800 lumens (US FTC) ; chauffer 1 L d'eau de 20 °C à 100 °C demande 93 Wh (c = 4,186 kJ/kg·K). Verre, bouteille et seau sont des tailles nominales."
   },
   "setTiko": {
-    "message": "Afficher Tiko (le petit robot près de la zone de message)"
+    "message": "Afficher Tiko (les billes vivantes près de la zone de message)"
   },
   "tikoHint": {
     "message": "Salut, je suis Tiko ! Si je te gêne, tu peux me désactiver dans la fenêtre de l'extension, sous Réglages."
   },
   "tikoCap": {
     "message": "Avec ce qui reste, encore ≈ $1 questions courtes"
+  },
+  "tikoMine": {
+    "message": "Encore environ $1 messages comme tes derniers"
   },
   "tikoReset": {
     "message": "Ta limite de 5 heures est réinitialisée !"

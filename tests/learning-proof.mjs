@@ -56,10 +56,10 @@ for (let u = 0; u < USERS; u++) {
       if (truePct >= p.low && truePct <= p.high) acc[key][b].inR++; // sıkı: yuvarlama payı yok
       const A = (agg[key + b] ||= { m: 0, t: 0, key, b }); A.m += p.mid; A.t += truePct;
     }
-    // Öğrenme: yalnızca eklentinin gördüğü şeyler (yüzde farkı, gerçek maliyet, cevap uzunluğu)
+    // Öğrenme: yalnızca eklentinin gördüğü şeyler (önceki ve sonraki tam sayı yüzde, hesaplanan maliyet, cevap uzunluğu)
     const before = Math.floor(cum); cum += truePct; if (cum > 100) cum -= 80;
     const delta = Math.floor(cum) - before;
-    if (delta >= 0) st = observe(st, { at: Date.now(), tier, window: "session", delta, cost: cost, predicted: fcL.pct.session, type, outTokens: out, outMuNoAdj: base.mu, outSdNoAdj: base.sd }).state;
+    if (delta >= 0) st = observe(st, { at: Date.now(), tier, window: "session", delta, p0: before, p1: before + delta, r: 1, sd: 0.3, cost: cost, predicted: fcL.pct.session, type, outTokens: out, outMuNoAdj: base.mu, outSdNoAdj: base.sd }).state;
   }
   for (const A of Object.values(agg)) acc[A.key][A.b].agg.push(Math.abs(Math.log(A.m / A.t))); // kullanıcının bu bloktaki toplam tahmini ↔ toplam gerçek
 }

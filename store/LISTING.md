@@ -1,14 +1,14 @@
 # Chrome Web Store — mağaza kaydı / store listing
 
-Yüklenecek paket: `token-tahmin-0.14.0.zip` (küçültülmüş; `npm run build` → `dist/`).
-Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görüntüsü (1280×800), küçük tanıtım görseli (440×280) ve büyük tanıtım görseli (1400×560).
+Yüklenecek paket: `token-tahmin-0.17.0.zip` (küçültülmüş; `npm run build` → `dist/`).
+Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görüntüsü (1280×800), küçük tanıtım görseli (440×280) ve büyük tanıtım görseli (1400×560). Açıklamalar `descriptions/` altında, dil başına bir dosya.
 
-### 0.14.0 güncellemesi: sırayla yapılacaklar (yaklaşık 10 dakika)
+### 0.17.0 güncellemesi: sırayla yapılacaklar (yaklaşık 10 dakika)
 
-1. Geliştirici paneli → Token Forecast for Claude → **Paket → Yeni paket yükle** → `token-tahmin-0.14.0.zip`.
-2. **Mağaza kaydı → English**: eski 5 ekran görüntüsünü ve iki tanıtım görselini sil, `en/` klasöründekileri yükle. Mağaza simgesi: `icon-128.png`.
-3. **Mağaza kaydı → Türkçe**: aynı işi `tr/` klasörüyle yap.
-4. Açıklama metinleri değişmedi. Yeni izin ya da yeni veri türü yok (Opus 5.6, Sonnet 5.6 ve tatil kampanyası hesabı aynı verilerle çalışır); Gizlilik sekmesinde bir şey değiştirme.
+1. Geliştirici paneli → Token Forecast for Claude → **Paket → Yeni paket yükle** → `token-tahmin-0.17.0.zip`.
+2. **Mağaza kaydı → English**: açıklamayı silip `descriptions/en.txt` dosyasının tamamını yapıştır. Eski 5 ekran görüntüsünü ve iki tanıtım görselini sil, `en/` klasöründekileri yükle. Mağaza simgesi: `icon-128.png`.
+3. **Mağaza kaydı → Türkçe**: aynı işi `descriptions/tr.txt` ve `tr/` klasörüyle yap. Öbür 8 dilin kaydı açıksa açıklamaları `descriptions/` altından yenilenir (görseller İngilizcedir).
+4. **Gizlilik**: yeni izin ve yeni veri türü yok, işaretler aynı kalır. Yalnızca `notifications` izninin gerekçesi değişti (bu hızla limitin dolacağı saati de bildiriyor); aşağıdaki metni yapıştır.
 5. **İncelemeye gönder**.
 
 ---
@@ -23,101 +23,15 @@ Görseller bu klasörde: `icon-128.png`, `en/` ve `tr/` altında 5 ekran görün
 
 **Category / Kategori:** Productivity → Tools (Verimlilik → Araçlar)
 
-**Language / Dil:** English (varsayılan). Türkçe için "Add localized listing / Yerelleştirilmiş kayıt ekle" → Türkçe, aşağıdaki TR açıklama ve `tr/` görselleri.
+**Language / Dil:** English (varsayılan). Türkçe için "Add localized listing / Yerelleştirilmiş kayıt ekle" → Türkçe, `descriptions/tr.txt` ve `tr/` görselleri.
 
-### Description (EN)
+### Description / Açıklama
 
-```
-Know what a message will cost before you send it.
-
-Token Forecast shows, right next to the claude.ai message box, how much of your 5-hour and weekly Claude usage limit a message will use, before you press send. It also tells you which model and effort level are enough, with the reasons, and learns your plan over time.
-
-BEFORE YOU SEND
-• Forecast with an 80% range, based on your prompt, attachments (images, PDF, Word, Excel, text), chat history, model, effort and cache state.
-• Reasoned model suggestion: which model is enough, what it looked at and how much you would save. If it is not sure, it never suggests a lighter model.
-• Effort suggestion from Low to Max, with the savings when your setting is higher than needed.
-• Topic recognition (16 areas). For health, law and money questions it never suggests a light model.
-• Cost breakdown, cache countdown and peak-hour countdown.
-
-WHILE YOU WORK
-• "At this pace, when does it run out?" for your 5-hour limit.
-• Hand-off summary prompt for long chats.
-• Threshold notifications (50/75/90%), limit-reset notification and a toolbar badge.
-
-AFTERWARDS
-• "Why was that so expensive?" explanations.
-• Weekly report: messages, limit spent, model/task/topic/effort mix, hourly heatmap, personal tips, CSV export.
-
-IT LEARNS ON YOUR DEVICE
-• Personal calibration of your plan size and typical answer lengths, from your own usage.
-• A small on-device task model that learns from your corrections.
-
-TIKO
-• A tiny pixel bot that lives next to the message box. It strains when the forecast is heavy, nods when a lighter model is enough, sits on top of the answer while it arrives and gets worried as your limit fills. It reads no text and can be turned off in the settings.
-
-WATER AND ENERGY YOU SAVED
-• In the weekly report: the water and energy equivalent of the compute you avoided on messages where you switched to the suggested lighter setting, in drops, glasses and phone charges. All estimates with ranges; sources are in the report.
-
-PRIVACY
-Everything is computed in your browser. Your messages, attachments and chats never leave your device. No server, no analytics, no tracking. It runs only on claude.ai with your own session and never sends messages or changes settings for you. It asks for your consent before reading anything.
-
-LANGUAGES
-Interface in 10 languages: English, Turkish, German, French, Spanish, Italian, Portuguese, Russian, Japanese, Chinese. Message analysis (task, topic, model and effort suggestions) currently works for English and Turkish messages; in other languages you get the token and limit forecast without suggestions.
-
-Open source (GNU AGPL-3.0): https://github.com/H-ENES1/ai-assistant-claude
-Website: https://h-enes1.github.io/ai-assistant-claude/
-
-Token Forecast is an independent project and is not affiliated with Anthropic. "Claude" is a trademark of Anthropic PBC. Anthropic does not publish exact limit sizes, so forecasts are estimates that improve as the extension measures your usage.
-```
-
-### Açıklama (TR)
-
-```
-Bir mesajın ne kadar limit harcayacağını göndermeden önce bil.
-
-Token Tahmini, claude.ai mesaj kutusunun hemen yanında, bir mesajın 5 saatlik ve haftalık Claude limitinin ne kadarını kullanacağını sen göndermeden önce gösterir. Hangi model ve effort seviyesinin yeteceğini gerekçesiyle söyler ve zamanla planını öğrenir.
-
-GÖNDERMEDEN ÖNCE
-• %80 aralıklı tahmin: istem, ekler (görsel, PDF, Word, Excel, metin), sohbet geçmişi, model, effort ve önbellek durumuna göre.
-• Gerekçeli model önerisi: hangi modelin yettiği, neye baktığı ve ne kadar kazandıracağı. Emin değilse hafif model önermez.
-• Düşükten Maksimuma effort önerisi; ayarın gerekenden yüksekse kazancı.
-• Konu tanıma (16 alan). Sağlık, hukuk ve para sorularında hafif model önermez.
-• Maliyet dökümü, önbellek ve yoğun saat geri sayımı.
-
-ÇALIŞIRKEN
-• 5 saatlik limit için "bu hızla ne zaman dolar?".
-• Uzun sohbetler için devir özeti istemi.
-• %50/75/90 eşik bildirimleri, "limit yenilendi" bildirimi ve araç çubuğu rozeti.
-
-SONRA
-• "Neden bu kadar harcadı?" açıklaması.
-• Haftalık rapor: mesaj sayısı, harcanan limit, model/iş/konu/effort dağılımı, saat haritası, kişisel öneriler, CSV dışa aktarma.
-
-CİHAZINDA ÖĞRENİR
-• Kendi kullanımından plan büyüklüğünü ve tipik cevap uzunluklarını öğrenen kişisel kalibrasyon.
-• Düzeltmelerinden öğrenen küçük, cihaz içi iş türü modeli.
-
-TIKO
-• Mesaj kutusunun yanında yaşayan minik piksel bot. Tahmin ağırsa zorlanır, hafif model yetiyorsa baş sallar, cevap gelirken cevabın üstüne oturur, limit dolarken endişelenir. Metin okumaz, ayarlardan kapatılır.
-
-KURTARDIĞIN SU VE ENERJİ
-• Haftalık raporda, önerilen daha hafif ayara geçtiğin mesajlarda kaçınılan işlemin su ve enerji karşılığı: damla, bardak, telefon şarjı. Hepsi aralıklı tahmin, kaynakları raporda.
-
-GİZLİLİK
-Her şey tarayıcında hesaplanır. Mesajların, eklerin ve sohbetlerin cihazından çıkmaz. Sunucu yok, analitik yok, izleme yok. Yalnızca claude.ai'de, kendi oturumunla çalışır; senin yerine mesaj göndermez, ayar değiştirmez. Bir şey okumadan önce onayını ister.
-
-DİLLER
-10 dilde arayüz: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, İtalyanca, Portekizce, Rusça, Japonca, Çince. Mesaj analizi (iş türü, konu, model ve effort önerileri) şimdilik Türkçe ve İngilizce mesajlarda çalışır; diğer dillerde öneri olmadan token ve limit tahmini alırsın.
-
-Açık kaynak (GNU AGPL-3.0): https://github.com/H-ENES1/ai-assistant-claude
-Web sitesi: https://h-enes1.github.io/ai-assistant-claude/
-
-Token Tahmini bağımsız bir projedir, Anthropic ile bağlantılı değildir. "Claude", Anthropic PBC'nin ticari markasıdır. Anthropic limit büyüklüklerini yayımlamadığı için tahminler yaklaşıktır ve eklenti kullanımını ölçtükçe iyileşir.
-```
+Metinler tek yerde durur: `descriptions/en.txt`, `descriptions/tr.txt` ve öbür 8 dil. Dosyanın tamamı olduğu gibi yapıştırılır; değişiklik de orada yapılır.
 
 **Graphic assets / Görseller**
 - Store icon: `icon-128.png`
-- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-will-it-fit`, `-3-suggestion`, `-4-window`, `-5-report` (`en/`; TR kaydı için `tr/`). Panelde eski görselleri silip bunları yükle. Hepsi eklentinin gerçek ekranlarından (0.14.0).
+- Screenshots (1280×800, bu sırayla): `screenshot-1-forecast`, `-2-will-it-fit`, `-3-suggestion`, `-4-window`, `-5-report` (`en/`; TR kaydı için `tr/`). Panelde eski görselleri silip bunları yükle. Hepsi eklentinin gerçek ekranlarından (0.17.0).
 - Small promo tile (440×280, zorunlu): `en/promo-small-440x280.png`
 - Marquee promo tile (1400×560, isteğe bağlı): `en/promo-marquee-1400x560.png`
 
@@ -147,7 +61,7 @@ Token Forecast helps claude.ai users manage their own Claude usage limits. On cl
   ```
 - `notifications`:
   ```
-  Shows optional notifications when the user's usage reaches the thresholds they set (50/75/90%), when a limit resets, and when the weekly report is ready. Can be turned off in settings.
+  Shows optional notifications when the user's usage reaches the thresholds they set (50/75/90%), when the 5-hour limit is about to run out at the current pace, when a limit resets, and when the weekly report is ready. Can be turned off in settings.
   ```
 - Host permission `https://claude.ai/*`:
   ```

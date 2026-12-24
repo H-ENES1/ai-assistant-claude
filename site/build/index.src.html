@@ -1,4 +1,5 @@
 <title>Token Tahmini</title>
+<meta name="claude:search" content="Token Tahmini (Token Forecast) tarayıcı eklentisinin tanıtım sitesi: kaydırdıkça başlık, grafik, zil, su küpü ve Tiko'ya dönüşen tek bir nokta bulutu. Claude limitinden ne kadar gideceğini mesaj göndermeden önce söyleyen eklentiyi anlatır; içinde çalışan bir tahmin denemesi, özellikler ve sık sorulan sorular var. 10 dil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="">
 <style>
@@ -9,15 +10,18 @@
 @view-transition { navigation: auto; }
 :root { --ba: #ffffff; --red: #ff4b2b; --blue: #1d4dff; --yel: #ffd02f; --ink: #0d0e16;
   --bg: #ffffff; --fg: #0d0e16;
-  --h: "Unbounded", "Unbounded fb", system-ui, sans-serif; --t: "Onest", "Segoe UI", system-ui, sans-serif; --pad: clamp(20px, 4.4vw, 76px); color-scheme: light; }
+  --h: "Unbounded", "Unbounded fb", system-ui, sans-serif; --t: "Onest", "Segoe UI", system-ui, sans-serif; --pad: max(clamp(20px, 4.4vw, 76px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); color-scheme: light; }
 @font-face { font-family: "Unbounded fb"; src: local("Arial Black"), local("Arial Bold"), local("Arial"); size-adjust: 116%; }
 * { box-sizing: border-box; min-width: 0; margin: 0; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 html { background: var(--ba); -webkit-text-size-adjust: 100%; }
+p, li, .chip, output, .ad { text-wrap: balance; text-wrap: pretty; } /* Firefox pretty bilmiyor: satır sonunda tek kelime kalmasın diye orada balance */
 body { color: var(--fg); font: 400 18px/1.55 var(--t); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 [hidden] { display: none !important; }
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 button, select, textarea, input { font: inherit; color: inherit; }
+/* Ok da kendi çizimimiz: Safari'nin motoru tarayıcının kutusunu saydam yapmıyor, koyu sahnede beyaz kutuda beyaz yazı kalıyordu */
+select { -webkit-appearance: none; appearance: none; padding: 0 24px 0 4px; background: linear-gradient(45deg, #0000 calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)) calc(100% - 11px) 54%/6px 6px no-repeat, linear-gradient(-45deg, #0000 calc(50% - 1px), currentColor calc(50% - 1px) calc(50% + 1px), #0000 calc(50% + 1px)) calc(100% - 6px) 54%/6px 6px no-repeat; }
 button { cursor: pointer; }
 ul, ol { padding: 0; list-style: none; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -27,7 +31,11 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #wipe { position: fixed; inset: 0; z-index: 0; pointer-events: none; clip-path: circle(0); }
 #dots { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-.langhint { position: fixed; z-index: 12; bottom: 18px; left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: #fff; font-size: 15px; padding: 6px 10px 6px 24px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
+.langhint { position: fixed; z-index: 12; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50%; width: max-content; max-width: calc(100vw - 24px); background: var(--ink); color: #fff; font-size: 15px; padding: 6px 10px 6px 24px; border-radius: 99px; box-shadow: 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: no-preference) { .langhint { animation: hintIn .6s .5s cubic-bezier(.2, 1.3, .4, 1) backwards; } @keyframes hintIn { from { translate: -50% calc(100% + 30px); } }
+  #bas .cue span:first-child { padding-inline-start: 22px; position: relative; } #bas .cue span:first-child::before { content: ""; position: absolute; left: 2px; top: .42em; width: 9px; height: 9px; border-radius: 9px; background: var(--red); animation: cue 1.9s cubic-bezier(.5, 0, .6, 1) infinite; } @keyframes cue { 0% { translate: 0 -7px; scale: 0; } 25% { translate: 0 -7px; scale: 1; } 70% { translate: 0 9px; scale: 1; } 90%, 100% { translate: 0 9px; scale: 0; } } }
+.langhint.away { translate: -50% calc(100% + 30px); visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) { .langhint { transition: translate .5s cubic-bezier(.2, 1.3, .4, 1), visibility 0s; } .langhint.away { transition: translate .35s cubic-bezier(.5, 0, .8, .4), visibility 0s .35s; } }
 .langhint .wrap { display: flex; gap: 14px; justify-content: center; align-items: center; }
 .langhint button { border: 0; background: none; min-width: 32px; min-height: 32px; }
 
@@ -39,23 +47,24 @@ code { font: 600 .92em var(--t); background: rgba(13,14,22,.07); border-radius: 
 .top, .rail, .brand { color: var(--fg); transition: color .15s; }
 .top { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 22px; padding: 14px var(--pad); }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.02rem/1 var(--h); letter-spacing: -.02em; text-decoration: none; margin-inline-end: auto; }
-.brand svg { width: 26px; height: 32px; shape-rendering: crispEdges; }
+.brand svg { width: 30px; height: 28px; overflow: visible; }
 .top a:not(.brand, .pill) { text-decoration: none; font-weight: 550; font-size: 1rem; }
 .top a:not(.brand, .pill):hover { text-decoration: underline; }
 .top .pill { min-height: 42px; padding: 4px 20px; font-size: .98rem; }
-#langSel { border: 0; background: transparent; min-height: 42px; border-radius: 99px; font-size: .98rem; font-weight: 550; max-width: 118px; }
+#langSel { border: 0; min-height: 42px; border-radius: 99px; font-size: .98rem; font-weight: 550; max-width: 118px; }
 #langSel option { color: #0d0e16; background: #fff; }
-.top.over, .top.over .brand { --fg: #0d0e16 !important; --bg: #fff !important; }
+.top.over, .top.over .brand { --fg: #0d0e16 !important; --bg: #fff !important; --tk: #1d4dff !important; }
 .top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #fff; opacity: 0; transition: opacity .2s; }
 .top.over::before { opacity: .94; }
-.rail { position: fixed; z-index: 9; right: 14px; top: 50%; transform: translateY(-50%); display: grid; gap: 2px; transition: opacity .3s; }
+.rail { position: fixed; z-index: 9; right: max(14px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: grid; gap: 2px; transition: opacity .3s; }
 .rail a { display: grid; place-items: center; width: 28px; height: 28px; position: relative; }
 .rail a i { width: 8px; height: 8px; border-radius: 99px; background: var(--fg); opacity: .32; transition: height .35s cubic-bezier(.2, 1.4, .4, 1), opacity .2s; }
 .rail a[aria-current] i { height: 24px; opacity: 1; }
-.rail a span { position: absolute; right: 30px; white-space: nowrap; background: var(--fg); color: var(--bg); font-weight: 600; font-size: .92rem; padding: 5px 13px; border-radius: 99px; opacity: 0; pointer-events: none; transform: translateX(6px); transition: .18s; }
-.rail a:hover span, .rail a:focus-visible span { opacity: 1; transform: none; }
+.rail a::after { content: attr(data-t); position: absolute; right: 30px; white-space: nowrap; background: var(--fg); color: var(--bg); font-weight: 600; font-size: .92rem; padding: 5px 13px; border-radius: 99px; opacity: 0; pointer-events: none; transform: translateX(6px); transition: .18s; }
+.rail a:hover::after, .rail a:focus-visible::after { opacity: 1; transform: none; }
 .rail.off { opacity: 0; pointer-events: none; }
-.top.solid { background: var(--bg); }
+/* Tam örtücü değil: tam örtücü olunca Chrome altındaki tuvalin üstünü değil altını kırpıyor, telefonda grafiklerin altı kayboluyordu */
+.top.solid { background: color-mix(in srgb, var(--bg) 97%, transparent); }
 @media (max-width: 900px) { .rail, .top a.opt { display: none; } .top { gap: 10px; padding-block: 10px; } .top .pill { padding-inline: 16px; } }
 @media (max-width: 460px) { .top .pill { display: none; } }
 
@@ -64,9 +73,22 @@ main { position: relative; z-index: 1; overflow-x: clip; } /* clip: taşan şeki
 .sc { min-height: 152vh; min-height: 152lvh; color: var(--fg); }
 html:not(.dotsOn) .sc { background: var(--bg); }
 .pin { position: sticky; top: 0; min-height: 100vh; min-height: 100svh; padding: 92px calc(var(--pad) + 8px) 44px var(--pad); display: grid; gap: 28px 4vw; align-items: center; }
-.meas .pin > * { translate: none !important; }
-.anim .pin > :not(.fig) { opacity: clamp(0, var(--v, 1) * 2.7 - 1.5, 1); translate: 0 calc((1 - var(--v, 1)) * var(--dir, 1) * 90px); }
-.anim .fig > * { opacity: clamp(0, var(--v, 1) * 4 - 3, 1); }
+/* Sahneler yerinde değişir: geçiş boyunca sahnenin yazısı da noktalar gibi ekranda sabit kalır, kaydırma yalnızca ilerlemeyi belirler.
+   Karşı kaydırma tarayıcının kendi kaydırma zaman çizelgesiyle yapılır (JS bir kare geriden gelir, yazı titrerdi). Desteklemeyen
+   tarayıcıda yazı eskisi gibi sayfayla birlikte gelir. */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .sc { view-timeline: --sc; }
+  .anim .pin { animation: hold linear; /* dolgu yok: uzaktaki sahne doğal yerinde durur, sayfada arama ve sekme tuşu onu orada bulur */ animation-timeline: --sc; animation-range: cover; }
+  @keyframes hold { entry 0% { transform: translateY(-100dvh); } entry 100% { transform: none; } exit 0% { transform: none; } exit 100% { transform: translateY(100dvh); } }
+} }
+.meas .pin > *, .meas .tx > * { translate: none !important; }
+.anim .pin { pointer-events: none; } .anim .pin.on { pointer-events: auto; }
+.anim .pin > :not(.fig, .tx), .anim .tx > * { --q: clamp(0, (var(--v, 1) - .5 - var(--i, 0) * .042) / .24, 1); opacity: var(--q); translate: 0 calc((1 - var(--q)) * var(--dir, 1) * 44px); }
+.anim .pin > :nth-child(2), .anim .tx > :nth-child(2) { --i: 1; } .anim .pin > :nth-child(3), .anim .tx > :nth-child(3) { --i: 2; } .anim .pin > :nth-child(4), .anim .tx > :nth-child(4) { --i: 3; } .anim .tx > :nth-child(n+5) { --i: 4; }
+.anim .fig > * { opacity: clamp(0, var(--v, 1) * 5 - 4, 1); }
+@supports not (animation-timeline: view()) { /* yazı sayfayla birlikte kayıyor: noktaların üstünden geçerken görünmesin, son düzlükte belirsin */
+  .anim .pin > :not(.fig, .tx), .anim .tx > * { --q: clamp(0, (var(--v, 1) - .74 - var(--i, 0) * .025) / .16, 1); } .anim .fig > * { opacity: clamp(0, var(--v, 1) * 16 - 15, 1); }
+}
 .fig { position: relative; }
 .bal { position: absolute; border: 3px solid currentColor; pointer-events: none; }
 .ol { position: absolute; transform: translateX(-50%); font-weight: 600; font-size: .95rem; line-height: 1.2; white-space: nowrap; }
@@ -91,8 +113,13 @@ input[type=range]:active { cursor: grabbing; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, currentColor var(--at, 50%), color-mix(in srgb, currentColor 22%, transparent) var(--at, 50%)); }
 input[type=range]::-moz-range-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, currentColor var(--at, 50%), color-mix(in srgb, currentColor 22%, transparent) var(--at, 50%)); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border-radius: 99px; background: var(--red); border: 0; transition: scale .3s cubic-bezier(.2, 1.8, .4, 1); }
-input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 99px; background: var(--red); border: 0; }
+input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border-radius: 99px; background: var(--red); border: 0; transition: scale .3s cubic-bezier(.2, 1.8, .4, 1); }
 input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
+input[type=range]:hover::-moz-range-thumb { scale: 1.18; }
+/* henüz dokunulmamış kaydırıcı, sahnesi gelince üç kez halka yayar: oynatılabildiği görünsün */
+.anim .on input[type=range]:not(.t)::-webkit-slider-thumb { animation: ping 1.7s 1s 3; }
+.anim .on input[type=range]:not(.t)::-moz-range-thumb { animation: ping 1.7s 1s 3; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--red) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 17px color-mix(in srgb, var(--red) 0%, transparent); } }
 
 #bas h1 { font-size: min(calc((100vw - 2 * var(--pad)) * var(--k, .1)), 27vh); line-height: 1.02; white-space: nowrap; margin-inline-start: -.04em; }
 #bas h1 span { display: block; }
@@ -100,21 +127,23 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 #bas .pin { align-content: center; gap: 30px; }
 #bas .sub { font-size: clamp(1.15rem, 1rem + .8vw, 1.6rem); line-height: 1.42; max-width: 31em; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.np, .phone .nd { display: none; } .phone .np { display: inline; } .phone p.np { display: block; }
 .mob { margin-top: 14px; font-size: 14px; line-height: 1.45; max-width: 34ch; opacity: .72; }
 .acts a:not(.pill) { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
 #bas .cue { position: absolute; bottom: 26px; left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; gap: 20px; font-size: 1rem; }
 
 /* Sığar mı: canlı tahmin */
-#dene .pin { align-items: start; align-content: center; grid-template-areas: "a f" "b f"; grid-template-rows: auto auto; row-gap: 10px; padding-top: 78px; padding-bottom: 20px; }
-#dene .t1 { grid-area: a; } #dene .t2 { grid-area: b; } #dene .fig { grid-area: f; align-self: center; }
-#dene textarea { display: block; width: 100%; height: 76px; margin-top: 16px; resize: none; border: 0; border-radius: 22px; background: #fff; padding: 14px 20px; line-height: 1.4; font-size: 1.05rem; }
+/* Sonuç noktaların hemen altında; metni uzayıp kısalınca yeri ayrılmış olduğu için hiçbir şey oynamaz */
+#dene .pin { grid-template-areas: "a f" "a b"; grid-template-rows: minmax(220px, 1fr) auto; row-gap: 14px; padding-top: 84px; padding-bottom: 26px; }
+#dene .t1 { grid-area: a; } #dene .t2 { grid-area: b; } #dene .fig { grid-area: f; height: auto; align-self: stretch; }
+#dene textarea { display: block; width: 100%; height: 108px; margin-top: 16px; resize: none; border: 0; border-radius: 22px; background: #fff; padding: 14px 20px; line-height: 1.4; font-size: 1.05rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.chip { border: 0; border-radius: 99px; min-height: 38px; padding: 4px 16px; background: rgba(13,14,22,.08); font-weight: 550; font-size: .98rem; text-align: start; }
+.chip { transition: background .18s, color .18s; border: 0; border-radius: 99px; min-height: 38px; padding: 4px 16px; background: rgba(13,14,22,.08); font-weight: 550; font-size: .98rem; text-align: start; }
 .chip:hover { background: rgba(13,14,22,.16); } .chip[aria-pressed=true], .chip[aria-selected=true] { background: var(--fg); color: var(--bg); }
 .sel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; margin-top: 16px; }
-.sel label { font-size: .92rem; } .sel select { display: block; width: 100%; min-height: 38px; border: 0; border-bottom: 2px solid currentColor; background: none; font-weight: 600; font-size: 1.02rem; text-overflow: ellipsis; border-radius: 0; }
+.sel label { font-size: .92rem; } .sel select { display: block; width: 100%; min-height: 38px; border: 0; border-bottom: 2px solid currentColor; font-weight: 600; font-size: 1.02rem; text-overflow: ellipsis; border-radius: 0; }
 #dene .rg { margin-top: 14px; max-width: none; }
-.out { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; align-items: center; min-height: 118px; align-content: start; }
+.out { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; align-items: center; min-height: 214px; align-content: start; margin-top: 16px; }
 .out .big { font-size: clamp(2.6rem, 1.6rem + 2.7vw, 4.4rem); font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .out .is { line-height: 1.4; font-size: 1rem; } .out .is b { font-weight: 650; }
 .out .ad { grid-column: 1/-1; font-weight: 600; line-height: 1.35; }
@@ -130,13 +159,15 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 .lb small { display: block; font-size: .95rem; font-weight: 450; }
 #ogren .fig { min-height: 280px; }
 .ax { position: absolute; bottom: 0; font-size: .98rem; font-weight: 550; }
-.ax.r { right: 0; } .ax.m { bottom: auto; top: 48%; right: 0; translate: 0 -74px; color: #c22b0d; }
+.ax.r { right: 0; } .ax.m { bottom: auto; right: 0; color: #c22b0d; }
 .eta { font-size: clamp(1.35rem, 1rem + 1.25vw, 2.1rem); font-weight: 600; line-height: 1.25; min-height: 2.5em; }
 .ol.hot { color: #ff7a61; font-size: 1.15rem; font-weight: 700; }
 .ntf { display: grid; gap: 10px; margin-top: 28px; max-width: 470px; } .ntf li { background: #fff; border-radius: 20px; padding: 14px 20px; line-height: 1.38; }
+.anim .ntf li { transition: opacity .3s, translate .55s cubic-bezier(.2, 1.5, .4, 1), scale .55s cubic-bezier(.2, 1.5, .4, 1); }
+.anim .ntf[data-n="0"] li, .anim .ntf[data-n="1"] li:nth-child(n+2), .anim .ntf[data-n="2"] li:nth-child(n+3) { opacity: 0; translate: 56px 0; scale: .94; }
 .ntf b, .ntf span { display: block; } .ntf b { font-size: 1.08rem; }
 .me { font-weight: 650; margin-top: 14px; }
-.s8 .big { font-size: clamp(2.4rem, 1.4rem + 3.4vw, 5rem); margin-top: 6px; } .s8 .big small { font-size: .36em; letter-spacing: -.01em; white-space: nowrap; }
+.s8 .big { font-size: clamp(2.4rem, 1.4rem + 3.4vw, 5rem); margin-top: 6px; } .s8 .big small { font-size: .36em; letter-spacing: -.01em; } #ccW { white-space: nowrap; }
 #deniz .tx { align-items: start; } #deniz .rg { margin-top: 0; max-width: none; }
 .win { position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 26px; }
 .win p { height: 50px; border-bottom: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 1rem; }
@@ -164,15 +195,21 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
   @keyframes grow { from { transform: scale(.72); border-radius: 90px; } }
 } }
 .ft { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 6vw; min-height: 330px; align-content: start; view-transition-name: feats; }
+.ft > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); column-gap: 24px; align-content: start; } .ft .gl { grid-row: 1 / 3; width: 62px; height: 62px; margin-top: 4px; } .ft h3, .ft p { grid-column: 2; }
+.gl svg { display: block; width: 100%; height: 100%; overflow: visible; } .gl circle { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) { .dotsOn .ft:not(.in) .gl circle { scale: 0; } .ft.in .gl circle { animation: dotIn .5s cubic-bezier(.2, 1.7, .4, 1) backwards; animation-delay: calc(var(--i) * 26ms + 60ms); } .ft > div:hover .gl circle { animation: dotHop .7s cubic-bezier(.3, 0, .3, 1); animation-delay: calc(var(--i) * 22ms); }
+  @keyframes dotIn { from { scale: 0; } } @keyframes dotHop { 35% { translate: 0 -1.6px; scale: 1.12; } 70% { translate: 0 .4px; } } }
 .ft h3 { font-size: clamp(1.25rem, 1rem + .9vw, 1.75rem); font-weight: 650; line-height: 1.16; } .ft p { margin-top: 10px; max-width: 34em; }
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(feats) { animation: .22s ease-in both off; } ::view-transition-new(feats) { animation: .42s cubic-bezier(.2, .9, .3, 1) both on; }
-  ::view-transition-old(stage) { animation: .22s ease-in both off; } ::view-transition-new(stage) { animation: .42s cubic-bezier(.2, .9, .3, 1) both on; }
+  ::view-transition-old(feats) { animation: .15s ease-in both off; } ::view-transition-new(feats) { animation: .42s cubic-bezier(.2, .9, .3, 1) .11s both on; }
+  ::view-transition-old(stage) { animation: .15s ease-in both off; } ::view-transition-new(stage) { animation: .42s cubic-bezier(.2, .9, .3, 1) .11s both on; }
   @keyframes off { to { opacity: 0; transform: translateX(-46px); } } @keyframes on { from { opacity: 0; transform: translateX(70px); } }
 }
 .faq { interpolate-size: allow-keywords; margin-top: 40px; }
-.faq details { border-radius: 26px; background: #eef1f9; margin-bottom: 8px; transition: background .25s; }
-.faq details[open] { background: var(--yel); }
+/* Açılınca sağdaki nokta büyüyüp kartın zemini olur, kapanınca geri toplanır */
+@property --r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.faq details { border-radius: 26px; background: radial-gradient(circle at calc(100% - 31px) 30px, var(--yel) calc(var(--r) - 1px), transparent var(--r)) #eef1f9; margin-bottom: 8px; transition: --r .55s cubic-bezier(.45, 0, .3, 1); }
+.faq details[open] { --r: 1500px; }
 .faq summary { list-style: none; cursor: pointer; padding: 18px 64px 18px 26px; font-weight: 650; font-size: 1.18rem; line-height: 1.3; position: relative; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: ""; position: absolute; right: 24px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 99px; background: currentColor; transition: scale .35s cubic-bezier(.2, 1.8, .4, 1), background .2s; }
@@ -192,26 +229,37 @@ input[type=range]:hover::-webkit-slider-thumb { scale: 1.18; }
 dialog { border: 0; padding: 0; margin: auto; background: none; max-width: 96vw; max-height: 94vh; overflow: auto; border-radius: 20px; }
 dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block; width: min(1100px, 96vw); height: auto; } dialog button { position: fixed; top: 16px; right: 16px; }
 
+@media (min-width: 901px) and (max-height: 740px) {
+  .pin { padding-top: 74px; padding-bottom: 22px; row-gap: 16px; } h2 { font-size: clamp(1.9rem, .9rem + 2.4vw, 3rem); } .tx h2 + p { margin-top: 14px; }
+  .cnt { margin-top: 20px; } .rg { margin-top: 16px; } .keys { margin-top: 14px; } .ntf { margin-top: 18px; gap: 8px; } .ntf li { padding: 11px 18px; }
+  #modeller .fig { min-height: 230px; } .bub { gap: 8px; } .bub .chip { padding: 9px 18px; } #dene .pin { padding-top: 74px; }    .out { min-height: 212px; margin-top: 10px; } #dene textarea { height: 82px; } #bas h1 { font-size: min(calc((100vw - 2 * var(--pad)) * var(--k, .1)), 22vh); } .endh { font-size: min(calc((100vw - 2 * var(--pad)) * var(--k, .1)), 19vh); } #son .pin { padding-top: 84px; padding-bottom: 18px; }
+}
 @media (max-width: 900px) {
   body { font-size: 17px; }
   .sc { min-height: 138vh; min-height: 138lvh; } #tiko { min-height: 238vh; min-height: 238lvh; }
   .pin { padding: 74px var(--pad) 26px; gap: 14px; }
   .side, .side.flip { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: stretch; }
-  #ccWx { min-height: 5.8em; } #deniz .fig { min-height: 210px; }
+  #deniz .fig { min-height: 210px; }
   .side .fig { height: auto; min-height: 34vh; } #bildirim .fig { min-height: 24vh; } .ntf { gap: 8px; margin-top: 18px; } .ntf li { padding: 10px 18px; } .side.flip .fig { order: 0; }
   .wide .tx, .hd { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .cnt { margin-top: 14px; } .rg, .keys { margin-top: 14px; } .tx h2 + p { margin-top: 12px; }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); scrollbar-width: none; } .chips .chip { flex: none; }
-  #dene .pin { grid-template-areas: "a" "f" "b"; grid-template-rows: auto auto auto; } #dene .fig { height: 190px; min-height: 0; align-self: auto; }
-  .sel { grid-template-columns: repeat(2, minmax(0, 1fr)); } #dene textarea { height: 104px; }
+  #dene .pin { grid-template-areas: "a" "f" "b"; grid-template-rows: auto auto auto; padding-top: 74px; } #dene .fig { height: 190px; min-height: 0; align-self: auto; } .out { min-height: 200px; margin-top: 12px; }
+  .sel { grid-template-columns: repeat(2, minmax(0, 1fr)); } #dene textarea { height: 132px; }
   #bas .cue span:last-child { display: none; }
   #modeller .fig { min-height: 340px; } .bub .chip { padding: 9px 16px; font-size: 1rem; } .bub output { min-height: 0; }
-  .sheet { border-radius: 34px; } .ft { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .sheet { border-radius: 34px; } .ft { grid-template-columns: minmax(0, 1fr); gap: 26px; } .ft > div { grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; } .ft .gl { width: 44px; height: 44px; }
   .stage { border-radius: 22px; } .stage .zoom { padding: 14px; } .stage.tall { aspect-ratio: 3/4; }
   .faq summary { padding-inline: 20px 52px; font-size: 1.08rem; } .faq .in { padding-inline: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .anim .pin > :not(.fig) { translate: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* Az hareket: geçiş yok, her sahne kendi renginde sıradan bir sayfa; noktalar yazıyla birlikte kayar */
+.calm .sc { background: var(--bg) !important; } .calm #dots { z-index: 2; } .calm #wipe { display: none; } .calm .top { transition: none; }
+html.vt .stage, html.vt .ft { view-transition-name: none; }
+.sc:focus, .sheet > :focus { outline: none; }
+@media print { #dots, #wipe, .rail, .top, .langhint, .fig { display: none; } .dotsOn #bas h1, .dotsOn .endh { color: currentColor; } .sc, .pin { min-height: 0 !important; position: static !important; } .sc { background: var(--bg); } .anim .pin > *, .anim .tx > *, .anim .fig > *, .anim .ntf li { opacity: 1 !important; translate: none !important; } .pin { animation: none !important; transform: none !important; } .sheet { margin-top: 0; } }
 </style>
+<script>/* telefon: ilk boyamadan önce bilinir, düğme yazısı ve not sonradan gelip sayfayı oynatmaz */ document.documentElement.classList.toggle("phone", /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent));</script>
 <div id="wipe"></div>
 <canvas id="dots" aria-hidden="true"></canvas>
 <!--LANGHINT-->
@@ -220,7 +268,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   <a class="opt" href="#sorular" data-i="navQ"></a>
   <a class="opt" href="https://github.com/H-ENES1/ai-assistant-claude" target="_blank" rel="noopener noreferrer">GitHub</a>
   <select id="langSel" aria-label="Dil / Language"></select>
-  <a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a>
+  <a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer"><span class="nd" data-i="cta"></span><span class="np" data-mob="0"></span></a>
 </header>
 <nav class="rail" id="rail" aria-label="Sahneler"></nav>
 
@@ -228,7 +276,8 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   <section class="sc" id="bas" data-k="hero" style="--bg:#ffffff;--fg:#0d0e16"><div class="pin">
     <h1 id="h1"></h1>
     <p class="sub" data-i="sub"></p>
-    <div class="acts"><a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a><a href="#dene" data-i="tryit"></a></div>
+    <div class="acts"><a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer"><span class="nd" data-i="cta"></span><span class="np" data-mob="0"></span></a><a href="#dene" data-i="tryit"></a></div>
+    <p class="mob np" data-mob="1"></p>
     <p class="cue"><span data-i="cue"></span><span data-i="free"></span></p>
   </div></section>
 
@@ -257,8 +306,8 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
       <div class="rg"><label for="used" data-i="usedL"></label><b id="usedV"></b><input type="range" id="used" min="0" max="99" value="58"></div>
     </div>
     <div class="fig"></div>
-    <div class="t2"><div class="out" aria-live="polite"><b class="big" id="big"></b><span class="is" id="sub4"></span><div class="ad" id="adv"></div></div>
-      <ul class="keys" style="margin-top:10px"><li style="--c:#8f98b5"><i></i><span data-i="kUsed"></span></li><li style="--c:var(--red)"><i></i><span data-i="kThis"></span></li><li style="--c:#ffab9b"><i></i><span data-i="kMay"></span></li></ul></div>
+    <div class="t2"><ul class="keys" style="margin-top:0"><li style="--c:#8f98b5"><i></i><span data-i="kUsed"></span></li><li style="--c:var(--red)"><i></i><span data-i="kThis"></span></li><li style="--c:#ffab9b"><i></i><span data-i="kMay"></span></li></ul>
+      <div class="out" aria-live="polite"><b class="big" id="big"></b><span class="is" id="sub4"></span><div class="ad" id="adv"></div></div></div>
   </div></section>
 
   <section class="sc" id="modeller" data-k="mod" style="--bg:#ff5a38;--fg:#0d0e16"><div class="pin wide">
@@ -274,7 +323,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   <section class="sc" id="deniz" data-k="sea" style="--bg:#1d4dff;--fg:#ffffff"><div class="pin wide">
     <div class="tx s8"><div><h2 data-i="s8h"></h2><p data-i="s8p"></p><p id="ccMe" class="me"></p><p class="note" data-i="s8k"></p></div>
       <div><div class="rg"><label for="ccR" data-i="ccL"></label><b id="ccN"></b><input type="range" id="ccR" min="3" max="7" step="0.25" value="5"></div><p class="big" id="ccW"></p><p id="ccWx" class="note"></p><p class="note" data-i="s8n"></p></div></div>
-    <div class="fig"><span class="ol"></span><span class="ol"></span></div>
+    <div class="fig"><span class="ol"></span><span class="ol"></span><span class="ol"></span></div>
   </div></section>
 
   <section class="sc" id="mesaj" data-k="msg" style="--bg:#ffffff;--fg:#0d0e16"><div class="pin side">
@@ -302,7 +351,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
   </div></section>
 
   <section class="sc" id="tiko" data-k="tik" style="--bg:#b9d0ff;--fg:#0d0e16"><div class="pin side">
-    <div class="tx"><h2 data-i="s10h"></h2><p data-i="s10p"></p><div class="acts" style="margin-top:32px"><a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a></div></div><div class="fig"></div>
+    <div class="tx"><h2 data-i="s10h"></h2><p data-i="s10p"></p><div class="acts" style="margin-top:32px"><a class="pill" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer"><span class="nd" data-i="cta"></span><span class="np" data-mob="0"></span></a></div></div><div class="fig"></div>
   </div></section>
 
   <div class="sheet" id="sheet">
@@ -311,10 +360,10 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
       <div class="tabs" role="tablist" data-tabs="shot"><button class="chip" role="tab" data-i="tKart"></button><button class="chip" role="tab" data-i="tOneri"></button><button class="chip" role="tab" data-i="tEffort"></button><button class="chip" role="tab" data-i="tPopup"></button><button class="chip" role="tab" data-i="tRapor"></button><button class="chip" role="tab" data-i="tVid"></button></div>
       <div class="stage tall" id="stage">
         <figure style="--w:380px" data-p="shot"><a class="zoom" data-img="kart" href="img/tr/kart.png" target="_blank" rel="noopener"><img data-img="kart" data-alt-i="alt3" src="img/tr/kart.png" alt="" width="380" height="694" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="754" height="517" loading="lazy"></a></figure>
-        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="754" height="517" loading="lazy"></a></figure>
-        <figure class="top0" style="--w:340px" data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="1176" loading="lazy"></a></figure>
-        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="3151" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="oneri" href="img/tr/oneri.png" target="_blank" rel="noopener"><img data-img="oneri" data-alt-i="alt1" src="img/tr/oneri.png" alt="" width="754" height="511" loading="lazy"></a></figure>
+        <figure data-p="shot" hidden><a class="zoom" data-img="effort" href="img/tr/effort.png" target="_blank" rel="noopener"><img data-img="effort" data-alt-i="alt2" src="img/tr/effort.png" alt="" width="754" height="511" loading="lazy"></a></figure>
+        <figure class="top0" style="--w:340px" data-p="shot" hidden><a class="zoom" data-img="popup" href="img/tr/popup.png" target="_blank" rel="noopener"><img data-img="popup" data-alt-i="alt4" src="img/tr/popup.png" alt="" width="340" height="1234" loading="lazy"></a></figure>
+        <figure class="top0" data-p="shot" hidden><a class="zoom" data-img="rapor" href="img/tr/rapor.png" target="_blank" rel="noopener"><img data-img="rapor" data-alt-i="alt5" src="img/tr/rapor.png" alt="" width="920" height="3121" loading="lazy"></a></figure>
         <figure id="vidBox" data-p="shot" hidden><video id="vid" controls playsinline preload="none" poster="video/kapak-tr.jpg"></video></figure>
       </div>
       <div class="cap"><p data-p="cap" data-i="sh5"></p><p data-p="cap" data-i="sh1" hidden></p><p data-p="cap" data-i="sh4" hidden></p><p data-p="cap" data-i="sh2" hidden></p><p data-p="cap" data-i="sh3" hidden></p><p data-p="cap" id="vidC" data-i="vidC" hidden></p><a id="ytA" href="#" target="_blank" rel="noopener noreferrer" data-i="yt"></a></div>
@@ -323,9 +372,9 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
     <div id="ozellikler">
       <h2 data-i="b1h"></h2>
       <div class="tabs" role="tablist" data-tabs="feat"><button class="chip" role="tab" data-i="mB"></button><button class="chip" role="tab" data-i="mW"></button><button class="chip" role="tab" data-i="mA"></button></div>
-      <div class="ft" data-p="feat"><div><h3 data-i="f1h"></h3><p data-i="f1p"></p></div><div><h3 data-i="f2h"></h3><p data-i="f2p"></p></div><div><h3 data-i="f12h"></h3><p data-i="f12p"></p></div><div><h3 data-i="f4h"></h3><p data-i="f4p"></p></div></div>
-      <div class="ft" data-p="feat" hidden><div><h3 data-i="f5h"></h3><p data-i="f5p"></p></div><div><h3 data-i="f6h"></h3><p data-i="f6p"></p></div><div><h3 data-i="f3h"></h3><p data-i="f3p"></p></div><div><h3 data-i="f14h"></h3><p data-i="f14p"></p></div></div>
-      <div class="ft" data-p="feat" hidden><div><h3 data-i="f7h"></h3><p data-i="f7p"></p></div><div><h3 data-i="f8h"></h3><p data-i="f8p"></p></div><div><h3 data-i="f10h"></h3><p data-i="f10p"></p></div><div><h3 data-i="f15h"></h3><p data-i="f15p"></p></div></div>
+      <div class="ft" data-p="feat"><div><i class="gl" data-g=".......|.......|.......|bbb....|xxxxxxx|xxxxxxx|xxxxxxx" aria-hidden="true"></i><h3 data-i="f1h"></h3><p data-i="f1p"></p></div><div><i class="gl" data-g="....xx.|...xxxx|...xxxx|.b..xx.|bbb....|.b.....|......." aria-hidden="true"></i><h3 data-i="f2h"></h3><p data-i="f2p"></p></div><div><i class="gl" data-g="......x|....x.x|....x.x|..b.x.x|..b.x.x|x.b.x.x|x.b.x.x" aria-hidden="true"></i><h3 data-i="f12h"></h3><p data-i="f12p"></p></div><div><i class="gl" data-g="..xxx..|.x...x.|x..b..x|x..b..x|x...b.x|.x...x.|..xxx.." aria-hidden="true"></i><h3 data-i="f4h"></h3><p data-i="f4p"></p></div></div>
+      <div class="ft" data-p="feat" hidden><div><i class="gl" data-g="......r|.....y.|....y..|...x...|..x....|xx.....|......." aria-hidden="true"></i><h3 data-i="f5h"></h3><p data-i="f5p"></p></div><div><i class="gl" data-g="xxxxx..|xxxxx..|xxxxx..|xxxxx..|.......|....bbb|....bbb" aria-hidden="true"></i><h3 data-i="f6h"></h3><p data-i="f6p"></p></div><div><i class="gl" data-g="bbbbbbb|.......|yyyy...|.......|xxx....|.......|r......" aria-hidden="true"></i><h3 data-i="f3h"></h3><p data-i="f3p"></p></div><div><i class="gl" data-g=".......|...xxxx|...xxxx|.......|bbbb...|bbbb...|......." aria-hidden="true"></i><h3 data-i="f14h"></h3><p data-i="f14p"></p></div></div>
+      <div class="ft" data-p="feat" hidden><div><i class="gl" data-g="..xxx..|.x...x.|.....x.|...xx..|...x...|.......|...r..." aria-hidden="true"></i><h3 data-i="f7h"></h3><p data-i="f7p"></p></div><div><i class="gl" data-g="....r..|....r..|.x..r.x|.x.xr.x|.x.xrxx|xxxxrxx|xxxxrxx" aria-hidden="true"></i><h3 data-i="f8h"></h3><p data-i="f8p"></p></div><div><i class="gl" data-g="...x...|...x...|..bbb..|xxbbbxx|..bbb..|...x...|...x..." aria-hidden="true"></i><h3 data-i="f10h"></h3><p data-i="f10p"></p></div><div><i class="gl" data-g="b......|b......|.b.....|..b....|...bb..|.....bb|xxxxxxx" aria-hidden="true"></i><h3 data-i="f15h"></h3><p data-i="f15p"></p></div></div>
     </div>
 
     <div id="sorular">
@@ -356,7 +405,7 @@ dialog::backdrop { background: rgba(13,14,22,.86); } dialog img { display: block
 
   <section class="sc" id="son" data-k="end" style="--bg:#0d0e16;--fg:#ffffff"><div class="pin">
     <div><p class="endh" id="endh"></p>
-      <div class="acts" style="margin-top:34px"><a class="pill hot" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer" data-i="cta"></a><span data-i="free"></span></div></div>
+      <div class="acts" style="margin-top:34px"><a class="pill hot" href="https://chromewebstore.google.com/detail/chbjpjhmkpgfocnfpdafkakjicdicige" target="_blank" rel="noopener noreferrer"><span class="nd" data-i="cta"></span><span class="np" data-mob="0"></span></a><span data-i="free"></span></div><p class="mob np" data-mob="1"></p></div>
     <footer class="fine">
 <!--LANGLINKS-->
       <p><a href="https://github.com/H-ENES1/ai-assistant-claude" target="_blank" rel="noopener noreferrer">GitHub</a> &nbsp; <a href="https://h-enes1.github.io/ai-assistant-claude/privacy.html" target="_blank" rel="noopener noreferrer">Privacy / Gizlilik</a> &nbsp; <span data-i="ft4"></span></p>
@@ -391,37 +440,20 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = (x) => x * x * (3 - 2 * x);
 function pct(x) { const v = !(x > 0) ? 0 : x < 0.1 ? Math.max(0.01, Math.round(x * 100) / 100) : x < 10 ? Math.round(x * 10) / 10 : Math.round(x); return t("pct", [nf().format(v)]); }
 
-// ---- Tiko'nun ızgarası (14 × 17): hem marka simgesi hem noktalardan çizilen büyük Tiko ----
-const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a" };
-const HEAD = [
-    "..KKKKKKKKKK..",
-    ".KOOOOOOOOOOK.",
-    ".KOHHOOOOOOOK.",
-    ".KOOOOOOOOOOK.",
-    ".KOOOOOOOOOOK.",
-    ".KPOKOOOOKOPK.",
-    ".KOOOKKKKOOOK.",
-    ".KOOOOOOOOOOK.",
-    "..KKKKKKKKKK.."];          // satır 2..10
-const BODY = [
-    "...KOOOOOOK...",
-    "...KOGGYROK...",
-    "...KOOOOOOK...",
-    "...KKKKKKKK..."];           // satır 11..14
-const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-// anten, kafa, gövde (iki yanına kollar), bacaklar: 17 satır
-const TIKO = ["......YY......", "......KK......", ...HEAD, ...BODY.map((q, i) => (i < 3 ? ".KO" + q.slice(3, 11) + "OK." : ".KK" + q.slice(3, 11) + "KK.")), ...LEG_A], PUP = [[3, 5], [4, 5], [3, 6], [4, 6], [9, 5], [10, 5], [9, 6], [10, 6]];
-const TIKO_SVG = `<svg viewBox="0 0 14 17" focusable="false">${TIKO.map((r, y) => [...r].map((c, x) => (c === "." ? "" : `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL[c]}"/>`)).join("")).join("")}${PUP.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${PAL.K}"/>`).join("")}</svg>`;
+// ---- Tiko: 11 top (on mavi, bir sarı), 14 × 17 birimlik kutuda. Dizilişi ve bedeni eklentidekiyle aynı dosyadan gelir (extension/lib/tiko-body.js) ----
+const { TIKO_BALLS, TIKO_R } = TF;
+const TIKO_SVG = `<svg viewBox="0 4 14 13" focusable="false">${TIKO_BALLS.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${TIKO_R}" fill="${i ? "var(--tk, #1d4dff)" : "#ffd02f"}"/>`).join("")}</svg>`;
 
 // ---- Hikâyenin sayıları: eklentinin tahmin motoru (statik sayfada derlemede hesaplanıp #story'ye yazılır) ----
 const MODELS = [["Haiku 5.5", 0.5], ["Sonnet 5.6", 2], ["Opus 5.6", 4], ["Fable 5.2", 10]], EFF = ["low", "medium", "high", "xhigh", "max"];
-let ST = null;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let ST = null, armed = false; // armed: ziyaretçi demoya dokundu, sayılar canlı hesaplanır
 function run(text, model, effort, tier, history) {
   const lim = ["other", "cyrillic", "cjk"].includes(TF.textLanguage(text)); // iş türü analizi yalnız Türkçe ve İngilizce
   let cls = TF.classify(text), dom = TF.detectDomain(text, cls);
   if (lim) { cls = { ...cls, type: "explain", confidence: "low", complexity: Math.min(cls.complexity || 0, 0.15) }; dom = { domain: "general" }; }
   const pt = TF.estimateTokens(text), h = history || { messages: 0 };
-  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history: h, memoryOn: true });
+  const fc = TF.forecastMessage({ promptTokens: pt, model, effort, tier, cls, history: h, memoryOn: true, len: TF.lengthFeatures(text, cls, { promptTokens: pt }) });
   const a = lim ? null : TF.advise({ cls, dom, fc, currentModel: model, effort: fc.effort, effortAssumed: fc.effortAssumed, historyTokens: h.tokens?.mid || 0, cacheWarm: !!h.messages, attachmentTokens: 0, emptyPrompt: false });
   return { lim, cls, pt, fc, a };
 }
@@ -452,8 +484,8 @@ function applyText() {
   $("langSel").innerHTML = LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? " selected" : ""}>${n}</option>`).join("");
   if (STATIC) return;
   if (!PAGE_LANG) document.title = T().brand;
-  $$("[data-i]").forEach((el) => { el.innerHTML = T()[el.dataset.i] ?? ""; });
-  { const U0 = T().u, c = $$(".ntf li"), put = (k, a, b) => { c[k].children[0].textContent = a; c[k].children[1].textContent = b; }; put(0, u(U0.nT, [U0.nS, "75"]), U0.nB); put(1, u(U0.nT, [U0.nS, "90"]), U0.nH); put(2, u(U0.nR, [U0.nS]), U0.nC); }
+  $$("[data-i]").forEach((el) => { el.innerHTML = T()[el.dataset.i] ?? ""; }); $$("[data-mob]").forEach((el) => { el.textContent = U().mob[el.dataset.mob]; });
+  { const U0 = T().u, c = $$(".ntf li"), put = (k, a, b) => { c[k].children[0].textContent = a; c[k].children[1].textContent = b; }; const hm = (h) => new Date(2027, 0, 5, h, h === 18 ? 40 : 30).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); put(0, u(U0.nT, [U0.nS, "62"]), u(U0.nE, [hm(18), hm(19)])); put(1, u(U0.nT, [U0.nS, "90"]), U0.nH); put(2, u(U0.nR, [U0.nS]), U0.nC); }
   $$("[data-alt-i]").forEach((el) => { el.alt = T()[el.dataset.altI]; });
   $$("[data-img]").forEach((el) => { const f = A(`img/${CL()}/${el.dataset.img}.${IMGX}`); if (el.tagName === "A") el.href = f; else el.src = f; });
   $$("[data-tiko]").forEach((el) => { el.innerHTML = TIKO_SVG; });
@@ -467,23 +499,32 @@ function applyText() {
   const f2 = (n) => nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(SIM.find((q) => q.n === n).factor);
   $("lrnC").textContent = u(T().s6c, [f2(0), f2(100)]);
   $("modFig").innerHTML = MODELS.map(([n, w]) => `<span class="lb">${n}<small>${nf().format(w / 2)}×</small></span>`).join("");
-  $("rail").innerHTML = $$(".sc").map((s) => { const h = s.querySelector("h1, h2, .endh"); return `<a href="#${s.id}"><i></i><span>${esc(h.textContent)}</span></a>`; }).join("");
+  $("rail").innerHTML = $$(".sc").map((s) => { const h = s.querySelector("h1, h2, .endh"); const t = esc(h.textContent.trim()); return `<a href="#${s.id}" aria-label="${t}" data-t="${t}"><i></i></a>`; }).join("");
   counts(1, 1, 1); effort3(); compute(); calc(); pace(); pickModel(0);
+}
+// Değişen sayı bir anda atlamaz, 0,35 sn'de yeni değerine akar (el._to: hedef; aynı hedefe ikinci kez başlamaz)
+function roll(el, to, write, live = true) {
+  if (el._to === to) return; const from = el._now; el._to = to; cancelAnimationFrame(el._raf);
+  if (from == null || !live || calm.matches) { el._now = to; write(to); return; }
+  const say = el.closest("[aria-live]"); say?.setAttribute("aria-busy", "true"); // ekran okuyucu ara değerleri değil yalnızca son sayıyı okur
+  const t0 = performance.now(), f = (t) => { const p = clamp((t - t0) / 350, 0, 1); el._now = p < 1 ? from + (to - from) * (1 - (1 - p) ** 3) : to; write(el._now); if (p < 1) el._raf = requestAnimationFrame(f); else say?.removeAttribute("aria-busy"); }; el._raf = requestAnimationFrame(f);
 }
 function counts(a, b, c) {
   const set = (el, n) => { const s = u(T().tok, [num(n)]); if (el.textContent !== s) el.textContent = s; };
-  set($("n1"), ST.m * a); set($("n2"), ST.r * b); set($("n3"), ST.th[+$("eff3").value] * c);
+  set($("n1"), ST.m * a); set($("n2"), ST.r * b); set($("n3"), (TH3 ?? ST.th[+$("eff3").value]) * c);
 }
+$$("input[type=range]").forEach((r) => r.addEventListener("input", () => r.classList.add("t"), { once: true }));
+let TH3 = null; // düşünme sayacı akarken ara değer
 const rangeAt = (r) => r.style.setProperty("--at", ((r.value - r.min) / (r.max - r.min)) * 100 + "%");
 function effort3() { const r = $("eff3"), n = t("eff_" + EFF[+r.value]); $("eff3v").textContent = n; r.setAttribute("aria-valuetext", n); rangeAt(r); }
 function presets() {
   $("presets").innerHTML = U().pl.map((l, i) => `<button type="button" class="chip" id="preset-${i}">${esc(l)}</button>`).join("");
-  $$("#presets button").forEach((b, i) => b.addEventListener("click", () => { $("prompt").value = U().pt[i]; compute(); }));
+  $$("#presets button").forEach((b, i) => b.addEventListener("click", () => { $("prompt").value = U().pt[i]; armed = true; compute(); }));
   $("bub").innerHTML = ST.mod.map((m, i) => `<button type="button" class="chip" aria-pressed="${!i}">${esc(m.x)}</button>`).join("") + `<output id="modO">${esc(ST.mod[0].t)}</output>`;
   $$("#bub button").forEach((b, i) => b.addEventListener("click", () => pickModel(i)));
 }
 let pick = 0;
-function pickModel(i) { pick = i; $$("#bub button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); const o = $("modO"); if (o) o.textContent = ST.mod[i].t; relay("mod"); }
+function pickModel(i) { pick = i; $$("#bub button").forEach((b, k) => b.setAttribute("aria-pressed", String(k === i))); const o = $("modO"); if (o) o.textContent = ST.mod[i].t; relay("mod"); poke("mod"); }
 
 // ---- Canlı tahmin ----
 const CHATS = { new: { messages: 0 }, mid: { messages: 6, tokens: { low: 6000, mid: 8000, high: 11000 } }, long: { messages: 60, tokens: { low: 150000, mid: 190000, high: 240000 } } };
@@ -498,21 +539,20 @@ function compute() {
 function paint() {
   showUsed();
   const used = +$("used").value, left = 100 - used, adv = $("adv");
-  if (!last) { if (STATIC && !armed) { FIT = [used, FIT[1], FIT[2]]; relay("fit"); return; } $("big").textContent = "–"; $("sub4").textContent = U().empty; adv.innerHTML = ""; FIT = [used, 0, 0]; relay("fit"); return; }
+  if (!last) { if (STATIC && !armed) { FIT = [used, FIT[1], FIT[2]]; relay("fit"); return; } $("big")._to = null; cancelAnimationFrame($("big")._raf); $("big").textContent = "–"; $("sub4").textContent = U().empty; adv.innerHTML = ""; FIT = [used, 0, 0]; relay("fit"); return; }
   const s = last.fc.pct.session;
-  $("big").textContent = "≈ " + pct(s.mid);
+  roll($("big"), s.mid, (x) => { $("big").textContent = "≈ " + pct(x); }, armed);
   $("sub4").innerHTML = `<b>${esc(U().of5h)}</b><br>${esc(u(U().range, [pct(s.low), pct(s.high)]))}`;
   const h = last.a ? advHead(last.a) : { title: t("warnLangLimited"), detail: "" };
   const w = s.mid >= left ? U().noFit : s.high >= left ? U().maybeFit : "";
   adv.innerHTML = (w ? `<span class="warn">${esc(u(w, [pct(left)]))}</span><br>` : "") + esc(h.title) + (h.detail ? `<small>${esc(h.detail)}</small>` : "");
-  FIT = [used, s.mid, s.high]; relay("fit");
+  const was = FIT[1]; FIT = [used, s.mid, s.high]; relay("fit"); if (Math.abs(was - s.mid) > 0.05) poke("fit");
 }
-let armed = false;
 const arm = () => { if (!armed) { armed = true; compute(); } };
 $("prompt").addEventListener("input", () => { armed = true; compute(); });
 for (const id of ["model", "effort", "plan", "chat"]) $(id).addEventListener("change", () => { armed = true; compute(); });
 $("used").addEventListener("input", () => { arm(); paint(); });
-$("eff3").addEventListener("input", () => { effort3(); counts(1, 1, 1); relay("thk"); });
+$("eff3").addEventListener("input", () => { effort3(); roll($("n3"), ST.th[+$("eff3").value], (x) => { TH3 = x; counts(1, 1, 1); }); relay("thk"); });
 
 // ---- "Bu hızla ne zaman dolar?": eklentideki burnRate ile aynı hesap (son 60 dakikanın eğimi, doğrusal uzatma) ----
 const PC = { start: 14.5, now: 17 + 1 / 6, used: 52 }; // örnek oturum: 14.30–19.30, şu an 17.10, %52 dolu
@@ -522,17 +562,24 @@ function pace() { const r = $("rate"), e = paceEta(); $("rateV").textContent = p
 $("rate").addEventListener("input", pace);
 
 // ---- Su: N kişi × haftada 100 mesaj × 52 hafta × 400 token, ≈ %40 daha az işlem (katsayılar lib/eco.js) ----
-const TMAX = (1e7 * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH.mid * TF.WUE_L_PER_KWH.mid) / 1e9;
+const sig = (v, d = 2) => nf({ maximumSignificantDigits: d }).format(v);
+const litres = (n, k) => ((n * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH[k]) / 1e6) * TF.WUE_L_PER_KWH[k];
+function waterText(n) {
+  const big = (v) => { const x = Math.max(1, Number(Math.round(v).toPrecision(2))); return x >= 1e6 ? nf({ notation: "compact", compactDisplay: "long", maximumSignificantDigits: 2 }).format(x) : nf().format(x); }, mid = litres(n, "mid"), pools = mid / 2.5e6;
+  return u(U().ccWx, [sig(litres(n, "low") / 1000), sig(litres(n, "high") / 1000), big(mid / 730)]) + (pools >= 1 ? " " + u(U().ccPool, [sig(pools)]) : "");
+}
 function calc() {
-  const r = $("ccR"), sig = (v, d = 2) => nf({ maximumSignificantDigits: d }).format(v), n = Number(Math.pow(10, +r.value).toPrecision(2)), L = {};
-  for (const k of ["low", "mid", "high"]) L[k] = ((n * 5200 * 400 * 0.4 * TF.E_TOKEN_MWH[k]) / 1e6) * TF.WUE_L_PER_KWH[k];
-  const big = (v) => { const x = Math.max(1, Number(Math.round(v).toPrecision(2))); return x >= 1e6 ? nf({ notation: "compact", compactDisplay: "long", maximumSignificantDigits: 2 }).format(x) : nf().format(x); };
+  const r = $("ccR"), n = Number(Math.pow(10, +r.value).toPrecision(2)), mid = litres(n, "mid"), one = litres(1, "mid");
   $("ccN").textContent = nf().format(n); r.setAttribute("aria-valuetext", u(U().ccV, [nf().format(n)])); rangeAt(r);
-  $("ccW").innerHTML = u(U().ccW, [sig(L.mid / 1000, 3)]);
-  const pools = L.mid / 1000 / 2500;
-  $("ccWx").textContent = u(U().ccWx, [sig(L.low / 1000), sig(L.high / 1000), big(L.mid / 730)]) + (pools >= 1 ? " " + u(U().ccPool, [sig(pools)]) : "");
-  { const one = (5200 * 400 * 0.4 * TF.E_TOKEN_MWH.mid * TF.WUE_L_PER_KWH.mid) / 1e6; $("ccMe").textContent = u(U().ccMe, [sig(one), nf().format(Math.round(one / 0.5))]); }
-  TON = L.mid / 1000; relay("sea");
+  $("ccW").innerHTML = u(U().ccW, [sig(mid / 1000, 3)]); $("ccWx").textContent = waterText(n); $("ccMe").textContent = u(U().ccMe, [sig(one), nf().format(Math.round(one / 0.5))]);
+  TON = mid / 1000; relay("sea");
+}
+// Oynatılınca değişen yazılara en uzun hâlleri kadar yer ayrılır: satır sayısı değişince başlık ve şekil yerinden oynamaz
+function reserve(el, list) { const h = el.innerHTML; let m = 0; el.style.minHeight = ""; for (const x of list) { el.innerHTML = x; m = Math.max(m, el.offsetHeight); } el.innerHTML = h; el.style.minHeight = m + "px"; }
+function reserveAll() {
+  reserve($("etaT"), [esc(u(U().bE, [hm(18.67), hm(19.5)])), esc(U().bS)]); reserve($("ccWx"), [esc(waterText(1e7))]); if ($("modO")) reserve($("modO"), ST.mod.map((m) => esc(m.t)));
+  // su rakamı tek satırda kalır; en büyük değeri sığmıyorsa yazı küçülür
+  const w = $("ccW"), h = w.innerHTML; w.style.fontSize = ""; w.innerHTML = u(U().ccW, [sig(litres(1e7, "mid") / 1000, 3)]); const k = w.clientWidth / w.scrollWidth; if (k < 1) w.style.fontSize = (parseFloat(getComputedStyle(w).fontSize) * k * 0.985).toFixed(1) + "px"; w.innerHTML = h;
 }
 $("ccR").addEventListener("input", calc);
 
@@ -544,16 +591,16 @@ const R1 = new Float32Array(N), R2 = new Float32Array(N), R3 = new Float32Array(
 { let s = 20261222; const r = () => { s = (s + 0x6d2b79f5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; for (let i = 0; i < N; i++) { R1[i] = r(); R2[i] = r(); R3[i] = r(); } }
 const hex = (h, a = 1) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255, a];
 const RED = hex("#ff4b2b"), INK = hex("#0d0e16"), WHITE = hex("#ffffff"), YEL = hex("#ffd02f"), BLUE = hex("#1d4dff");
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Telefonda sayfa yüklenirken taşan bir satır olursa Chrome sayfayı uzaklaştırır, innerHeight 2–3 kat büyük okunur ve noktalar ezilir: genişlik oranıyla düzelt
 const viewH = () => { const w = document.documentElement.clientWidth; return innerWidth > w * 1.1 ? Math.round(innerHeight * w / innerWidth) : innerHeight; };
 let W = innerWidth, H = viewH(), SC = [];
-class Lay { // bir sahnenin hedefleri: konum (bx, by → X, Y), boy S, renk C
-  constructor() { this.bx = new Float32Array(N); this.by = new Float32Array(N); this.X = new Float32Array(N); this.Y = new Float32Array(N); this.S = new Float32Array(N); this.C = new Float32Array(N * 4); this.move = null; this.n = 0; }
+class Lay { // bir sahnenin hedefleri: konum (bx, by → X, Y), boy S, renk C, varış sırası D
+  constructor() { for (const k of ["bx", "by", "X", "Y", "S", "D"]) this[k] = new Float32Array(N); this.C = new Float32Array(N * 4); this.move = null; this.n = 0; this.sp = 0.45; }
   put(i, x, y, s, c) { this.bx[i] = this.X[i] = x; this.by[i] = this.Y[i] = y; this.S[i] = s; const k = i * 4; this.C[k] = c[0]; this.C[k + 1] = c[1]; this.C[k + 2] = c[2]; this.C[k + 3] = c[3]; }
   rest(n, x, y, r = 30) { this.n = n; for (let i = n; i < N; i++) { const a = R1[i] * TAU, q = r * Math.sqrt(R2[i]); this.put(i, x + Math.cos(a) * q, y + Math.sin(a) * q, 0, [this.C[0], this.C[1], this.C[2], 0]); } }
+  // Noktalar yerlerine rastgele değil, şeklin kendi sırasıyla gelir: grafik soldan sağa çizilir, kap alttan dolar, cevap satır satır yazılır
+  order(f, sp = 0.85, mix = 0.16) { let a = 1e9, b = -1e9; const D = this.D; for (let i = 0; i < this.n; i++) { const v = (D[i] = f(this.bx[i], this.by[i], i)); if (v < a) a = v; if (v > b) b = v; } for (let i = 0; i < this.n; i++) D[i] = ((D[i] - a) / (b - a || 1)) * (1 - mix) + R1[i] * mix; this.sp = sp; }
 }
-const spin = (L, cx, cy, w) => (tm) => { const c = Math.cos(tm * w), s = Math.sin(tm * w); for (let i = 0; i < L.n; i++) { const x = L.bx[i] - cx, y = L.by[i] - cy; L.X[i] = cx + x * c - y * s; L.Y[i] = cy + x * s + y * c; } };
 
 // Metni, sayfadaki yazının tam üstüne denk gelen noktalara çevirir
 function textDots(L, el, pin, ink) {
@@ -567,11 +614,12 @@ function textDots(L, el, pin, ink) {
   for (;;) { pts = []; const h = cv.height / q; for (let y = st / 2, k = 0; y < h; y += st * 0.866, k++) for (let x = k % 2 ? st / 2 : 0; x < W; x += st) if (on(x, y) && on(x - st * 0.3, y) && on(x + st * 0.3, y) && on(x, y - st * 0.3) && on(x, y + st * 0.3)) pts.push(x, y); if (pts.length / 2 <= N) break; st *= 1.04; }
   const n = pts.length / 2, ord = [...Array(n).keys()].sort((a, b) => R1[a % N] - R1[b % N] || a - b);
   ord.forEach((k, i) => L.put(i, pts[k * 2], pts[k * 2 + 1] + y0, st * (st < 2.7 ? 1.14 : 0.94), i < ST.m ? RED : ink));
-  L.rest(n, W / 2, H * 0.5, W * 0.5);
+  L.rest(n, W / 2, H * 0.5, W * 0.5); L.order((x, y) => x + y * 0.3, 0.7);
   L.move = (tm) => { for (let i = 0; i < n; i++) { const a = L.bx[i] * 0.006 + tm * 0.9; L.Y[i] = L.by[i] + Math.sin(a) * 2.4; L.X[i] = L.bx[i] + Math.cos(a * 1.3) * 1.2; } };
 }
 // Ayçiçeği dizilişi: yarıçap ∝ √n, yani alan token sayısıyla doğru orantılı
 function disc(L, from, n, cx, cy, c, s, col) { for (let k = 0; k < n; k++) { const r = c * Math.sqrt(k + 0.5), a = k * GOLD; L.put(from + k, cx + r * Math.cos(a), cy + r * Math.sin(a), s, typeof col === "function" ? col(k) : col); } }
+const solid = (c) => clamp(2.35 - c * 0.3, 1.42, 1.95); // nokta küçükse aralar kapanır: 1x ekranda gri değil, kendi renginde görünür
 const simAt = (n) => { let i = 1; while (i < SIM.length - 1 && SIM[i].n < n) i++; const a = SIM[i - 1], b = SIM[i]; return a.factor + (b.factor - a.factor) * clamp((n - a.n) / (b.n - a.n), 0, 1); };
 
 // Noktaları satır satır "kelimelere" dizer (birim ızgarada); biten satır sayısını döndürür
@@ -588,7 +636,7 @@ function page(L, f, sec, th, thMax) {
   const run = (k, G, X, Y, t) => { const mc = Math.max(12, Math.floor(k * mw)), e0 = wordRows(L, 0, ST.m, X + (k - mc - 0.6) * G, Y + 0.7 * G, mc, G, RED, lh); let y = e0 * lh + 2.8; const box = [X + (k - mc - 1.4) * G, Y, (mc + 1.6) * G, (e0 * lh + 1.3) * G, G]; if (t) y += wordRows(L, ST.m + ST.r, t, X, Y + y * G, k, G, YEL, lh, 1) * lh + 1.4; y += wordRows(L, ST.m, ST.r, X, Y + y * G, k, G, th || thMax ? WHITE : INK, lh, 1) * lh; return [y, box]; };
   for (let k = 22; k <= 110; k += 4) { const h = run(k, 1, 0, 0, Math.min(thMax, N - ST.m - ST.r))[0], q = Math.min(f.w / k, f.h / h); if (q > g) { g = q; cols = k; } }
   const n = ST.m + ST.r + Math.min(th, N - ST.m - ST.r), x0 = f.cx - (cols * g) / 2, hN = run(cols, 1, 0, 0, n - ST.m - ST.r)[0], y0 = f.cy - (hN * g) / 2, [, b] = run(cols, g, x0, y0, n - ST.m - ST.r);
-  frame(sec, f, b[0], b[1], b[2], b[3], g * 1.5); L.rest(n, f.cx, f.cy, f.w * 0.3);
+  frame(sec, f, b[0], b[1], b[2], b[3], g * 1.5); L.rest(n, f.cx, f.cy, f.w * 0.3); L.order((x, y) => y + ((x - f.x) / f.w) * g, 0.95, 0.1); // önce mesaj, sonra satır satır
   const wv = wave(L, n, g * 0.12), a = ST.m + ST.r; L.move = (tm) => { wv(tm); for (let i = a; i < n; i++) L.S[i] = g * (0.62 + 0.26 * Math.sin(tm * 2.4 + R1[i] * TAU)); };
 }
 // Su küpü: hacmi calc() içindeki orta tahmine eşit (1 ton = 1 m³), insan 1,7 m ve bina 30 m ile aynı ölçekte
@@ -601,32 +649,37 @@ const LAY = {
     const CO = 60, RO = 40, g = Math.min(f.w / CO, (f.h - 66) / RO), x0 = f.cx - (CO * g) / 2, yb = f.cy + (RO * g) / 2, rate = +$("rate").value, nowC = (PC.now - PC.start) * 12, e = paceEta(), eC = (e - PC.start) * 12, off = hex("#282b3e");
     const lev = (c) => (c <= nowC - 12 ? ((PC.used - rate) * c) / (nowC - 12) : PC.used + (rate * (c - nowC)) / 12), tw = []; let i = 0;
     for (let c = 0; c < CO; c++) { const v = lev(c + 0.5), full = c + 0.5 >= eC; for (let r = 0; r < RO; r++) { const on = full || (r + 0.5) * 2.5 <= v, fut = c >= nowC; if (on && fut) tw.push(i); L.put(i++, x0 + (c + 0.5) * g, yb - (r + 0.5) * g, g * (on ? 0.84 : 0.5), !on ? off : full ? RED : fut ? YEL : WHITE); } }
-    L.rest(i, f.cx, f.cy, f.w * 0.3); L.move = (tm) => { for (const k of tw) L.S[k] = g * (0.76 + 0.13 * Math.sin(tm * 3 - L.bx[k] * 0.045)); };
+    L.rest(i, f.cx, f.cy, f.w * 0.3); L.order((x, y) => x - y * 0.12, 1, 0.1); L.move = (tm) => { for (const k of tw) L.S[k] = g * (0.76 + 0.13 * Math.sin(tm * 3 - L.bx[k] * 0.045)); };
     const lab = $$(".ol", sec), put = (k, c, y, tx) => { lab[k].style.left = clamp(x0 + c * g - f.x, 24, f.w - 24) + "px"; lab[k].style.top = y - f.y + "px"; lab[k].textContent = tx; };
     put(0, 0, yb + 8, hm(PC.start)); put(1, nowC, yb + 8, U().now + " " + hm(PC.now)); put(2, CO, yb + 8, hm(PC.start + 5)); put(3, eC, yb - RO * g - 32, eC < CO ? hm(e) : "");
   },
-  ntf(L, f) {
+  ntf(L, f, pin, sec) {
     const z = Math.min(f.w, f.h) * 0.98, q = 3, cv = document.createElement("canvas"), M = 100 * q; cv.width = cv.height = M; const c = cv.getContext("2d", { willReadFrequently: true }); c.scale(q, q);
     c.fillStyle = c.strokeStyle = "#f00"; c.beginPath(); c.arc(50, 82, 8.5, 0, TAU); c.fill(); // tokmak
     c.fillStyle = "#0f0"; c.beginPath(); c.arc(50, 13, 5, 0, TAU); c.fill(); c.beginPath(); c.moveTo(20, 76); c.bezierCurveTo(30, 66, 27, 52, 29, 42); c.bezierCurveTo(31, 25, 40, 17, 50, 17); c.bezierCurveTo(60, 17, 69, 25, 71, 42); c.bezierCurveTo(73, 52, 70, 66, 80, 76); c.closePath(); c.fill();
     c.strokeStyle = "#00f"; c.lineWidth = 4; c.lineCap = "round"; for (const [r, d] of [[36, 0.42], [46, 0.5]]) for (const o of [0, Math.PI]) { c.beginPath(); c.arc(50, 40, r, o - d - (o ? -0.25 : 0.25), o + d - (o ? -0.25 : 0.25)); c.stroke(); }
     const D = c.getImageData(0, 0, M, M).data, st = 1.32, part = new Uint8Array(N); let i = 0;
     for (let y = st / 2, k = 0; y < 100; y += st * 0.866, k++) for (let x = k % 2 ? st : st / 2; x < 100 && i < N; x += st) { const o = (Math.round(y * q) * M + Math.round(x * q)) * 4; if (D[o + 3] < 128) continue; part[i] = D[o] > 128 ? 1 : D[o + 1] > 128 ? 2 : 3; L.put(i, f.cx + ((x - 50) / 100) * z, f.cy + ((y - 50) / 100) * z, (z / 100) * st * 0.86, part[i] === 1 ? RED : INK); i++; }
-    L.rest(i, f.cx, f.cy, z * 0.2); const py = f.cy - 0.37 * z, s0 = (z / 100) * st * 0.86;
-    L.move = (tm) => { const t = tm % 2.6, e = Math.exp(-1.5 * t), a = 0.2 * e * Math.sin(10 * t), b = -0.34 * e * Math.sin(10 * t - 0.5); for (let j = 0; j < L.n; j++) { if (part[j] === 3) { L.S[j] = s0 * (0.35 + 0.65 * e); continue; } const w = part[j] === 1 ? a + b * 0.5 : a, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - f.cx, y = L.by[j] - py; L.X[j] = f.cx + x * cs - y * sn; L.Y[j] = py + x * sn + y * cs; } };
+    L.rest(i, f.cx, f.cy, z * 0.2); L.order((x, y) => Math.hypot(x - f.cx, y - f.cy - 0.32 * z), 0.8); const py = f.cy - 0.37 * z, s0 = (z / 100) * st * 0.86, ul = sec.querySelector(".ntf"), GAP = 1.05;
+    // Sahne oturunca zil üç kez çalar, her çalışta bir bildirim düşer; sonra arada bir kendi kendine çalar
+    L.move = (tm, lt) => {
+      const n = lt < 0 ? 0 : Math.min(3, Math.floor(lt / GAP) + 1), t = lt < 0 ? 9 : lt < 3 * GAP + 1.6 ? lt - Math.min(2, Math.floor(lt / GAP)) * GAP : (lt - 3 * GAP - 1.6) % 3; if (ul.dataset.n !== String(n)) ul.dataset.n = n;
+      const e = Math.exp(-1.5 * t), a = 0.2 * e * Math.sin(10 * t), b = -0.34 * e * Math.sin(10 * t - 0.5);
+      for (let j = 0; j < L.n; j++) { if (part[j] === 3) { L.S[j] = s0 * (0.35 + 0.65 * e); continue; } const w = part[j] === 1 ? a + b * 0.5 : a, cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - f.cx, y = L.by[j] - py; L.X[j] = f.cx + x * cs - y * sn; L.Y[j] = py + x * sn + y * cs; }
+    };
   },
   // Örnek hafta: her top bir mesaj, alanı harcamasıyla orantılı; en pahalı üçü kırmızı
   wk(L, f, pin, sec) {
     const W7 = [[4, 2, 3, 2, 6, 2], [2, 5, 2, 2, 3, 2, 2], [2, 3, 13, 2, 2, 4], [5, 2, 2, 3, 6, 2, 3, 2], [2, 11, 2, 5, 2, 3, 2], [2, 3, 2, 14, 2, 2], [4, 2, 2, 6, 2, 2, 3]], all = W7.flat(), top = [...all].sort((a, b) => b - a)[2], sum = all.reduce((a, b) => a + b, 0), K = (N * 0.5) / sum, cw = f.w / 7, gp = 5, own = [], cen = [], lab = $$(".ol", sec);
     const c = Math.min((cw * 0.97) / (2 * Math.sqrt(Math.max(...all) * K)), ...W7.map((d) => (f.h - 40 - gp * d.length) / d.reduce((a, x) => a + 2 * Math.sqrt(x * K), 0))), hi = Math.max(...W7.map((d) => d.reduce((a, x) => a + 2 * c * Math.sqrt(x * K) + gp, 0))), base = f.cy + (hi + 30) / 2 - 30; let i = 0;
-    W7.forEach((d, k) => { let y = base; const x = f.x + cw * (k + 0.5); for (const v of d) { const n = Math.round(v * K), r = c * Math.sqrt(n); y -= r; disc(L, i, Math.min(n, N - i), x, y, c, c * 1.42, v >= top ? RED : INK); for (let j = 0; j < n; j++) own[i + j] = cen.length; cen.push([x, y]); i += n; y -= r + gp; } lab[k].style.left = x - f.x + "px"; lab[k].style.top = base - f.y + 8 + "px"; lab[k].textContent = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "short" }).format(new Date(2026, 0, 5 + k)); });
-    i = Math.min(i, N); L.rest(i, f.cx, f.cy); L.move = (tm) => { for (let j = 0; j < i; j++) { const o = cen[own[j]], w = tm * 0.25 * (own[j] % 2 ? 1 : -1), cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - o[0], y = L.by[j] - o[1]; L.X[j] = o[0] + x * cs - y * sn; L.Y[j] = o[1] + x * sn + y * cs; } };
+    W7.forEach((d, k) => { let y = base; const x = f.x + cw * (k + 0.5); for (const v of d) { const n = Math.round(v * K), r = c * Math.sqrt(n); y -= r; disc(L, i, Math.min(n, N - i), x, y, c, c * solid(c), v >= top ? RED : INK); for (let j = 0; j < n; j++) own[i + j] = cen.length; cen.push([x, y]); i += n; y -= r + gp; } lab[k].style.left = x - f.x + "px"; lab[k].style.top = base - f.y + 8 + "px"; lab[k].textContent = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "short" }).format(new Date(2026, 0, 5 + k)); });
+    i = Math.min(i, N); L.rest(i, f.cx, f.cy); L.order((x, y, j) => cen[own[j]][0] - cen[own[j]][1] * 0.4, 0.9, 0.12); L.move = (tm) => { for (let j = 0; j < i; j++) { const o = cen[own[j]], w = tm * 0.25 * (own[j] % 2 ? 1 : -1), cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - o[0], y = L.by[j] - o[1]; L.X[j] = o[0] + x * cs - y * sn; L.Y[j] = o[1] + x * sn + y * cs; } };
   },
   // Üç sahne aynı sohbet sayfası: mesaj balonu, cevap satırları, arada görünmeyen düşünme. Her nokta bir token.
   msg(L, f, pin, sec) {
     const g = Math.min(f.w / 17, f.h / 9, 44), e = wordRows(L, 0, ST.m, 0, 0, 13, 1, RED), x0 = f.cx - 6.5 * g, y0 = f.cy - (e * g * 1.5) / 2;
     for (let i = 0; i < ST.m; i++) L.put(i, x0 + L.bx[i] * g, y0 + L.by[i] * g * 1.5, g * 0.8, RED);
-    frame(sec, f, x0 - g * 0.8, y0 - g * 0.5, 14.6 * g, e * g * 1.5 + g, g * 1.1); L.rest(ST.m, f.cx, f.cy, g * 3); L.move = wave(L, ST.m, g * 0.06);
+    frame(sec, f, x0 - g * 0.8, y0 - g * 0.5, 14.6 * g, e * g * 1.5 + g, g * 1.1); L.rest(ST.m, f.cx, f.cy, g * 3); L.order((x, y, i) => i, 0.8, 0.06); L.move = wave(L, ST.m, g * 0.06);
   },
   rep(L, f, pin, sec) { page(L, f, sec, 0, 0); },
   thk(L, f, pin, sec) { const n = ST.th[+$("eff3").value]; page(L, f, sec, n, ST.th[4]); },
@@ -639,7 +692,7 @@ const LAY = {
       if (i < 1000) L.put(i, x0 + (i % cols) * g, yb - Math.floor(i / cols) * g, g * 0.84, i < a ? used : i < b ? RED : i < c ? may : free);
       else { const k = i - 1000, w = cols * 0.7, h = Math.floor(k / w); L.put(i, f.cx + ((k % w) - w / 2 + R1[i]) * g * (1 - h * 0.05), yb - (rows + 0.6 + h * 0.8 + R2[i] * 0.5) * g, g * 0.84, RED); }
     }
-    L.rest(n, f.cx, f.cy, f.w * 0.4);
+    L.rest(n, f.cx, f.cy, f.w * 0.4); L.order((x, y) => x * 0.06 - y, 0.95, 0.1); // alttan dolar
     L.move = (tm) => { for (let i = a; i < Math.min(b, n); i++) L.S[i] = g * (0.84 + 0.12 * Math.sin(tm * 3.2 - (i - a) * 0.12)); };
   },
   mod(L, f, pin, sec) {
@@ -648,32 +701,38 @@ const LAY = {
     if (!phone) { c = Math.min((f.w - 90) / (2 * (r[0] + r[1] + r[2] + r[3])), (f.h - 60) / (2 * r[3])); let x = f.cx - c * (r[0] + r[1] + r[2] + r[3]) - 45; q.forEach((_, k) => { by.push([x + c * r[k], f.y + f.h - 56 - c * r[k]]); x += 2 * c * r[k] + 30; }); }
     else { c = Math.min((f.w / 3 - 8) / (2 * r[2]), (f.h - 112) / (2 * (r[2] + r[3]))); const ty = f.y + c * r[2] * 2; [0, 1, 2].forEach((k) => by.push([f.x + (f.w * (k * 2 + 1)) / 6, ty - c * r[k]])); by.push([f.cx, f.y + f.h - 50 - c * r[3]]); }
     let i = 0; const own = new Uint8Array(N);
-    q.forEach((n, k) => { n = Math.min(n, N - i); disc(L, i, n, by[k][0], by[k][1], c, c * 1.4, k === ST.mod[pick].k ? WHITE : INK); own.fill(k, i, i + n); i += n; lab[k].style.left = by[k][0] - f.x + "px"; lab[k].style.top = by[k][1] - f.y + c * r[k] + 8 + "px"; });
-    L.rest(i, f.cx, f.cy);
+    q.forEach((n, k) => { n = Math.min(n, N - i); disc(L, i, n, by[k][0], by[k][1], c, c * solid(c), k === ST.mod[pick].k ? WHITE : INK); own.fill(k, i, i + n); i += n; lab[k].style.left = by[k][0] - f.x + "px"; lab[k].style.top = by[k][1] - f.y + c * r[k] + 8 + "px"; });
+    L.rest(i, f.cx, f.cy); L.order((x, y, j) => own[j] + R2[j] * 0.8, 0.85, 0); L.own = own; L.by2 = by; // küçükten büyüğe
     L.move = (tm) => { for (let j = 0; j < L.n; j++) { const k = own[j], w = tm * (0.16 / (k + 1)) * (k % 2 ? -1 : 1), cs = Math.cos(w), sn = Math.sin(w), x = L.bx[j] - by[k][0], y = L.by[j] - by[k][1]; L.X[j] = by[k][0] + x * cs - y * sn; L.Y[j] = by[k][1] + x * sn + y * cs; } };
   },
-  lrn(L, f) {
+  lrn(L, f, pin, sec) {
     // huni: ±medyan hata (SIM). Noktalar soldan sağa akar, ölçtükçe gerçeğe yaklaşır
     const m = 130, amp = (f.h * 0.43) / Math.log(SIM[0].factor), n = 2600, s = clamp(f.h / 70, 3, 6.4), cy = f.y + f.h * 0.48, x0 = f.x - f.w * 0.02, w = f.w * 1.04;
     for (let i = 0; i < n; i++) { if (i < m) L.put(i, f.x + (f.w * (i + 0.5)) / m, cy, s * 0.9, RED); else L.put(i, R1[i], R2[i] * 2 - 1, s, R3[i] < 0.5 ? BLUE : hex("#8ea7ff")); }
-    L.rest(n, f.cx, cy, f.w * 0.3); L.tele = true;
+    L.rest(n, f.cx, cy, f.w * 0.3); L.tele = true; const am = sec.querySelector(".ax.m"); am.style.top = Math.max(0, cy - f.y - amp * Math.log(simAt(82)) - s / 2 - am.offsetHeight - 8) + "px";
     L.move = (tm) => { for (let i = m; i < n; i++) { const p = (R1[i] + tm * (0.022 + R3[i] * 0.02)) % 1; L.X[i] = x0 + p * w; L.Y[i] = cy + (R2[i] * 2 - 1) * amp * Math.log(simAt(p * 100)); L.S[i] = s * Math.min(1, p * 14, (1 - p) * 14); } };
     L.move(0);
   },
+  // Kamera suyla birlikte uzaklaşır: az suda insan ve küp büyük görünür, su arttıkça bina kadraja girer. Hepsi hep aynı ölçekte.
+  // Her noktanın sırası sabittir (kafes noktası → parçacık), bu yüzden kaydırıcı oynarken noktalar karışmaz, küp kabuk kabuk büyür.
   sea(L, f, pin, sec) {
-    const DX = 0.34, DY = 0.2, big = Math.cbrt(TMAX), bw = 13, gap = 4, all = bw + gap * 2 + big * (1 + DX), m = Math.min((f.h - 34) / (big * (1 + DY)), f.w / all), gy = f.y + f.h - 30, x0 = f.cx - (all * m) / 2, lab = $$(".ol", sec), dim = hex("#9db4ff"), soft = hex("#7f9bff");
-    let i = 0; const dot = (x, y, s, c) => { if (i < N) L.put(i++, x, y, s, c); };
+    const DX = 0.34, DY = 0.2, edge = Math.cbrt(TON), bw = 13, gap = 4, all = bw + gap * 2 + edge * (1 + DX), gy = f.y + f.h - 30, hh = f.h - 34, lab = $$(".ol", sec), dim = hex("#9db4ff"), soft = hex("#7f9bff"), side = hex("#a9bdff"), front = hex("#dbe4ff");
+    const m = Math.min(hh / (4.4 + 1.24 * edge * (1 + DY)), (f.w * 0.9) / (gap * 2 + edge * (1 + DX))), x0 = Math.min(f.cx - (all * m) / 2, f.x + f.w * 0.94 - all * m), top0 = f.y - 4, out = f.x + f.w;
+    let i = 0; const dot = (x, y, s, c) => L.put(i++, x, y, s * clamp((y - top0) / 46, 0, 1), c); // yukarıda kadrajdan çıkan katlar silinir
     for (let k = 0, n = 90; k < n; k++) dot(f.x + (f.w * (k + 0.5)) / n, gy + 3, 2.4, dim); // zemin
-    const fl = 3 * m, u = fl / 4.4; for (let y = 0; y < 10; y++) for (let x = 0; x < 5; x++) for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) dot(x0 + ((x + 0.5) * bw * m) / 5 + (a - 0.5) * u * 1.25, gy - (y + 0.5) * fl + (b - 0.5) * u * 1.25, u, soft); // 10 kat, 30 m
-    const h = 1.7 * m, px = x0 + (bw + gap) * m; for (let k = 0; k < 14; k++) dot(px + (k < 6 ? (k % 2 ? 0.1 : -0.1) * h : 0), gy - (k / 13) * h * 0.78, h * 0.26, YEL); dot(px, gy - h * 0.88, h * 0.3, YEL); const fix = i;
-    // küp: nokta aralığı sabit, yani su çoğaldıkça nokta sayısı da çoğalır
-    const S = Math.cbrt(TON) * m, X = px + gap * m, q = Math.min(Math.sqrt(((big * m) ** 2 * (1 + DX + DY)) / (N - fix - 60)), S / 5), n = Math.max(1, Math.round(S / q)), d = S / n, nx = Math.max(1, Math.round((S * DX) / d)), ny = Math.max(1, Math.round((S * DY) / d)), side = hex("#a9bdff"), front = hex("#dbe4ff");
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) dot(X + (x + 0.5) * d, gy - (y + 0.5) * d, d * 0.92, front);
-    for (let x = 0; x < nx; x++) for (let y = 0; y < n; y++) dot(X + S + ((x + 0.5) / nx) * S * DX, gy - (y + 0.5) * d - ((x + 0.5) / nx) * S * DY, d * 0.92, side);
-    for (let y = 0; y < ny; y++) for (let x = 0; x < n; x++) { const t = (y + 0.5) / ny; dot(X + (x + 0.5) * d + t * S * DX, gy - S - t * S * DY, d * 0.95, WHITE); }
-    L.rest(i, X + S / 2, gy - S / 2, S * 0.3);
-    const top = gy - S, a = Math.min(5, S * 0.03); L.move = (tm) => { for (let k = fix; k < L.n; k++) { const e = clamp(1 - (L.by[k] - top) / (S * 0.45), 0, 1); L.Y[k] = L.by[k] + e * a * (Math.sin(L.bx[k] * 0.035 + tm * 2.1) + 0.5 * Math.sin(L.bx[k] * 0.08 - tm * 2.9)); } };
-    const len = (v) => nf({ maximumSignificantDigits: 2 }).format(v) + (lang === "ru" ? " м" : " m"); [[x0 + (bw * m) / 2, 30], [X + Math.max(S / 2, 4), Math.cbrt(TON)]].forEach(([x, v], k) => { lab[k].style.left = x - f.x + "px"; lab[k].style.top = gy - f.y + 8 + "px"; lab[k].textContent = len(v); });
+    const fl = 3 * m, K = 5, u = (fl * 0.62) / K; for (let y = 0; y < 10; y++) for (let x = 0; x < 5; x++) for (let a = 0; a < K; a++) for (let b = 0; b < K; b++) { // 10 kat, 30 m; yakındayken pencere 25, uzaktayken 4 noktadır
+      const far = u < 2.2, on = !far || (a % 2 && b % 2), q = far ? 0.75 : 1; dot(x0 + ((x + 0.5) * bw * m) / 5 + (a - 2) * u * q, gy - (y + 0.5) * fl + (b - 2) * u * q, on ? (far ? u * 1.5 : u * 0.84) : 0, soft); }
+    const h = 1.7 * m, px = x0 + (bw + gap) * m; ["01010", "01010", "01010", "01010", "01110", "11111", "11111", "11111", "01110"].forEach((r, y) => [...r].forEach((v, x) => +v && dot(px + (x - 2) * h * 0.066, gy - (y + 0.5) * h * 0.083, h * 0.076, YEL))); dot(px, gy - h * 0.89, h * 0.19, YEL); const fix = i;
+    // küp: nokta aralığı ekranda sabit; ön yüz, yan yüz ve üst yüz ayrı sabit sıralarda
+    const S = edge * m, X = px + gap * m, d0 = Math.max(4.6, Math.sqrt((S * S * 1.54) / 3300)), n = Math.max(2, Math.round(S / d0)), d = S / n, nx = Math.max(1, Math.round((S * DX) / d)), ny = Math.max(1, Math.round((S * DY) / d)), M = 48, F = fix, SI = F + M * M, TI = SI + 17 * M, end = TI + 10 * M, sh = (x, y) => (x > y ? x * x + y : y * y + y + x);
+    const hide = (k) => { if (k < N) { L.put(k, X + S * R1[k], gy - S * R2[k] * 0.4, 0, front); } }; for (let k = F; k < end; k++) hide(k);
+    for (let y = 0; y < Math.min(n, M); y++) for (let x = 0; x < Math.min(n, M); x++) L.put(F + sh(x, y), X + (x + 0.5) * d, gy - (y + 0.5) * d, d * 0.92, front);
+    for (let x = 0; x < Math.min(nx, 17); x++) for (let y = 0; y < Math.min(n, M); y++) L.put(SI + x * M + y, X + S + ((x + 0.5) / nx) * S * DX, gy - (y + 0.5) * d - ((x + 0.5) / nx) * S * DY, d * 0.92, side);
+    for (let y = 0; y < Math.min(ny, 10); y++) for (let x = 0; x < Math.min(n, M); x++) { const t = (y + 0.5) / ny; L.put(TI + y * M + x, X + (x + 0.5) * d + t * S * DX, gy - S - t * S * DY, d * 0.95, WHITE); }
+    L.rest(end, X + S / 2, gy - S / 2, S * 0.3); L.order((x, y, k) => (k < fix ? 0.32 * R1[k] : 0.35 + (0.65 * (gy - y)) / (S * 1.2)), 0.9, 0.08);
+    const top = gy - S, a = Math.min(6, S * 0.035); L.move = (tm) => { for (let k = fix; k < end; k++) { const e = clamp(1 - (L.by[k] - top) / (S * 0.45), 0, 1); L.Y[k] = L.by[k] + e * a * (Math.sin(L.bx[k] * 0.035 + tm * 2.1) + 0.5 * Math.sin(L.bx[k] * 0.08 - tm * 2.9)); } };
+    const len = (v) => nf({ maximumSignificantDigits: 2 }).format(v) + (lang === "ru" ? " м" : " m"), b0 = Math.max(x0, f.x + 4), b1 = x0 + bw * m, bx = Math.max((b0 + b1) / 2, f.x + 22);
+    [[b1 - f.x > 34 ? bx : -99, 30], [X + Math.max(S / 2, 4), edge], [px - bx > 52 && X + S / 2 - px > 46 ? px : -99, 1.7]].forEach(([x, v], k) => { lab[k].style.left = x - f.x + "px"; lab[k].style.top = gy - f.y + 8 + "px"; lab[k].textContent = x < -50 ? "" : len(v); });
   },
   box(L, f) {
     const n = 420, b = L.wall = { x: f.x + 3, y: f.y + 53, r: f.x + f.w - 3, b: f.y + f.h - 3 }, K = [INK, INK, RED, BLUE, YEL], tri = (v) => { v = v % 2; return v < 1 ? v : 2 - v; }, q = clamp(f.w / 560, 0.55, 1.1);
@@ -683,126 +742,283 @@ const LAY = {
     L.move(0);
   },
   tik(L, f) {
-    const g = Math.min(f.w / 15, f.h / 18.4), k = 4, x0 = f.cx - 7 * g, y0 = f.cy - 8.5 * g, d = g / k, col = {}; let i = 0; for (const c in PAL) col[c] = hex(PAL[c]);
-    const cell = (x, y, c) => { for (let a = 0; a < k; a++) for (let b = 0; b < k && i < N; b++) L.put(i++, x0 + (x + (a + 0.5) / k) * g, y0 + (y + (b + 0.5) / k) * g, d * 1.02, c); };
-    TIKO.forEach((r, y) => [...r].forEach((c, x) => c !== "." && cell(x, y, col[c]))); const pu = i; PUP.forEach(([x, y]) => cell(x, y, col.K));
-    L.rest(i, f.cx, f.cy, g * 6); const top = 11 * g + y0; let lx = 0, ly = 0;
-    L.move = (tm) => {
-      const bl = tm % 4.2 < 0.13 ? 0.15 : 1, tx = clamp((ptr.x - f.cx) / 260, -1, 1) * g * 0.95, ty = clamp((ptr.y - f.cy) / 260, -1, 1) * g * 0.8; lx += ((ptr.on ? tx : 0) - lx) * 0.12; ly += ((ptr.on ? ty : 0) - ly) * 0.12;
-      const bob = Math.sin(tm * 2) * g * 0.16, sw = Math.sin(tm * 1.3) * 0.028;
-      for (let j = 0; j < L.n; j++) { const y = L.by[j], hd = y < top, e = j >= pu; let X = L.bx[j], Y = y; if (hd) { X += (top - y) * sw + (e ? lx : 0); Y += bob; } if (e) { const cy = y0 + 6 * g; Y = cy + (y - cy) * bl + bob + ly; } L.X[j] = X; L.Y[j] = Y; }
+    // Eklentideki Tiko'nun kendisi: aynı beden, her topu yüzlerce küçük noktadan. Boşta kendi kendine oynar; sırayla yazıda anlattığı hâllere girer.
+    const g = Math.min(f.w / 18.5, f.h / 15.5), x0 = f.cx - 7 * g, y0 = f.cy - 9.5 * g, n = TIKO_BALLS.length, own = [], blue = hex("#1d4dff"), yel = hex("#ffd02f"); let i = 0;
+    const sp = Math.max(0.16, Math.sqrt((n * Math.PI * TIKO_R ** 2) / (0.866 * Math.min(N * 0.9, 4500)))), d = sp * g * 1.02, m = Math.ceil(TIKO_R / sp) + 1;
+    TIKO_BALLS.forEach(([cx, cy], k) => { for (let b = -m; b <= m; b++) for (let a = -m; a <= m; a++) { const x = (a + (b & 1) / 2) * sp, y = b * sp * 0.866; if (Math.hypot(x, y) > TIKO_R - sp * 0.4 || i >= N) continue; own.push(k); L.put(i++, x0 + (cx + x) * g, y0 + (cy + y) * g, d, k ? blue : yel); } });
+    // yerdeki gölge, aynı noktalardan: o yükselince küçülür
+    const nb = i, gy = y0 + 17.45 * g, q0 = Math.max(sp, Math.sqrt(12 / (0.866 * Math.max(60, Math.min(N - i, 460))))), rz = []; for (let b = -4; b <= 4; b++) for (let a = -60; a <= 60; a++) { const x = (a + (b & 1) / 2) * q0, y = b * q0 * 0.866, r = Math.hypot(x / 7, y / 0.52); if (r >= 1 || i >= N) continue; own.push(-1); rz.push(q0 * g * (1.12 - 0.72 * r * r)); L.put(i++, f.cx + x * g, gy + y * g, rz[rz.length - 1], hex("#8eaef2")); }
+    L.rest(i, f.cx, f.cy, g * 5); L.order((x, y, j) => (own[j] < 0 ? -18 : -TIKO_BALLS[own[j]][1]) + R1[j] * 2, 0.8, 0); // önce yer, sonra alt sıra, en son sarı top
+    L.k = 5; // noktalar bu sahnede toplara sıkı tutunur: zıplayışı yumuşayıp kaybolmasın
+    const B = TF.createBody(), S = TIKO_BALLS.map(([x, y]) => ({ x0: x0 + x * g, y0: y0 + y * g, x: 0, y: 0, a: 1, b: 0, c: 1 })), at = (px, py) => [(px - x0) / g - B.x / 2, (py - y0) / g - B.y / 2]; B.room = f.w / 2 / g - 6; B.settle();
+    let last = 0, mood = 0, turn = 9, hi = false, held = null; const SHOW = [["stand", 9], ["strain", 4.2], ["stop", 4.2], ["party", 2.6]], LOOP = SHOW.reduce((a, x) => a + x[1], 0);
+    const tone = (j, md) => { const k = own[j]; return md === 3 ? (k % 3 === 1 ? RED : k % 3 === 0 ? yel : blue) : k ? [blue, yel, RED][md] : md === 1 ? blue : yel; };
+    L.hit = (px, py) => { const [x, y] = at(px, py); for (let k = 0; k < n; k++) if (Math.hypot(B.s[k * 4] - x, B.s[k * 4 + 1] - y) < TIKO_R * 1.5) return true; return false; };
+    let taps = []; L.tap = () => { const t = performance.now(); taps = [...taps.filter((q) => t - q < 2500), t]; if (taps.length > 4) { taps = []; B.set("dizzy", false, true); } else B.set("wave", false, true); L.free = tm0 + (taps.length ? 1.2 : 2.6); };
+    let tm0 = 0; L.grab = (px, py) => { held = px === undefined ? null : { x: px, y: py, ox: held ? held.ox : px - B.x * g / 2, oy: held ? held.oy : py - B.y * g / 2 }; if (held) { L.free = 1e9; if (B.pose !== "drag") B.set("drag"); } else if (L.free === 1e9) { L.free = tm0 + 0.9; B.set("stand"); B.go(0, 0, "jump"); } };
+    L.move = (tm, lt) => {
+      const dt = clamp(tm - last, 0, 0.05); last = tm0 = tm;
+      let c = lt < 0 ? 0 : lt % LOOP, md = 0; while (c >= SHOW[md][1]) c -= SHOW[md++][1];
+      if (tm < (L.free || 0)) md = mood; else if (B.pose !== SHOW[md][0]) B.set(SHOW[md][0]); // tıklamaya karşılık verirken ya da elde taşınırken gösteri bekler
+      if (md !== mood) { mood = md; turn = 0; }
+      if (lt < 0) hi = false; else if (!hi) { hi = true; B.act("toss", 0.25); } // gelir gelmez sarı topunu havaya atar: merhaba
+      if (B.pose === "stand" && lt > 0) B.fill(4);
+      // renk her topta yukarıdan aşağı akar: noktalar tek tek döner, araya bulanık bir renk girmez
+      if (turn < 1.2) { const w0 = turn, w1 = (turn += dt); for (let j = 0; j < nb; j++) { const q0 = ((L.by[j] - y0 - 4 * g) / (13 * g)) * 0.62 + R2[j] * 0.16; if (q0 < w0 || q0 >= w1) continue; const q = tone(j, md); for (let a = 0; a < 3; a++) L.C[j * 4 + a] = q[a]; } }
+      if (held) { const X = ((ptr.x - held.ox) / g) * 2, Y = Math.min(0, ((ptr.y - held.oy) / g) * 2), k = dt ? 1 / dt : 0; B.carry(X, Y, B.vx * 0.7 + (X - B.x) * k * 0.3, B.vy * 0.7 + (Y - B.y) * k * 0.3); }
+      B.look(ptr.on && !held ? clamp((ptr.x - f.cx) / (11 * g), -1, 1) : 0, ptr.on && !held ? clamp((ptr.y - y0 - 9 * g) / (11 * g), -1, 1) : 0);
+      if (ptr.on && !held) { const [x, y] = at(ptr.x, ptr.y); B.push(x, y, 2.6, dt); }
+      B.step(dt * 0.92);
+      const ox = (B.x / 2) * g, oy = (B.y / 2) * g; let low = -99, l = 99, r = -99;
+      for (let k = 0; k < n; k++) {
+        const x = B.s[k * 4], y = B.s[k * 4 + 1], vx = B.s[k * 4 + 2], vy = B.s[k * 4 + 3], v = Math.hypot(vx, vy) || 1, e = Math.min(0.24, v * 0.003), ux = vx / v, uy = vy / v, q = S[k], z = 1 - e * 0.5;
+        q.x = x0 + x * g + ox; q.y = y0 + y * g + oy; q.a = z + ux * ux * e * 1.5; q.b = ux * uy * e * 1.5; q.c = z + uy * uy * e * 1.5; low = Math.max(low, y + (B.y / 2)); l = Math.min(l, x); r = Math.max(r, x); // hızlanan top uzar
+      }
+      for (let j = 0; j < nb; j++) { const q = S[own[j]], dx = L.bx[j] - q.x0, dy = L.by[j] - q.y0; L.X[j] = q.x + q.a * dx + q.b * dy; L.Y[j] = q.y + q.b * dx + q.c * dy; }
+      const gap = clamp((15.25 - low) / 14, 0, 1), w = clamp((r - l) / 10.5, 0.7, 1.7) * (1 - 0.5 * gap), mx = x0 + ((l + r) / 2) * g + ox; for (let j = nb; j < i; j++) { L.X[j] = mx + (L.bx[j] - f.cx) * w; L.S[j] = rz[j - nb] * (1 - 0.8 * gap); }
     };
   }
 };
 
-const ptr = { x: 0, y: 0, on: false, at: 0 };
+// Bir şey değişince ilgili noktalar kıpırdar: seçilen model dairesi genişleyip toplanır, bu mesajın noktaları sıçrar
+let poked = "", pokeT = 0;
+function poke(k) {
+  if (!DOTS || calm.matches) return; const q = DOTS.pose(); if (!q.same || q.B.k !== k || (k === poked && performance.now() - pokeT < 220)) return; poked = k; pokeT = performance.now(); const L = q.B.L;
+  if (k === "mod") { const m = ST.mod[pick].k, [x, y] = L.by2[m]; DOTS.kick((i, V, P) => { if (i < L.n && L.own[i] === m) { const dx = P[i * 3] - x, dy = P[i * 3 + 1] - y; V[i * 2] += dx * 7; V[i * 2 + 1] += dy * 7 - 90; } }); }
+  if (k === "fit") { const a = Math.round(FIT[0] * 10), b = a + Math.max(1, Math.round(FIT[1] * 10)); DOTS.kick((i, V) => { if (i >= a && i < b) V[i * 2 + 1] -= 200 + R2[i] * 340; }); }
+}
+const ptr = { x: 0, y: 0, on: false };
 let relayQ = new Set(), DOTS = null;
 function relay(k) { if (DOTS) { relayQ.add(k); DOTS.wake(); } }
 
 (function () {
-  const cv = $("dots"), root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
-  SC = secs.map((el) => { const bg = el.style.getPropertyValue("--bg"), fg = el.style.getPropertyValue("--fg"); return { el, k: el.dataset.k, bg, fg, pin: el.querySelector(".pin"), fig: el.querySelector(".fig"), L: new Lay(), top: 0, oy: 0 }; });
-  let gl = null, g2 = null, prog, bP, bC, uR, dpr = 1;
-  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (_) {}
-  if (!gl) g2 = cv.getContext("2d");
-  if (gl) {
-    const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-    prog = gl.createProgram();
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec3 p;attribute vec4 c;uniform vec3 r;varying vec4 v;varying float s;void main(){gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);s=p.z*r.z;gl_PointSize=s+1.;v=c;if(p.z<.15)gl_Position=vec4(2.,2.,0.,1.);}"));
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;varying vec4 v;varying float s;void main(){float d=length(gl_PointCoord-.5)*(s+1.);float a=v.a*clamp(s*.5+.5-d,0.,1.);gl_FragColor=vec4(v.rgb*a,a);}"));
-    gl.linkProgram(prog); gl.useProgram(prog); bP = gl.createBuffer(); bC = gl.createBuffer(); uR = gl.getUniformLocation(prog, "r");
-    const at = (b, n, sz) => { const l = gl.getAttribLocation(prog, n); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, N * sz * 4, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, sz, gl.FLOAT, false, 0, 0); };
-    at(bP, "p", 3); at(bC, "c", 4); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  }
-  const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
-  const iThk = SC.findIndex((x) => x.k === "thk");
-  let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false;
+  let cv = $("dots"); const root = document.documentElement, sheet = $("sheet"), hdr = $("hdr"), wipe = $("wipe"), rail = $("rail"), brand = document.querySelector(".brand"), secs = $$(".sc");
+  SC = secs.map((el, n) => { const bg = el.style.getPropertyValue("--bg"), fg = el.style.getPropertyValue("--fg"); return { el, n, k: el.dataset.k, bg, fg, rgb: hex(bg), pin: el.querySelector(".pin"), fig: el.querySelector(".fig"), L: new Lay(), top: 0, oy: 0, at: -1 }; });
+  const THK = SC.findIndex((x) => x.k === "thk");
 
-  const build = (s) => { root.classList.add("meas"); const L = s.L; L.move = null; L.tele = false; L.wall = null; const pr = s.pin.getBoundingClientRect(), r = (s.fig || s.pin).getBoundingClientRect(), f = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height }; f.cx = f.x + f.w / 2; f.cy = f.y + f.h / 2; s.c = { x: f.cx, y: s.fig ? f.cy : H * 0.42 }; LAY[s.k](L, f, s.pin, s.el); root.classList.remove("meas"); };
+  // ---- Çizim: WebGL. İki program: zemin geçişi (yarı ton) ve noktalar. Yoksa 2B tuval ve düz daire. ----
+  let gl = null, g2 = null, dpr = 1, G = null;
+  const VS = "attribute vec3 p;attribute vec4 c;uniform vec3 r;varying vec4 v;varying float s;void main(){gl_Position=vec4(p.x/r.x*2.-1.,1.-p.y/r.y*2.,0.,1.);s=p.z*r.z;gl_PointSize=s+1.;v=c;if(p.z<.15)gl_Position=vec4(2.,2.,0.,1.);}";
+  const FS = "precision mediump float;varying vec4 v;varying float s;void main(){float d=length(gl_PointCoord-.5)*(s+1.);float a=v.a*clamp(s*.5+.5-d,0.,1.);gl_FragColor=vec4(v.rgb*a,a);}";
+  // Yeni sahnenin rengi noktalar hâlinde gelir: öndeki noktalar küçük, arkadakiler birleşip zemin olur
+  const WV = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  const WF = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nuniform vec3 r;uniform vec4 f;uniform vec4 k;float m(vec2 p,vec2 q){return clamp((f.z-distance(q,f.xy))/f.w,0.,1.)*k.w*.74-distance(p,q);}void main(){vec2 p=vec2(gl_FragCoord.x,r.y*r.z-gl_FragCoord.y)/r.z,o=(floor(p/k.w-.5)+.5)*k.w;float a=max(max(m(p,o),m(p,o+vec2(k.w,0.))),max(m(p,o+vec2(0.,k.w)),m(p,o+k.ww)));a=clamp(a*r.z+.5,0.,1.);gl_FragColor=vec4(k.rgb*a,a);}";
+  function glInit() {
+    const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = (v, f) => { const o = gl.createProgram(); gl.attachShader(o, sh(gl.VERTEX_SHADER, v)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(o, 0, "p"); if (v === VS) gl.bindAttribLocation(o, 1, "c"); gl.linkProgram(o); if (!gl.getProgramParameter(o, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("gölgelendirici"); return { o, u: (n) => gl.getUniformLocation(o, n) }; };
+    const buf = (d, use) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use); return b; };
+    G = { D: pr(VS, FS), W: pr(WV, WF), P: buf(N * 12, gl.DYNAMIC_DRAW), C: buf(N * 16, gl.DYNAMIC_DRAW), Q: buf(new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW) };
+    G.Dr = G.D.u("r"); G.Wr = G.W.u("r"); G.Wf = G.W.u("f"); G.Wk = G.W.u("k");
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(0);
+  }
+  try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false }); if (gl) glInit(); } catch (_) { gl = null; const n = cv.cloneNode(); cv.replaceWith(n); cv = n; } // bir kez WebGL istenen tuval 2B vermez: yenisi konur
+  if (!gl) g2 = cv.getContext("2d");
+  // Ekran kartı bağlamı düşerse (telefonda arka planda olur) sayfa boş kalmasın: geçişler kapanır, yazılar ve sahne renkleri JS'siz sayfadaki gibi görünür; bağlam gelince noktalar döner
+  let lost = false;
+  cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); lost = true; J = null; root.classList.remove("dotsOn", "anim"); wake(); });
+  cv.addEventListener("webglcontextrestored", () => { lost = false; glInit(); start(); });
+
+  const P = new Float32Array(N * 3), V = new Float32Array(N * 2), C = new Float32Array(N * 4);
+  let raf = 0, tm = 0, lastT = 0, ready = false, cur = -1, shock = null, born = 0, cover = false, cam = 0, J = null, W0 = null;
+
+  const build = (s) => {
+    root.classList.add("meas"); const L = s.L; L.move = null; L.tele = false; L.wall = null; L.D.set(R1); L.sp = 0.45;
+    const pr = s.pin.getBoundingClientRect(), r = (s.fig || s.pin).getBoundingClientRect(), f = { x: r.left - pr.left, y: r.top - pr.top, w: r.width, h: r.height };
+    f.cx = f.x + f.w / 2; f.cy = f.y + f.h / 2; s.c = { x: f.cx, y: s.fig ? f.cy : H * 0.42 }; LAY[s.k](L, f, s.pin, s.el); root.classList.remove("meas");
+  };
   function fitH(el) { el.style.setProperty("--k", ".1"); const fs = parseFloat(getComputedStyle(el).fontSize); let w = 0; const rg = document.createRange(); for (const sp of el.children) { rg.selectNodeContents(sp); w = Math.max(w, rg.getBoundingClientRect().width); } el.style.setProperty("--k", (fs / (w * 1.01)).toFixed(4)); }
+  // Pencere boyutu değişince (telefon yan dönünce) aynı sahnede kal: bölümlerin boyu ekrana bağlıdır, piksel olarak aynı yer başka bir sahnedir
+  const place = () => { const y = scrollY, A = [...SC.filter((s) => s.k !== "end"), { el: sheet, top: sheetTop }, SC[SC.length - 1]]; let a = null; for (const s of A) if (s.top <= y + 1) a = s; return a && y > 4 ? { el: a.el, d: (y - a.top) / (a.el === sheet ? 1 : H) } : null; };
+  let sheetTop = 0;
   function measure() {
-    W = root.clientWidth; H = viewH(); dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) { gl.viewport(0, 0, cv.width, cv.height); gl.uniform3f(uR, W, H, dpr); }
-    fitH($("h1")); fitH($("endh"));
+    const was = ready ? place() : null; W = root.clientWidth; H = viewH(); dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(8.4e6 / (W * H))); // çok büyük ekranda tuval 8,4 milyon pikseli geçmesin
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); if (gl) gl.viewport(0, 0, cv.width, cv.height);
+    fitH($("h1")); fitH($("endh")); reserveAll();
     tops(); for (const s of SC) s.dirty = true; // sahneler görünmeden hemen önce ya da boşta kurulur (açılışta uzun görev olmasın)
+    if (was) { const y = Math.round(was.el.getBoundingClientRect().top + scrollY + was.d * (was.el === sheet ? 1 : H)); if (Math.abs(y - scrollY) > 3) scrollTo({ top: y, behavior: "instant" }); }
     lazy();
     ready = true;
   }
   const need = (s) => { if (s.dirty) { s.dirty = false; build(s); } };
   let lz = 0; const lazy = () => { clearTimeout(lz); lz = setTimeout(() => { const s = SC.find((q) => q.dirty); if (s) { need(s); lazy(); } }, 70); };
-  function pose() { // kaydırma → hangi iki sahne, ne kadar
+
+  // Hangi iki sahne, ne kadar: normalde kaydırmadan, uzak bir sahneye atlarken (J) zamandan okunur
+  function pose() {
+    if (J) return { A: J.a, B: J.b, p: J.t, same: false, LA: J.L };
     const y = scrollY; let b = 0; for (let i = 1; i < SC.length; i++) if (y >= SC[i].top - H) b = i;
-    const p = b ? clamp((y - (SC[b].top - H)) / H, 0, 1) : 0;
-    return { a: b && p < 1 ? b - 1 : b, b, p: b ? p : 1 };
+    const p = b ? clamp((y - (SC[b].top - H)) / H, 0, 1) : 1; if (!b || p >= 1) return { A: SC[b], B: SC[b], p: 1, same: true, LA: SC[b].L };
+    const v = clamp(p + lead, 0, 1), k = v >= 0.999 ? b : v <= 0.001 ? b - 1 : -1; if (k >= 0) return { A: SC[k], B: SC[k], p: 1, same: true, LA: SC[k].L };
+    return { A: SC[b - 1], B: SC[b], p: v, same: false, LA: SC[b - 1].L };
   }
+  // Kaydırma iki sahnenin ortasında durursa sahne kendi kendine tamamlanır (sayfa kaymaz, yalnızca görüntü ilerler): durulan her yerde okunan bir sahne vardır.
+  // lead: görünen ilerleme − kaydırmadaki ilerleme. Kullanıcı aynı yöne sürdürürse geri sarmadan bekler, ters yöne dönerse fark hızla erir.
+  let lead = 0, py = 0, idle = 0, way = 0, auto = !!(window.CSS && CSS.supports("animation-timeline: view()"));
+  function settle(dt) {
+    const y = scrollY, d = (y - py) / H; py = y; let b = 0; for (let i = 1; i < SC.length; i++) if (y >= SC[i].top - H) b = i;
+    const p = b ? (y - (SC[b].top - H)) / H : 1; if (!auto || J || p >= 1 || p <= 0 || Math.abs(d) > 0.7) { lead = 0; idle = 0; return; }
+    if (d) { idle = 0; way = d; } else idle += dt;
+    if (idle > 0.4) lead = clamp(p + lead + (p >= 0.5 ? dt : -dt) * 1.5, 0, 1) - p;
+    else if (lead * way > 0) lead = way > 0 ? Math.max(0, lead - d) : Math.min(0, lead - d);
+    else if (Math.abs(lead *= Math.exp(-dt * 11)) < 0.002) lead = 0;
+  }
+  // Üst satırdaki küçük Tiko da aynı beden: sahne değişince içinden bir dalga geçer, üstüne gelince zıplar. Hareket bir kez hesaplanıp oynatılır.
+  const MB = TF.createBody(), MC = $$("circle", brand).slice(0, TIKO_BALLS.length); let logoT = -1e9; MB.set("rest");
+  function logo(what, side = 1) {
+    const now = performance.now(); if (calm.matches || document.hidden || now - logoT < 1000 || !MC[0]?.animate) return; logoT = now;
+    MB.settle(); for (const a of MB.acts) a.d = 0; MB.act(what, 0, side); const n = 44, F = MC.map(() => []); for (let k = 0; k < n; k++) { MC.forEach((c, i) => F[i].push(`translate(${(MB.s[i * 4] - TIKO_BALLS[i][0]).toFixed(2)}px, ${(MB.s[i * 4 + 1] - TIKO_BALLS[i][1]).toFixed(2)}px)`)); MB.step(1 / 30); }
+    MC.forEach((c, i) => c.animate({ transform: F[i] }, 1450));
+  }
+  brand.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") logo("hop"); });
+  // Mavi zeminde logonun mavi topları görünmez olur: orada beyazdırlar
+  const paintTop = (el, S) => { el.style.setProperty("--fg", S.fg); el.style.setProperty("--bg", S.bg); if (el === brand) el.style.setProperty("--tk", S.bg === "#1d4dff" ? "#fff" : "#1d4dff"); };
   function theme(q) {
-    const A = SC[q.a], B = SC[q.b], sr = sheet.getBoundingClientRect(), st = root.style, same = q.a === q.b;
-    // yeni sahnenin rengi, noktaların toplandığı yerden büyüyen bir daire olarak açılır
-    const f = B.c || { x: W / 2, y: H / 2 }, far = Math.hypot(Math.max(f.x, W - f.x), Math.max(f.y, H - f.y)), g = same ? 1 : clamp((q.p - 0.24) / 0.5, 0, 1), rad = far * g * g * (3 - 2 * g) * 1.02;
-    st.setProperty("--ba", same ? B.bg : A.bg); wipe.style.background = B.bg; wipe.style.clipPath = `circle(${same || A.bg === B.bg ? 0 : rad.toFixed(1)}px at ${f.x.toFixed(0)}px ${f.y.toFixed(0)}px)`;
-    // üst satırın iki ucu ve sağdaki noktalar, dairenin içinde mi dışında mı olduklarına göre renk alır
-    for (const [el, x, y] of [[brand, 90, 36], [hdr, W - 230, 36], [rail, W - 28, H / 2]]) { const S = same || Math.hypot(x - f.x, y - f.y) < rad ? B : A; if (el._s !== S) { el._s = S; el.style.setProperty("--fg", S.fg); el.style.setProperty("--bg", S.bg); } }
+    const { A, B, same } = q, sr = sheet.getBoundingClientRect(), bg = J ? J.bg : A.bg, fg = J ? J : A;
+    // yeni sahnenin rengi, noktaların toplandığı yerden açılır
+    const f = B.c || { x: W / 2, y: H / 2 }, band = gl ? clamp(W * 0.2, 130, 300) : 0, far = Math.hypot(Math.max(f.x, W - f.x), Math.max(f.y, H - f.y)) + band, g = same ? 1 : clamp((q.p - 0.16) / 0.46, 0, 1), rad = same || bg === B.bg ? 0 : far * ease(g) * 1.02, on = rad > 0;
+    root.style.setProperty("--ba", same ? B.bg : bg); W0 = on ? { x: f.x, y: f.y, r: rad, b: band, c: B.rgb } : null;
+    if (!gl) { wipe.style.background = B.bg; wipe.style.clipPath = `circle(${rad.toFixed(1)}px at ${f.x.toFixed(0)}px ${f.y.toFixed(0)}px)`; }
+    // üst satırın iki ucu ve sağdaki noktalar, yeni rengin içinde mi dışında mı olduklarına göre renk alır
+    for (const [el, x, y] of [[brand, 90, 36], [hdr, W - 230, 36], [rail, W - 28, H / 2]]) { const S = same || bg === B.bg || Math.hypot(x - f.x, y - f.y) < rad - band * 0.45 ? B : fg; if (el._s !== S.fg + S.bg) { el._s = S.fg + S.bg; paintTop(el, S); } }
     hdr.classList.toggle("solid", same && B.tall > 0 && sr.top > 60);
     cover = sr.top <= 0 && sr.bottom >= H; hdr.classList.toggle("over", sr.top < 60 && sr.bottom > 60); rail.classList.toggle("off", sr.top < H * 0.7 && sr.bottom > H * 0.5);
-    SC.forEach((s, i) => { const v = i === q.b ? (q.a === q.b ? 1 : q.p) : i === q.a ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", i === q.a && q.a !== q.b ? -0.4 : 1); } });
-    const now = q.p > 0.5 ? q.b : q.a; if (now !== cur) { cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
-    const of = (k) => { const i = SC.findIndex((s) => s.k === k); return i < q.a || i === q.a && q.a !== q.b ? 1 : i === q.b ? (q.a === q.b ? 1 : ease(clamp(q.p * 1.15 - 0.15, 0, 1))) : i < q.b ? 1 : 0; };
-    if (!calm.matches && q.b <= iThk + 1) counts(of("msg"), of("rep"), of("thk"));
+    for (const s of SC) { const v = s === B ? (same ? 1 : q.p) : s === A ? 1 - q.p : 0; if (s.v !== v) { s.v = v; s.pin.style.setProperty("--v", v.toFixed(3)); s.pin.style.setProperty("--dir", s === A && !same ? -0.4 : 1); s.pin.classList.toggle("on", v >= 0.5); } }
+    const now = (q.p > 0.5 ? B : A).n; if (now !== cur) { if (cur >= 0) logo("ripple", now > cur ? 1 : -1); cur = now; $$("#rail a").forEach((a, i) => (i === cur ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"))); }
+    // sayaçlar: cevap ve düşünme noktalar geldikçe sayar
+    const of = (k) => { const n = SC.findIndex((s) => s.k === k); return n === B.n && !same ? ease(clamp(q.p * 1.2 - 0.2, 0, 1)) : n <= B.n ? 1 : 0; };
+    if (B.n <= THK + 1) counts(of("msg"), of("rep"), of("thk"));
   }
   function step(now) {
     raf = 0; if (document.hidden) return;
-    const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016); lastT = now; tm += dt;
+    const dt = Math.min(0.033, (now - lastT) / 1000 || 0.016), still = calm.matches; lastT = now; tm += dt;
     if (relayQ.size) { for (const s of SC) if (relayQ.has(s.k)) s.dirty = true; relayQ.clear(); lazy(); }
-    const q = pose(); need(SC[q.a]); need(SC[q.b]); theme(q);
-    if (cover) return;
-    const A = SC[q.a], B = SC[q.b], still = calm.matches;
-    for (const s of A === B ? [A] : [A, B]) { s.oy = s.tall ? clamp(s.pin.getBoundingClientRect().top, H - s.tall, 0) : 0; if (s.L.move && !still) s.L.move(tm); }
-    const LA = A.L, LB = B.L, same = A === B, pp = same ? 1 : clamp((q.p - 0.06) / 0.8, 0, 1), kc = 1 - Math.exp(-dt * 9), age = Math.min(1, born * 1.1); born += dt;
+    if (J) { J.t += dt / J.d; if (!J.moved && J.t > 0.46) { J.moved = true; scrollTo({ top: J.b.top + 2, behavior: "instant" }); } if (J.t >= 1) J = null; }
+    if (still || lost) { themeStill(); if (!lost) drawStill(); return; }
+    settle(dt); const q = pose(), { A, B, same, LA } = q, LB = B.L; if (!J) need(A); need(B); theme(q);
+    if (cover && !J) { for (const s of SC) s.at = -1; return; }
+    for (const s of SC) {
+      if (s !== A && s !== B) { s.at = -1; continue; }
+      const near = same || (s === B ? q.p > 0.84 : q.p < 0.16 && !J); if (near && s.at < 0) s.at = tm; // sahne yerine oturdu: kendi saati başlar
+      s.oy = s.tall ? clamp(s.pin.getBoundingClientRect().top, H - s.tall, 0) : 0; if (s.L.move && !(J && s === A)) s.L.move(tm, s.at < 0 ? -1 : tm - s.at);
+    }
+    // Uzun sahnede sayfa kayınca noktalar yazıyla birlikte, gecikmeden kayar
+    if (same && !J) { const d = B.oy - cam; if (d && B === step.b) for (let i = 1; i < P.length; i += 3) P[i] += d; cam = B.oy; } step.b = same ? B : null;
+    const oa = J ? 0 : A.oy, ob = B.oy, pp = same ? 1 : clamp((q.p - 0.05) / 0.85, 0, 1), sp = LB.sp, D = LB.D, turn = B.n % 2 ? 0.2 : -0.2;
+    const kc = 1 - Math.exp(-dt * 9); born += dt;
     // dokunmatik ekranda ve fare gelmeden önce: başlığın üstünden kendi kendine geçen görünmez bir parmak
     let mx = ptr.x, my = ptr.y, on = ptr.on, R = clamp(W * 0.085, 54, 120);
-    if (!on && q.b === 0 && born > 1.6) { const c = (born - 1.6) % 6; if (c < 1.9) { const r = $("h1").getBoundingClientRect(); mx = r.left + ((c / 1.9) * 1.2 - 0.1) * r.width; my = r.top + r.height * (0.5 + 0.3 * Math.sin(c * 4)); on = true; } }
+    if (!on && B.n === 0 && born > 3.4) { const c = (born - 3.4) % 6; if (c < 1.9) { const r = $("h1").getBoundingClientRect(); mx = r.left + ((c / 1.9) * 1.2 - 0.1) * r.width; my = r.top + r.height * (0.5 + 0.3 * Math.sin(c * 4)); R = clamp(r.height * 0.42, 24, 110); on = true; } }
+    if (grip && grip.on) on = false; // Tiko elde: parmak noktaları dağıtmasın
     if (shock) { shock.t += dt; if (shock.t > 0.7) shock = null; }
-    const wall = same ? LB.wall : null, tele = same && LB.tele;
+    // açılışta başlığın üstünden soldan sağa bir dalga geçer: yazının noktalardan oluştuğu o anda görünür
+    if (same && !B.n && born > 0.35 && born < 1.9) { const x1 = ((born - 0.35) / 1.1) * W, x0 = x1 - (dt / 1.1) * W; for (let i = 0; i < LB.n; i++) if (LB.bx[i] >= x0 && LB.bx[i] < x1) { V[i * 2] += (R1[i] - 0.3) * 520; V[i * 2 + 1] -= 260 + R2[i] * 820; } }
+    const wall = same ? LB.wall : null, tele = same && LB.tele, tight = same && LB.k && B.at >= 0 ? 1 + (LB.k - 1) * ease(clamp((tm - B.at) / 0.8, 0, 1)) : 1, loose = tight > 1 ? 1.4 / (0.4 + tight) : 1; // sıkıyken noktalar birbirinden az ayrılır
     for (let i = 0; i < N; i++) {
-      const i2 = i * 2, i3 = i * 3, i4 = i * 4; let tx, ty, ts, e = 1;
-      if (same) { tx = LB.X[i]; ty = LB.Y[i] + B.oy; ts = LB.S[i]; }
-      else { e = ease(clamp(pp * 1.45 - R1[i] * 0.45, 0, 1)); const arc = Math.sin(e * Math.PI) * (R2[i] - 0.5), ax = LA.X[i], ay = LA.Y[i] + A.oy, bx = LB.X[i], by = LB.Y[i] + B.oy; tx = ax + (bx - ax) * e - (by - ay) * arc * 0.7; ty = ay + (by - ay) * e + (bx - ax) * arc * 0.7; ts = LA.S[i] + (LB.S[i] - LA.S[i]) * e; }
+      const i2 = i * 2, i3 = i * 3, i4 = i * 4; let tx, ty, ts, K = LB.C;
+      if (same) { tx = LB.X[i]; ty = LB.Y[i] + ob; ts = LB.S[i]; }
+      else {
+        const e = ease(clamp(pp * (1 + sp) - D[i] * sp, 0, 1)), up = Math.sin(e * Math.PI), arc = up * (turn + (R2[i] - 0.5) * 0.55), ax = LA.X[i], ay = LA.Y[i] + oa, bx = LB.X[i], by = LB.Y[i] + ob;
+        tx = ax + (bx - ax) * e - (by - ay) * arc; ty = ay + (by - ay) * e + (bx - ax) * arc; ts = (LA.S[i] + (LB.S[i] - LA.S[i]) * e) * (1 + up * (R3[i] - 0.45) * 0.9); if (e < 0.5) K = LA.C;
+      }
       let x = P[i3], y = P[i3 + 1];
-      if (still) { if (!same) { const w = q.p < 0.5 ? LA : LB, o = q.p < 0.5 ? A.oy : B.oy; tx = w.X[i]; ty = w.Y[i] + o; ts = w.S[i]; e = q.p < 0.5 ? 0 : 1; } P[i3] = tx; P[i3 + 1] = ty; P[i3 + 2] = ts; for (let k = 0; k < 4; k++) C[i4 + k] = LA.C[i4 + k] + (LB.C[i4 + k] - LA.C[i4 + k]) * e; continue; }
       if (tele && Math.abs(tx - x) > W * 0.5) { x = tx; y = ty; V[i2] = V[i2 + 1] = 0; }
-      const k = 62 + 70 * R3[i], d = 1.45 * Math.sqrt(k); let fx = (tx - x) * k - V[i2] * d, fy = (ty - y) * k - V[i2 + 1] * d;
+      const k = (97 + 70 * (R3[i] - 0.5) * loose) * tight, d = 1.45 * Math.sqrt(k); let fx = (tx - x) * k - V[i2] * d, fy = (ty - y) * k - V[i2 + 1] * d;
       if (on) { const dx = x - mx, dy = y - my, r2 = dx * dx + dy * dy; if (r2 < R * R) { const r = Math.sqrt(r2) || 1, f = (1 - r / R) * 9000; fx += (dx / r) * f; fy += (dy / r) * f; } }
       if (shock) { const dx = x - shock.x, dy = y - shock.y, r = Math.hypot(dx, dy) || 1, w = Math.abs(r - shock.t * 1100); if (w < 70) { const f = (1 - w / 70) * 16000 * (1 - shock.t / 0.7); fx += (dx / r) * f; fy += (dy / r) * f; } }
       V[i2] += fx * dt; V[i2 + 1] += fy * dt; x += V[i2] * dt; y += V[i2 + 1] * dt;
-      if (wall) { const r = ts / 2, t0 = wall.y + B.oy, b0 = wall.b + B.oy; if (x < wall.x + r) { x = wall.x + r; V[i2] = Math.abs(V[i2]) * 0.6; } else if (x > wall.r - r) { x = wall.r - r; V[i2] = -Math.abs(V[i2]) * 0.6; } if (y < t0 + r) { y = t0 + r; V[i2 + 1] = Math.abs(V[i2 + 1]) * 0.6; } else if (y > b0 - r) { y = b0 - r; V[i2 + 1] = -Math.abs(V[i2 + 1]) * 0.6; } }
-      P[i3] = x; P[i3 + 1] = y; P[i3 + 2] += (ts * age - P[i3 + 2]) * kc;
-      for (let c = 0; c < 4; c++) { const w = LA.C[i4 + c] + (LB.C[i4 + c] - LA.C[i4 + c]) * e; C[i4 + c] += (w - C[i4 + c]) * kc; }
+      if (wall) { const r = ts / 2, t0 = wall.y + ob, b0 = wall.b + ob; if (x < wall.x + r) { x = wall.x + r; V[i2] = Math.abs(V[i2]) * 0.6; } else if (x > wall.r - r) { x = wall.r - r; V[i2] = -Math.abs(V[i2]) * 0.6; } if (y < t0 + r) { y = t0 + r; V[i2 + 1] = Math.abs(V[i2 + 1]) * 0.6; } else if (y > b0 - r) { y = b0 - r; V[i2 + 1] = -Math.abs(V[i2 + 1]) * 0.6; } }
+      P[i3] = x; P[i3 + 1] = y; P[i3 + 2] += (ts - P[i3 + 2]) * kc;
+      const kk = Math.min(1, dt * (7 + 60 * R2[i] * R2[i])); // renk noktadan noktaya farklı hızda döner: topluca griye bulanmaz, kıpırdayarak değişir
+      C[i4] += (K[i4] - C[i4]) * kk; C[i4 + 1] += (K[i4 + 1] - C[i4 + 1]) * kk; C[i4 + 2] += (K[i4 + 2] - C[i4 + 2]) * kk; C[i4 + 3] += (K[i4 + 3] - C[i4 + 3]) * kk;
     }
-    draw();
-    if (!still) raf = requestAnimationFrame(step);
+    clear(); if (W0 && gl) paintWipe(); paintDots();
+    raf = requestAnimationFrame(step);
   }
-  function draw() {
-    if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C); gl.drawArrays(gl.POINTS, 0, N); return; }
-    g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H);
+  function clear() { if (gl) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } else { g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H); } }
+  function paintWipe() {
+    gl.useProgram(G.W.o); gl.bindBuffer(gl.ARRAY_BUFFER, G.Q); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.disableVertexAttribArray(1);
+    gl.uniform3f(G.Wr, W, H, dpr); gl.uniform4f(G.Wf, W0.x, W0.y, W0.r, W0.b); gl.uniform4f(G.Wk, W0.c[0], W0.c[1], W0.c[2], clamp(W / 44, 18, 32)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function paintDots() {
+    if (gl) {
+      gl.useProgram(G.D.o); gl.uniform3f(G.Dr, W, H, dpr); gl.enableVertexAttribArray(1);
+      gl.bindBuffer(gl.ARRAY_BUFFER, G.P); gl.bufferSubData(gl.ARRAY_BUFFER, 0, P); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, G.C); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.POINTS, 0, N); return;
+    }
     for (let i = 0; i < N; i++) { const s = P[i * 3 + 2]; if (s < 0.3) continue; const k = i * 4; g2.fillStyle = `rgba(${(C[k] * 255) | 0},${(C[k + 1] * 255) | 0},${(C[k + 2] * 255) | 0},${C[k + 3].toFixed(2)})`; g2.beginPath(); g2.arc(P[i * 3], P[i * 3 + 1], s / 2, 0, TAU); g2.fill(); }
+  }
+  // Az hareket: her sahne kendi renginde durağan bir sayfadır, noktaları da sayfayla birlikte kayar
+  function drawStill() {
+    clear(); const st = sheet.getBoundingClientRect();
+    for (const s of SC) {
+      const r = s.el.getBoundingClientRect(), y0 = Math.max(0, r.top, s.k === "end" ? st.bottom : 0), y1 = Math.min(H, r.bottom, s.k === "tik" ? st.top : H); if (y1 - y0 < 1) continue;
+      need(s); const oy = s.pin.getBoundingClientRect().top, L = s.L;
+      for (let i = 0; i < N; i++) { P[i * 3] = L.X[i]; P[i * 3 + 1] = L.Y[i] + oy; P[i * 3 + 2] = L.S[i]; } C.set(L.C);
+      if (gl) { gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.round((H - y1) * dpr), cv.width, Math.round((y1 - y0) * dpr)); paintDots(); gl.disable(gl.SCISSOR_TEST); }
+      else { g2.save(); g2.beginPath(); g2.rect(0, y0, W, y1 - y0); g2.clip(); paintDots(); g2.restore(); }
+    }
+  }
+  function themeStill() {
+    const at = (y) => SC.find((s) => { const r = s.el.getBoundingClientRect(); return r.top <= y && r.bottom > y; }) || SC[0], sr = sheet.getBoundingClientRect(), a = at(36), m = at(H / 2);
+    for (const [el, S] of [[brand, a], [hdr, a], [rail, m]]) paintTop(el, S);
+    hdr.classList.add("solid"); hdr.classList.toggle("over", sr.top < 60 && sr.bottom > 60); rail.classList.toggle("off", sr.top < H * 0.7 && sr.bottom > H * 0.5);
+    $$("#rail a").forEach((x, i) => (i === m.n ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current")));
   }
   const wake = () => { if (ready && !raf) { lastT = performance.now(); raf = requestAnimationFrame(step); } };
   function start() {
-    cur = -1; measure(); { const q = pose(); need(SC[q.a]); need(SC[q.b]); } const L = SC[pose().b].L;
-    for (let i = 0; i < N; i++) { const a = R2[i] * TAU, r = 40 + 260 * R3[i]; P[i * 3] = L.X[i] + Math.cos(a) * r; P[i * 3 + 1] = L.Y[i] + Math.sin(a) * r; for (let c = 0; c < 4; c++) C[i * 4 + c] = L.C[i * 4 + c]; }
-    root.classList.add("dotsOn", "anim"); wake();
+    cur = -1; J = null; const still = calm.matches; root.classList.toggle("calm", still); root.classList.toggle("anim", !still);
+    if (still) { for (const s of SC) { s.v = null; s.pin.style.removeProperty("--v"); s.pin.style.removeProperty("--dir"); } wipe.style.clipPath = ""; } for (const x of [brand, hdr, rail]) x._s = "";
+    measure(); const q = pose(); need(q.B); const L = q.B.L;
+    // Yazı göz kırpmadan noktaya dönüşür: noktalar harflerin tam üstünde, tam boyda başlar; ardından soldan sağa bir dalga geçer
+    for (let i = 0; i < N; i++) { P[i * 3] = L.X[i]; P[i * 3 + 1] = L.Y[i]; P[i * 3 + 2] = L.S[i]; } C.set(L.C); V.fill(0); born = 0;
+    if (!still) theme(q); // ilk kareden önce: öbür sahnelerin yazısı bir an bile görünmesin
+    root.classList.add("dotsOn"); wake();
   }
-  DOTS = { wake, measure, get P() { return P; }, get C() { return C; }, pose, stop() { ready = false; cancelAnimationFrame(raf); raf = 0; } };
-  const tops = () => { for (const s of SC) { const h = s.pin.offsetHeight, ch = h !== s.h; s.h = h; s.tall = h > H + 1 ? h : 0; s.pin.style.top = s.tall ? H - h + "px" : ""; s.top = s.el.getBoundingClientRect().top + scrollY; if (ch && ready) relayQ.add(s.k); } };
+  // Uzak bir sahneye atlama: aradaki on sahneyi hızla geçmek yerine noktalar doğrudan yeni şekle uçar
+  const JL = new Lay();
+  function jump(id) {
+    const el = $(id), i = SC.findIndex((s) => s.el === el); if (!el || !ready || calm.matches) return false;
+    const y = el.getBoundingClientRect().top, far = Math.abs(y) > H * 2.4, q = pose(), a = q.same || q.p > 0.5 ? q.B : q.A; if (!far || J) return false;
+    if (i < 0 || cover) { // beyaz sayfaya ya da oradan: kısa bir geçiş
+      const go = () => { el.scrollIntoView({ behavior: "instant" }); }; if (!document.startViewTransition) { go(); return true; }
+      root.classList.add("vt"); const t = document.startViewTransition(go); t.finished.finally(() => root.classList.remove("vt")); return true;
+    }
+    need(SC[i]); for (let j = 0; j < N; j++) { JL.X[j] = P[j * 3]; JL.Y[j] = P[j * 3 + 1]; JL.S[j] = P[j * 3 + 2]; } JL.C.set(C);
+    J = { a, b: SC[i], t: 0, d: 1.3, L: JL, bg: a.bg, fg: a.fg, moved: false }; wake(); return true;
+  }
+  const stopJump = () => { J = null; };
+  DOTS = { wake, measure, jump, get P() { return P; }, get C() { return C; }, pose, kick(f) { for (let i = 0; i < N; i++) f(i, V, P); }, stop() { ready = false; cancelAnimationFrame(raf); raf = 0; }, set auto(v) { auto = v; lead = 0; } }; // auto: testler ara durumu ölçerken kapatır
+  const tops = () => { for (const s of SC) { const h = s.pin.offsetHeight, ch = h !== s.h; s.h = h; s.tall = h > H + 1 ? h : 0; s.pin.style.top = s.tall ? H - h + "px" : ""; s.top = s.el.getBoundingClientRect().top + scrollY; if (ch && ready) relayQ.add(s.k); } sheetTop = sheet.getBoundingClientRect().top + scrollY; };
   // telefonda adres çubuğu gizlenince yükseklik değişir: 90 px'e kadar olan farkta her şeyi yeniden kurma
   let rt = 0; const re = () => { clearTimeout(rt); rt = setTimeout(() => { if (!ready) return; const dh = Math.abs(viewH() - H); if (root.clientWidth !== W || dh > ("ontouchstart" in window ? 90 : 0)) measure(); else tops(); wake(); }, 140); };
   addEventListener("resize", re); new ResizeObserver(re).observe(document.querySelector("main"));
   addEventListener("scroll", wake, { passive: true }); document.addEventListener("visibilitychange", wake);
-  addEventListener("pointermove", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; wake(); }, { passive: true });
-  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; if (e.target.closest("a,button,input,select,textarea,summary,video,.sheet")) return; shock = { x: e.clientX, y: e.clientY, t: 0 }; wake(); }, { passive: true });
+  addEventListener("wheel", stopJump, { passive: true }); addEventListener("touchstart", stopJump, { passive: true });
+  // Tiko: tıklanınca karşılık verir, fareyle tutulup savrulur
+  let grip = null; const onTiko = (e) => { if (!ready || calm.matches || lost || cover || J) return null; const q = pose(), L = q.B.L; return q.same && q.B.k === "tik" && L.hit && L.hit(e.clientX, e.clientY) ? L : null; };
+  const letGo = (e) => { if (!grip) return; if (grip.on) grip.L.grab(); else if (e.type === "pointerup") grip.L.tap(); grip = null; root.style.cursor = ""; wake(); };
+  addEventListener("pointermove", (e) => {
+    ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
+    if (grip && grip.mouse && (grip.on || Math.hypot(e.clientX - grip.x, e.clientY - grip.y) > 5)) { grip.on = true; grip.L.grab(e.clientX, e.clientY); }
+    if (e.pointerType === "mouse") { const c = grip ? "grabbing" : onTiko(e) ? "grab" : ""; if (root.style.cursor !== c) root.style.cursor = c; }
+    wake();
+  }, { passive: true });
+  addEventListener("mousedown", (e) => { if (!e.target.closest("a,button") && onTiko(e)) e.preventDefault(); }); // tutarken yazı seçilmesin
+  addEventListener("pointerup", letGo, { passive: true }); addEventListener("pointercancel", letGo, { passive: true });
+  addEventListener("pointerdown", (e) => { ptr.x = e.clientX; ptr.y = e.clientY; if (e.target.closest("a,button,input,select,textarea,summary,video,.sheet")) return; const T = onTiko(e); if (T) { grip = { L: T, x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse", on: false }; wake(); return; } shock = { x: e.clientX, y: e.clientY, t: 0 }; wake(); }, { passive: true });
   for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, (e) => { if (e.pointerType === "touch") ptr.on = false; }, { passive: true });
   document.addEventListener("pointerleave", () => { ptr.on = false; });
-  calm.addEventListener("change", wake);
+  // Sekme tuşuyla bir sahnenin düğmesine gelinince sahne tam otursun: yarı yolda kalırsa odaktaki düğme soluk olurdu
+  let byKey = false; addEventListener("keydown", (e) => { byKey = e.key === "Tab"; }, true); addEventListener("pointerdown", () => { byKey = false; }, true);
+  document.addEventListener("focusin", (e) => {
+    const pin = byKey && !calm.matches && e.target.closest && e.target.closest(".pin"), s = pin && SC.find((x) => x.pin === pin); if (!s || !ready) return;
+    requestAnimationFrame(() => { if (!J && scrollY < s.top + 1) scrollTo({ top: s.top + 2, behavior: "instant" }); else if (scrollY > s.top + s.el.offsetHeight - H + 1 && s.k !== "end") scrollTo({ top: s.top + s.el.offsetHeight - H - 2, behavior: "instant" }); });
+  });
+  calm.addEventListener("change", () => { if (ready) start(); });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const id = a.getAttribute("href").slice(1); if (!jump(id)) return;
+    e.preventDefault(); try { history.pushState(null, "", "#" + id); } catch (_) {} const el = $(id); el.tabIndex = -1; el.focus({ preventScroll: true });
+  });
   DOTS.start = () => { const f = getComputedStyle($("h1")), go = () => { try { start(); } catch (e) { root.classList.remove("dotsOn", "anim"); throw e; } }; Promise.race([document.fonts.load(`${f.fontWeight} 60px Unbounded`, $("h1").textContent), new Promise((r) => setTimeout(r, 2500))]).then(go, go); };
 })();
 
@@ -820,23 +1036,24 @@ $$("[data-tabs]").forEach((bar) => {
   d.addEventListener("click", () => d.close());
 }
 
+// ---- Özelliklerin nokta resimleri: 7 × 7; x mürekkep, b mavi, y sarı, r kırmızı, . boş ----
+$$(".gl").forEach((el) => {
+  const K = { x: "#0d0e16", b: "#1d4dff", y: "#ffd02f", r: "#ff4b2b", ".": "#e2e5ee" };
+  if (!el.firstChild) el.innerHTML = `<svg viewBox="0 0 56 56" focusable="false">${el.dataset.g.split("|").map((row, y) => [...row].map((c, x) => `<circle cx="${x * 8 + 4}" cy="${y * 8 + 4}" r="${c === "." ? 1.5 : 3.3}" fill="${K[c]}" style="--i:${x + 6 - y}"/>`).join("")).join("")}</svg>`;
+});
+{ const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { $$(".ft").forEach((x) => x.classList.add("in")); o.disconnect(); } }), { rootMargin: "0px 0px -18% 0px" }); o.observe($("ozellikler").querySelector(".tabs")); }
+
 // ---- Başlat ----
 if (STATIC) { ST = JSON.parse($("story").textContent); FIT = ST.fit.slice(); }
-// Telefonda eklenti kurulamaz: "Chrome'a ekle" yerine mağaza bağlantısını bilgisayara yollama (paylaşım menüsü, yoksa kopyala)
-const PHONE = /Android.+Mobile|iPhone|iPod/i.test(navigator.userAgent), CTAS = $$('a.pill[href*="chromewebstore"]');
-if (PHONE) CTAS.forEach((el) => {
-  delete el.dataset.i;
-  el.addEventListener("click", async (e) => {
-    e.preventDefault(); const [send, , done] = U().mob, url = el.href;
-    try { if (navigator.share) return void await navigator.share({ title: document.title, url }); await navigator.clipboard.writeText(url); el.textContent = done; setTimeout(() => (el.textContent = send), 2200); }
-    catch (err) { if (err?.name !== "AbortError") open(url, "_blank", "noopener"); }
-  });
-  const acts = el.closest(".acts"); if (acts && !el.closest("#tiko")) acts.insertAdjacentHTML("afterend", '<p class="mob"></p>');
-});
-const phoneText = () => { if (PHONE) { CTAS.forEach((el) => (el.textContent = U().mob[0])); $$(".mob").forEach((el) => (el.textContent = U().mob[1])); } };
-applyText(); phoneText(); presets(); effort3(); rangeAt($("used")); rangeAt($("ccR"));
+// Telefonda eklenti kurulamaz: "Chrome'a ekle" yerine mağaza bağlantısını bilgisayara yollama (paylaşım menüsü, yoksa kopyala). Yazılar .np
+if (document.documentElement.classList.contains("phone")) $$('a.pill[href*="chromewebstore"]').forEach((el) => el.addEventListener("click", async (e) => {
+  e.preventDefault(); const [send, , done] = U().mob, url = el.href, lab = el.querySelector(".np");
+  try { if (navigator.share) return void await navigator.share({ title: document.title, url }); await navigator.clipboard.writeText(url); lab.textContent = done; setTimeout(() => (lab.textContent = send), 2200); }
+  catch (err) { if (err?.name !== "AbortError") open(url, "_blank", "noopener"); }
+}));
+applyText(); presets(); effort3(); rangeAt($("used")); rangeAt($("ccR")); $("big")._now = FIT[1]; $("n3")._now = ST.th[+$("eff3").value];
 if (!STATIC) compute();
-if (!PAGE_LANG) $("langSel").addEventListener("change", (e) => { try { localStorage.setItem("tf-lang", e.target.value); } catch (_) {} lang = e.target.value; const y = scrollY; applyText(); phoneText(); presets(); compute(); DOTS.start(); scrollTo(0, y); });
+if (!PAGE_LANG) $("langSel").addEventListener("change", (e) => { try { localStorage.setItem("tf-lang", e.target.value); } catch (_) {} lang = e.target.value; const y = scrollY; TH3 = $("n3")._now = $("n3")._to = null; applyText(); presets(); compute(); DOTS.start(); scrollTo(0, y); });
 DOTS.start();
 { // sınıflandırıcı ifadeleri ilk harekette boşta ısınır; demoya gelince takılmaz
   const E = ["scroll", "pointermove", "touchstart", "keydown"], w = () => { E.forEach((e) => removeEventListener(e, w)); if (TF.warmRegexes) TF.warmRegexes([...TF.classifyWarmList(), ...TF.domainWarmList()]); };

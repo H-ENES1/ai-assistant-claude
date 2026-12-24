@@ -165,15 +165,17 @@ t("tiko.js metin OKUMAZ (innerText, textContent, value, toString… yok)", reads
 t("tiko-state.js DOM'a dokunmaz", !/\b(document|window|chrome|requestAnimationFrame|setTimeout)\b/.test(state.replace(/\/\/.*$/gm, "")));
 t("tiko.js ağ ve depo kullanmaz, yeni izin gerektirmez", !/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|chrome\.|localStorage|sessionStorage|navigator\.)/.test(code));
 t("Shadow DOM, kapsayıcı pointer-events:none, yalnız gövde tıklanabilir", /attachShadow/.test(code) && /^\.mv \{.*pointer-events: none/m.test(code) && /^\.hit \{.*pointer-events: auto/m.test(code) && /^\.bub \{[\s\S]{0,400}?pointer-events: none/m.test(code) && (code.match(/pointer-events: auto/g) || []).length === 1);
-t("setInterval yok; kare yalnızca istenince", !/setInterval/.test(code) && /if \(moving\)/.test(code));
-t("sekme gizliyken kare ve zamanlayıcı kurulmaz", /document\.hidden/.test(code) && /animation-play-state: paused/.test(code));
+const fn = (name) => (code.match(new RegExp(`\\n  function ${name}\\([^)]*\\) \\{([\\s\\S]*?)\\n  \\}\\n`)) || [])[1] || "";
+t("kendi kendine dönen kare döngüsü yok (setInterval yok, kare yalnızca bir olaydan sonra bir kez istenir)", !/setInterval/.test(code) && (code.match(/requestAnimationFrame\(/g) || []).length === 1 && fn("frame").length > 100 && !/requestAnimationFrame|kick\(\)/.test(fn("frame")) && !/requestAnimationFrame|kick\(\)/.test(fn("perform")));
+t("hareket yalnızca birleştiricinin çizebildiği özelliklerle (translate, scale, opacity)", (() => { const P = [...code.matchAll(/\brun\(\w+, "(\w+)"/g)].map((x) => x[1]); return P.length >= 4 && P.every((x) => ["translate", "scale", "opacity"].includes(x)) && (code.match(/\.animate\(/g) || []).length === 1; })());
+t("sekme gizliyken hesap, zamanlayıcı ve animasyon yok", /if \(document\.hidden\) \{[^}]*freeze\(\)/.test(code) && /if \(dead \|\| document\.hidden\) return;/.test(fn("frame")) && /animation-play-state: paused/.test(code));
 t("hareket azaltma: animasyon ve geçiş kapalı", /\.rm, \.rm \*[^{]*\{ animation: none !important; transition: none !important; \}/.test(code));
-t("sitedeki Tiko ile aynı çizim (kafa, gövde, renkler)", (() => {
-  const site = readFileSync(new URL("../site/build/index.src.html", import.meta.url), "utf8");
-  const grab = (text, name) => (text.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`)) || [])[1]?.replace(/\s+/g, "") || null;
-  const pal = (text) => (text.match(/K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a"/) || [])[0];
-  return ["HEAD", "BODY"].every((k) => grab(site, k) && grab(site, k) === grab(src, k)) && !!pal(site) && !!pal(src);
+t("sitedeki Tiko aynı beden: aynı dosyadan gelir, ikinci kopya yok", (() => {
+  const site = readFileSync(new URL("../site/build/index.src.html", import.meta.url), "utf8"), entry = readFileSync(new URL("../site/build/entry.js", import.meta.url), "utf8");
+  return /createBody[^;]*from "\.\.\/\.\.\/extension\/lib\/tiko-body\.js"/.test(entry) && /const \{[^}]*TIKO_BALLS[^}]*\} = TF/.test(site) && !/TIKO_BALLS = \[/.test(site) && !/TIKO_BALLS = \[/.test(src) && ["#1d4dff", "#ffd02f"].every((x) => site.includes(x) && src.includes(x));
 })());
+t("Tiko'nun yüzü yok: yalnızca 11 top", (src.match(/<i class="b /g) || []).length === 1 && !/<circle|<path|pupil|\.lid|happy"|mouth/.test(code));
+t("renkler nokta diliyle aynı anlamda: zorlanınca/endişelenince sarı, sığmayınca kırmızı", /\.f-strain, \.f-worry \{ --c: #ffd02f/.test(src) && /\.f-alarm \{ --c: #ff4b2b/.test(src));
 const en = JSON.parse(readFileSync(new URL("../extension/_locales/en/messages.json", import.meta.url), "utf8"));
 const tr = JSON.parse(readFileSync(new URL("../extension/_locales/tr/messages.json", import.meta.url), "utf8"));
 t("Tiko metinleri TR/EN", ["setTiko", "tikoHint", "tikoTitle"].every((k) => tr[k]?.message && en[k]?.message));
@@ -195,7 +197,6 @@ t("yazarken 'dur' yok (imleci izler)", view(run(e3, [{ type: "type", at: T0 + 20
 t("tıklama tepkisi 'dur'un önüne geçer", view(run(e3, [{ type: "click", at: T0 + 20 }])).pose === "wave");
 t("sığınca 'dur' kalkar", view(run(e3, [{ type: "signals", nofit: false, at: T0 + 30 }])).pose === "stand");
 t("hareket azaltmada yeni pozlar da kıpırdamaz", view(run(on(), [{ type: "reduced", on: true, at: T0 }, { type: "party", at: T0 + 5 }])).pose === "still");
-t("yeni süsler hareket azaltmada gizli", /\.rm \.hrt, \.rm \.cf \{ display: none !important; \}/.test(code));
 t("imleci izleme sayfadan ölçüm yapmaz", (() => { const m = code.match(/const onPtr = guard\(\(e\) => \{([\s\S]*?)\n  \}\);/); return !!m && !/getBoundingClientRect|querySelector|elementFromPoint/.test(m[1]); })());
 t("Tiko yeni metinleri 10 dilde", ["tikoCap", "tikoReset"].every((k) => tr[k]?.message && en[k]?.message && /\$1/.test(tr.tikoCap.message)));
 

@@ -83,7 +83,7 @@ const SCEN = {
   const userDataDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tf-su-"));
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1000, height: 1300 }, acceptDownloads: true,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--lang=tr-TR"]
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"]
   });
   const errors = [];
   await ctx.route("https://claude.ai/**", async (route) => {

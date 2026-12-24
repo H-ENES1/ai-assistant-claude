@@ -3,8 +3,12 @@
 // Sayfa içi panel (adım 9). Shadow DOM içinde çizilir: claude.ai'nin stilleri panele,
 // panelin stilleri claude.ai'ye sızmaz. Panel, mesaj kutusunun sağ üst köşesine yapışık
 // küçük bir "hap" olarak durur; tıklanınca ayrıntı kartı açılır.
+//
+// Hareket kuralları: hareket yalnızca bir şey değişince olur ve neyin değiştiğini gösterir (nokta dolar, sayı yenilenir, kart hapın
+// içinden açılır). Boşta hiçbir şey kıpırdamaz. prefers-reduced-motion'da hepsi anında olur.
+import { morph } from "./morph.js";
 
-const CSS = `
+const STYLE = `
 :host { all: initial; }
 * { box-sizing: border-box; }
 /* Tasarım dili (0.14.0): her nokta limitin bir parçası. Dolu nokta = harcanan, mavi = bu mesaj, soluk = kalan.
@@ -23,19 +27,24 @@ const CSS = `
 }
 .wrap { position: fixed; z-index: 2147483646; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
-/* Nokta satırı: --n sütun; --u harcanan, --e bu mesajla birlikte (satırın yüzdesi) */
-.dots { display:block; background: linear-gradient(90deg, var(--used) 0 calc(var(--u,0) * 1%), var(--msg) 0 calc(var(--e,0) * 1%), var(--free) 0);
+/* Nokta satırı: --n sütun; --tf-u harcanan, --tf-e bu mesajla birlikte (satırın yüzdesi). İkisi sayı olarak tanıtılır
+   (createPanel), böylece nokta satırı eski değerinden yenisine yumuşak geçer. --i: satır sırası (sırayla dolsun) */
+.dots { display:block; background: linear-gradient(90deg, var(--used) 0 calc(var(--tf-u,0) * 1%), var(--msg) 0 calc(var(--tf-e,0) * 1%), var(--free) 0);
+  transition: --tf-u .32s cubic-bezier(.3,0,.2,1), --tf-e .32s cubic-bezier(.3,0,.2,1);
   -webkit-mask: radial-gradient(circle closest-side, #000 86%, transparent 92%) 0 0 / calc(100% / var(--n,20)) 100%;
   mask: radial-gradient(circle closest-side, #000 86%, transparent 92%) 0 0 / calc(100% / var(--n,20)) 100%; }
 
 /* Hap: iki temada da koyu; on nokta = 5 saatlik limit */
+.wrap.in .pill { animation: tfIn .34s cubic-bezier(.2,.9,.3,1.2); }
+.wrap.glide { transition: left .34s cubic-bezier(.3,0,.2,1), top .34s cubic-bezier(.3,0,.2,1); }
 .pill { display:inline-flex; align-items:center; gap:9px; height:32px; padding:0 14px 0 11px; border-radius:99px;
   background:var(--ink); color:#fff; border:0; box-shadow:var(--shadow); cursor:pointer; user-select:none; white-space:nowrap; max-width:420px;
-  touch-action:none; transition:background .2s, color .2s, box-shadow .15s; }
+  touch-action:none; transition:background .25s, color .25s, box-shadow .15s, scale .16s cubic-bezier(.3,1.4,.5,1); }
 :host([data-theme="dark"]) .pill { box-shadow: 0 0 0 1px rgba(255,255,255,.18), var(--shadow); }
 .pill:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--msg) 45%, transparent), var(--shadow); }
+.pill:active { scale:.97; }
 .pill:focus-visible { outline:3px solid var(--msg); outline-offset:2px; }
-.wrap.dragging .pill { cursor:grabbing; box-shadow:0 0 0 3px var(--msg), var(--shadow-lg); }
+.wrap.dragging .pill { cursor:grabbing; scale:1.04; box-shadow:0 0 0 3px var(--msg), var(--shadow-lg); }
 .wrap.moved .pill::before { content:""; width:3px; height:13px; margin-right:-2px; border-radius:2px; background:currentColor; opacity:.35; }
 .dot { flex:none; display:grid; gap:1px; width:32px; --used:#fff; --msg:#7f9bff; --free:rgba(255,255,255,.26); }
 .dot .dots { height:6px; --n:5; }
@@ -53,15 +62,20 @@ const CSS = `
 .lvl-crit .badge { background:var(--ink); color:#fff; }
 .wrap.al .card { right:auto; left:0; }
 /* claude.ai'nin kendi menüsü (model/effort seçici gibi) hapın üstüne açılınca hap geri çekilir */
-.wrap.yield, .banner.yield { opacity:0 !important; pointer-events:none !important; transition:opacity .12s; }
+.wrap { transition:opacity .16s; } .banner { transition:opacity .16s, background-color .24s, border-radius .26s, padding .26s; }
+.wrap.yield, .banner.yield { opacity:0 !important; pointer-events:none !important; }
 .wrap.bl .card { bottom:auto; top:calc(100% + 10px); }
 
 /* Kart */
 .card { position:absolute; right:0; bottom:calc(100% + 10px); width:344px; max-height:min(76vh,620px); overflow:auto; overscroll-behavior:contain;
   background:var(--bg); border-radius:26px; box-shadow:0 0 0 1px var(--line), var(--shadow-lg); padding:18px 20px 20px; display:none;
   scrollbar-width:thin; scrollbar-color:var(--free) transparent; }
-.open .card { display:block; animation: tfUp .22s cubic-bezier(.2,.9,.3,1.15); transform-origin: calc(100% - 60px) 100%; }
-.al.open .card { transform-origin: 60px 100%; } .bl.open .card { transform-origin: calc(100% - 60px) 0; }
+.card { transform-origin: calc(100% - 60px) 100%; } .al .card { transform-origin: 60px 100%; } .bl .card { transform-origin: calc(100% - 60px) 0; } .al.bl .card { transform-origin: 60px 0; }
+.open .card { display:block; animation: tfUp .24s cubic-bezier(.2,.9,.3,1.12); }
+.closing .card { display:block; pointer-events:none; animation: tfDown .14s ease-in forwards; }
+/* Kart açılınca satırlar sırayla dolar: limit tek bir sıra gibi, soldan sağa ve yukarıdan aşağı */
+.fieldd .dots { transition-delay: calc(var(--i,0) * .05s); } .bdr .dots { transition-delay: calc(.12s + var(--i,0) * .04s); }
+.fill0 .dots { --tf-u:0 !important; --tf-e:0 !important; transition:none !important; }
 h3 { margin:0; font-size:13px; font-weight:600; color:var(--muted); line-height:28px; }
 .big { font-size:46px; line-height:1; font-weight:760; letter-spacing:-.045em; font-variant-numeric:tabular-nums; margin:4px 0 6px; overflow-wrap:anywhere; }
 .big.txt { font-size:26px; letter-spacing:-.02em; line-height:1.15; }
@@ -108,7 +122,9 @@ button.reset { all:unset; cursor:pointer; display:block; margin-top:10px; font-s
 .banner { position: fixed; z-index: 2147483645; font: 13px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --tone:var(--fg); --tone-ink:var(--bg); --sheet:var(--bg);
   background:var(--sheet); border-radius:18px; box-shadow:0 0 0 1px var(--line), var(--shadow); padding:2px; display:none; max-width:560px; }
-.banner.show { display:block; animation: tfUp .22s cubic-bezier(.2,.9,.3,1.15); transform-origin:20px 100%; }
+.banner { transform-origin:20px 100%; }
+.banner.show { display:block; } .banner.in { animation: tfUp .26s cubic-bezier(.2,.9,.3,1.12); }
+.banner.out { display:block; pointer-events:none; animation: tfDown .14s ease-in forwards; }
 .banner.t-save { --tone:var(--msg); --tone-ink:var(--msg-ink); --sheet:var(--tint); }
 .banner.t-up { --tone:var(--yel); --tone-ink:var(--ink); --sheet:var(--yel-t); }
 .banner.open { border-radius:26px; box-shadow:0 0 0 1px var(--line), var(--shadow-lg); padding:8px; --sheet:var(--bg); }
@@ -123,11 +139,15 @@ button.reset { all:unset; cursor:pointer; display:block; margin-top:10px; font-s
 .banner button[data-act="hide"] { width:28px; padding:0; text-align:center; font-size:16px; margin-left:-6px; }
 .banner.open button[data-act="why"] { background:var(--soft); }
 .banner.open button[data-act="why"]:hover { background:var(--fg); }
-.banner .body { display:none; margin-top:6px; padding:0 12px 8px 37px; max-height:min(55vh,420px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--free) transparent; }
-.banner.open .body { display:block; }
+/* Ayrıntı: yüksekliği 0 → içeriği kadar açılır (ızgara satırı 0fr → 1fr); bildirim alttan sabit olduğu için yukarı büyür */
+.banner .fold { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .26s cubic-bezier(.3,0,.2,1), visibility 0s .26s; }
+.banner.open .fold { grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .3s cubic-bezier(.2,.9,.3,1), visibility 0s; }
+.banner .clip { min-height:0; overflow:hidden; } /* gövde baştan tam boyda, kırpan kutu büyür: açılırken boş alan görünmez */
+.banner .body { padding:0 12px 0 37px; max-height:min(55vh,420px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--free) transparent; }
+.banner .body > :first-child { margin-top:6px; } .banner .body > :last-child { margin-bottom:8px; }
 /* Şu an / öneri karşılaştırması: nokta sayısı harcamayla orantılı */
 .cmp { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:5px 12px; align-items:center; margin:4px 0 12px; padding:12px 16px; border-radius:18px; background:var(--soft); }
-.cmp .nm { font-weight:600; } .cmp .dots { height:10px; --free:transparent; max-width:300px; }
+.cmp .nm { font-weight:600; } .cmp .dots { aspect-ratio:20 / 1; --free:transparent; max-width:220px; }
 .cmp .v { font-weight:700; font-variant-numeric:tabular-nums; text-align:right; }
 .cmp .now { color:var(--muted); font-weight:550; } .cmp .dots.sg { --used:var(--msg); }
 .banner .det { margin:0 0 6px; }
@@ -147,16 +167,21 @@ button.reset { all:unset; cursor:pointer; display:block; margin-top:10px; font-s
 .banner .fix select { font:inherit; font-weight:600; color:var(--fg); background:var(--soft); border:0; border-radius:99px; height:28px; padding:0 10px; max-width:170px; }
 .banner .fix select:focus-visible { outline:3px solid var(--msg); outline-offset:1px; }
 @media (max-width: 520px) { .banner .body { padding-left:12px; } .banner .sec2 { grid-template-columns:minmax(0,1fr); } .banner .sec2 > :not(.lbl) { grid-column:1; } .banner .lbl { grid-row:auto; } }
-@keyframes tfUp { from { opacity:0; transform:translateY(6px) scale(.97); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion: reduce) { .banner.show, .open .card { animation:none; } .pill, button.more, .banner button { transition:none; } }
+@keyframes tfUp { from { opacity:0; transform:translateY(8px) scale(.95); } }
+@keyframes tfDown { to { opacity:0; transform:translateY(5px) scale(.97); } }
+@keyframes tfIn { from { opacity:0; transform:translateY(8px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .closing .card, .banner.out { display:none; } }
 @media (forced-colors: active) { .dots { forced-color-adjust:none; } .pill, .card, .banner { border:1px solid CanvasText; } }
 `;
 
-export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback, onBannerHide, onBannerRelabel, initialOffset = null, onMoved = null }) {
+export function createPanel({ getAnchor, getAnchorTop, onMore, onToggle = null, onBannerFeedback, onBannerHide, onBannerRelabel, initialOffset = null, onMoved = null }) {
   const host = document.createElement("div");
   host.setAttribute("data-token-forecast", "");
+  // Sayı olarak tanıtılmamış özel değişken geçiş yapamaz. Tanıtım belge geneldir, bu yüzden adlar eklentiye özeldir (--tf-…).
+  for (const name of ["--tf-u", "--tf-e"]) try { CSS.registerProperty({ name, syntax: "<number>", inherits: true, initialValue: "0" }); } catch (_) {}
+  const still = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden; } catch (_) { return true; } };
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${CSS}</style>
+  root.innerHTML = `<style>${STYLE}</style>
     <div class="wrap" part="wrap">
       <div class="card" role="dialog" aria-modal="false"></div>
       <div class="pill" role="button" tabindex="0" aria-expanded="false">
@@ -176,11 +201,21 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   let defPos = { left: 0, top: 0 }, drag = null, suppressClick = false;
   if (offset) wrap.classList.add("moved");
 
+  let closeT = 0;
   const toggle = (v = !open) => {
+    if (v === open) return;
     open = v;
-    wrap.classList.toggle("open", open);
     pill.setAttribute("aria-expanded", String(open));
+    clearTimeout(closeT);
+    wrap.classList.toggle("closing", !open);
+    wrap.classList.toggle("open", open);
+    onToggle?.(); // Tiko kartın altında kalmasın
+    if (!open) { closeT = setTimeout(() => wrap.classList.remove("closing"), 160); return; }
+    // Noktalar sıfırdan dolar
+    card.scrollTop = 0; card.classList.add("fill0"); void card.offsetWidth; card.classList.remove("fill0");
   };
+  // Kart klavyeyle kapatılınca odak kaybolmasın: hapa döner
+  const closeCard = () => { const inside = card.contains(root.activeElement); toggle(false); if (inside) pill.focus(); };
   pill.addEventListener("click", (e) => { e.stopPropagation(); if (suppressClick) { suppressClick = false; return; } toggle(); });
   pill.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
@@ -196,6 +231,7 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     return { left: Math.max(4, Math.min(window.innerWidth - w - 4, left)), top: Math.max(4, Math.min(window.innerHeight - h - 4, top)) };
   };
   function setOffset(o, save) {
+    if (!o && offset && !still()) { wrap.classList.add("glide"); setTimeout(() => wrap.classList.remove("glide"), 380); } // eski yerine kayarak döner
     offset = o && (Math.abs(o.dx) > 2 || Math.abs(o.dy) > 2) ? { dx: Math.round(o.dx), dy: Math.round(o.dy) } : null;
     wrap.classList.toggle("moved", !!offset);
     lastAnchorKey = ""; schedulePlace();
@@ -229,20 +265,22 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   };
   pill.addEventListener("pointerup", endDrag);
   pill.addEventListener("pointercancel", endDrag);
-  let actions = [];
+  let actions = [], copied = null; // copied: "Kopyalandı" yazısı, kart bu arada yenilense de 2,5 sn kalır
+  card.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeCard(); } });
   card.addEventListener("click", (e) => {
     const act = e.target.closest("button.act");
     if (act) {
       const a = actions[Number(act.dataset.act)];
-      if (a?.copy) navigator.clipboard?.writeText(a.copy).then(() => { act.textContent = a.done || "✓"; }, () => {});
+      if (a?.copy) navigator.clipboard?.writeText(a.copy).then(() => { copied = { label: a.label, until: Date.now() + 2500 }; if (vmCache) renderCard(vmCache); setTimeout(() => { if (vmCache) renderCard(vmCache); }, 2600); }, () => {});
       e.stopPropagation(); return;
     }
-    if (e.target.closest("button.x")) toggle(false);
+    if (e.target.closest("button.x")) closeCard();
     if (e.target.closest("button.reset")) { setOffset(null, true); e.stopPropagation(); return; }
     if (e.target.closest("button.more")) { onMore?.(); toggle(false); }
     e.stopPropagation();
   });
-  document.addEventListener("click", () => open && toggle(false));
+  const away = () => { if (open) toggle(false); };
+  document.addEventListener("click", away);
 
   // Konum: mesaj kutusunun sağ üst köşesi
   const anchorBox = () => {
@@ -256,9 +294,22 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   };
   const defaultPos = (box = anchorBox()) => {
     if (!box) return null;
-    const w = wrap.offsetWidth || 160, h = pill.offsetHeight || 26;
+    const w = restW || wrap.offsetWidth || 160, h = pill.offsetHeight || 26;
     return { left: Math.max(8, Math.min(window.innerWidth - w - 8, box.r.right - w - 12)), top: Math.max(8, box.aTop - h - 6) };
   };
+  // Hapın yazısı değişince eni de değişir: sağ kenarı yerinde kalarak yeni enine geçer. restW: geçiş sürerken hedef en.
+  let restW = 0, sizing = null;
+  function resizeFrom(w0) {
+    sizing?.cancel(); sizing = null; restW = 0;
+    const w1 = pill.offsetWidth;
+    if (!w0 || !w1 || Math.abs(w1 - w0) < 3 || still() || drag?.moving) return;
+    restW = w1;
+    const dx = wrap.classList.contains("al") ? 0 : w1 - w0;
+    const me = (sizing = pill.animate([{ width: `${w0}px`, transform: `translateX(${dx}px)` }, { width: `${w1}px`, transform: "none" }], { duration: 240, easing: "cubic-bezier(.3,0,.2,1)" }));
+    // İptal edilen eski geçişin sonu yenisinin hedef enini silmesin: silerse hap ara bir ene göre yerleşip orada kalır
+    const end = () => { if (sizing === me) { sizing = null; restW = 0; lastAnchorKey = ""; schedulePlace(); } };
+    me.finished.then(end, end);
+  }
   let raf = 0;
   const place = () => {
     raf = 0;
@@ -271,7 +322,7 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     wrap.style.display = vmCache.hidden ? "none" : "";
     if (key === lastAnchorKey) return;
     lastAnchorKey = key;
-    const w = wrap.offsetWidth || 160, h = pill.offsetHeight || 26;
+    const w = restW || wrap.offsetWidth || 160, h = pill.offsetHeight || 26;
     const { left, top } = defaultPos(box);
     defPos = { left, top };
     if (!drag?.moving) {
@@ -292,9 +343,10 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
       const bw = Math.min(560, sameRow ? room : r.width - 24);
       banner.style.width = `${Math.max(240, bw)}px`;
       banner.style.left = `${Math.max(8, r.left + 12)}px`;
-      const bh = banner.offsetHeight || 32;
+      // Alt kenarından sabitlenir: ayrıntı açılırken yukarı doğru büyür, her karede yeniden konumlamak gerekmez
       const bottom = sameRow ? top + h : top - 6;
-      banner.style.top = `${Math.max(8, bottom - bh)}px`;
+      banner.style.bottom = `${Math.round(window.innerHeight - bottom)}px`;
+      const body = banner.querySelector(".body"); if (body) body.style.maxHeight = `${Math.max(120, Math.min(420, 0.55 * window.innerHeight, bottom - 60))}px`;
     }
   };
   const schedulePlace = () => { if (!raf) raf = requestAnimationFrame(place); };
@@ -345,10 +397,11 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   document.addEventListener("pointerdown", soon, true);
   // Mesaj kutusuna harf yazmak menü açmaz: her tuşta yerleşimi zorlayan denetimi çalıştırma (tests/perf.cjs).
   // Kısayollar (Ctrl/Alt/Meta), Enter/Escape/ok tuşları ve odak düğmedeyken yine denetlenir; body'ye eklenen menüleri ayrıca MutationObserver yakalar.
-  document.addEventListener("keydown", (e) => {
+  const onKey = (e) => {
     if (e.target?.isContentEditable && e.key && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) return;
     soon();
-  }, true);
+  };
+  document.addEventListener("keydown", onKey, true);
   const mo = new MutationObserver(soon);
   try { mo.observe(document.body, { childList: true }); } catch (_) {}
   const timer = setInterval(() => { applyTheme(); schedulePlace(); checkYield(); }, 500);
@@ -360,8 +413,12 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     e.stopPropagation();
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.act === "why") { bannerOpen = !bannerOpen; banner.classList.toggle("open", bannerOpen); b.setAttribute("aria-expanded", String(bannerOpen)); }
-    else if (b.dataset.act === "hide") { onBannerHide?.(bvm); banner.classList.remove("show", "open"); bannerOpen = false; }
+    if (b.dataset.act === "why") {
+      bannerOpen = !bannerOpen; banner.classList.toggle("open", bannerOpen); b.setAttribute("aria-expanded", String(bannerOpen));
+      if (bannerOpen) { banner.querySelector(".body").scrollTop = 0; banner.classList.add("fill0"); void banner.offsetWidth; banner.classList.remove("fill0"); }
+      onToggle?.(); setTimeout(() => onToggle?.(), 320); // açılma bitince son boyuyla bir kez daha
+    }
+    else if (b.dataset.act === "hide") { onBannerHide?.(bvm); hideBanner(); }
     else if (b.dataset.act === "good" || b.dataset.act === "bad") {
       onBannerFeedback?.(bvm, b.dataset.act === "good");
       const fb = banner.querySelector(".fb"); if (fb) fb.textContent = bvm?.fbThanks || "✓";
@@ -372,54 +429,83 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
     const sel = e.target.closest("select[data-act=relabel]");
     if (!sel || !sel.value) return;
     onBannerRelabel?.(bvm, sel.value);
-    const box = sel.closest(".fix"); if (box) box.textContent = bvm?.fix?.thanks || "✓";
+    const box = sel.closest(".fix"); if (box) box.textContent = bvm?.sections?.find((x) => x.fix)?.fix.thanks || "✓";
   });
 
   // bvm: { key, tone: "save"|"next"|"up"|"ok", icon, title, detail, sections:[{label, text?, chips?}], caveat, source, feedback:{q,good,bad}|null, whyLabel, hideLabel, fbThanks }
+  let outT = 0;
+  function hideBanner() {
+    if (banner.classList.contains("show") && !still()) { banner.classList.add("out"); clearTimeout(outT); outT = setTimeout(() => banner.classList.remove("out"), 150); }
+    banner.classList.remove("show", "in", "open"); bannerOpen = false;
+  }
   function updateBanner(next) {
-    if (!next) { bvm = null; banner.classList.remove("show", "open"); bannerOpen = false; bannerKey = ""; lastAnchorKey = ""; schedulePlace(); return; }
-    const changedTask = !bvm || bvm.key !== next.key;
+    if (!next) { bvm = null; hideBanner(); bannerKey = ""; lastAnchorKey = ""; schedulePlace(); return; }
+    const changedTask = !bvm || bvm.key !== next.key, entering = !banner.classList.contains("show");
     bvm = next;
     if (changedTask) { bannerOpen = false; banner.classList.remove("open"); }
-    const fix = (f) => f?.done ? `<div class="fix">${esc(f.thanks || "✓")}</div>` : f ? `<div class="fix"><span>${esc(f.label)}</span><select data-act="relabel" aria-label="${esc(f.label)}"><option value=""></option>${f.options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select></div>` : "";
+    const fix = (f) => f?.done ? `<div class="fix">${esc(f.thanks || "✓")}</div>` : f ? `<div class="fix"><span>${esc(f.label)}</span><select data-act="relabel" aria-label="${esc(f.label)}"><option value="">${esc(f.now || "")}</option>${f.options.map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</select></div>` : "";
     const sec = (x) => `<div class="sec2"><div class="lbl">${esc(x.label)}</div>${x.text ? `<div>${esc(x.text)}</div>` : ""}${x.chips ? `<div class="chips">${x.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}${x.fix ? fix(x.fix) : ""}</div>`;
     // Şu an / öneri: en pahalısı tam satır, diğeri ona oranlı
     const cmp = (c) => { const max = Math.max(1e-9, ...c.map((x) => x.pct));
-      return `<div class="cmp">${c.map((x, i) => `<span class="nm${i ? "" : " now"}">${esc(x.label)}</span><i class="dots${i ? " sg" : ""}" style="--n:24;--u:${Math.max(3, (100 * x.pct) / max).toFixed(1)}" aria-hidden="true"></i><span class="v">${esc(x.text)}</span>`).join("")}</div>`; };
-    banner.className = `banner show t-${next.tone}${bannerOpen ? " open" : ""}`;
-    banner.innerHTML = `
+      return `<div class="cmp">${c.map((x, i) => `<span class="nm${i ? "" : " now"}">${esc(x.label)}</span><i class="dots${i ? " sg" : ""}" style="--n:20;--i:${i};--tf-u:${Math.max(3, (100 * x.pct) / max).toFixed(1)}" aria-hidden="true"></i><span class="v">${esc(x.text)}</span>`).join("")}</div>`; };
+    clearTimeout(outT);
+    const had = (c) => banner.classList.contains(c);
+    banner.className = ["banner show", "t-" + next.tone, bannerOpen && "open", (entering || had("in")) && "in", had("yield") && "yield"].filter(Boolean).join(" ");
+    fill(banner, `
       <div class="line"><span class="ic" aria-hidden="true">${esc(next.icon)}</span><span class="ttl">${esc(next.title)}</span>
         <button type="button" data-act="why" aria-expanded="${bannerOpen}">${esc(next.whyLabel)}</button>
         <button type="button" data-act="hide" aria-label="${esc(next.hideLabel)}" title="${esc(next.hideLabel)}">×</button></div>
-      <div class="body">
+      <div class="fold"><div class="clip"><div class="body">
         ${next.compare ? cmp(next.compare) : ""}
         ${next.detail ? `<p class="det">${esc(next.detail)}</p>` : ""}
         ${next.sections.map(sec).join("")}
         ${next.feedback?.done ? `<div class="fb">${esc(next.fbThanks || "✓")}</div>` : next.feedback ? `<div class="fb"><span class="q">${esc(next.feedback.q)}</span><button type="button" data-act="good">${esc(next.feedback.good)}</button><button type="button" data-act="bad">${esc(next.feedback.bad)}</button></div>` : ""}
         <div class="cav">${esc(next.caveat)} <a href="https://platform.claude.com/docs/en/about-claude/models/choosing-a-model" target="_blank" rel="noopener noreferrer">${esc(next.source)}</a></div>
-      </div>`;
+      </div></div></div>`);
+    // Aynı kutuda başka bir öneri: başlık yenilendiği belli olsun
+    if (!entering && changedTask && !still()) banner.querySelector(".ttl")?.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1)" });
     bannerKey = next.key + "|" + next.title;
     lastAnchorKey = "";
     schedulePlace();
   }
 
+  // Şablonu kutuya aktarır: yalnızca değişen yerler değişir (odak, açık liste, kaydırma ve süren geçişler korunur)
+  function fill(box, html) {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html;
+    morph(box, tpl.content);
+  }
+
+  const headEl = root.querySelector(".head"), subEl = root.querySelector(".sub");
+  let level = null;
   function update(vm) {
+    const shown = !!vmCache && !vmCache.hidden && wrap.style.display !== "none";
     vmCache = vm;
     if (!vm) { wrap.style.display = "none"; banner.style.display = "none"; return; }
     banner.style.display = "";
-    wrap.classList.remove("lvl-ok", "lvl-warn", "lvl-crit");
-    wrap.classList.add(`lvl-${vm.level}`);
-    root.querySelector(".head").textContent = vm.head;
+    if (!shown && !vm.hidden) { wrap.classList.add("in"); setTimeout(() => wrap.classList.remove("in"), 400); }
+    const w0 = shown ? pill.offsetWidth : 0, newHead = shown && headEl.textContent !== vm.head;
+    if (level !== vm.level) {
+      wrap.classList.remove("lvl-ok", "lvl-warn", "lvl-crit");
+      wrap.classList.add(`lvl-${vm.level}`);
+      // "Sığmaz" durumuna geçiş: kısa bir baş sallama, bir kez
+      if (shown && vm.level === "crit" && level && !still()) wrap.animate({ translate: ["0", "-4px", "4px", "-2.5px", "1.5px", "0"] }, { duration: 380, easing: "ease-out" });
+      level = vm.level;
+    }
+    headEl.textContent = vm.head;
     // Hapın noktaları: iki satır × beş nokta, her nokta 5 saatlik limitin onda biri
     const dot = root.querySelector(".dot");
     dot.classList.toggle("none", !vm.bar);
     if (vm.bar) [...dot.children].forEach((el, i) => fillDots(el, vm.bar, i * 50, 50, 5));
-    root.querySelector(".sub").textContent = vm.sub;
+    subEl.textContent = vm.sub;
     const badge = root.querySelector(".badge");
     const n = vm.warnings.filter((w) => w.sev === "crit" || w.sev === "warn").length;
     badge.hidden = n === 0;
     badge.textContent = String(n);
-    pill.title = [vm.title, vm.dragTitle].filter(Boolean).join(" · ");
+    const title = [vm.title, vm.dragTitle].filter(Boolean).join(" · ");
+    if (pill.title !== title) pill.title = title;
+    resizeFrom(w0);
+    if (newHead && !still()) headEl.animate([{ opacity: 0.2, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.9,.3,1.2)" });
     renderCard(vm);
     lastAnchorKey = "";
     schedulePlace();
@@ -434,38 +520,43 @@ export function createPanel({ getAnchor, getAnchorTop, onMore, onBannerFeedback,
   }
   function fillDots(el, b, from, span, min) {
     const x = seg(b, from, span, min);
-    el.style.setProperty("--u", x.u.toFixed(2)); el.style.setProperty("--e", x.e.toFixed(2));
+    el.style.setProperty("--tf-u", x.u.toFixed(2)); el.style.setProperty("--tf-e", x.e.toFixed(2));
   }
 
   function renderCard(vm) {
     const rows = (list) => list.map(([k, v]) => `<div class="row"><span class="muted">${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
-    const bd = (x) => x && x.parts?.length ? `<div class="bd"><div class="lbl">${esc(x.label)}</div>${x.parts.map((p) =>
-      `<div class="bdr"><span class="nm">${esc(p.label)}</span><i class="dots" style="--n:20;--u:${(p.share * 100).toFixed(1)}" aria-hidden="true"></i><span class="v">${esc(p.pctText)}</span></div>`).join("")}</div>` : "";
+    const bd = (x) => x && x.parts?.length ? `<div class="bd"><div class="lbl">${esc(x.label)}</div>${x.parts.map((p, i) =>
+      `<div class="bdr" data-k="${esc(p.key)}"><span class="nm">${esc(p.label)}</span><i class="dots" style="--n:20;--i:${i};--tf-u:${(p.share * 100).toFixed(1)}" aria-hidden="true"></i><span class="v">${esc(p.pctText)}</span></div>`).join("")}</div>` : "";
     actions = vm.warnings.map((w) => w.action || null);
     // 100 nokta = 5 saatlik limit: 5 satır × 20 nokta, soldan sağa dolar
     const bar = (b) => { if (!b) return "";
       const lg = b.legend || [];
-      return `<div class="fieldd" aria-hidden="true">${[0, 20, 40, 60, 80].map((f) => { const x = seg(b, f, 20, 0.5); return `<i class="dots" style="--n:20;--u:${x.u.toFixed(2)};--e:${x.e.toFixed(2)}"></i>`; }).join("")}${b.over > 0 ? `<i class="dots over" style="--n:20;--u:${Math.min(100, Math.max(1, b.over) * 5).toFixed(2)}"></i>` : ""}</div>
+      return `<div class="fieldd" aria-hidden="true">${[0, 20, 40, 60, 80].map((f, i) => { const x = seg(b, f, 20, 0.5); return `<i class="dots" style="--n:20;--i:${i};--tf-u:${x.u.toFixed(2)};--tf-e:${x.e.toFixed(2)}"></i>`; }).join("")}${b.over > 0 ? `<i class="dots over" style="--n:20;--i:5;--tf-u:${Math.min(100, Math.max(1, b.over) * 5).toFixed(2)}"></i>` : ""}</div>
       <div class="leg">${lg.map((x) => `<span><b class="${esc(x.k)}"></b>${esc(x.text)}</span>`).join("")}<span class="key">${esc(b.key)}</span></div>`; };
-    card.innerHTML = `
+    fill(card, `
       <button class="x" aria-label="${esc(vm.closeLabel)}">×</button>
       <h3>${esc(vm.cardTitle)}</h3>
       <div class="big${vm.unread ? " txt" : ""}">${esc(vm.big)}</div>
       <div class="muted">${esc(vm.bigSub)}</div>
       ${bar(vm.bar)}
       ${bd(vm.breakdown)}
-      ${vm.warnings.map((w, i) => `<div class="warn ${w.sev}"><span class="ic" aria-hidden="true">${ICON[w.sev] || "i"}</span><span>${esc(w.text)}${w.action ? `<br><button class="act" type="button" data-act="${i}">${esc(w.action.label)}</button>` : ""}</span></div>`).join("")}
+      ${vm.warnings.map((w, i) => `<div class="warn ${w.sev}"><span class="ic" aria-hidden="true">${ICON[w.sev] || "i"}</span><span>${esc(w.text)}${w.action ? `<br><button class="act" type="button" data-act="${i}">${esc(copied && copied.label === w.action.label && Date.now() < copied.until ? w.action.done || "✓" : w.action.label)}</button>` : ""}</span></div>`).join("")}
       <div class="sec">${rows(vm.rows)}</div>
       ${vm.detail?.length ? `<div class="sec">${rows(vm.detail)}</div>` : ""}
       <button class="more" type="button">${esc(vm.moreLabel)}</button>
       <div class="foot">${esc(vm.foot)}</div>
-      ${offset && vm.resetLabel ? `<button class="reset" type="button">${esc(vm.resetLabel)}</button>` : ""}`;
+      ${offset && vm.resetLabel ? `<button class="reset" type="button">${esc(vm.resetLabel)}</button>` : ""}`);
   }
 
   return {
     update,
     updateBanner,
-    destroy() { clearInterval(timer); mo.disconnect(); document.removeEventListener("pointerdown", soon, true); document.removeEventListener("keydown", soon, true); host.remove(); },
+    destroy() {
+      clearInterval(timer); mo.disconnect(); cancelAnimationFrame(raf);
+      document.removeEventListener("click", away); document.removeEventListener("pointerdown", soon, true); document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("resize", schedulePlace); window.removeEventListener("scroll", schedulePlace, true);
+      host.remove();
+    },
     isOpen: () => open,
     getOffset: () => offset,
     setOffset: (o) => setOffset(o, false),

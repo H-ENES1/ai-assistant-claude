@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "$1未満"
   },
+  "upTo": {
+    "message": "最大 $1"
+  },
   "warnNoFit": {
     "message": "おそらく $1 に収まりません（残り $2）。"
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "$1 の新しいチャットで、次のうちおよそ1つ分（控えめな見積もり）。"
   },
+  "capMine": {
+    "message": "件、最近と同じようなメッセージを送れます"
+  },
+  "capMineSub": {
+    "message": "過去$1日間の平均は1件あたり$2です($3。他のデバイスでの利用も含みます)。"
+  },
+  "capPlenty": {
+    "message": "$1の新しいチャットなら、短い質問・説明・文章は上限にほとんど影響しません。それぞれ100件以上送れます。"
+  },
   "cap_short_qa": {
     "message": "短い質問"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "現在 $1 件の測定値があります。あと数件で見積もりが正確になります。"
+  },
+  "calSmall": {
+    "message": "測定 $1 件。ほとんどのメッセージは制限の1%未満しか使わないため、範囲がどのくらい当たるかはまだわかりません。"
   },
   "calSome": {
     "message": "$1 件の測定 · 実際の値の $2% が予測範囲内でした。"
@@ -1486,13 +1501,19 @@
     "message": "今はしない"
   },
   "welDone": {
-    "message": "準備完了です。claude.ai のタブに戻って入力を始めてください。"
+    "message": "準備完了です。claude.ai をすでに開いている場合は、そのタブを一度再読み込みしてから入力を始めてください。"
+  },
+  "welOpen": {
+    "message": "claude.ai を開く"
   },
   "welLaterNote": {
     "message": "同意するまで拡張機能はオフのままです。あとで拡張機能のウィンドウから同意することもできます。"
   },
   "consentChip": {
     "message": "Token Forecast はオフです · オンにする"
+  },
+  "updatedChip": {
+    "message": "Token Forecast が更新されました · ページを再読み込み"
   },
   "consentPopup": {
     "message": "Token Forecast は claude.ai で何かを読み取る前に、あなたの許可を必要とします。"
@@ -1606,13 +1627,16 @@
     "message": "出典。トークンあたりのエネルギー：Epoch AI, 2025（GPT-4o、出力 500 トークン ≈ 0.3 Wh）、Jegham et al., 2025, arXiv:2505.09598（Claude 3.7 Sonnet、出力 300 トークン 0.95 Wh）。kWh あたりの水（冷却 + 発電）：Li et al., 2023, arXiv:2304.03271（米国平均 0.55 + 3.14 L/kWh）、Google, 2025, arXiv:2508.15734（施設内 1.15 L/kWh）、Jegham et al.（AWS 0.18 + 5.11 L/kWh）。比較値：メートル法のしずく 0.05 mL、小さじ 5 mL（US 21 CFR 101.9）、満水の浴槽 136 L（USGS）、スマホの充電 19 Wh（US EPA）、9 W の LED ≈ 800 ルーメン（US FTC）、水 1 L を 20 °C から 100 °C に温めるには 93 Wh（c = 4.186 kJ/kg·K）。コップ、ボトル、バケツは公称サイズです。"
   },
   "setTiko": {
-    "message": "Tiko を表示（メッセージ欄のそばの小さなボット）"
+    "message": "Tiko を表示（メッセージ欄のそばの生きたボール）"
   },
   "tikoHint": {
     "message": "こんにちは、Tiko です！邪魔なときは、拡張機能のポップアップの「設定」からオフにできます。"
   },
   "tikoCap": {
     "message": "残りであと約 $1 件の短い質問ができます"
+  },
+  "tikoMine": {
+    "message": "最近と同じようなメッセージをあと約$1件送れます"
   },
   "tikoReset": {
     "message": "5時間の上限がリセットされました!"

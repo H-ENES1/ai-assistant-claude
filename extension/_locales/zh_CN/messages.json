@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "不到 $1"
   },
+  "upTo": {
+    "message": "最多 $1"
+  },
   "warnNoFit": {
     "message": "这很可能放不进你的 $1（剩余 $2）。"
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "在 $1 的新聊天中，大约能完成下列之一（保守估计）。"
   },
+  "capMine": {
+    "message": "条，与你最近的消息类似"
+  },
+  "capMineSub": {
+    "message": "最近 $1 天平均每条消息用掉 $2（$3；包含其他设备上的使用）。"
+  },
+  "capPlenty": {
+    "message": "在使用 $1 的新对话中，简短的提问、解释和写作几乎不影响你的限额：每种都能发 100 条以上。"
+  },
   "cap_short_qa": {
     "message": "个简短问题"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "目前有 $1 次测量；再多几次，估算会更准确。"
+  },
+  "calSmall": {
+    "message": "已测量 $1 次。你的大多数消息消耗不到额度的 1%，因此还无法判断区间的准确频率。"
   },
   "calSome": {
     "message": "$1 次测量 · $2% 的实际值落在预测范围内。"
@@ -1486,13 +1501,19 @@
     "message": "以后再说"
   },
   "welDone": {
-    "message": "设置完成。回到 claude.ai 标签页开始输入吧。"
+    "message": "设置完成。如果 claude.ai 已经打开，请先刷新一次该标签页，然后开始输入。"
+  },
+  "welOpen": {
+    "message": "打开 claude.ai"
   },
   "welLaterNote": {
     "message": "在你同意之前，扩展会保持关闭。你也可以稍后在扩展窗口中同意。"
   },
   "consentChip": {
     "message": "Token Forecast 已关闭 · 开启"
+  },
+  "updatedChip": {
+    "message": "Token Forecast 已更新 · 刷新页面"
   },
   "consentPopup": {
     "message": "Token Forecast 在读取 claude.ai 上的任何内容之前需要你的许可。"
@@ -1606,13 +1627,16 @@
     "message": "来源。每 token 能耗：Epoch AI，2025（GPT-4o，500 个输出 token ≈ 0.3 Wh）；Jegham et al.，2025，arXiv:2505.09598（Claude 3.7 Sonnet，300 个输出 token 0.95 Wh）。每 kWh 用水（冷却 + 发电）：Li et al.，2023，arXiv:2304.03271（美国平均 0.55 + 3.14 L/kWh）；Google，2025，arXiv:2508.15734（现场 1.15 L/kWh）；Jegham et al.（AWS 0.18 + 5.11 L/kWh）。对照值：公制滴 0.05 mL；茶匙 5 mL（US 21 CFR 101.9）；满浴缸 136 L（USGS）；手机充电 19 Wh（US EPA）；9 W LED ≈ 800 流明（US FTC）；把 1 L 水从 20 °C 加热到 100 °C 需要 93 Wh（c = 4.186 kJ/kg·K）。杯、瓶和桶为标称容量。"
   },
   "setTiko": {
-    "message": "显示 Tiko（消息框旁的小机器人）"
+    "message": "显示 Tiko（消息框旁有生命的小球）"
   },
   "tikoHint": {
     "message": "你好，我是 Tiko！如果我碍事，可以在扩展弹窗的“设置”里把我关掉。"
   },
   "tikoCap": {
     "message": "剩余额度还能问约 $1 个简短问题"
+  },
+  "tikoMine": {
+    "message": "还能发约 $1 条与最近类似的消息"
   },
   "tikoReset": {
     "message": "5 小时限额已重置!"

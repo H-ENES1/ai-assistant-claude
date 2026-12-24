@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8">
+<!-- Hikâyeli reklamlar (23.12.2026): önce bambaşka bir şey anlatır, eklenti şakanın içinden çıkar. ?v=pil|kablo|menu|bardak|zihin|penalti|piramit|terapi|kedi&lang=tr|en  (1080 × 1920)
+     window.render(t) tek kare çizer, durum tutmaz. window.SES: ses anları (reklam-ses.py çalar). Sayılar reklam-veri.js'ten (motor). -->
+<style>@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin-ext.woff2);font-weight:200 900}@font-face{font-family:Unb;src:url(../../../../extension/fonts/unbounded-latin.woff2);font-weight:200 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin-ext.woff2);font-weight:100 900}@font-face{font-family:One;src:url(../../../../extension/fonts/onest-latin.woff2);font-weight:100 900;unicode-range:U+0-FF,U+131,U+2000-206F,U+2212}
+@font-face{font-family:Ply;src:url(fonts/playfair-display-latin-ext-wght-normal.woff2);font-weight:400 900}@font-face{font-family:Ply;src:url(fonts/playfair-display-latin-wght-normal.woff2);font-weight:400 900;unicode-range:U+0-FF,U+131,U+2000-206F}@font-face{font-family:Pli;src:url(fonts/playfair-display-latin-ext-wght-italic.woff2);font-weight:400 900}@font-face{font-family:Pli;src:url(fonts/playfair-display-latin-wght-italic.woff2);font-weight:400 900;unicode-range:U+0-FF,U+131,U+2000-206F}body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script src="reklam-veri.js"></script><script src="reklam-ortak.js"></script><script src="reklam-1.js"></script><script src="reklam-2.js"></script>
+<script>
+const M = { pil: PIL, kablo: KABLO, menu: MENU, bardak: BARDAK, zihin: ZIHIN, penalti: PENALTI, piramit: PIRAMIT, terapi: TERAPI, kedi: KEDI }[V]; window.DUR = M.dur; M.snd(); window.SES = SES;
+window.render = (t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.setLineDash([]); M.draw(Math.min(t, M.dur)); };
+Promise.all(["700 20px Unb", "500 20px One", "600 20px Ply", "600 20px Pli"].map((f) => document.fonts.load(f, "ığşİ≈₺çaé"))).then(() => document.fonts.ready).then(() => { render(0); window.READY = true; });
+</script>

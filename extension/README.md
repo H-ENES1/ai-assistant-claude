@@ -45,7 +45,7 @@ limit %  = k_plan × maliyet   (yoğun saatte ayrı öğrenilen k)
 ```
 
 - **Token sayımı:** TR / EN / kod için ayrı katsayılar.
-- **Cevap uzunluğu:** Log-normal; iş türü başına CASTILLO veri setinden öğrenilen katsayılar.
+- **Cevap uzunluğu:** Log-normal; WildBench ve AlpacaEval içindeki gerçek Claude cevaplarından bulunan katsayılar.
 - **İş türü:** Kurallar (12 tip, TR+EN) puan üretir; öğrenen model bu puanları ve kelime/karakter özelliklerini birlikte kullanır (`lib/learn.js`, ağırlıklar `lib/learn-weights.js`, eğitim `tests/ml/train.mjs`).
 - **Belirsizlik:** Monte Carlo (800 örnek, tekrarlanabilir).
 - **Kalibrasyon:** k için Gamma-Poisson, cevap uzunluğu için hiyerarşik normal; aykırı değer filtresi, 45 günlük yarı ömür.
@@ -80,7 +80,7 @@ Her şey tarayıcıda hesaplanır. Mesaj metni, ek ve sohbet içeriği cihazdan 
 
 ## Kaynaklar ve atıflar
 
-- **CASTILLO** (veri CC BY 4.0, kod Apache 2.0): Perez-Ramirez, Kostic, Boman. https://arxiv.org/abs/2505.16881
+- **WildBench** (Allen Institute for AI) ve **AlpacaEval** (tatsu-lab): cevap uzunluğu katsayıları bu verilerdeki Claude cevaplarından bulundu; veri metni pakette yok.
 - **lugia19/Claude-Usage-Extension** (GPL-3.0): claude.ai iç yapısı hakkındaki herkese açık gözlemler; kod kullanılmadı.
 - **Anthropic model seçme rehberi:** https://platform.claude.com/docs/en/about-claude/models/choosing-a-model
 - **Anthropic effort belgesi:** https://platform.claude.com/docs/en/build-with-claude/effort

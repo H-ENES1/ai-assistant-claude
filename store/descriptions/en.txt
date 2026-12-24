@@ -4,7 +4,7 @@ Token Forecast shows, right next to the claude.ai message box, how much of your 
 
 BEFORE YOU SEND
 • Warns you if it won't fit: which limit runs out first and when it resets. Wait, split the job or start a new chat; nothing gets cut off halfway.
-• What fits in what's left: how many short questions, explanations, code fixes or document summaries.
+• What fits in what's left: about how many more messages like your recent ones, and how many short questions, explanations, code fixes or document summaries.
 • Forecast with an 80% range, based on your prompt, attachments (images, PDF, Word, Excel, text), chat history, model, effort and cache state.
 • Reasoned model suggestion: which model is enough, what it looked at and how much you would save. If it is not sure, it never suggests a lighter model.
 • Effort suggestion from Low to Max, with the savings when your setting is higher than needed.
@@ -12,7 +12,7 @@ BEFORE YOU SEND
 • Cost breakdown, cache countdown and peak-hour countdown.
 
 WHILE YOU WORK
-• "At this pace, when does it run out?" for your 5-hour limit.
+• "At this pace, when does it run out?" for your 5-hour limit, with a notification when that is less than an hour away.
 • Hand-off summary prompt for long chats.
 • Threshold notifications (50/75/90%), limit-reset notification and a toolbar badge.
 
@@ -25,7 +25,7 @@ IT LEARNS ON YOUR DEVICE
 • A small on-device task model that learns from your corrections.
 
 TIKO
-• A tiny pixel bot that lives next to the message box. It strains when the forecast is heavy, nods when a lighter model is enough, sits on top of the answer while it arrives and gets worried as your limit fills. It reads no text and can be turned off in the settings.
+• A small cluster of living balls next to the message box. It turns yellow and squeezes together when a message is heavy, turns red and spreads out when it won't fit, ripples on top of the answer while it arrives and piles up to sleep. It reads no text and can be turned off in the settings.
 
 WATER AND ENERGY YOU SAVED
 • In the weekly report: the water and energy equivalent of the compute you avoided on messages where you switched to the suggested lighter setting, in drops, glasses and phone charges. All estimates with ranges; sources are in the report.

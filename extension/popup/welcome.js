@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 const store = chrome.storage.local;
 const KEYS = ["welTitle", "welLead", "welReadTitle", "welRead1", "welRead2", "welRead3", "welStoreTitle", "welStore", "welNeverTitle", "welNever"];
 
+let shown = null; // alttaki notun anahtarı: dil değişince not da yeni dilde yazılır
 async function paint() {
   const { settings, consent } = await store.get(["settings", "consent"]);
   const I = await makeI18n(settings?.language || "auto");
@@ -21,12 +22,16 @@ async function paint() {
     for (const [code, l] of Object.entries(LANGS)) { const o = document.createElement("option"); o.value = code; o.textContent = l.name; $("lang").append(o); }
   }
   $("lang").value = I.lang;
-  if (isConsented(consent)) done(I, I.t("welDone"));
+  $("open").textContent = I.t("welOpen");
+  if (isConsented(consent)) shown = "welDone";
+  if (shown) done(I, shown);
   return I;
 }
-function done(I, text, ok = true) {
-  $("result").hidden = false; $("result").textContent = text; $("result").classList.toggle("ok", ok);
-  if (ok) $("actions").hidden = true;
+function done(I, key) {
+  shown = key;
+  const ok = key === "welDone";
+  $("result").hidden = false; $("resultText").textContent = I.t(key); $("result").classList.toggle("ok", ok);
+  $("actions").hidden = ok; $("open").hidden = !ok;
 }
 
 let I = await paint();
@@ -40,8 +45,21 @@ $("accept").addEventListener("click", async () => {
   // ondan önce hiçbir await olmadan yapılmalı. Chrome'da zorunlu izin zaten verilidir, istek sessizce true döner.
   let site = true;
   try { if (chrome.permissions?.request) site = await chrome.permissions.request({ origins: ["https://claude.ai/*"] }); } catch (_) { site = true; }
-  if (!site) { done(I, I.t("welNeedSite"), false); return; }
+  if (!site) { done(I, "welNeedSite"); return; }
   await store.set({ consent: { v: CONSENT_VERSION, at: Date.now() } });
-  done(I, I.t("welDone"));
+  done(I, "welDone");
 });
-$("later").addEventListener("click", () => done(I, I.t("welLaterNote"), false));
+// Chrome, eklenti kurulmadan önce açılmış sekmelere eklentiyi sokmaz: orada hap hiç görünmez ve eklenti bozuk sanılır. Açık bir
+// claude.ai sekmesinde eklenti çalışıyorsa ona geçilir; çalışmıyorsa sekme yenilenmez (yazılan taslak gidebilir), yeni sekme açılır.
+$("open").addEventListener("click", async () => {
+  try {
+    for (const tab of await chrome.tabs.query({ url: "https://claude.ai/*" })) {
+      if (!(await chrome.tabs.sendMessage(tab.id, { type: "tab:ping" }).then((r) => !!r?.ok, () => false))) continue;
+      await chrome.tabs.update(tab.id, { active: true });
+      await chrome.windows?.update(tab.windowId, { focused: true });
+      return;
+    }
+  } catch (_) {}
+  chrome.tabs.create({ url: "https://claude.ai/new" });
+});
+$("later").addEventListener("click", () => done(I, "welLaterNote"));

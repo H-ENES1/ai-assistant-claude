@@ -54,7 +54,7 @@ function convJson(n) {
 
 async function run(n, mode) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tf-perf-"));
-  const args = mode === "yok" ? [] : [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`];
+  const args = mode === "yok" ? [] : [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9"];
   const ctx = await chromium.launchPersistentContext(dir, { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [...args, "--lang=tr-TR"] });
   const html = pageHtml(n), conv = JSON.stringify(convJson(n));
   await ctx.route("https://claude.ai/**", (route) => {

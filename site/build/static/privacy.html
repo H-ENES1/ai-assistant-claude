@@ -22,7 +22,7 @@ ul{padding-left:20px}li{margin:6px 0}li::marker{color:#ff4b2b}
 <body>
 <main>
 <h1>Privacy Policy</h1>
-<p class="mute">Token Forecast (Token Tahmini) browser extension · Last updated: 12 November 2026</p>
+<p class="mute">Token Forecast (Token Tahmini) browser extension · Last updated: 24 December 2026</p>
 
 <p><strong>Short version: the extension does not collect, transmit, sell or share any of your data. Everything is computed and stored on your own device. It has no server.</strong></p>
 
@@ -52,7 +52,7 @@ ul{padding-left:20px}li{margin:6px 0}li::marker{color:#ff4b2b}
 <h2>Network requests</h2>
 <p>The extension has no server, no analytics and no tracking. Its pages are locked by a content security policy that only allows connections to <code>claude.ai</code>. It makes only these requests, all to <code>claude.ai</code> with your existing session, the same ones claude.ai's own pages use:</p>
 <ul>
-<li><code>/api/organizations</code>: to find your organization ID and plan type;</li>
+<li><code>/api/organizations</code>: to find your organization ID and plan type. If your account has more than one organization, the one in use is recognised from the addresses of the requests the page itself makes; only the ID is taken from them;</li>
 <li><code>/api/organizations/…/usage</code>: to read your usage percentages;</li>
 <li><code>/api/organizations/…/chat_conversations/…</code> for the chat you have open: to count the length of its history.</li>
 </ul>
@@ -78,7 +78,7 @@ ul{padding-left:20px}li{margin:6px 0}li::marker{color:#ff4b2b}
 <hr>
 
 <h1>Gizlilik Politikası</h1>
-<p class="mute">Token Tahmini (Token Forecast) tarayıcı eklentisi · Son güncelleme: 12 Kasım 2026</p>
+<p class="mute">Token Tahmini (Token Forecast) tarayıcı eklentisi · Son güncelleme: 24 Aralık 2026</p>
 <p><strong>Kısaca: Eklenti hiçbir verini toplamaz, göndermez, satmaz ya da paylaşmaz. Her şey kendi cihazında hesaplanır ve saklanır. Sunucusu yoktur.</strong></p>
 
 <h2>Onay</h2>
@@ -107,7 +107,7 @@ ul{padding-left:20px}li{margin:6px 0}li::marker{color:#ff4b2b}
 <h2>Ağ istekleri</h2>
 <p>Eklentinin sunucusu, analitiği ve izlemesi yoktur. Sayfaları, yalnızca <code>claude.ai</code>'ye bağlanmaya izin veren bir içerik güvenlik politikasıyla kilitlidir. Yalnızca şu istekleri yapar; hepsi mevcut oturumunla <code>claude.ai</code>'ye ve claude.ai'nin kendi sayfalarının kullandığı isteklerdir:</p>
 <ul>
-<li><code>/api/organizations</code>: kuruluş kimliğini ve plan türünü bulmak için;</li>
+<li><code>/api/organizations</code>: kuruluş kimliğini ve plan türünü bulmak için. Hesabında birden çok kuruluş varsa hangisinin kullanıldığı, sayfanın kendi isteklerinin adresinden anlaşılır; oradan yalnızca kimlik alınır;</li>
 <li><code>/api/organizations/…/usage</code>: kullanım yüzdelerini okumak için;</li>
 <li>açık olan sohbet için <code>/api/organizations/…/chat_conversations/…</code>: geçmişinin uzunluğunu saymak için.</li>
 </ul>

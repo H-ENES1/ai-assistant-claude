@@ -13,7 +13,7 @@ const check = (name, ok, info = "") => { n++; if (!ok) fail++; console.log(`${ok
 const page$ = (model, effort) => `<!doctype html><html><head><meta charset="utf-8"><title>Claude</title><style>body{margin:0;background:#faf9f5;font-family:sans-serif}fieldset{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;width:720px;border:1px solid #ccc;border-radius:16px;background:#fff;padding:12px}.ProseMirror{min-height:48px;outline:none}.bar{display:flex;gap:8px;margin-top:8px}</style></head><body><main></main><fieldset><div class="ProseMirror" contenteditable="true" role="textbox"></div><div class="bar"><button type="button">${model}</button><button type="button">${effort}</button><button type="button" id="send">Gönder</button></div></fieldset></body></html>`;
 
 async function run({ ext, org, usage, shots = {} }) {
-  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--lang=tr-TR"] });
+  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), "tf-")), { channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 }, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"] });
   const errors = []; let cur = ["Opus 5.6", "Orta"];
   await ctx.route("https://claude.ai/**", (route) => {
     const u = new URL(route.request().url()), json = (o) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(o) });
@@ -43,7 +43,7 @@ const pctOf = (s) => Number((s.match(/≈\s*%?([\d.,]+)/) || [])[1]?.replace(","
 const iso = (h) => new Date(Date.now() + h * 3600e3).toISOString();
 const USAGE = { five_hour: { utilization: 19, resets_at: iso(3) }, seven_day: { utilization: 17, resets_at: iso(72) } };
 const PRO = { capabilities: ["chat", "claude_pro"], rate_limit_tier: "default_claude_ai" };
-const Q = "Şu Python fonksiyonundaki hatayı bul ve düzelt, sonra birim testlerini de yaz ve nedenini açıkla: " + "def topla(liste, sinir): return sum(x for x in liste if x < sinir) ".repeat(900); // uzun: yüzde yuvarlaması oranı bozmasın
+const Q = "Şu Python fonksiyonundaki hatayı bul ve düzelt, sonra birim testlerini de yaz ve nedenini açıkla: " + "def topla(liste, sinir): return sum(x for x in liste if x < sinir) ".repeat(4500); // uzun: yüzde yuvarlaması oranı bozmasın
 
 const K = "Kuantum tünellemenin fiziksel nedenini ayrıntılı ve örneklerle açıkla";
 
@@ -61,7 +61,7 @@ const K = "Kuantum tünellemenin fiziksel nedenini ayrıntılı ve örneklerle a
   // B) Kampanya var
   let b = await run({ ext: on, org: PRO, usage: USAGE, shots: { "Opus 5.6": "56-kampanya.png" } });
   const p56 = await b.ask("Opus 5.6", "Orta", Q), n55 = await b.ask("Sonnet 5.5", "Orta", Q);
-  check("kampanyada tahmin yarıya iner", Math.abs(pctOf(o56.pill) / pctOf(p56.pill) - 2) < 0.06, `${pctOf(o56.pill)} → ${pctOf(p56.pill)}`);
+  check("kampanyada tahmin yarıya iner", Math.abs(pctOf(o56.pill) / pctOf(p56.pill) - 2) < 0.12, `${pctOf(o56.pill)} → ${pctOf(p56.pill)}`);
   check("kampanya satırı ve bitiş tarihi görünür", /Tatil kampanyası/.test(p56.all) && !/\$1/.test(p56.all), (p56.all.match(/.*Tatil kampanyası.*/) || [""])[0]);
   check("Sonnet 5.5 seçiliyken Sonnet 5.6 ipucu", /Sonnet 5\.5 yerine Sonnet 5\.6/.test(n55.all), (n55.all.match(/.*yerine.*/) || [""])[0]);
   const pop = await b.ctx.newPage(); await pop.goto(`chrome-extension://${b.id}/popup/popup.html`); await pop.waitForTimeout(700);

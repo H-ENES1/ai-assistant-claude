@@ -8,7 +8,10 @@ import { makeCalib, migrateCalib } from "../lib/calibrate.js";
 import { SUPPORT_URL, CONTRIB_URL, FEEDBACK_URL } from "../lib/config.js";
 import { isConsented } from "../lib/consent.js";
 import { buildContribution, contributionText } from "../lib/contrib.js";
-import { weeklyReport, burnRate } from "../lib/report.js";
+import { weeklyReport, burnRate, similarLeft } from "../lib/report.js";
+import { morph } from "../lib/morph.js";
+
+const PLAN_NAME = { claude_free: "Free", claude_pro: "Pro", claude_team: "Team", claude_max_5x: "Max 5x", claude_max_20x: "Ultra" };
 
 if (new URLSearchParams(location.search).get("view") === "tab") document.documentElement.classList.add("tab");
 const VIEW_KEYS = ["advisor", "effortAdvice", "tips", "explain"];
@@ -48,13 +51,22 @@ function staticTexts() {
   $("lblMem").textContent = t("setMemory"); $("memAuto").textContent = t("memAuto"); $("memOn").textContent = t("memOn"); $("memOff").textContent = t("memOff");
   $("testNotif").textContent = t("btnTestNotif");
   $("export").textContent = t("btnExport");
-  $("import").textContent = t("btnImport");
   if (SUPPORT_URL) { $("support").href = SUPPORT_URL; $("support").textContent = t("supportLink"); $("supportRow").hidden = false; }
-  $("resetCal").textContent = t("btnResetCal");
+  confirmTexts();
   $("comTitle").textContent = t("comTitle"); $("comText").textContent = t("comText");
   $("comBuild").textContent = t("comBuild"); $("comCopy").textContent = CONTRIB_URL ? t("comCopy") : t("comCopyOnly");
   if (FEEDBACK_URL) { $("feedback").href = FEEDBACK_URL; $("feedback").textContent = t("feedbackLink"); $("feedbackRow").hidden = false; }
   $("privacy").textContent = t("privacyNote");
+}
+
+// İki basışlık düğmeler (sıfırla, yedeği yükle): düğmenin yazısı her zaman bir sonraki basışın ne yapacağını söyler. Yazı bu
+// durumdan üretilir; sayfa araya giren bir olayla yenilense de "onay bekliyor" durumu ile yazı ayrı düşmez.
+let resetArmed = 0, pendingImport = null;
+function confirmTexts() {
+  $("resetCal").textContent = I.t(resetArmed ? "btnResetConfirm" : "btnResetCal");
+  $("resetCal").classList.toggle("armed", !!resetArmed);
+  $("import").textContent = I.t(pendingImport ? "btnImportConfirm" : "btnImport");
+  $("import").classList.toggle("armed", !!pendingImport);
 }
 
 const levelClass = (p) => (p >= 90 ? "crit" : p >= 75 ? "warn" : "ok");
@@ -93,15 +105,19 @@ function limitRow(w, isBottleneck, label = null, main = false) {
   return el;
 }
 
+// İlk çizim gecikirse ya da veri okunamazsa pencere boş kalmasın (popup.css .boot)
+setTimeout(() => document.body.classList.remove("boot"), 700);
+
+let renderSeq = 0;
 async function render() {
-  const d = await data();
-  I = await makeI18n(d.settings.language);
+  const my = ++renderSeq, d = await data(), i18n = await makeI18n(d.settings.language);
+  if (my !== renderSeq) return; // bu arada daha yeni veriyle bir çizim başladı
+  I = i18n;
   staticTexts();
   const { usageMeta } = d;
   // Yalnızca gösterilebilir kullanım: yenilenme zamanı geçmiş pencere ya da bayat veri sayı olarak gösterilmez
   const usage = liveUsage(d.usage, usageMeta);
-  const limits = $("limits");
-  limits.replaceChildren();
+  const limits = document.createElement("section"); // önce yanda kurulur, sonunda yalnızca değişen yerler aktarılır (lib/morph.js)
 
   if (!usage) {
     const p = document.createElement("p"); p.className = "muted";
@@ -139,6 +155,11 @@ async function render() {
       }
       limits.append(row);
     }
+    // Okunan plan yazılır: yanlış hesap / kuruluş seçildiyse kullanıcı hemen görsün
+    if (PLAN_NAME[d.tier]) {
+      const p = document.createElement("p"); p.className = "small burn"; p.dataset.plan = d.tier; p.textContent = `${I.t("rowPlan")}: ${PLAN_NAME[d.tier]}`;
+      limits.append(p);
+    }
     const promo = promoAt(d.tier || d.lastContext?.tier);
     if (promo) {
       const p = document.createElement("p"); p.className = "small burn"; p.dataset.promo = promo.id;
@@ -152,6 +173,9 @@ async function render() {
     }
   }
 
+  if (document.body.classList.contains("boot")) { void $("top").offsetWidth; document.body.classList.remove("boot"); }
+  showLimits(limits);
+
   // Kalan limitle yapılabilecekler
   const calib = makeCalib(d.calib);
   const ctx = d.lastContext || {};
@@ -160,23 +184,33 @@ async function render() {
   if (usage && (d.tier || ctx.tier)) {
     const memoryOn = d.settings.memory !== false;
     const rows = capacity(usage, { model: ctx.model || "Sonnet 5.6", effort: ctx.effort, tier: d.tier || ctx.tier, calib, memoryOn });
-    const list = $("capList"); list.replaceChildren();
+    // Önce kendi ortalaması (okunan gerçek kullanımdan), sonra örnek işler. Hepsinden 100'den fazla sığıyorsa sayı listesi bir şey
+    // söylemez (küçük mesajlar limiti neredeyse hiç etkilemez): yerine tek cümle.
+    const mine = similarLeft(d.usageHist, d.sends, usage, d.tier || ctx.tier), plenty = rows.length > 0 && rows.every((r) => r.count >= 100);
+    $("capMine").hidden = !mine;
+    if (mine) {
+      $("capMineN").textContent = mine.left >= 500 ? "500+" : `≈ ${I.num(mine.left)}`;
+      $("capMineT").textContent = I.t("capMine");
+      $("capMineS").textContent = I.t("capMineSub", [String(mine.days), I.pct(mine.per), I.t(mine.window === "weekly" ? "weeklyLimit" : "sessionLimit")]);
+    }
+    const list = document.createElement("ul"); $("capList").hidden = plenty;
     for (const r of rows) {
       const li = document.createElement("li");
       const n = document.createElement("strong");
-      n.textContent = r.count >= 500 ? "500+" : I.num(r.count);
+      n.textContent = r.count >= 100 ? "100+" : I.num(r.count);
       const s = document.createElement("span");
       s.textContent = I.t(`cap_${r.key}`);
       li.append(n, " ", s);
       if (r.count === 0) li.className = "zero";
       list.append(li);
     }
-    $("capSub").textContent = I.t("capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
+    morph($("capList"), list);
+    $("capSub").textContent = I.t(plenty ? "capPlenty" : "capSub", [ctx.model ? ctx.model : "Sonnet 5.6"]);
     capSec.hidden = rows.length === 0;
   } else capSec.hidden = true;
 
   // Haftalık özet satırı
-  const wr = weeklyReport(d.sends || []);
+  const wr = weeklyReport(d.sends || [], Date.now(), d.usageHist || []);
   $("week").hidden = !(d.sends || []).length;
   $("weekLine").textContent = wr.sessionsEq >= 1
     ? I.t("rpWeekLine", [String(wr.n), (Math.round(wr.sessionsEq * 10) / 10).toLocaleString(I.locale)])
@@ -185,14 +219,15 @@ async function render() {
   // Kalibrasyon
   const cs = calib.summary();
   $("calText").textContent = cs.measurements === 0 ? I.t("calNone")
-    : cs.measurements < 3 ? I.t("calFew", [String(cs.measurements)])
-    : I.t("calSome", [String(cs.measurements), cs.inRangePct === null ? "–" : String(cs.inRangePct)]);
+    : cs.measurements < 5 ? I.t("calFew", [String(cs.measurements)])
+    : cs.inRangePct === null ? I.t("calSmall", [String(cs.measurements)])
+    : I.t("calSome", [String(cs.measurements), String(cs.inRangePct)]);
 
   renderHealth(d);
 
   // Ayarlar
   $("lang").value = d.settings.language;
-  d.settings.thresholds.forEach((v, i) => { const el = $(`th${i}`); if (el) el.value = v; });
+  for (let i = 0; i < 3; i++) { const el = $(`th${i}`); if (el !== document.activeElement) el.value = d.settings.thresholds[i] ?? ""; } // yazılmakta olan alana dokunma
   $("notif").checked = !!d.settings.notifications;
   $("panel").checked = !!d.settings.panel;
   $("pillAuto").checked = !!d.settings.pillAuto; $("pillAuto").disabled = !d.settings.panel;
@@ -212,6 +247,24 @@ async function render() {
     meta.textContent = ago < 60000 ? I.t("updatedJustNow") : I.t("updatedAgo", [duration(I.t, ago)]);
     if (usageMeta.error && usageMeta.errorAt > usageMeta.fetchedAt) meta.textContent += " · " + I.t("staleWarning");
   } else meta.textContent = "";
+}
+
+// Nokta alanları ilk açılışta soldan dolar; sonraki değişiklikler eski değerden yenisine geçer (theme.css --u geçişi)
+let limitsShown = false;
+function showLimits(box) {
+  const el = $("limits");
+  if (!limitsShown && box.querySelector(".dots")) {
+    limitsShown = true;
+    const rows = [...box.querySelectorAll(".fd")].map((fd) => [...fd.children].map((x) => [x, x.style.getPropertyValue("--u")]));
+    rows.flat().forEach(([x]) => x.style.setProperty("--u", "0"));
+    morph(el, box);
+    const now = [...el.querySelectorAll(".fd")];
+    void el.offsetWidth; // başlangıç durumu çizime girsin
+    rows.forEach((r, i) => r.forEach(([, u], j) => { const x = now[i]?.children[j]; if (!x) return; x.style.setProperty("--i", String(j)); x.style.setProperty("--u", u); }));
+    return;
+  }
+  box.querySelectorAll(".fd").forEach((fd) => [...fd.children].forEach((x, j) => x.style.setProperty("--i", String(j))));
+  morph(el, box);
 }
 
 const fmtTime = (at) => new Date(at).toLocaleTimeString(I.locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -283,13 +336,13 @@ $("openReport").addEventListener("click", () => chrome.runtime.sendMessage({ typ
 $("memory").addEventListener("change", (e) => saveSettings({ memory: e.target.value === "on" ? true : e.target.value === "off" ? false : "auto" }));
 $("testNotif").addEventListener("click", () => chrome.runtime.sendMessage({ type: "notify:test" }));
 $("resetCal").addEventListener("click", async () => {
-  if ($("resetCal").dataset.confirm !== "1") {
-    $("resetCal").dataset.confirm = "1";
-    $("resetCal").textContent = I.t("btnResetConfirm");
-    return;
-  }
+  const armed = resetArmed;
+  clearTimeout(resetArmed);
+  // Onay 6 saniye geçerlidir: sonradan yanlışlıkla basılan düğme öğrenileni silemez
+  resetArmed = armed ? 0 : setTimeout(() => { resetArmed = 0; confirmTexts(); }, 6000);
+  confirmTexts();
+  if (!armed) return;
   await chrome.runtime.sendMessage({ type: "calib:reset" });
-  $("resetCal").dataset.confirm = "";
   render();
 });
 $("export").addEventListener("click", async () => {
@@ -302,12 +355,11 @@ $("export").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 // İçe aktarma: dışa aktarılan yedeği geri yükler (eklentiyi kaldırıp kurunca öğrenilenler kaybolmasın)
-let pendingImport = null;
 const importMsg = (text, ok) => { const p = $("importMsg"); p.hidden = false; p.textContent = text; p.className = "small " + (ok ? "note-ok" : "note-bad"); };
 $("import").addEventListener("click", () => {
   if (pendingImport) {
     chrome.runtime.sendMessage({ type: "data:import", data: pendingImport }, (r) => {
-      pendingImport = null; $("import").textContent = I.t("btnImport");
+      pendingImport = null; confirmTexts();
       importMsg(r?.ok ? I.t("importDone", [String(r.measurements ?? 0)]) : I.t("importBad"), !!r?.ok);
       render();
     });
@@ -326,9 +378,9 @@ $("importFile").addEventListener("change", async (e) => {
     if (!mig || !mig.state) throw new Error("format");
     pendingImport = { calib: j.calib, settings: j.settings || null, recPrefs: j.recPrefs || null, sends: Array.isArray(j.sends) ? j.sends : null, learnPersonal: j.learnPersonal || null, eco: j.eco || null };
     const n = mig.state.stats?.n || 0;
-    $("import").textContent = I.t("btnImportConfirm");
+    confirmTexts();
     importMsg(I.t("importReady", [String(n), j.exportedAt ? new Date(j.exportedAt).toLocaleDateString(I.locale) : "?"]), true);
-  } catch (_) { pendingImport = null; importMsg(I.t("importBad"), false); }
+  } catch (_) { pendingImport = null; confirmTexts(); importMsg(I.t("importBad"), false); }
 });
 
 // Topluluk katkısı: önce göster, sonra kullanıcı isterse kopyala (otomatik gönderim yok)
@@ -360,8 +412,10 @@ $("refresh").addEventListener("click", async (e) => {
 });
 
 chrome.storage.onChanged.addListener((ch, area) => {
-  if (area === "local" && (ch.usage || ch.usageMeta || ch.settings || ch.calib || ch.trace || ch.hookHello || ch.pageHealth || ch.sends)) render();
+  if (area === "local" && (ch.usage || ch.usageMeta || ch.settings || ch.calib || ch.tier || ch.trace || ch.hookHello || ch.pageHealth || ch.sends)) render();
 });
+// Sayfa açık kalırsa "2 sa 10 dk sonra", "az önce güncellendi" gibi yazılar eskimesin
+setInterval(() => { if (!document.hidden) render(); }, 30_000);
 
 async function renderConsent() {
   const { consent } = await store.get("consent");

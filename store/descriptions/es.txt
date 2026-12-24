@@ -4,7 +4,7 @@ Token Forecast muestra, junto al cuadro de mensaje de claude.ai, cuánto de tu l
 
 ANTES DE ENVIAR
 • Avisa si no cabe: qué límite se agota primero y cuándo se reinicia. Espera, divide la tarea o abre un chat nuevo; nada queda a medias.
-• Qué cabe en lo que te queda: cuántas preguntas cortas, explicaciones, correcciones de código o resúmenes de documentos.
+• Qué cabe en lo que te queda: aproximadamente cuántos mensajes más como los últimos, y cuántas preguntas cortas, explicaciones, correcciones de código o resúmenes de documentos.
 • Previsión con un rango del 80 %, según tu prompt, adjuntos (imágenes, PDF, Word, Excel, texto), historial del chat, modelo, esfuerzo y estado de la caché.
 • Sugerencia de modelo razonada: qué modelo basta, en qué se basa y cuánto ahorrarías. Si no está segura, nunca sugiere un modelo más ligero.
 • Sugerencia de esfuerzo de Bajo a Máximo, con el ahorro cuando tu ajuste es más alto de lo necesario.
@@ -12,7 +12,7 @@ ANTES DE ENVIAR
 • Desglose del coste, cuenta atrás de la caché y de las horas punta.
 
 MIENTRAS TRABAJAS
-• «A este ritmo, ¿cuándo se agota?» para tu límite de 5 horas.
+• «A este ritmo, ¿cuándo se agota?» para tu límite de 5 horas, con un aviso si falta menos de una hora.
 • Prompt de resumen de traspaso para chats largos.
 • Notificaciones de umbral (50/75/90 %), de reinicio del límite e insignia en la barra de herramientas.
 
@@ -25,7 +25,7 @@ APRENDE EN TU DISPOSITIVO
 • Un pequeño modelo de tareas en el dispositivo que aprende de tus correcciones.
 
 TIKO
-• Un pequeño bot de píxeles que vive junto al cuadro de mensaje. Se esfuerza cuando la previsión es pesada, asiente cuando basta un modelo más ligero, se sienta sobre la respuesta mientras llega y se preocupa cuando tu límite se llena. No lee ningún texto y se desactiva en los ajustes.
+• Un pequeño grupo de bolas vivas junto al cuadro de mensaje. Se pone amarillo y se aprieta cuando el mensaje es pesado, rojo y se abre cuando no cabe, ondea sobre la respuesta mientras llega y se amontona para dormir. No lee ningún texto y se desactiva en los ajustes.
 
 EL AGUA Y LA ENERGÍA QUE AHORRASTE
 • En el informe semanal: el equivalente en agua y energía del cómputo que evitaste en los mensajes en los que cambiaste al ajuste más ligero sugerido, en gotas, vasos y cargas de teléfono. Todo son estimaciones con rangos; las fuentes están en el informe.

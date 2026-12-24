@@ -137,7 +137,7 @@ i0 = src.index(s_open)
 i1 = src.rindex('</script>')
 body_src = src[src.index('</style>') + len('</style>'):i0]
 head_src = src[:src.index('</style>') + len('</style>')]
-head_src = re.sub(r'<title>.*?</title>\n|<meta name="claude:viewport-fit-sides"[^>]*>\n|<meta name="description"[^>]*>\n', '', head_src)
+head_src = re.sub(r'<title>.*?</title>\n|<meta name="claude:viewport-fit-sides"[^>]*>\n|<meta name="claude:search"[^>]*>\n|<meta name="description"[^>]*>\n', '', head_src)
 main = src[i0 + len(s_open):i1]
 for k, v in (('/*MSGS*/', 'TFD.msg'), ('/*TEXT*/', 'TFD.tx'), ('/*SIM*/', SIM), ('/*ASSETS*/null', 'null')):
     assert k in main, k
@@ -202,7 +202,9 @@ HINT_JS = ('(function(){var P=%s,H=%s;var el=document.getElementById("langHint")
            'if(!w||w===P)return;var h=H[w],a=document.getElementById("lhA"),x=document.getElementById("lhX");'
            'el.lang=h.l;document.getElementById("lhT").textContent=h.a;a.textContent=h.g;a.href=h.u;x.setAttribute("aria-label",h.c);x.title=h.c;el.hidden=false;'
            'a.addEventListener("click",function(){try{localStorage.setItem("tf-lang",w);}catch(e){}});'
-           'x.addEventListener("click",function(){el.hidden=true;try{localStorage.setItem("tf-hint-off","1");}catch(e){}});})();')
+           'x.addEventListener("click",function(){el.hidden=true;try{localStorage.setItem("tf-hint-off","1");}catch(e){}});'
+           # sahnelerin altını örtmesin: kaydırınca çekilir, sayfanın başına dönünce geri gelir
+           'var r=0,go=function(){r=0;el.classList.toggle("away",scrollY>innerHeight*.4);};addEventListener("scroll",function(){if(!r)r=requestAnimationFrame(go);},{passive:true});go();})();')
 
 
 # Sayfa sonu: dil seçici app.js'i beklemeden çalışır. app.js, tarayıcı ilk içerikli boyamayı bildirdikten sonra yüklenir
@@ -255,10 +257,12 @@ for f in os.listdir(os.path.join(HERE, 'static')):
     shutil.copy(os.path.join(HERE, 'static', f), os.path.join(DOCS, f))
 open(os.path.join(DOCS, '.nojekyll'), 'w').write('')
 today = datetime.date.today().isoformat()
+# gizlilik sayfasının tarihi metnin kendisinden (İngilizce bölümdeki "Last updated: …")
+PRIV = datetime.datetime.strptime(re.search(r'Last updated: (\d+ \w+ \d{4})', rd(os.path.join(HERE, 'static', 'privacy.html'))).group(1), '%d %B %Y').date().isoformat()
 alts = ''.join(f'    <xhtml:link rel="alternate" hreflang="{x}" href="{URL[x]}"/>\n' for x in LANGS) + f'    <xhtml:link rel="alternate" hreflang="x-default" href="{URL["en"]}"/>\n'
 sm = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
       + ''.join(f'  <url>\n    <loc>{URL[l]}</loc>\n    <lastmod>{today}</lastmod>\n{alts}  </url>\n' for l in LANGS)
-      + f'  <url>\n    <loc>{BASE}privacy.html</loc>\n    <lastmod>2026-10-23</lastmod>\n  </url>\n</urlset>\n')
+      + f'  <url>\n    <loc>{BASE}privacy.html</loc>\n    <lastmod>{PRIV}</lastmod>\n  </url>\n</urlset>\n')
 wr(os.path.join(DOCS, 'sitemap.xml'), sm)
 
 # 3d. metni HTML'e yaz (JS'siz okunur), SSS yapısal verisi, paylaşım görselleri

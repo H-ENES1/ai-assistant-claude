@@ -1,101 +1,103 @@
 window.VERI={
  "tr": {
   "msg": "Bu deney verilerini analiz et, hataları bul ve bana kısa bir rapor yaz",
+  "model": "Opus 5.6",
+  "left": 5,
   "main": {
-   "mid": 12.011535893549715,
-   "low": 3.8282857136573556,
-   "high": 38.68501061230416,
-   "txt": "%12",
-   "rng": "%3,8–%39",
+   "mid": 13.216904875233462,
+   "low": 7.062784988890934,
+   "high": 22.850768945328795,
+   "txt": "%13",
+   "hi": "%23",
+   "rng": "%7,1–%23",
    "bd": {
-    "input": 0.07767785275093526,
-    "history": 0.7591770658371515,
-    "tool": 0.05169664585707331,
-    "output": 0.06549119168423292,
-    "thinking": 0.04595724387060702
+    "input": 0.02841163014809808,
+    "history": 0.9424225494893222,
+    "tool": 0.012742046548711972,
+    "output": 0.014635926073876291,
+    "thinking": 0.001787847739991505
    },
-   "type": "data_analysis",
    "fit": "no"
   },
   "fresh": {
-   "mid": 2.5052219883488225,
-   "low": 0.7719891632844342,
-   "high": 9.610424916779786,
-   "txt": "%2,5",
-   "rng": "%0,8–%9,6",
+   "mid": 0.6688283943013359,
+   "low": 0.3434487051327103,
+   "high": 1.4591034500149687,
+   "txt": "%0,7",
+   "hi": "%1,5",
+   "rng": "%0,3–%1,5",
    "bd": {
-    "input": 0.30980080116634295,
+    "input": 0.5122986329379422,
     "history": 0,
-    "tool": 0.22303461325091745,
-    "output": 0.269138836935059,
-    "thinking": 0.19802574864768055
+    "tool": 0.21172352698027422,
+    "output": 0.24709206082021973,
+    "thinking": 0.028885779261563833
    },
-   "type": "data_analysis",
-   "fit": "maybe"
+   "fit": "ok"
   },
   "models": {
    "Haiku 5.5": {
-    "mid": 0.05378856247478621,
-    "low": 0.012047299351625716,
-    "high": 0.24459812723204566,
-    "txt": "%0,05",
-    "rng": "%0,01–%0,2",
+    "mid": 0.038717621668612555,
+    "low": 0.012851340880409791,
+    "high": 0.1105722608915743,
+    "txt": "%0,04",
+    "hi": "%0,1",
+    "rng": "%0,01–%0,1",
     "bd": {
-     "input": 0.012446081127641537,
+     "input": 0.003428728348308112,
      "history": 0,
      "tool": 0,
-     "output": 0.5878158809527665,
-     "thinking": 0.39973803791959195
+     "output": 0.4558768701021994,
+     "thinking": 0.5406944015494924
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Sonnet 5.6": {
-    "mid": 0.21515424989914483,
-    "low": 0.04818919740650286,
-    "high": 0.9783925089281826,
-    "txt": "%0,2",
-    "rng": "%0,05–%1",
+    "mid": 0.10062903657071315,
+    "low": 0.035252313790877066,
+    "high": 0.2540209306297364,
+    "txt": "%0,1",
+    "hi": "%0,3",
+    "rng": "%0,04–%0,3",
     "bd": {
-     "input": 0.012446081127641537,
+     "input": 0.005767617025138594,
      "history": 0,
      "tool": 0,
-     "output": 0.5878158809527665,
-     "thinking": 0.39973803791959195
+     "output": 0.7668508351400211,
+     "thinking": 0.22738154783484033
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Opus 5.6": {
-    "mid": 0.43030849979828967,
-    "low": 0.09637839481300572,
-    "high": 1.9567850178563653,
-    "txt": "%0,4",
-    "rng": "%0,1–%2",
+    "mid": 0.17449957550068665,
+    "low": 0.06457498017562037,
+    "high": 0.4350419622864137,
+    "txt": "%0,2",
+    "hi": "%0,4",
+    "rng": "%0,06–%0,4",
     "bd": {
-     "input": 0.012446081127641537,
+     "input": 0.006678798325726908,
      "history": 0,
      "tool": 0,
-     "output": 0.5878158809527665,
-     "thinking": 0.39973803791959195
+     "output": 0.8879996801958919,
+     "thinking": 0.10532152147838099
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Fable 5.2": {
-    "mid": 1.0757712494957241,
-    "low": 0.24094598703251432,
-    "high": 4.891962544640913,
-    "txt": "%1,1",
-    "rng": "%0,2–%4,9",
+    "mid": 0.6534481623317087,
+    "low": 0.22192775397270592,
+    "high": 1.761816163338132,
+    "txt": "%0,7",
+    "hi": "%1,8",
+    "rng": "%0,2–%1,8",
     "bd": {
-     "input": 0.012446081127641537,
+     "input": 0.004182556674292604,
      "history": 0,
      "tool": 0,
-     "output": 0.5878158809527665,
-     "thinking": 0.39973803791959195
+     "output": 0.5561043780684587,
+     "thinking": 0.43971306525724874
     },
-    "type": "data_analysis",
     "fit": "ok"
    }
   },
@@ -108,151 +110,119 @@ window.VERI={
    176.84375,
    304,
    91.125
-  ],
-  "classes": [
-   "x:×",
-   ":Bu mesaj harcayacak",
-   "big:≈ %12",
-   "muted:5 saatlik limitinin · olası aralık %3,8–%39",
-   "fieldd:",
-   "leg:%91 harcandı|%12 bu mesaj|%3 sığmıyor|Her nokta, 5 saatlik l",
-   "bd:Harcamanın dökümü (tahmini)|Cevap|%7|Düşünme|%5|Mesaj ve ekl",
-   "warn crit:!|Bu mesaj büyük ihtimalle 5 saatlik oturum limitine sığmaz ",
-   "warn warn:!|Bu sohbete 95 dakikadır dokunmadın, önbellek süresi doldu:",
-   "warn tip:✓Bu sohbet uzun (90.000 token) ve her mesajda büyüyor. Yeni ",
-   "warn info:iYoğun saatlerdesin (hafta içi 16:00–22:00, senin saatinle):",
-   "sec:Haftalık limit%0,3–%2,3İstek türüVeri analizi · güven: düşük",
-   "sec:Ekler0 · 7.200–11.250Sohbet40 mesaj · 81.000–99.000Önbelleks",
-   "more:Ayrıntılar ve ayarlar",
-   "foot:Hâlâ öğreniyor: birkaç mesajdan sonra tahminler netleşir."
   ]
  },
  "en": {
   "msg": "Analyse this experiment data, find the errors and write me a short report",
+  "model": "Opus 5.6",
+  "left": 5,
   "main": {
-   "mid": 11.385932693985314,
-   "low": 3.7670775100988827,
-   "high": 36.875245478287425,
-   "txt": "11%",
-   "rng": "3.8%–37%",
+   "mid": 12.485077521773302,
+   "low": 7.147273690158802,
+   "high": 22.224971334217678,
+   "txt": "12%",
+   "hi": "22%",
+   "rng": "7.1%–22%",
    "bd": {
-    "input": 0.0770399615637345,
-    "history": 0.7577884695220131,
-    "tool": 0.05851524558761281,
-    "output": 0.06369901598779654,
-    "thinking": 0.04295730733884294
+    "input": 0.02876024981015583,
+    "history": 0.9447430362855533,
+    "tool": 0.011313505896984363,
+    "output": 0.013512667662244732,
+    "thinking": 0.0016705403450616503
    },
-   "type": "data_analysis",
    "fit": "no"
   },
   "fresh": {
-   "mid": 2.4479782219836195,
-   "low": 0.6694215726154489,
-   "high": 9.791464205165507,
-   "txt": "2.4%",
-   "rng": "0.7%–9.8%",
+   "mid": 0.6737438479907497,
+   "low": 0.3331030984425836,
+   "high": 1.400992860088722,
+   "txt": "0.7%",
+   "hi": "1.4%",
+   "rng": "0.3%–1.4%",
    "bd": {
-    "input": 0.31100586571837363,
+    "input": 0.5276289762530116,
     "history": 0,
-    "tool": 0.21954783386932125,
-    "output": 0.2747168789151168,
-    "thinking": 0.19472942149718817
+    "tool": 0.21228284329621303,
+    "output": 0.23116614956055667,
+    "thinking": 0.028922030890218563
    },
-   "type": "data_analysis",
-   "fit": "maybe"
+   "fit": "ok"
   },
   "models": {
    "Haiku 5.5": {
-    "mid": 0.05534133806489897,
-    "low": 0.012015899358388902,
-    "high": 0.25107643032074184,
-    "txt": "0.06%",
-    "rng": "0.01%–0.3%",
+    "mid": 0.033754618298358234,
+    "low": 0.011054720495377765,
+    "high": 0.10471710320933376,
+    "txt": "0.03%",
+    "hi": "0.1%",
+    "rng": "0.01%–0.1%",
     "bd": {
-     "input": 0.007443099990215815,
+     "input": 0.002294584725266059,
      "history": 0,
      "tool": 0,
-     "output": 0.5864205960328478,
-     "thinking": 0.40613630397693634
+     "output": 0.4562942061152555,
+     "thinking": 0.5414112091594785
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Sonnet 5.6": {
-    "mid": 0.2213653522595959,
-    "low": 0.04806359743355561,
-    "high": 1.0043057212829674,
-    "txt": "0.2%",
-    "rng": "0.05%–1%",
+    "mid": 0.08766499473118948,
+    "low": 0.029401243917894407,
+    "high": 0.2478222655294952,
+    "txt": "0.09%",
+    "hi": "0.2%",
+    "rng": "0.03%–0.2%",
     "bd": {
-     "input": 0.007443099990215815,
+     "input": 0.0038633171204130786,
      "history": 0,
      "tool": 0,
-     "output": 0.5864205960328478,
-     "thinking": 0.40613630397693634
+     "output": 0.76824760446619,
+     "thinking": 0.22788907841339695
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Opus 5.6": {
-    "mid": 0.4427307045191918,
-    "low": 0.09612719486711122,
-    "high": 2.0086114425659347,
-    "txt": "0.4%",
-    "rng": "0.1%–2%",
+    "mid": 0.15471487710034798,
+    "low": 0.05216781802858198,
+    "high": 0.40917736310310543,
+    "txt": "0.2%",
+    "hi": "0.4%",
+    "rng": "0.05%–0.4%",
     "bd": {
-     "input": 0.007443099990215815,
+     "input": 0.004475230862590899,
      "history": 0,
      "tool": 0,
-     "output": 0.5864205960328478,
-     "thinking": 0.40613630397693634
+     "output": 0.8899309278682791,
+     "thinking": 0.10559384126913018
     },
-    "type": "data_analysis",
     "fit": "ok"
    },
    "Fable 5.2": {
-    "mid": 1.1068267612979794,
-    "low": 0.24031798716777805,
-    "high": 5.021528606414837,
-    "txt": "1.1%",
-    "rng": "0.2%–5%",
+    "mid": 0.5759124803204309,
+    "low": 0.19047652293447623,
+    "high": 1.7120790808891786,
+    "txt": "0.6%",
+    "hi": "1.7%",
+    "rng": "0.2%–1.7%",
     "bd": {
-     "input": 0.007443099990215815,
+     "input": 0.002799880240829059,
      "history": 0,
      "tool": 0,
-     "output": 0.5864205960328478,
-     "thinking": 0.40613630397693634
+     "output": 0.5567757501561641,
+     "thinking": 0.4404243696030068
     },
-    "type": "data_analysis",
     "fit": "ok"
    }
   },
   "z": [
    424,
-   771.90625
+   732.671875
   ],
   "fd": [
    60,
    176.84375,
    304,
    91.125
-  ],
-  "classes": [
-   "x:×",
-   ":This message will use",
-   "big:≈ 11%",
-   "muted:of your 5-hour limit · likely range 3.8%–37%",
-   "fieldd:",
-   "leg:91% used|11% this message|2.4% won't fit|Each dot is 1% of y",
-   "bd:Where the cost comes from (estimate)|Answer|6%|Thinking|4%|M",
-   "warn crit:!|This will likely not fit in your 5-hour session (9% left).",
-   "warn warn:!|You haven't used this chat for 95 min, so the cache has ex",
-   "warn tip:✓This chat is long (90,000 tokens) and grows with every mess",
-   "warn info:iPeak hours (weekdays 04:00 PM–10:00 PM your time): on claud",
-   "sec:Weekly limit0.3%–2.2%Request typeData analysis · confidence:",
-   "sec:Attachments0 · 7,200–11,250Conversation40 messages · 81,000–",
-   "more:Details & settings",
-   "foot:Still learning: estimates get sharper after a few messages."
   ]
  }
 }

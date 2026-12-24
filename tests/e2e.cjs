@@ -74,7 +74,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   const userDataDir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tf-"));
   const ctx = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium", headless: true, locale: "tr-TR", viewport: { width: 1280, height: 860 },
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--lang=tr-TR"]
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, "--proxy-server=127.0.0.1:9", "--lang=tr-TR"]
   });
   const errors = [];
   const netLog = []; // gizlilik denetimi: tüm istekler (yöntem + adres)
@@ -546,9 +546,9 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await page.waitForTimeout(4000);
   const afterFake = await sw.evaluate(() => chrome.storage.local.get(null));
   const fakeJson = JSON.stringify(afterFake);
-  const SEND_KEYS = ["id", "at", "conv", "fam", "model", "type", "eff", "peak", "cache", "hist", "pred", "predLo", "predHi", "predW", "adv", "save", "dom", "sub", "effRec", "effAs", "effSave", "outHi", "d", "dw", "out", "ecoU", "ecoK"];
+  const SEND_KEYS = ["id", "at", "conv", "fam", "model", "type", "eff", "peak", "cache", "hist", "pred", "predLo", "predHi", "predW", "adv", "save", "dom", "sub", "effRec", "effAs", "effSave", "outHi", "d", "dw", "out", "ecoU", "ecoK", "t1", "t2"];
   const newSends = (afterFake.sends || []).slice(sendsBefore);
-  check("sahte mesaj: sayfanın verdiği 'tahmin' ve dizeler depoya girmedi", !fakeJson.includes(EVIL) && !fakeJson.includes("AAAAAAAAAA") && newSends.every((x) => Object.keys(x).every((k) => SEND_KEYS.includes(k)) && x.model !== EVIL),
+  check("sahte mesaj: sayfanın verdiği 'tahmin' ve dizeler depoya girmedi", !fakeJson.includes(EVIL) && !fakeJson.includes("AAAAAAAAAA") && newSends.every((x) => Object.keys(x).every((k) => SEND_KEYS.includes(k)) && x.model !== EVIL && [x.t1, x.t2].every((v) => v == null || (Number.isFinite(v) && v >= 0))),
     `yeni kayıt ${newSends.length}: ` + JSON.stringify(newSends.map((x) => [x.model, x.type, x.pred])));
   check("sahte mesaj: ölçek dışı kullanım (%5500) kabul edilmedi", afterFake.usage?.fiveHour?.pct <= 100 && Object.keys(afterFake.calib?.k || {}).every((k) => k === "claude_pro"), JSON.stringify(afterFake.usage?.fiveHour));
   check("sahte mesaj: tanı günlüğü kayıtları küçük kaldı", (afterFake.trace || []).length <= 60 && (afterFake.trace || []).every((x) => JSON.stringify(x).length < 900), String(Math.max(...(afterFake.trace || []).map((x) => JSON.stringify(x).length))));
@@ -621,7 +621,7 @@ const check = (name, ok, info = "") => { results.push({ name, ok: !!ok, info });
   await sw.evaluate((c) => chrome.storage.local.set({ calib: { ...c, version: 99 } }), calNow);
   await pop.evaluate(() => chrome.runtime.sendMessage({ type: "calib:observe", list: [{ at: Date.now(), tier: "claude_pro", window: "session", delta: 1, cost: 50000, predicted: { low: 0.5, mid: 1, high: 3 }, type: "explain", outTokens: 400, outMuNoAdj: 6, model: "opus 5.6" }] }));
   const cb = await storage(["calib", "calibBackup"]);
-  check("daha yeni sürümün kalibrasyonu silinmedi: yedeğe alındı", cb.calibBackup?.version === 99 && cb.calibBackup?.data?.stats?.n === calNow.stats.n && cb.calib?.version === 1 && cb.calib?.stats?.n === 1, JSON.stringify({ yedek: cb.calibBackup?.data?.stats, yeni: cb.calib?.stats }));
+  check("daha yeni sürümün kalibrasyonu silinmedi: yedeğe alındı", cb.calibBackup?.version === 99 && cb.calibBackup?.data?.stats?.n === calNow.stats.n && cb.calib?.version === 3 && cb.calib?.stats?.n === 1, JSON.stringify({ yedek: cb.calibBackup?.data?.stats, yeni: cb.calib?.stats }));
   await sw.evaluate((c) => chrome.storage.local.set({ calib: c }).then(() => chrome.storage.local.remove("calibBackup")), calNow);
   // 0.9.1 kodunun ürettiği durum yedek dosyası olarak içe aktarılabiliyor
   const fx091 = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "calib-0.9.1.json"), "utf8"));

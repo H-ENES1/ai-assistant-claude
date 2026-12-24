@@ -1,215 +1,61 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
-// Tiko: mesaj kutusunun yanında yaşayan minik maskot (28 px). Çizim, sitedeki piksel Tiko'nun aynısıdır
-// (site/build/index.src.html); burada yalnızca yüz ifadeleri ve pozlar eklenir.
-// Ne yaptığına lib/tiko-state.js karar verir; bu dosya çizer ve hareket ettirir.
+// Tiko: mesaj kutusunun yanında yaşayan minik maskot (28 px). Yüzsüz, canlı bir top kümesidir; sitedeki Tiko'nun aynısı.
+// Ne yaptığına lib/tiko-state.js karar verir, nasıl hareket ettiğini lib/tiko-body.js hesaplar; bu dosya ölçer ve çizer.
 //
 // Kurallar (hepsi testlerde denetlenir):
 // - Metin okunmaz. Bu dosya sayfadan yalnızca kutu koordinatı alır: imleç (seçim aralığının kutusu),
 //   mesaj kutusu, hap/bildirim, cevabın üst kenarı. Öğelerin içeriğine bakan hiçbir çağrı yoktur.
 // - Shadow DOM; her şey pointer-events:none, yalnızca Tiko'nun gövdesi tıklanabilir.
-// - requestAnimationFrame yalnızca Tiko yer değiştirirken (ve bir olaydan sonra tek seferlik ölçüm için) çalışır.
-//   Duruşlar CSS animasyonudur. Her karede önce okuma (ölçüm), sonra tek bir transform yazımı yapılır.
+// - Hareket ana iş parçacığında çizilmez: bir şey olunca önündeki birkaç saniye tek seferde hesaplanır ve tarayıcının birleştiricisine
+//   verilir (yalnızca translate, scale, opacity). claude.ai meşgulken de akıcıdır; kendi kendine dönen kare döngüsü yoktur.
+//   Yeni hareket, eskisinin iki kare sonraki yerinden ve hızından başlar: dikiş görünmez.
 // - Sekme gizliyken hiçbir şey çalışmaz. prefers-reduced-motion açıkken kıpırdamayan küçük bir ikondur.
 // - Sayfa yapısı beklenmedik biçimde değişirse sessizce gizlenir; hata fırlatmaz.
 
 import { initial, reduce, view, deadline } from "./tiko-state.js";
+import { createBody, thin, FIELD, TIKO_BALLS, TIKO_R } from "./tiko-body.js";
 
-const PAL = { K: "#3b2415", O: "#f28c28", H: "#ffc98b", D: "#c9661a", W: "#ffffff", P: "#ff8f70", Y: "#ffd84a", G: "#6fcf8a", R: "#e0533a", B: "#7cc4f0" };
-const rects = (rows, x0 = 0, y0 = 0) => {
-  let o = "";
-  rows.forEach((row, y) => { let x = 0; while (x < row.length) { const c = row[x]; if (c === "." || c === " ") { x++; continue; } let e = x; while (e < row.length && row[e] === c) e++; o += `<rect x="${x0 + x}" y="${y0 + y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`; x = e; } });
-  return o;
-};
-const dots = (c, ...pts) => pts.map(([x, y, w = 1, h = 1]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${PAL[c]}"/>`).join("");
-
-// Sitedeki Tiko ile aynı ızgara (14 × 17)
-const HEAD = [
-  "..KKKKKKKKKK..",
-  ".KOOOOOOOOOOK.",
-  ".KOHHOOOOOOOK.",
-  ".KOOOOOOOOOOK.",
-  ".KOOOOOOOOOOK.",
-  ".KPOKOOOOKOPK.",
-  ".KOOOKKKKOOOK.",
-  ".KOOOOOOOOOOK.",
-  "..KKKKKKKKKK.."];          // satır 2..10
-const BODY = [
-  "...KOOOOOOK...",
-  "...KOGGYROK...",
-  "...KOOOOOOK...",
-  "...KKKKKKKK..."];           // satır 11..14
-const ARM_L = ["KO", "KO", "KO", "KK"], ARM_R = ["OK", "OK", "OK", "KK"];
-const LEG_A = ["....KO..OK....", "...KKK..KKK..."];
-const LEG_B = ["...KKK..OK....", ".......KKK...."];
-// Otururken sallanan ayaklar (iki kare)
-const SIT_L = ["...KO..OK.....", "..KKK..KKK...."];
-const SIT_R = [".....KO..OK...", "....KKK..KKK.."];
-const MAIL = ["KKKKKKKK", "KKWWWWKK", "KWKWWKWK", "KWWKKWWK", "KKKKKKKK"];
-const EYES_OFF = dots("O", [2, 5, 4, 2], [8, 5, 4, 2]);
-// Sevilince kalpler, kutlamada konfeti (başın üstünde, ızgaranın dışına taşar)
-const HEART = [".R.R.", "RRRRR", ".RRR.", "..R.."], HEART_S = ["P.P", "PPP", ".P."];
-const CONFETTI = dots("Y", [-3, 1], [16, 3]) + dots("G", [15, -3], [-2, 7]) + dots("R", [2, -5], [12, -6]) + dots("B", [-4, -3], [17, 8]) + dots("P", [7, -7], [-1, 11]);
-
-const SVG = `<svg viewBox="0 0 14 17" aria-hidden="true" focusable="false">
-  <g class="lgA">${rects(LEG_A, 0, 15)}</g><g class="lgB">${rects(LEG_B, 0, 15)}</g><g class="lgL">${rects(SIT_L, 0, 15)}</g><g class="lgR">${rects(SIT_R, 0, 15)}</g>
-  <g class="body">
-    ${rects(BODY, 0, 11)}
-    <g class="head">
-      ${rects(HEAD, 0, 2)}
-      <g class="lt">${rects(["YY"], 6, 0)}</g>${rects(["KK"], 6, 1)}
-      <g class="pupil">${dots("K", [3, 5, 2, 2], [9, 5, 2, 2])}${dots("W", [3, 5], [9, 5])}</g>
-      <g class="lid">${EYES_OFF}${dots("K", [3, 6, 2, 1], [9, 6, 2, 1])}</g>
-      <g class="happy">${EYES_OFF}${dots("K", [3, 6], [4, 5], [5, 6], [8, 6], [9, 5], [10, 6])}</g>
-      <g class="dz dzA">${EYES_OFF}${dots("K", [3, 5], [4, 6], [9, 5], [10, 6])}</g>
-      <g class="dz dzB">${EYES_OFF}${dots("K", [4, 5], [3, 6], [10, 5], [9, 6])}</g>
-      <g class="brW">${dots("K", [3, 4], [4, 3], [10, 4], [9, 3])}</g>
-      <g class="brS">${dots("K", [3, 3], [4, 4], [10, 3], [9, 4])}</g>
-      <g class="mFlat">${dots("O", [4, 7], [9, 7])}${dots("K", [4, 8, 6, 1])}</g>
-      <g class="mFrown">${dots("O", [4, 7], [9, 7])}${dots("K", [4, 9], [9, 9])}</g>
-      <g class="sweat">${dots("B", [13, 3, 1, 2])}</g>
-    </g>
-    <g class="armL">${rects(ARM_L, 1, 11)}</g><g class="armR">${rects(ARM_R, 11, 11)}</g>
-    <g class="mail">${rects(MAIL, 3, -7)}</g>
-  </g>
-  <g class="hrt"><g class="hA">${rects(HEART, 9, -5)}</g><g class="hB">${rects(HEART_S, 1, -3)}</g></g>
-  <g class="cf">${CONFETTI}</g></svg>`;
-
-const W = 28, H = 34;             // ızgara × 2 px
-const SPRING_K = 170, SPRING_C = 24; // yay: hafifçe geç kalır, taşmadan oturur (sönüm oranı ≈ 0,92)
+// Tiko 11 toptur: on mavi, bir sarı. Yüzü yoktur; canlılığı hareketinden gelir. Nokta dilindeki renkler onda da aynı anlama gelir:
+// mavi bilgi, sarı dikkat, kırmızı sığmaz (CSS: --c gövde, --a sarı top).
+const U = 2, W = 28, H = 34;      // 1 birim = 2 px; kutusu 14 × 17 birim
+const HZ = 60, LEAD = 2;          // hesap saniyede 60 satır; yeni hareket iki kare sonrasından devralır
+const EPS = 0.09;                 // kareler arası doğrunun gerçek yoldan en çok sapması (px): gözle görülmez
 const TOP_SAFE = 52;              // claude.ai'nin üst çubuğunun altında kalmasın
-const FAR = 600;                  // bundan uzağa yürümez, orada belirir
+const FAR = 900;                  // bundan uzağa zıplamaz, orada yukarıdan iner
 const EDGE = 12;                  // mesaj kutusunun yan kenarlarından pay
+const DEEP_MS = 300000;           // uykuya dalalı beş dakika olunca nefesi de durur (boş yere pil harcamasın)
 const MENU_SEL = '[role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [data-radix-menu-content], [role="dialog"]';
+const D = Math.round(TIKO_R * 2 * U * 100) / 100;
+const BALLS = TIKO_BALLS.map((_, i) => `<i class="b b${i}" style="--i:${i}"></i>`).reverse().join(""); // sarı top (0) en üstte çizilir
+const spot = (x, y) => `${Math.round(x * 100) / 100}px ${Math.round(y * 100) / 100}px`;
 
 const CSS = `
 :host { all: initial; }
-.mv { position: fixed; left: 0; top: 0; width: ${W}px; height: ${H}px; z-index: 2147483644; pointer-events: none; will-change: transform; transition: opacity .16s linear; }
+.mv { position: fixed; left: 0; top: 0; width: ${W}px; height: ${H}px; z-index: 2147483644; pointer-events: none; will-change: translate; transition: opacity .16s linear; }
 .mv.gone { opacity: 0; visibility: hidden; transition: opacity .16s linear, visibility 0s .16s; }
 /* Altında sohbet yazısı ya da düğme var: saydamlaşır ve tıklamayı geçirir */
 .mv.ghost .tk { opacity: .32; }
 .mv.ghost .hit { pointer-events: none; }
-.tk { position: absolute; inset: 0; transform-origin: 50% 100%; --lx: 0; --ly: 0; transition: opacity .16s linear; }
-.sh { position: absolute; left: 4px; right: 4px; bottom: -2px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.18); }
-.sp { position: absolute; inset: 0; transform-origin: 50% 100%; }
-svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: crispEdges; overflow: visible; transform-origin: 50% 100%; pointer-events: none; }
+.tk { position: absolute; inset: 0; transform-origin: 50% 100%; transition: opacity .16s linear; --c: #1d4dff; --a: #ffd02f; }
+.sp { position: absolute; inset: 0; will-change: opacity; }
+.sh { position: absolute; left: 3px; right: 3px; bottom: -2px; height: 4px; border-radius: 50%; background: rgba(0,0,0,.18); will-change: scale; }
+.b { position: absolute; left: -${D / 2}px; top: -${D / 2}px; width: ${D}px; height: ${D}px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 .5px rgba(255,255,255,.5); will-change: translate;
+  /* Renk, toptan topa atlayarak değişir: iki renk arasında geçiş yapmak (mavi → sarı) araya kirli bir gri sokuyordu */
+  transition: background-color .01s linear calc(var(--i) * 32ms); }
+.b0 { background: var(--a); }
 /* Yalnızca gövde tıklanabilir */
 .hit { position: absolute; left: 2px; right: 2px; top: 4px; bottom: 0; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .dragging .hit { cursor: grabbing; }
-.zz { display: none; position: absolute; right: -8px; top: -7px; font: 700 9px/1 ui-monospace, Consolas, monospace; color: #8a8478; }
-.lgB, .lgL, .lgR, .happy, .dz, .brW, .brS, .mFlat, .mFrown, .sweat, .mail, .hrt, .cf { display: none; }
-
-/* Her zaman: hafif soluma, anten ışığı, göz kırpma (sitedeki Tiko ile aynı) */
-.body { animation: bob 1.1s steps(1) infinite; }
-@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(.5px); } }
-.lt { animation: lt 1.6s steps(1) infinite; }
-@keyframes lt { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.pupil { transform: translate(calc(var(--lx) * 1px), calc(var(--ly) * 1px)); transition: transform .12s steps(2); }
-.lid { opacity: 0; animation: blink 4.2s steps(1) infinite; }
-@keyframes blink { 0%, 93%, 100% { opacity: 0; } 94%, 97% { opacity: 1; } }
-@keyframes fa { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes fb { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
-
-/* Boşta: etrafa bakınır */
-.p-stand .pupil { animation: look 9s steps(1) infinite; }
-@keyframes look { 0%, 18%, 46%, 74%, 100% { transform: translate(0, 0); } 20%, 34% { transform: translate(-1px, 0); } 48%, 60% { transform: translate(1px, 0); } 76%, 84% { transform: translate(0, -1px); } }
-/* Yazarken: süzülür */
-.p-hover .sp { animation: hov 1.5s ease-in-out infinite; }
-@keyframes hov { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(-4px); } }
-.p-hover .sh { animation: hovs 1.5s ease-in-out infinite; }
-@keyframes hovs { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(.7); opacity: .55; } }
-.p-hover .lt { animation-duration: .5s; }
-/* Cevabın üstünde: oturur, ayak sallar, arada başını eğip okur */
-.p-sit .lgA, .p-sit .sh { display: none; }
-.p-sit .lgL { display: inline; animation: fa 1s steps(1) infinite; }
-.p-sit .lgR { display: inline; animation: fb 1s steps(1) infinite; }
-.p-sit .head { animation: dip 5.4s steps(1) infinite; }
-@keyframes dip { 0%, 64%, 100% { transform: translateY(0); } 66%, 90% { transform: translateY(1px); } }
-.f-read .pupil { animation: read 2.4s steps(1) infinite; }
-@keyframes read { 0% { transform: translate(-1px, 1px); } 34% { transform: translate(0, 1px); } 67% { transform: translate(1px, 1px); } }
-.up .pupil { animation: none; transform: translate(0, -1px); }
-/* Gönder: mesajı (zarfı) kaldırıp yukarı uçar */
-.p-fly .sp { animation: fly .85s cubic-bezier(.45, 0, .85, .45) forwards; }
-@keyframes fly { 0% { transform: translateY(0) scale(1, 1); opacity: 1; } 16% { transform: translateY(1px) scale(1.16, .8); opacity: 1; } 38% { transform: translateY(-12px) scale(.9, 1.16); opacity: 1; } 100% { transform: translateY(-84px) scale(.9, 1.16); opacity: 0; } }
-.p-fly .sh { opacity: 0; }
-.p-fly .mail { display: inline; }
-.p-fly .armL, .p-dance .armL { transform: translate(-1px, -4px); }
-.p-fly .armR, .p-dance .armR, .p-nod .armR { transform: translate(1px, -4px); }
-/* Cevap bitti: alkış / gerinme / "oh be" */
-.p-clap .armL { animation: cl .24s steps(1) infinite; }
-.p-clap .armR { animation: cr .24s steps(1) infinite; }
-@keyframes cl { 0%, 100% { transform: translate(-1px, -4px); } 50% { transform: translate(1px, -4px); } }
-@keyframes cr { 0%, 100% { transform: translate(1px, -4px); } 50% { transform: translate(-1px, -4px); } }
-.p-clap .sp { animation: hop .45s ease-out infinite; }
-.p-stretch .sp, .p-yawn .sp { animation: str 1.3s ease-in-out both; }
-@keyframes str { 0%, 100% { transform: scale(1, 1); } 30%, 65% { transform: scale(.9, 1.16); } }
-.p-stretch .armL, .p-yawn .armL { animation: sal 1.3s steps(1) both; }
-.p-stretch .armR, .p-yawn .armR { animation: sar 1.3s steps(1) both; }
-@keyframes sal { 0%, 100% { transform: none; } 20%, 75% { transform: translate(-1px, -4px); } }
-@keyframes sar { 0%, 100% { transform: none; } 20%, 75% { transform: translate(1px, -4px); } }
-.p-phew .armR { animation: wipe .6s steps(1) 3; }
-@keyframes wipe { 0%, 100% { transform: translate(0, -5px); } 50% { transform: translate(-1px, -6px); } }
-.p-phew .sweat { display: inline; animation: fling .6s steps(3) 3; }
-@keyframes fling { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(2px, -2px); opacity: 0; } }
-/* Tepkiler */
-.p-wave .armR { animation: wv .36s steps(1) 3; }
-@keyframes wv { 0%, 100% { transform: translate(1px, -4px); } 50% { transform: translate(1px, -2px); } }
-.p-wave .sp { animation: hop .36s ease-out 1; }
-.p-nod .head { animation: nod .5s steps(1) 3; }
-@keyframes nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
-.p-dizzy .sp { animation: sway .7s ease-in-out infinite; }
-@keyframes sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
-.p-dance svg { animation: flip .6s steps(1) 3; }
-@keyframes flip { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(-1); } }
-.p-dance .sp { animation: hop .3s ease-out 6; }
-.p-dance .lt { animation-duration: .2s; }
-/* Uyku */
+.f-strain, .f-worry { --c: #ffd02f; --a: #1d4dff; }
+.f-alarm { --c: #ff4b2b; }
+.p-sleep { --c: #6f8bff; }
+/* Kutlama (limit yenilendi): renkler karışır */
+.p-party .b:nth-child(3n) { background: #ffd02f; } .p-party .b:nth-child(3n+1) { background: #ff4b2b; }
+.zz { display: none; position: absolute; right: -14px; top: 4px; font: 700 9px/1 ui-monospace, Consolas, monospace; color: #8a8478; }
 .m-sleep .zz { display: block; }
-.p-sleep .zz { animation: zz 2.4s steps(4) infinite; }
-@keyframes zz { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5px, -10px); opacity: 0; } }
-.p-sleep .body { animation: bob 3s steps(1) infinite; }
-.p-sleep .lt { animation: none; opacity: .25; }
-
-/* Yüzler */
-.f-closed .lid, .f-strain .lid, .f-relief .lid { animation: none; opacity: 1; }
-.f-happy .happy { display: inline; }
-.f-dizzy .dz { display: inline; }
-.f-dizzy .dzA { animation: fa .3s steps(1) infinite; }
-.f-dizzy .dzB { animation: fb .3s steps(1) infinite; }
-.f-strain .brS, .f-strain .mFlat, .f-strain .sweat { display: inline; }
-.f-strain .sp { animation: shk .16s steps(2) infinite; }
-@keyframes shk { 0%, 100% { transform: translateX(-.5px); } 50% { transform: translateX(.5px); } }
-.f-strain .sweat { animation: drip 1.2s steps(4) infinite; }
-.f-worry .brW, .f-worry .mFrown, .f-worry .sweat { display: inline; }
-.f-worry .sweat { animation: drip 2s steps(4) infinite; }
-@keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(4px); opacity: 0; } }
-
-/* Sevilme: gözler kapanır, gövde yumuşakça sallanır, kalpler süzülür */
-.f-love .happy { display: inline; }
-.p-pet .sp { animation: purr .4s ease-in-out 4; }
-@keyframes purr { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.06, .94); } }
-.p-pet .hrt { display: inline; }
-.p-pet .hA { animation: rise 1.6s ease-out both; }
-.p-pet .hB { animation: rise 1.6s ease-out .3s both; }
-@keyframes rise { 0% { transform: translateY(2px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-7px); opacity: 0; } }
-/* Kutlama (limit yenilendi): kollar havada zıplar, konfeti saçılır */
-.p-party .armL { transform: translate(-1px, -4px); } .p-party .armR { transform: translate(1px, -4px); }
-.p-party .sp { animation: hop .44s ease-out 5; }
-.p-party .cf { display: inline; transform-origin: 7px 6px; animation: burst .72s ease-out 3; }
-@keyframes burst { 0% { transform: scale(.3); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
-.p-party .lt { animation-duration: .18s; }
-/* Dur: mesaj sığmayacak. İki kol havada, kaşlar kalkık; ara ara "hey!" diye sallanır */
-.f-alarm .brW, .f-alarm .mFrown { display: inline; }
-.p-stop .armL { transform: translate(-1px, -4px); } .p-stop .armR { transform: translate(1px, -4px); }
-.p-stop .sp { animation: halt 1.8s steps(1) infinite; }
-@keyframes halt { 0%, 70%, 100% { transform: translateX(0); } 76%, 88% { transform: translateX(-1px); } 82%, 94% { transform: translateX(1px); } }
-.p-stop .lt { animation-duration: .35s; }
-/* İmleç yakındayken ona bakar (yalnızca Tiko'nun kendi konumuyla hesaplanır, sayfadan ölçüm yok) */
-.ptr .pupil { animation: none !important; transform: translate(calc(var(--mx) * 1px), calc(var(--my) * 1px)); }
-/* Hızlı yazınca heyecanlanır */
-.fast .p-hover .sp { animation-duration: .7s; }
-.fast .lt { animation-duration: .22s !important; }
+.p-sleep .zz { animation: zz 4.8s ease-out infinite; }
+@keyframes zz { 0% { transform: translate(0, 0) scale(.7); opacity: 0; } 25% { opacity: 1; } 70%, 100% { transform: translate(6px, -14px) scale(1.15); opacity: 0; } }
 
 /* Baloncuk: tıklanamaz, sayfanın önüne geçmez */
 .bub { position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; background: #0d0e16; color: #fff;
@@ -224,7 +70,6 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; shape-rendering: 
 /* Hareket azaltma: kıpırdamayan küçük ikon */
 .rm { transform: scale(.75); }
 .rm, .rm *, .rmv, .rmv .bub { animation: none !important; transition: none !important; }
-.rm .hrt, .rm .cf { display: none !important; }
 @media print { .mv { display: none; } }
 `;
 
@@ -254,35 +99,35 @@ export function createTiko(opt = {}) {
   host.setAttribute("data-token-forecast-tiko", "");
   host.setAttribute("aria-hidden", "true"); // süs: gösterdiği her şey hapta ve popup'ta metin olarak var
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `<style>${CSS}</style><div class="mv gone"><div class="tk"><div class="sh"></div><div class="sp">${SVG}</div><span class="zz">z</span><div class="hit"></div></div><div class="bub"></div></div>`;
-  const mv = root.querySelector(".mv"), tk = root.querySelector(".tk"), hit = root.querySelector(".hit"), bub = root.querySelector(".bub");
+  root.innerHTML = `<style>${CSS}</style><div class="mv gone"><div class="tk"><div class="sp"><div class="sh"></div>${BALLS}</div><span class="zz">z</span><div class="hit"></div></div><div class="bub"></div></div>`;
+  const mv = root.querySelector(".mv"), tk = root.querySelector(".tk"), sp = root.querySelector(".sp"), sh = root.querySelector(".sh"), hit = root.querySelector(".hit"), bub = root.querySelector(".bub");
+  const balls = TIKO_BALLS.map((_, i) => root.querySelector(".b" + i));
   const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   let st = initial(Date.now()), vw = view(st), vkey = "";
   let texts = { ...(opt.texts || {}) }, status = "";
   let parkPos = opt.park && Number.isFinite(opt.park.rx) && Number.isFinite(opt.park.ry) ? { rx: opt.park.rx, ry: opt.park.ry } : null;
   let hintSeen = opt.hintSeen !== false;
-  let dead = false, gone = true, placed = false, upFlag = false, lookKey = "0,0";
-  let pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 }, tgt = null, homeTgt = null, lastX = null;
-  let raf = 0, lastT = 0, running = false, needMeasure = false, needMenus = true, menuHit = false, busyHit = false, ghost = false, snapNext = false, popNext = false;
+  let dead = false, gone = true, placed = false;
+  let homeTgt = null, lastX = null, wander = 0, strollAt = 0, sleptAt = 0;
+  let raf = 0, needMeasure = false, needMenus = true, menuHit = false, busyHit = false, ghost = false, stick = false, dropNext = false;
   let timer = 0, menuT = 0, sayT = 0, sayKind = "", replyEl = null, drag = null, suppressClick = false, lastNote = 0;
-  let ptrKey = "", petX = null, petDir = 0, petSw = [], petCool = 0, typeTimes = [], fastT = 0, lineIdx = 0;
+  let lookAt = [0, 0], lookT = 0, nearT = 0, perkAt = 0, petX = null, petDir = 0, petSw = [], petCool = 0, lineIdx = 0;
+  // Beden ve hareket: rec süren kayıt, todo sıradaki karede bedene uygulanacaklar, restAt yer değiştirmenin bittiği an
+  const body = createBody();
+  let rec = null, anims = [], todo = [], restAt = 0, renewT = 0, moveT = 0, cut = false;
   const getLines = opt.getLines;
-  const stats = { frames: 0, ms: 0 };
+  const stats = { plans: 0, ms: 0, frames: 0 };
 
   // Beklenmedik her hata: sessizce kaldır (claude.ai'yi asla bozma)
   const guard = (fn) => (...a) => { if (dead) return; try { fn(...a); } catch (_) { destroy(); } };
+  const clock = () => (document.timeline?.currentTime ?? performance.now()) / 1000;
+  const at = () => { const [x, y] = body.target; return { x, y }; }; // durduğu ya da vardığı yer (px)
 
   function setGone(g) {
     if (g === gone) return;
     gone = g; mv.classList.toggle("gone", g); host.dataset.hidden = g ? "1" : "0";
   }
-  function setLook(lx, ly) {
-    const k = `${lx},${ly}`;
-    if (k === lookKey) return;
-    lookKey = k; tk.style.setProperty("--lx", lx); tk.style.setProperty("--ly", ly);
-  }
-  function write() { mv.style.transform = `translate3d(${Math.round(pos.x * 10) / 10}px,${Math.round(pos.y * 10) / 10}px,0)`; }
 
   function arm() {
     clearTimeout(timer); timer = 0;
@@ -295,20 +140,23 @@ export function createTiko(opt = {}) {
     const v = view(st);
     const key = `${v.visible}|${v.mode}|${v.pose}|${v.face}|${v.place}|${st.reduced}`;
     if (key !== vkey) {
-      if (vw.pose === "fly" && v.pose !== "fly") { snapNext = true; popNext = true; } // uçup gitti: yeni yerinde belirir
+      if (vw.pose === "fly" && v.pose !== "fly") dropNext = true; // uçup gitti: yeni yerine yukarıdan iner
+      if (v.mode !== "idle") { wander = 0; strollAt = 0; }
+      if (v.mode === "sleep" && vw.mode !== "sleep") sleptAt = Date.now();
       vkey = key; vw = v;
-      tk.className = `tk m-${v.mode} p-${v.pose} f-${v.face}${st.reduced ? " rm" : ""}${upFlag ? " up" : ""}`;
+      tk.className = `tk m-${v.mode} p-${v.pose} f-${v.face}${st.reduced ? " rm" : ""}`;
       mv.classList.toggle("rmv", st.reduced);
       host.dataset.state = v.mode; host.dataset.pose = v.pose; host.dataset.face = v.face; host.dataset.place = v.place;
-      if (!v.visible) { setGone(true); placed = false; mv.classList.remove("say"); }
+      if (!v.visible) { setGone(true); placed = false; mv.classList.remove("say"); freeze(); }
+      else act(() => body.set(v.place === "drag" ? "drag" : v.pose === "stand" && v.face === "strain" ? "strain" : v.pose, v.face === "worry"));
       needMeasure = true; needMenus = true;
     }
     arm();
     if (v.visible && needMeasure) kick();
   }
   function push(...evs) {
-    const at = Date.now();
-    for (const ev of evs) st = reduce(st, { ...ev, at });
+    const t = Date.now();
+    for (const ev of evs) st = reduce(st, { ...ev, at: t });
     apply();
   }
 
@@ -316,8 +164,8 @@ export function createTiko(opt = {}) {
     if (!text) return;
     sayKind = kind;
     bub.textContent = text;
-    mv.classList.toggle("bl", pos.x < 110);
-    mv.classList.toggle("br", pos.x > window.innerWidth - 140);
+    mv.classList.toggle("bl", at().x < 110);
+    mv.classList.toggle("br", at().x > window.innerWidth - 140);
     mv.classList.add("say");
     clearTimeout(sayT); sayT = setTimeout(() => mv.classList.remove("say"), ms);
   }
@@ -337,7 +185,7 @@ export function createTiko(opt = {}) {
     const obs = [...(getObstacles?.() || [])];
     if (aTop < cr.top - 4) obs.push({ left: cr.left, right: cr.right, top: aTop, bottom: cr.top }); // claude.ai'nin kutu üstündeki uyarısı
     const vwid = window.innerWidth, vh = window.innerHeight;
-    let place = vw.place, x = 0, top = 0, up = false;
+    let place = vw.place, x = 0, top = 0;
 
     if (place === "park" && parkPos) {
       x = parkPos.rx * (vwid - W); top = parkPos.ry * (vh - H);
@@ -349,20 +197,25 @@ export function createTiko(opt = {}) {
         if (rr && rr.width > 0 && rr.top - H >= TOP_SAFE && rr.top <= aTop - 6) {
           const ar = getAvoid?.() || null;
           for (const cx of [rr.left + 4, rr.right - W - 4]) {
-            const box = { left: cx, right: cx + W, top: rr.top - H, bottom: rr.top }; // ayakları kenarda: cevabın yazısına taşmaz
+            const box = { left: cx, right: cx + W, top: rr.top - H, bottom: rr.top }; // altı kenarda: cevabın yazısına taşmaz
             if ((ar && hits(box, ar, 2)) || obs.some((o) => hits(box, o, 2))) continue;
             x = cx; top = box.top; ok = true; break;
           }
         }
-        if (!ok) { place = "home"; up = true; } // üst kenar ekranda değil: mesaj kutusunun üstünde oturur, yukarı bakar
+        if (!ok) place = "home"; // üst kenar ekranda değil: mesaj kutusunun üstünde bekler
       }
       if (place !== "perch") {
         const c = place === "caret" ? caretPoint(input) : null;
         if (c) lastX = c.left;
-        const cx = st.reduced ? cr.left + 22 + W / 2 : lastX ?? cr.left + 22 + W / 2; // hareket azaltma: hep aynı yer
+        const cx = st.reduced ? cr.left + 22 + W / 2 : (lastX ?? cr.left + 22 + W / 2) + (place === "home" ? wander : 0); // hareket azaltma: hep aynı yer
         x = clamp(cx - W / 2, cr.left + EDGE, Math.max(cr.left + EDGE, cr.right - W - EDGE)); // yuvarlak köşelerden taşmasın
         // İmlecin biraz üstü; yazının üstüne inmez. Kutunun içinde yazıdan önce başka bir şey varsa (ekler) kutunun üstüne çıkar.
         let b = ir.top - cr.top > 30 ? aTop - 3 : Math.min(ir.top - 1, c ? c.top - 5 : Infinity);
+        // Açık kart ya da açık öneri gibi yüksek bir engelin üstüne çıkmak ekranın tepesinden taşmak demektir: yanına geçer
+        for (const o of obs) if (o.bottom - o.top > 120 && hits({ left: x, right: x + W, top: b - H, bottom: b }, o, 2)) {
+          const l = o.left - W - 8, r = o.right + 8;
+          if (l >= cr.left + EDGE) x = l; else if (r <= cr.right - W - EDGE) x = r;
+        }
         for (let pass = 0; pass < 3; pass++) for (const o of obs) if (hits({ left: x, right: x + W, top: b - H, bottom: b }, o, 2)) b = o.top - 3; // hapın/bildirimin üstüne çık
         top = b - H;
         homeTgt = { x, y: top };
@@ -387,57 +240,103 @@ export function createTiko(opt = {}) {
       }
     }
     // ---- buradan sonrası yazma ----
-    if (up !== upFlag) { upFlag = up; tk.classList.toggle("up", up); }
     setGone(top < 4 || menuHit);
     if (busyHit !== ghost) { ghost = busyHit; mv.classList.toggle("ghost", ghost); host.dataset.ghost = ghost ? "1" : "0"; }
-    tgt = { x, y: top };
-    const dist = Math.hypot(tgt.x - pos.x, tgt.y - pos.y);
-    if (!placed || snapNext || st.reduced || dist > FAR) {
-      const pop = placed && (popNext || dist > FAR) && !st.reduced;
-      pos = { ...tgt }; vel = { x: 0, y: 0 }; placed = true; write();
-      if (pop) tk.animate([{ transform: "scale(.5)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 170, easing: "ease-out" });
-    }
-    snapNext = false; popNext = false;
-    if (place === "caret") setLook(tgt.x - pos.x > 5 ? 1 : tgt.x - pos.x < -5 ? -1 : 0, 1); // yazılan yere bakar
-    else setLook(0, 0);
+    const p = at(), d = Math.hypot(x - p.x, top - p.y);
+    // Nasıl gider: ilk kez ya da gönderimden sonra yukarıdan iner · sayfa kayınca kenara yapışık kalır · uzağa zıplar · yazıyı kayarak izler
+    const how = st.reduced ? "snap" : !placed || dropNext || d > FAR ? "drop" : stick && (d < 90 || place === "park") ? "stick" : d > 30 ? "jump" : "walk";
+    placed = true; stick = false; dropNext = false;
+    if (d > 0.2 || how === "drop") { host.dataset.go = how; todo.push(() => { body.go(x, top, how); if (how !== "walk" && how !== "jump") cut = true; }); }
     if (!hintSeen && !gone && texts.hint) { hintSeen = true; say(texts.hint, 9000, "hint"); onHintShown?.(); }
   }
 
-  // ---- Yay ----
-  function step(t) {
-    if (!tgt || !placed || !vw.visible) return false;
-    const dx = tgt.x - pos.x, dy = tgt.y - pos.y;
-    if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3 && Math.abs(vel.x) < 6 && Math.abs(vel.y) < 6) {
-      if (dx || dy) { pos = { ...tgt }; write(); }
-      vel = { x: 0, y: 0 };
-      return false;
-    }
-    const dt = Math.min(0.034, lastT ? (t - lastT) / 1000 : 0.016);
-    lastT = t;
-    vel.x += (SPRING_K * dx - SPRING_C * vel.x) * dt; vel.y += (SPRING_K * dy - SPRING_C * vel.y) * dt;
-    pos.x += vel.x * dt; pos.y += vel.y * dt;
-    write();
-    return true;
+  // ---- Hareket: önündeki birkaç saniyeyi hesapla, birleştiriciye ver ----
+  function act(fn) { todo.push(fn); kick(); }
+  function stop() {
+    clearTimeout(renewT); clearTimeout(moveT);
+    for (const a of anims) a.cancel();
+    anims = []; rec = null; restAt = 0; host.dataset.move = "0";
   }
-  function frame(t) {
+  // Animasyonları bitir; toplar o an neredeyse orada kalsın
+  function freeze() { if (!rec) return; body.seek(rec, clock()); stop(); draw(body.s); }
+  // Bir satırı olduğu gibi çiz
+  function draw(r) {
+    const F = FIELD;
+    balls.forEach((el, i) => { el.style.translate = spot(r[i * 4] * U, r[i * 4 + 1] * U); });
+    mv.style.translate = spot(r[F.X], r[F.Y]); sp.style.opacity = String(r[F.A]);
+    const q = shade(r, 0); sh.style.scale = `${q[0]} 1`; sh.style.opacity = String(q[1]);
+  }
+  // Yerdeki gölge: beden yükseldikçe küçülür ve solar
+  function shade(D, o) {
+    let low = -1e9, l = 1e9, r = -1e9;
+    for (let i = 0; i < balls.length; i++) { const x = D[o + i * 4], y = D[o + i * 4 + 1]; if (y > low) low = y; if (x < l) l = x; if (x > r) r = x; }
+    const gap = clamp((15.25 - low) / 13, 0, 1), w = clamp((r - l) / 10.5, 0.7, 1.7);
+    return [Math.round(w * (1 - 0.55 * gap) * 100) / 100, Math.round((1 - 0.85 * gap) * 100) / 100];
+  }
+
+  function perform() {
+    const now = clock(), idle = vw.pose === "stand" && vw.mode === "idle", asleep = vw.mode === "sleep";
+    clearTimeout(renewT); clearTimeout(moveT);
+    if (gone) { stop(); return; }                                                  // görünmüyor: hesap da yok, dönünce yeniden kurulur
+    if (st.reduced) { stop(); body.settle(true); draw(body.s); return; }           // hareket azaltma: tek kare, durağan
+    // Boşta uzun, yazarken kısa: her tuşta yeniden hesaplanacak
+    const quiet = (Date.now() - st.lastAct) / 1000, sec = idle ? 7 : asleep ? 9.6 : vw.mode === "typing" ? 2 : 4;
+    if (idle && vw.face !== "strain") body.fill(sec, clamp((quiet - 12) / 30, 0, 1));
+    const R = body.record(sec, HZ, rec, LEAD), n = R.n, D = R.rows, L = FIELD.REC, dur = ((n - 1) / HZ) * 1000, old = anims;
+    if (cut) { cut = false; for (let k = 0; k < LEAD; k++) D.copyWithin(k * L, LEAD * L, LEAD * L + L); } // sayfa kaydı ya da yeni yerinde belirdi: devralma payı yok, hemen orada
+    rec = R; anims = [];
+    // Sütunları az kareyle anlat; hiç oynamıyorsa animasyon kurma
+    const run = (el, prop, get, txt, eps) => {
+      const K = thin(n, get, eps), end = txt(get(n - 1));
+      el.style[prop] = end;
+      if (K.length === 2 && txt(get(0)) === end) return;
+      const a = el.animate({ [prop]: K.map((k) => txt(get(k))), offset: K.map((k) => k / (n - 1)) }, { duration: dur });
+      a.startTime = R.t0 * 1000; anims.push(a);
+    };
+    const eps = vw.face === "strain" ? 0.16 : EPS;
+    balls.forEach((el, i) => run(el, "translate", (k) => [D[k * L + i * 4] * U, D[k * L + i * 4 + 1] * U], (q) => spot(q[0], q[1]), eps));
+    if (vw.place !== "drag") run(mv, "translate", (k) => [D[k * L + FIELD.X], D[k * L + FIELD.Y]], (q) => spot(q[0], q[1]), 0.08);
+    run(sp, "opacity", (k) => [D[k * L + FIELD.A], 0], (q) => String(Math.round(q[0] * 100) / 100), 0.01);
+    const S = Array.from({ length: n }, (_, k) => shade(D, k * L));
+    run(sh, "scale", (k) => [S[k][0], 0], (q) => `${q[0]} 1`, 0.02);
+    run(sh, "opacity", (k) => [S[k][1], 0], (q) => String(q[0]), 0.02);
+    for (const a of old) a.cancel();
+    // Yer değiştirme ne zaman biter (testler ve sıradaki karar için; kare başına yazılmaz)
+    const [tx, ty] = body.target; let last = 0;
+    for (let k = n - 1; k > 0; k--) if (Math.abs(D[k * L + FIELD.X] - tx) > 0.4 || Math.abs(D[k * L + FIELD.Y] - ty) > 0.4) { last = k; break; }
+    for (let k = LEAD; k < n && D[k * L + FIELD.H] > 0; k++) last = Math.max(last, k);
+    restAt = R.t0 + last / HZ;
+    host.dataset.move = last > LEAD ? "1" : "0";
+    if (last > LEAD) moveT = setTimeout(() => { host.dataset.move = "0"; }, (restAt - now) * 1000 + 20);
+    // Kayıt bitmeden yenisini hazırla (uykunun derininde bırak: son yerinde kalır)
+    if (!(asleep && Date.now() - sleptAt > DEEP_MS)) renewT = setTimeout(guard(renew), Math.max(200, dur - 700));
+  }
+  function renew() {
+    if (vw.pose === "stand" && vw.mode === "idle" && vw.place === "home") {
+      // Ara ara mesaj kutusunun üstünde birkaç adım gezinir (kullanıcı bir süredir bir şey yapmıyorken)
+      const t = Date.now();
+      if (!strollAt) strollAt = t + 14000 + Math.random() * 16000;
+      else if (t > strollAt) { strollAt = 0; wander = Math.round((Math.random() - 0.5) * 150); needMeasure = true; needMenus = true; }
+    }
+    act(() => {});
+  }
+
+  // Bir olaydan sonra tek kare: oku, bedene uygula, hesapla
+  function frame() {
     raf = 0;
     if (dead || document.hidden) return;
-    const t0 = performance.now();
+    const t0 = performance.now(), t = clock() + LEAD / HZ;
+    if (rec) body.seek(rec, t); else body.setTime(t);
     if (needMeasure) { needMeasure = false; measure(); }
-    const moving = step(t);
+    const jobs = todo; todo = [];
+    if (!vw.visible) return;
+    for (const f of jobs) f();
+    if (jobs.length || !rec) { perform(); stats.plans++; }
     stats.frames++; stats.ms += performance.now() - t0;
-    if (moving) {
-      if (!running) { running = true; host.dataset.raf = "1"; }
-      raf = requestAnimationFrame(loop);
-    } else {
-      lastT = 0;
-      if (vw.place === "caret") setLook(0, 1);
-      // Tanı ve test için: hareket bitince bir kez yazılır (kare başına değil)
-      running = false; host.dataset.raf = "0"; host.dataset.frames = String(stats.frames); host.dataset.us = String(Math.round((1000 * stats.ms) / Math.max(1, stats.frames)));
-    }
+    host.dataset.frames = String(stats.frames); host.dataset.plans = String(stats.plans); host.dataset.us = String(Math.round((1000 * stats.ms) / stats.frames));
   }
-  const loop = guard(frame);
-  function kick() { if (!raf && !dead && !document.hidden) raf = requestAnimationFrame(loop); }
+  const once = guard(frame);
+  function kick() { if (!raf && !dead && !document.hidden) raf = requestAnimationFrame(once); }
   const remeasure = () => { if (vw.visible) { needMeasure = true; kick(); } };
 
   // ---- Sayfa olayları (hepsi pasif; yalnızca işaret koyar, işi kare yapar) ----
@@ -446,79 +345,81 @@ export function createTiko(opt = {}) {
     if (!input || !input.contains(e.target)) return;
     if (sayKind === "status") mv.classList.remove("say"); // yazı değişti: söylediği tahmin eskidi
     push({ type: "type" });
-    // Hızlı yazı: 1,5 sn'de 9+ giriş → kısa süre heyecanlı (anten hızlı yanıp söner)
-    const at = Date.now();
-    typeTimes = [...typeTimes.filter((t) => at - t < 1500), at];
-    if (typeTimes.length >= 9 && !st.reduced) { mv.classList.add("fast"); clearTimeout(fastT); fastT = setTimeout(() => mv.classList.remove("fast"), 900); }
+    if (vw.visible && !st.reduced) act(() => body.key()); // her tuşta bir top zıplar (hangi tuş olduğuna bakılmaz)
     needMeasure = true; kick(); menusSoon();
   });
-  // İmleç yakındaysa ona bakar. Ölçüm yok: Tiko'nun kendi konumu (pos) ve olayın koordinatı yeter.
+  // İmleç yakındaysa ona doğru uzanır. Ölçüm yok: Tiko'nun kendi yeri ve olayın koordinatı yeter.
   const onPtr = guard((e) => {
     note();
-    if (!vw.visible || st.reduced || drag || gone) { if (ptrKey) { ptrKey = ""; mv.classList.remove("ptr"); } return; }
-    const dx = e.clientX - (pos.x + W / 2), dy = e.clientY - (pos.y + 12);
-    let k = "";
-    if (Math.hypot(dx, dy) < 180 && ["stand", "hover", "sit", "stop"].includes(vw.pose)) {
-      k = `${Math.abs(dx) > 10 ? Math.sign(dx) : 0},${dy < -14 ? -1 : dy > 14 ? 1 : 0}`;
+    let x = 0, y = 0;
+    if (vw.visible && !st.reduced && !drag && !gone) {
+      const p = at(), dx = e.clientX - (p.x + W / 2), dy = e.clientY - (p.y + 18), d = Math.hypot(dx, dy) || 1, f = clamp((210 - d) / 150, 0, 1);
+      x = (dx / Math.max(d, 26)) * f; y = (dy / Math.max(d, 26)) * f;
     }
-    if (k === ptrKey) return;
-    ptrKey = k;
-    if (!k) { mv.classList.remove("ptr"); return; }
-    const [mx, my] = k.split(",");
-    tk.style.setProperty("--mx", mx); tk.style.setProperty("--my", my);
-    mv.classList.add("ptr");
+    const far = Math.hypot(x - lookAt[0], y - lookAt[1]), t = performance.now(), was = Math.hypot(...lookAt);
+    if (far < 0.1 && (x || y || !was)) return;
+    if (far < 0.5 && t - lookT < 70 && (x || y)) return; // saniyede en çok 14 kez: yayı zaten yumuşatır
+    lookAt = [x, y]; host.dataset.look = `${x.toFixed(1)},${y.toFixed(1)}`;
+    // Birden yaklaşınca dikkat kesilir
+    if (!was) nearT = t;
+    const perk = Math.hypot(x, y) > 0.7 && t - nearT < 300 && t > perkAt && ["stand", "sit"].includes(vw.pose);
+    if (perk) perkAt = t + 6000;
+    lookT = t;
+    act(() => { body.look(x, y); if (perk) body.act("perk"); });
   });
   // Sevilme: imleç Tiko'nun üstünde (düğme basılı değilken) 1,2 sn içinde 3 kez yön değiştirirse
   function petMove(e) {
     if (e.pointerType !== "mouse" || e.buttons) return;
-    const at = Date.now();
-    if (at < petCool) return;
+    const t = Date.now();
+    if (t < petCool) return;
     if (petX === null) { petX = e.clientX; return; }
     const dx = e.clientX - petX;
     if (Math.abs(dx) < 3) return;
     const dir = Math.sign(dx);
     petX = e.clientX;
     if (petDir && dir !== petDir) {
-      petSw = [...petSw.filter((t) => at - t < 1200), at];
-      if (petSw.length >= 3) { petSw = []; petCool = at + 2500; push({ type: "pet" }); }
+      petSw = [...petSw.filter((q) => t - q < 1200), t];
+      if (petSw.length >= 3) { petSw = []; petCool = t + 2500; push({ type: "pet" }); }
     }
     petDir = dir;
   }
   const onSelection = guard(() => { if (st.mode === "typing") remeasure(); });
-  const onScroll = guard(() => { if (!vw.visible) return; if (vw.place === "perch" || vw.place === "park") snapNext = true; remeasure(); menusSoon(); });
-  const onResize = guard(() => { snapNext = true; remeasure(); });
+  const onScroll = guard(() => { if (!vw.visible) return; if (vw.place === "perch" || vw.place === "park") stick = true; remeasure(); menusSoon(); });
+  const onResize = guard(() => { stick = true; remeasure(); });
   function menusSoon() {
     if (menuT || !vw.visible) return;
     menuT = setTimeout(guard(() => { menuT = 0; needMenus = true; remeasure(); }), 140);
   }
   // Kullanıcı hareketi: uykuyu erteler / uyandırır. Durum en çok 5 saniyede bir güncellenir.
   const note = guard(() => {
-    const at = Date.now();
-    if (st.mode !== "sleep" && at - lastNote < 5000) return;
-    lastNote = at;
+    const t = Date.now();
+    if (st.mode !== "sleep" && t - lastNote < 5000) return;
+    lastNote = t;
     if (vw.visible) push({ type: "activity" });
   });
   const onDown = guard(() => { note(); menusSoon(); });
   const onVis = guard(() => {
     if (document.hidden) {
-      // Sekme gizli: kare, zamanlayıcı ve animasyon yok
-      cancelAnimationFrame(raf); raf = 0; running = false; lastT = 0; host.dataset.raf = "0";
+      // Sekme gizli: hesap, zamanlayıcı ve animasyon yok
+      cancelAnimationFrame(raf); raf = 0; freeze();
       clearTimeout(timer); timer = 0; clearTimeout(menuT); menuT = 0; clearTimeout(sayT);
       mv.classList.remove("say"); mv.classList.add("pz");
     } else {
       mv.classList.remove("pz");
       needMenus = true; needMeasure = true;
       push({ type: "tick" });
+      kick();
     }
   });
-  const onMq = guard(() => { snapNext = true; push({ type: "reduced", on: !!mq.matches }); });
+  const onMq = guard(() => { push({ type: "reduced", on: !!mq.matches }); act(() => {}); });
 
   // ---- Tiko'nun gövdesi: tıkla (tepki), sürükle (park et), çift tıkla (eve dön) ----
   hit.addEventListener("mousedown", (e) => e.preventDefault()); // mesaj kutusundaki odak ve imleç yerinde kalsın
   hit.addEventListener("pointerdown", guard((e) => {
     if (e.button !== 0) return;
     e.stopPropagation();
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: pos.x, py: pos.y, moving: false };
+    const r = mv.getBoundingClientRect(); // o an ekranda nerede (yolda da tutulabilir)
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: r.left, py: r.top, moving: false, lx: r.left, ly: r.top, lt: performance.now(), vx: 0, vy: 0 };
     // İşaretçi hemen yakalanır: hızlı çekişte fare gövdenin dışına çıksa da sürükleme başlar ve bırakma kaçmaz
     try { hit.setPointerCapture(e.pointerId); } catch (_) {}
   }));
@@ -533,23 +434,26 @@ export function createTiko(opt = {}) {
       mv.classList.add("dragging"); mv.classList.remove("say");
       push({ type: "drag", phase: "start" });
     }
-    pos = { x: clamp(drag.px + dx, 4, window.innerWidth - W - 4), y: clamp(drag.py + dy, 4, window.innerHeight - H - 4) };
-    tgt = { ...pos }; vel = { x: 0, y: 0 };
-    write();
+    const x = clamp(drag.px + dx, 4, window.innerWidth - W - 4), y = clamp(drag.py + dy, 4, window.innerHeight - H - 4), t = performance.now(), dt = Math.max(8, t - drag.lt) / 1000;
+    drag.vx += ((x - drag.lx) / dt - drag.vx) * 0.4; drag.vy += ((y - drag.ly) / dt - drag.vy) * 0.4; drag.lx = x; drag.ly = y; drag.lt = t;
+    const { vx, vy } = drag;
+    // Yeri elle verilir (fareden hiç kopmaz); toplar arkadan salınarak gelir
+    act(() => { body.carry(x, y, vx, vy); mv.style.translate = spot(x, y); });
   }));
   const endDrag = guard((e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const moved = drag.moving;
+    const { moving, lx, ly, vx, vy } = drag;
     drag = null;
     try { hit.releasePointerCapture(e.pointerId); } catch (_) {}
     mv.classList.remove("dragging");
-    if (!moved) return;
+    if (!moving) return;
     suppressClick = true; setTimeout(() => { suppressClick = false; }, 300);
     // Mesaj kutusundaki yerine yakın bırakılırsa park sayılmaz, evine döner
-    const near = !!homeTgt && Math.hypot(pos.x - homeTgt.x, pos.y - homeTgt.y) < 36;
-    parkPos = near ? null : { rx: pos.x / Math.max(1, window.innerWidth - W), ry: pos.y / Math.max(1, window.innerHeight - H) };
+    const near = !!homeTgt && Math.hypot(lx - homeTgt.x, ly - homeTgt.y) < 36;
+    parkPos = near ? null : { rx: lx / Math.max(1, window.innerWidth - W), ry: ly / Math.max(1, window.innerHeight - H) };
     onPark?.(parkPos);
     push({ type: "drag", phase: "end", park: !near });
+    act(() => { body.carry(lx, ly, vx * 0.3, vy * 0.3); body.act("hop"); }); // savrulup sekerek yerleşir
   });
   hit.addEventListener("pointerleave", () => { petX = null; petDir = 0; });
   hit.addEventListener("pointerup", endDrag);
@@ -558,7 +462,9 @@ export function createTiko(opt = {}) {
   hit.addEventListener("click", guard((e) => {
     e.stopPropagation();
     if (suppressClick) { suppressClick = false; return; }
+    const again = vw.pose === "wave";
     push({ type: "click" });
+    if (again && vw.pose === "wave") act(() => body.set("wave", false, true)); // üst üste tıklanınca her tıka karşılık verir
     // Tıklamalar sırayla: tahmin → kalan limitle ne yapılabilir → haftalık durum (content.js hazırlar)
     let lines = [];
     try { lines = (getLines?.() || []).filter(Boolean); } catch (_) { lines = []; }
@@ -589,7 +495,8 @@ export function createTiko(opt = {}) {
   function destroy() {
     if (dead) return;
     dead = true;
-    cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(menuT); clearTimeout(sayT); clearTimeout(fastT);
+    cancelAnimationFrame(raf);
+    for (const q of [timer, menuT, sayT, renewT, moveT]) clearTimeout(q);
     for (const f of off) { try { f(); } catch (_) {} }
     try { host.remove(); } catch (_) {}
   }
@@ -597,6 +504,7 @@ export function createTiko(opt = {}) {
   function setTexts(tx) { texts = { ...texts, ...(tx || {}) }; if (texts.title && hit.title !== texts.title) hit.title = texts.title; }
 
   (document.documentElement || document.body).append(host);
+  host.dataset.move = "0";
   setTexts(texts);
   if (document.hidden) mv.classList.add("pz");
   guard(() => push({ type: "reduced", on: !!mq?.matches }, { type: "park", on: !!parkPos }, { type: "enable", on: true }))();
@@ -610,18 +518,18 @@ export function createTiko(opt = {}) {
       push({ type: "composer", on: !!sig.composer }, { type: "signals", heavy: sig.heavy, light: sig.light, nofit: sig.nofit, weeklyPct: sig.weeklyPct });
     }),
     send: guard(() => { lastX = null; push({ type: "send" }); }),
-    // 5 saatlik limit yenilendi: zıplar, konfeti, baloncuk
+    // 5 saatlik limit yenilendi: havai fişek olur, baloncuk
     celebrate: guard((text) => { push({ type: "party" }); if (text && vw.visible) say(text, 3200, "event"); }),
     // Cevap yazılıyor mu ve hangi öğe (yalnızca kutusu okunur)
     stream: guard((streaming, el) => {
       replyEl = el || replyEl;
       if (!!streaming !== st.streamOn) push({ type: "stream", on: !!streaming });
-      else if (streaming && vw.place === "perch") { if (!running) snapNext = true; remeasure(); } // cevap uzadıkça kenar kayar
+      else if (streaming && vw.place === "perch") { if (clock() > restAt) stick = true; remeasure(); } // cevap uzadıkça kenar kayar
     }),
     setTexts: guard(setTexts),
     setPark: guard((p) => {
       parkPos = p && Number.isFinite(p.rx) && Number.isFinite(p.ry) ? { rx: p.rx, ry: p.ry } : null;
-      snapNext = true; needMeasure = true;
+      needMeasure = true;
       push({ type: "park", on: !!parkPos });
     }),
     setHintSeen: (v) => { hintSeen = !!v; },

@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "under $1"
   },
+  "upTo": {
+    "message": "at most $1"
+  },
   "warnNoFit": {
     "message": "This will likely not fit in your $1 ($2 left)."
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "Roughly one of these, in a new chat with $1 (cautious estimate)."
   },
+  "capMine": {
+    "message": "more messages like your recent ones"
+  },
+  "capMineSub": {
+    "message": "Over the last $1 days you used about $2 per message ($3; includes use on other devices)."
+  },
+  "capPlenty": {
+    "message": "Short questions, explanations and emails in a new chat with $1 barely touch your limit: more than 100 of each would fit."
+  },
   "cap_short_qa": {
     "message": "short questions"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "$1 measurements so far; a few more and estimates sharpen."
+  },
+  "calSmall": {
+    "message": "$1 measurements. Most of your messages use less than 1% of the limit, so how often the range holds can't be told yet."
   },
   "calSome": {
     "message": "$1 measurements · $2% of actual values fell inside the forecast range."
@@ -1486,13 +1501,19 @@
     "message": "Not now"
   },
   "welDone": {
-    "message": "All set. Go back to your claude.ai tab and start typing."
+    "message": "All set. If claude.ai is already open, reload that tab once, then start typing."
+  },
+  "welOpen": {
+    "message": "Open claude.ai"
   },
   "welLaterNote": {
     "message": "The extension stays off until you agree. You can do this later from the extension window."
   },
   "consentChip": {
     "message": "Token Forecast is off · Turn on"
+  },
+  "updatedChip": {
+    "message": "Token Forecast was updated · Reload page"
   },
   "consentPopup": {
     "message": "Token Forecast needs your permission before it reads anything on claude.ai."
@@ -1606,13 +1627,16 @@
     "message": "Sources. Energy per token: Epoch AI, 2025 (GPT-4o, 500 output tokens ≈ 0.3 Wh); Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 output tokens 0.95 Wh). Water per kWh, cooling + power generation: Li et al., 2023, arXiv:2304.03271 (US average 0.55 + 3.14 L/kWh); Google, 2025, arXiv:2508.15734 (on-site 1.15 L/kWh); Jegham et al. (AWS 0.18 + 5.11 L/kWh). Comparisons: metric drop 0.05 mL; teaspoon 5 mL (US 21 CFR 101.9); full bathtub 136 L (USGS); phone charge 19 Wh (US EPA); 9 W LED ≈ 800 lumens (US FTC); heating 1 L of water from 20 °C to 100 °C takes 93 Wh (c = 4.186 kJ/kg·K). Glass, bottle and bucket are nominal sizes."
   },
   "setTiko": {
-    "message": "Show Tiko (the tiny bot by the message box)"
+    "message": "Show Tiko (the living balls by the message box)"
   },
   "tikoHint": {
     "message": "Hi, I'm Tiko! If I get in the way, you can turn me off in the extension popup under Settings."
   },
   "tikoCap": {
     "message": "You can ask ≈ $1 more short questions with what's left"
+  },
+  "tikoMine": {
+    "message": "About $1 more messages like your recent ones fit"
   },
   "tikoReset": {
     "message": "Your 5-hour limit has reset!"

@@ -35,7 +35,9 @@ for (const [name, re] of FORBIDDEN) { const h = hits(js, re); t(`kaynakta yok: $
 const FETCH_SITES = {
   "lib/usage.js": [/fetchFn\(`\$\{BASE\}\/organizations`, \{ credentials: "include" \}\)/, /fetchFn\(`\$\{BASE\}\/organizations\/\$\{orgId\}\/usage`, \{ credentials: "include" \}\)/],
   "lib/conversation.js": [/fetchFn\(url, \{ credentials: "include" \}\)/],
-  "lib/i18n.js": [/await fetch\(url\)\)\.json\(\)/]
+  "lib/i18n.js": [/await fetch\(url\)\)\.json\(\)/],
+  // Eklenti güncellendi mi, kaldırıldı mı? Yalnızca kendi dosyası hâlâ okunabiliyor mu diye bakar (dışarı istek değil)
+  "content/content.js": [/fetch\(BASE \+ "lib\/consent\.js", \{ cache: "no-store" \}\)/]
 };
 const fetchCalls = hits(js, /\bfetch(Fn)?\s*\(/);
 const expected = Object.values(FETCH_SITES).reduce((n, a) => n + a.length, 0);
@@ -43,6 +45,7 @@ t(`ağ çağrısı sayısı beklenen (${expected})`, fetchCalls.length === expec
 for (const [f, res] of Object.entries(FETCH_SITES)) for (const re of res) t(`ağ çağrısı yerinde: ${f} ${String(re).slice(1, 46)}…`, re.test(src[f]));
 t("usage.js yalnızca https://claude.ai/api", /const BASE = "https:\/\/claude\.ai\/api";/.test(src["lib/usage.js"]));
 t("conversation.js adresi https://claude.ai/api/… ile başlar", /const url = `https:\/\/claude\.ai\/api\/organizations\/\$\{orgId\}\/chat_conversations\/\$\{convId\}`/.test(src["lib/conversation.js"]));
+t("content.js yalnızca eklentinin kendi dosyasını okur", /const BASE = chrome\.runtime\.getURL\(""\);/.test(src["content/content.js"]));
 t("i18n.js yalnızca eklentinin kendi dosyasını okur", /const url = chrome\.runtime\.getURL\(`_locales\//.test(src["lib/i18n.js"]));
 // Kanca yalnızca sayfanın kendi isteğini aynen iletir (kendi isteğini üretmez)
 t("hook.js kendi isteğini üretmez (yalnız apply ile iletir)", hits(["inject/hook.js"], /(origFetch|nativeFetch)\s*\(/).length === 0 && /origFetch\.apply\(window, args\)/.test(src["inject/hook.js"]));
@@ -75,9 +78,10 @@ const csp = Object.fromEntries(String(mf.content_security_policy?.extension_page
 t("CSP: eklenti sayfaları ve arka plan yalnızca claude.ai'ye bağlanabilir", eq(csp["connect-src"] || [], ["'self'", "https://claude.ai"]), (csp["connect-src"] || []).join(" "));
 t("CSP: betik yalnızca paketten, uzak görsel/çerçeve/form yok", eq(csp["script-src"] || [], ["'self'"]) && eq(csp["default-src"] || [], ["'self'"]) && eq(csp["img-src"] || [], ["'self'", "data:", "blob:"]) && eq(csp["object-src"] || [], ["'none'"]) && eq(csp["form-action"] || [], ["'none'"]) && eq(csp["style-src"] || [], ["'self'"]));
 
-// 6) Sayfa içi mesajlaşma: hedef her zaman sayfanın kendi kaynağı ("*" yok)
+// 6) Sayfa içi mesajlaşma: hedef her zaman sayfanın kendi kaynağı ("*" yok). port2.postMessage(0): conversation.js'in kendi kanalı
+// (iki ucu da aynı işlevde, yalnızca sıfır gider): uzun sohbet sayılırken sırayı tarayıcıya bırakmak için.
 const pm = hits(js, /postMessage\s*\(/);
-const pmBad = pm.filter((loc) => { const [f, n] = loc.split(":"); return !/location\.origin\)/.test(src[f].split(/\r?\n/)[n - 1]); });
+const pmBad = pm.filter((loc) => { const [f, n] = loc.split(":"); return !/location\.origin\)|c\.port2\.postMessage\(0\)/.test(src[f].split(/\r?\n/)[n - 1]); });
 t(`postMessage hedefi her yerde location.origin (${pm.length} çağrı)`, pm.length > 0 && pmBad.length === 0, pmBad.join(", "));
 // Kanca istem metnini ve ek adlarını sayfaya yaymaz; onay gelene kadar okumaz
 const hook = src["inject/hook.js"];
@@ -87,9 +91,9 @@ t("hook.js: onay gelene kadar uykuda (enabled = false, sarmalayıcının ilk sat
 // 7) HTML basma noktaları: yalnızca bilinen dosyalarda, bilinen sayıda (yenisi eklenirse kaçış denetimini gözden geçir)
 const sinks = hits(js, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
 const sinkCount = sinks.reduce((m, loc) => { const f = loc.split(":")[0]; m[f] = (m[f] || 0) + 1; return m; }, {});
-t("innerHTML yalnızca panel.js (3), content.js (1, sabit metin) ve tiko.js (1, sabit şablon)", JSON.stringify(sinkCount) === JSON.stringify({ "content/content.js": 1, "lib/panel.js": 3, "lib/tiko.js": 1 }), JSON.stringify(sinkCount));
+t("innerHTML yalnızca panel.js (2: sabit kabuk ve fill() şablonu), content.js (1, sabit metin) ve tiko.js (1, sabit şablon)", JSON.stringify(sinkCount) === JSON.stringify({ "content/content.js": 1, "lib/panel.js": 2, "lib/tiko.js": 1 }), JSON.stringify(sinkCount));
 // tiko.js: Shadow DOM kökü yalnızca modülün kendi sabitleriyle (CSS, SVG) doldurulur; sayfadan veri girmez
-t("tiko.js: innerHTML yalnızca CSS ve SVG sabitlerini kullanır", /root\.innerHTML = `<style>\$\{CSS\}<\/style>[^`$]*\$\{SVG\}[^`$]*`;/.test(src["lib/tiko.js"]));
+t("tiko.js: innerHTML yalnızca CSS ve top sabitlerini kullanır", /root\.innerHTML = `<style>\$\{CSS\}<\/style>[^`$]*\$\{BALLS\}[^`$]*`;/.test(src["lib/tiko.js"]) && /const BALLS = TIKO_BALLS\.map\(\(_, i\) => `<i class="b b\$\{i\}" style="--i:\$\{i\}"><\/i>`\)\.reverse\(\)\.join\(""\);/.test(src["lib/tiko.js"]));
 // panel.js: şablon içindeki her ${…} ya esc(…) ile kaçışlanır ya da sayı/sabit üretir
 const panel = src["lib/panel.js"];
 const tplExprs = [...panel.slice(panel.indexOf("function updateBanner")).matchAll(/\$\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g)].map((m) => m[1].trim());
@@ -101,8 +105,10 @@ t(`panel.js: şablonlardaki ${tplExprs.length} ifadenin hepsi kaçışlı ya da 
 // 8) Arka plana yalnızca eklentinin kendi bağlamları mesaj atabilir; dış sekme açılışları bilinen adreslere
 t("background: gönderen kimliği denetleniyor", /if \(sender\.id !== chrome\.runtime\.id\) return false;/.test(src["background.js"]));
 const tabs = hits(js, /chrome\.tabs\.create\s*\(/);
-const tabsBad = tabs.filter((loc) => { const [f, n] = loc.split(":"); return !/getURL\(|\{ url:? ?(CONTRIB_URL)? ?\}|\{ url, index/.test(src[f].split(/\r?\n/)[n - 1]); });
-t(`sekme açma yalnızca eklenti sayfaları ve katkı formu (${tabs.length} çağrı)`, tabsBad.length === 0, tabsBad.join(", "));
+const tabsBad = tabs.filter((loc) => { const [f, n] = loc.split(":"); return !/getURL\(|\{ url:? ?(CONTRIB_URL)? ?\}|\{ url, index|\{ url: "https:\/\/claude\.ai\/new" \}/.test(src[f].split(/\r?\n/)[n - 1]); });
+t(`sekme açma yalnızca eklenti sayfaları, katkı formu ve claude.ai (${tabs.length} çağrı)`, tabsBad.length === 0, tabsBad.join(", "));
+const queries = hits(js, /chrome\.tabs\.query\s*\(/).filter((loc) => { const [f, n] = loc.split(":"); return !/query\(\{ url: "https:\/\/claude\.ai\/\*" \}\)/.test(src[f].split(/\r?\n/)[n - 1]); });
+t("sekme arama yalnızca claude.ai sekmelerine bakar", queries.length === 0, queries.join(", "));
 
 // 9) Gizlilik politikası kodla aynı şeyi söylüyor (mağaza kuralı: politika gerçek davranışı anlatmalı)
 const ROOT = fileURLToPath(new URL("../", import.meta.url));

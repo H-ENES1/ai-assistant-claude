@@ -75,6 +75,19 @@ main { padding: 16px var(--gut) 40px; }
 .top .why span { background: var(--soft); border-radius: 99px; padding: 3px 11px; font-size: 12.5px; }
 .rp-foot { margin-top: 48px; }
 
+/* Hareket: her bölüm ekrana girince bir kez (report.js onView). wait: sırasını bekliyor, play: oynuyor.
+   Haftanın noktaları gün gün belirir, çubuklar dolar, saat haritası soldan sağa açılır. */
+.wday i { transition: scale .2s cubic-bezier(.3, 1.6, .5, 1); } .wday i:hover { scale: 1.18; }
+.wdots.wait i, .heat.wait .c::before { scale: 0; }
+.wdots.play i { animation: rp-pop .42s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--d) * 70ms + var(--i) * 14ms); }
+.heat.play .c::before { animation: rp-pop .4s cubic-bezier(.3, 1.4, .5, 1) backwards; animation-delay: calc(var(--i) * 18ms); }
+.bars.wait .dots { --u: 0 !important; transition: none; }
+.bars.play .dots { transition: --u .55s cubic-bezier(.2, .7, .2, 1) calc(var(--i) * 45ms); }
+.learn.wait .lb { opacity: 0; }
+.learn.play .lb { animation: rp-drop .5s cubic-bezier(.2, .9, .3, 1.1) backwards; animation-delay: calc(var(--i) * 40ms); }
+@keyframes rp-pop { from { scale: 0; } }
+@keyframes rp-drop { from { opacity: 0; translate: 0 -18px; } }
+
 /* Kurtarılan su ve enerji (report-eco.js). Hareket: kap dolar, damlalar düşer; prefers-reduced-motion'da statik. */
 .eco h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .eco-tag, .eco-chip { font: 600 12.5px/1.3 var(--text); letter-spacing: 0; color: var(--fg); background: var(--soft); border-radius: 99px; padding: 4px 12px; }
@@ -109,6 +122,7 @@ main { padding: 16px var(--gut) 40px; }
 @keyframes eco-glow { from { opacity: 0; } }
 @keyframes eco-fall { 0% { opacity: 0; transform: translate(32px, 0); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(32px, var(--fall)); } }
 @media (prefers-reduced-motion: reduce) {
+  .wday i, .wday i:hover { transition: none; scale: 1; }
   .eco-art.anim .lvl, .eco-art.anim .fx, .eco-art.anim .dr, .eco-art.anim .dr0 { animation: none; }
 }
 .eco-total { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; }

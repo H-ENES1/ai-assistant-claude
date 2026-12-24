@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (c) 2026 Hayrettin Enes Karalı
 // Haftalık rapor, harcama hızı ve "beklenenden fazla" açıklaması için birim testleri.
-import { weeklyReport, burnRate, surprise, costReasons, trimSends, nextWeeklyAt, sendsCsv, SENDS_MAX, learningCurve } from "../extension/lib/report.js";
+process.env.TZ = "Europe/Istanbul"; // beklenen saatler Türkiye saatidir; test her makinede aynı sonucu versin
+import { weeklyReport, burnRate, surprise, costReasons, trimSends, nextWeeklyAt, sendsCsv, SENDS_MAX, learningCurve, etaAlert, pushHist, realSpend, similarLeft } from "../extension/lib/report.js";
 import { forecastMessage } from "../extension/lib/forecast.js";
 let fail = 0;
 const t = (name, cond, info = "") => { console.log(`${cond ? "✓" : "✗"} ${name}${info ? " — " + info : ""}`); if (!cond) fail++; };
@@ -100,6 +101,39 @@ t("öğrenme: az ölçümde 'few'", learningCurve(lcs.slice(0, 25)).verdict === 
 t("öğrenme: hata aynıysa 'same'", learningCurve(lcs.map((x) => ({ ...x, d: 15 }))).verdict === "same");
 t("öğrenme: hata artınca 'worse'", learningCurve(lcs.map((x, i) => ({ ...x, d: i < 30 ? 11 : 24 }))).verdict === "worse");
 t("öğrenme raporda", weeklyReport(lcs, NOW).learning?.measured === 60);
+
+// Dolum saati bildirimi
+const R5x = NOW + 3 * 3600e3, hist2 = (a, b, r = R5x) => [{ at: NOW - 40 * 60000, p5: a, r5: r }, { at: NOW, p5: b, r5: r }];
+const five = (pct, r = R5x) => ({ key: "five_hour", pct, resetsAt: r });
+t("dolum: hızlı gidiş → bildirim", etaAlert(hist2(20, 62), five(62), NOW)?.eta - NOW < 40 * 60000);
+t("dolum: yavaş gidiş, yarının altı ve %90 üstü → yok", !etaAlert(hist2(60, 62), five(62), NOW) && !etaAlert(hist2(5, 40), five(40), NOW) && !etaAlert(hist2(40, 92), five(92), NOW));
+t("dolum: zaten yenilenecekse → yok", !etaAlert(hist2(20, 62, NOW + 40 * 60000), five(62, NOW + 40 * 60000), NOW));
+
+// ---------- Okunan kullanım geçmişi (0.17) ----------
+{
+  const T0 = NOW - 3 * D, P = (h, p5, w, p7) => ({ at: T0 + h * H, p5, r5: T0 + (w + 1) * 5 * H, p7 });
+  const hist = [P(0, 4, 0, 40), P(1, 10, 0, 41), P(1.1, 9, 0, 41), P(1.2, 12, 0, 41), P(6, 5, 1, 42), P(8, 30, 1, 45), P(12, 0, 2, 45), P(13, 8, 2, 46)];
+  const rs = realSpend(hist, 0, NOW);
+  t("gerçek harcama: artışların toplamı, yeni pencere sıfırdan, geç kalan eski okuma iki kez sayılmaz", rs.p5 === 8 + 30 + 8 && rs.p7 === 6, JSON.stringify(rs));
+  t("haftalık pencere yenilenince sıfırdan sayılır", realSpend([...hist, P(14, 9, 2, 1), P(15, 9, 2, 3)], 0, NOW).p7 === 9);
+  t("tek okumadan harcama çıkmaz", realSpend(hist.slice(0, 1)) === null && realSpend(null) === null);
+  let long = []; for (let i = 0; i < 2400; i++) long = pushHist(long, { at: T0 + i * 4 * 60000, p5: Math.floor(i / 200), r5: 1, p7: 5 });
+  t("geçmiş seyreltilir: 2.400 okuma az yer tutar, toplam değişmez", long.length < 100 && realSpend(long, 0, NOW + 9 * D).p5 === 11, `${long.length} nokta, ${JSON.stringify(long).length} bayt`);
+  t("8 günden eski noktalar atılır", pushHist([{ at: NOW - 9 * D, p5: 1, r5: 1, p7: 1 }], { at: NOW, p5: 2, r5: 1, p7: 1 }).length === 1);
+  const sends = Array.from({ length: 20 }, (_, i) => mk({ at: T0 + 0.5 * H + i * 0.6 * H, pred: 30 }));
+  const us = { fiveHour: { pct: 31 }, sevenDay: { pct: 90 } }, sl = similarLeft(hist, sends, us, "claude_free", NOW);
+  t("'son mesajların gibi': harcama ÷ mesaj sayısı, önce dolan limit belirler", sl && sl.window === "session" && Math.abs(sl.per - 46 / 20) < 1e-9 && sl.left === 30, JSON.stringify(sl));
+  t("haftalık daha önce dolacaksa o belirler", similarLeft(hist, sends, { fiveHour: { pct: 0 }, sevenDay: { pct: 97 } }, "claude_free", NOW).window === "weekly");
+  t("az mesajla sayı uydurulmaz", similarLeft(hist, sends.slice(0, 4), us, "claude_free", NOW) === null && similarLeft([], sends, us, "claude_free", NOW) === null);
+  const jan = Date.UTC(2027, 0, 1), hp = hist.map((x) => ({ ...x, at: x.at - T0 + jan })), sp = sends.map((x) => ({ ...x, at: x.at - T0 + jan }));
+  const inC = similarLeft(hp, sp, us, "claude_pro", Date.UTC(2027, 0, 3)), after = similarLeft(hp, sp, us, "claude_pro", Date.UTC(2027, 0, 4, 1));
+  t("kampanyada harcanan yarı sayılır, kampanya bitince iki katı beklenir", Math.abs(after.per - 2 * inC.per) < 1e-9, `${inC.per} → ${after.per}`);
+  // Rapor: ölçülemeyen mesajların şişkin tahmini, okunan harcamaya iner
+  const w1 = weeklyReport(sends, NOW), w2 = weeklyReport(sends, NOW, hist);
+  t("rapordaki toplam okunan harcamaya eşit (şişkin tahminler: %600 → %46)", w1.spent === 600 && Math.abs(w2.spent - 46) < 1e-6 && Math.abs(w2.sessionsEq - 0.46) < 1e-6, `${w1.spent} → ${w2.spent}`);
+  const mixd = sends.map((x, i) => (i < 5 ? { ...x, d: 6 } : x)), w3 = weeklyReport(mixd, NOW, hist);
+  t("ölçülen mesajlara dokunulmaz, kalan pay ötekilere dağılır", w3.top[0].spent === 6 && Math.abs(w3.spent - 46) < 1e-6, String(w3.spent));
+}
 
 console.log(fail ? `\n${fail} test başarısız` : "\ntüm rapor testleri geçti");
 process.exit(fail ? 1 : 0);

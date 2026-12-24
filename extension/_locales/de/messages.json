@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "unter $1"
   },
+  "upTo": {
+    "message": "höchstens $1"
+  },
   "warnNoFit": {
     "message": "Das passt voraussichtlich nicht in dein $1 ($2 übrig)."
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "Ungefähr eines davon, in einem neuen Chat mit $1 (vorsichtige Schätzung)."
   },
+  "capMine": {
+    "message": "weitere Nachrichten wie deine letzten"
+  },
+  "capMineSub": {
+    "message": "In den letzten $1 Tagen hast du im Schnitt $2 pro Nachricht verbraucht ($3; andere Geräte eingeschlossen)."
+  },
+  "capPlenty": {
+    "message": "Kurze Fragen, Erklärungen und Texte in einem neuen Chat mit $1 belasten dein Limit kaum: von jeder Art passen mehr als 100."
+  },
   "cap_short_qa": {
     "message": "kurze Fragen"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "Bisher $1 Messungen; mit ein paar weiteren werden die Schätzungen genauer."
+  },
+  "calSmall": {
+    "message": "$1 Messungen. Die meisten deiner Nachrichten verbrauchen weniger als 1 % des Limits, daher lässt sich noch nicht sagen, wie oft der Bereich stimmt."
   },
   "calSome": {
     "message": "$1 Messungen · $2 % der tatsächlichen Werte lagen im Vorhersagebereich."
@@ -1486,13 +1501,19 @@
     "message": "Nicht jetzt"
   },
   "welDone": {
-    "message": "Fertig. Geh zurück zu deinem claude.ai-Tab und fang an zu tippen."
+    "message": "Fertig. Falls claude.ai schon offen ist, lade den Tab einmal neu und fang dann an zu tippen."
+  },
+  "welOpen": {
+    "message": "claude.ai öffnen"
   },
   "welLaterNote": {
     "message": "Die Erweiterung bleibt aus, bis du zustimmst. Das geht auch später über das Erweiterungsfenster."
   },
   "consentChip": {
     "message": "Token Forecast ist aus · Einschalten"
+  },
+  "updatedChip": {
+    "message": "Token Forecast wurde aktualisiert · Seite neu laden"
   },
   "consentPopup": {
     "message": "Token Forecast braucht deine Erlaubnis, bevor es etwas auf claude.ai liest."
@@ -1606,13 +1627,16 @@
     "message": "Quellen. Energie pro Token: Epoch AI, 2025 (GPT-4o, 500 Ausgabetoken ≈ 0,3 Wh); Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 Ausgabetoken 0,95 Wh). Wasser pro kWh, Kühlung + Stromerzeugung: Li et al., 2023, arXiv:2304.03271 (US-Durchschnitt 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (vor Ort 1,15 L/kWh); Jegham et al. (AWS 0,18 + 5,11 L/kWh). Vergleichswerte: metrischer Tropfen 0,05 mL; Teelöffel 5 mL (US 21 CFR 101.9); volle Badewanne 136 L (USGS); Handyladung 19 Wh (US EPA); 9-W-LED ≈ 800 Lumen (US FTC); 1 L Wasser von 20 °C auf 100 °C zu erwärmen braucht 93 Wh (c = 4,186 kJ/kg·K). Glas, Flasche und Eimer sind Nenngrößen."
   },
   "setTiko": {
-    "message": "Tiko anzeigen (der kleine Bot am Nachrichtenfeld)"
+    "message": "Tiko anzeigen (die lebendigen Kugeln am Nachrichtenfeld)"
   },
   "tikoHint": {
     "message": "Hallo, ich bin Tiko! Wenn ich störe, kannst du mich im Erweiterungs-Popup unter Einstellungen ausschalten."
   },
   "tikoCap": {
     "message": "Mit dem Rest kannst du noch ≈ $1 kurze Fragen stellen"
+  },
+  "tikoMine": {
+    "message": "Noch etwa $1 Nachrichten wie deine letzten"
   },
   "tikoReset": {
     "message": "Dein 5-Stunden-Limit ist zurückgesetzt!"

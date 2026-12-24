@@ -99,7 +99,7 @@ const inp = { promptTokens: { low: 40, mid: 50, high: 60 }, attachmentTokens: { 
   cls: { type: "explain", complexity: 0.15, lengthHint: 1 }, now: new Date("2026-10-24T12:00:00Z").getTime() };
 const real = (model, effort) => forecastMessage({ ...inp, model, effort }).cost.mid;
 r = draftDelta({ base: cfg("Opus 5.5"), cur: cfg("Sonnet 5.5"), floor: { tier: "sonnet", model: "Sonnet 5.5" }, saw: { save: true }, costOf: real });
-t("gerçek motor: Opus 5.5 → Sonnet 5.5, maliyetin yarısı kaçınıldı", r.u > 0 && near(r.u, real("Opus 5.5", "medium") / 2, 1e-6), `${Math.round(r.u)} birim = ${Math.round(tokensEq(r.u))} token`);
+t("gerçek motor: Opus 5.5 → Sonnet 5.5, fark iki tahminin farkına eşit ve maliyetin yaklaşık yarısı", r.u > 0 && near(r.u, real("Opus 5.5", "medium") - real("Sonnet 5.5", "medium"), 1e-6) && near(r.u / real("Opus 5.5", "medium"), 0.5, 0.05), `${Math.round(r.u)} birim = ${Math.round(tokensEq(r.u))} token`);
 
 // ---------- Haftalık toplam ----------
 const NOW = new Date("2026-11-14T09:00:00+03:00").getTime(), H = 3600e3, D = 24 * H;

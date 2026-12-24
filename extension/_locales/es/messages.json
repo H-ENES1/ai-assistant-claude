@@ -156,6 +156,9 @@
   "lessThan": {
     "message": "menos de $1"
   },
+  "upTo": {
+    "message": "como máximo $1"
+  },
   "warnNoFit": {
     "message": "Probablemente esto no cabrá en tu $1 (quedan $2)."
   },
@@ -378,6 +381,15 @@
   "capSub": {
     "message": "Aproximadamente una de estas tareas, en un chat nuevo con $1 (estimación prudente)."
   },
+  "capMine": {
+    "message": "mensajes más como los últimos"
+  },
+  "capMineSub": {
+    "message": "En los últimos $1 días gastaste de media $2 por mensaje ($3; incluye otros dispositivos)."
+  },
+  "capPlenty": {
+    "message": "En un chat nuevo con $1, las preguntas cortas, explicaciones y textos apenas afectan a tu límite: caben más de 100 de cada tipo."
+  },
   "cap_short_qa": {
     "message": "preguntas cortas"
   },
@@ -404,6 +416,9 @@
   },
   "calFew": {
     "message": "$1 mediciones por ahora; con unas pocas más, las estimaciones serán más precisas."
+  },
+  "calSmall": {
+    "message": "$1 mediciones. La mayoría de tus mensajes gasta menos del 1 % del límite, así que aún no se puede decir con qué frecuencia acierta el rango."
   },
   "calSome": {
     "message": "$1 mediciones · el $2 % de los valores reales estuvo dentro del rango previsto."
@@ -1486,13 +1501,19 @@
     "message": "Ahora no"
   },
   "welDone": {
-    "message": "Listo. Vuelve a tu pestaña de claude.ai y empieza a escribir."
+    "message": "Listo. Si claude.ai ya está abierto, recarga esa pestaña una vez y empieza a escribir."
+  },
+  "welOpen": {
+    "message": "Abrir claude.ai"
   },
   "welLaterNote": {
     "message": "La extensión permanece desactivada hasta que aceptes. Puedes hacerlo más tarde desde la ventana de la extensión."
   },
   "consentChip": {
     "message": "Token Forecast está desactivado · Activar"
+  },
+  "updatedChip": {
+    "message": "Token Forecast se ha actualizado · Recargar la página"
   },
   "consentPopup": {
     "message": "Token Forecast necesita tu permiso antes de leer nada en claude.ai."
@@ -1606,13 +1627,16 @@
     "message": "Fuentes. Energía por token: Epoch AI, 2025 (GPT-4o, 500 tokens de salida ≈ 0,3 Wh); Jegham et al., 2025, arXiv:2505.09598 (Claude 3.7 Sonnet, 300 tokens de salida 0,95 Wh). Agua por kWh, refrigeración + generación de electricidad: Li et al., 2023, arXiv:2304.03271 (media de EE. UU. 0,55 + 3,14 L/kWh); Google, 2025, arXiv:2508.15734 (en el sitio 1,15 L/kWh); Jegham et al. (AWS 0,18 + 5,11 L/kWh). Comparaciones: gota métrica 0,05 mL; cucharadita 5 mL (US 21 CFR 101.9); bañera llena 136 L (USGS); carga de móvil 19 Wh (US EPA); LED de 9 W ≈ 800 lúmenes (US FTC); calentar 1 L de agua de 20 °C a 100 °C requiere 93 Wh (c = 4,186 kJ/kg·K). Vaso, botella y cubo son tamaños nominales."
   },
   "setTiko": {
-    "message": "Mostrar a Tiko (el pequeño bot junto al cuadro de mensaje)"
+    "message": "Mostrar a Tiko (las bolas vivas junto al cuadro de mensaje)"
   },
   "tikoHint": {
     "message": "¡Hola, soy Tiko! Si te molesto, puedes desactivarme en la ventana de la extensión, en Ajustes."
   },
   "tikoCap": {
     "message": "Con lo que queda puedes hacer ≈ $1 preguntas cortas más"
+  },
+  "tikoMine": {
+    "message": "Caben unos $1 mensajes más como los últimos"
   },
   "tikoReset": {
     "message": "¡Tu límite de 5 horas se ha renovado!"

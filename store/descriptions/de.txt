@@ -4,7 +4,7 @@ Token Forecast zeigt direkt neben dem Nachrichtenfeld von claude.ai, wie viel de
 
 VOR DEM SENDEN
 • Warnt, wenn es nicht passt: welches Limit zuerst voll ist und wann es zurückgesetzt wird. Warten, Aufgabe teilen oder neuer Chat; nichts bricht mittendrin ab.
-• Was noch ins Restlimit passt: wie viele kurze Fragen, Erklärungen, Code-Korrekturen oder Dokumentzusammenfassungen.
+• Was noch ins Restlimit passt: ungefähr wie viele weitere Nachrichten wie deine letzten und wie viele kurze Fragen, Erklärungen, Code-Korrekturen oder Dokumentzusammenfassungen.
 • Prognose mit 80-%-Bereich, basierend auf deinem Prompt, Anhängen (Bilder, PDF, Word, Excel, Text), Chatverlauf, Modell, Aufwand und Cache-Zustand.
 • Begründete Modellempfehlung: welches Modell ausreicht, worauf sie sich stützt und wie viel du sparst. Ist sie sich nicht sicher, empfiehlt sie nie ein leichteres Modell.
 • Aufwandsempfehlung von Niedrig bis Maximal, mit der Ersparnis, wenn deine Einstellung höher als nötig ist.
@@ -12,7 +12,7 @@ VOR DEM SENDEN
 • Kostenaufschlüsselung, Cache-Countdown und Countdown für Stoßzeiten.
 
 WÄHREND DER ARBEIT
-• „Wann ist das Limit bei diesem Tempo aufgebraucht?“ für dein 5-Stunden-Limit.
+• „Wann ist das Limit bei diesem Tempo aufgebraucht?“ für dein 5-Stunden-Limit, mit Benachrichtigung, wenn es weniger als eine Stunde dauert.
 • Übergabe-Prompt für lange Chats.
 • Benachrichtigungen bei Schwellen (50/75/90 %), bei Limit-Zurücksetzung und ein Symbolleisten-Badge.
 
@@ -25,7 +25,7 @@ LERNT AUF DEINEM GERÄT
 • Ein kleines Aufgabenmodell auf dem Gerät, das aus deinen Korrekturen lernt.
 
 TIKO
-• Ein winziger Pixel-Bot, der neben dem Nachrichtenfeld lebt. Er strengt sich an, wenn die Prognose schwer ist, nickt, wenn ein leichteres Modell reicht, setzt sich auf die Antwort, während sie eintrifft, und wird unruhig, wenn sich dein Limit füllt. Er liest keinen Text und lässt sich in den Einstellungen ausschalten.
+• Ein kleiner Haufen lebendiger Kugeln neben dem Nachrichtenfeld. Ist eine Nachricht schwer, wird er gelb und zieht sich zusammen; passt sie nicht mehr, wird er rot und breitet sich aus. Während die Antwort eintrifft, läuft eine Welle durch ihn, und zum Schlafen legt er sich hin. Er liest keinen Text und lässt sich in den Einstellungen ausschalten.
 
 GESPARTES WASSER UND GESPARTE ENERGIE
 • Im Wochenbericht: der Wasser- und Energiegegenwert der Rechenleistung, die du bei Nachrichten mit der empfohlenen leichteren Einstellung vermieden hast, in Tropfen, Gläsern und Handyladungen. Alles Schätzungen mit Bereichen; die Quellen stehen im Bericht.

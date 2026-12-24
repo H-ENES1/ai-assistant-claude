@@ -22,7 +22,7 @@ export const TIKO = {
   REACT_MS: 1100,          // tıklama tepkisi
   APPROVE_MS: 1700,        // hafif model önerisine onay
   WORRY_PCT: 80,           // haftalık limit bu yüzdeyi geçince endişeli
-  HEAVY_PCT: 5,            // tek mesaj 5 saatlik limitin bu kadarını yiyecekse "ağır" (content.js kullanır)
+  HEAVY_PCT: 3,            // tek mesaj 5 saatlik limitin bu kadarını yiyecekse "ağır" (content.js kullanır)
   // Nadir sürprizler (en fazla dört tane; yenisini eklemeden önce birini çıkar):
   //  1) dans: boşta dururken ara sıra kendi etrafında döner
   //  2) baş dönmesi: kısa sürede 5 kez tıklanırsa
